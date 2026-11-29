@@ -450,6 +450,31 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
                   : '✓ Manual'}
               </span>
             </div>
+
+            {/* Instant Reset Now Button */}
+            {onManualCounterRefresh && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  onManualCounterRefresh();
+                }}
+                className={`w-full mt-2.5 py-2.5 px-4 rounded-xl border font-black text-xs flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer shadow-xs ${
+                  isDay
+                    ? 'bg-[var(--app-surface-soft,#e9f6ef)] hover:bg-[var(--app-surface-tray,#dff2e8)] text-[var(--app-primary,#006A4E)] border-[var(--app-border,#cbe6d8)]'
+                    : 'bg-[var(--app-dark-surface-soft,#0c3138)] hover:opacity-90 text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
+                }`}
+              >
+                <RotateCw className="w-4 h-4 shrink-0" />
+                <span>
+                  {selectedLanguage === 'bn'
+                    ? '🔄 এখনই সকল কাউন্টার ০ করুন (Reset Now)'
+                    : selectedLanguage === 'ar'
+                    ? '🔄 إعادة ضبط جميع العدادات الآن'
+                    : '🔄 Reset All Counters Now'}
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>
