@@ -17,12 +17,12 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     summaryEn:
       'Anchored in 8:30 and 9:40 ("Second of the Two in the Cave... Do not grieve; indeed Allah is with us"). Guided by ‘Abdullah ibn Uraiqit, the Prophet ﷺ and Abu Bakr (RA) stayed 3 nights in Cave Thawr south of Makkah, then looped southwest toward the Red Sea coast via Usfan, Qudaid, Tent of Umm Ma‘bad, Al-Juhfah, Badr/Waddan frontier, Ar-Ruwaithah, and Al-‘Arj before reaching Quba’ and Yathrib (Al-Madinah).',
     summaryBn:
-      'সূরা আনফাল (৮:৩০) ও সূরা তাওবাহ (৯:৪০ — ছওর গুহার ঘটনা)-এ বর্ণিত মহা-হিজরত। বিশ্বস্ত পথপ্রদর্শক আবদুল্লাহ ইবনে উরাইকিতের সহায়তায় রাসূলুল্লাহ ﷺ ও আবু বকর (রা.) মক্কার দক্ষিণে ছওর গুহায় ৩ রাত অবস্থান করে লোহিত সাগর উপকূলীয় বিকল্প পথে—উসফান, কুদাইদ, উম্মে মাবাদের তাঁবু, আল-জুহফা, বদর উপকণ্ঠ ও আল-আরজ হয়ে কুবা ও মদিনায় উপনীত হন। এটলাস পৃ. ২৩০-এ হিজরতের ৫টি সুদূরপ্রসারী ফলাফল সংকলিত হয়েছে।',
+      'সূরা আনফাল (৮:৩০) ও সূরা তাওবাহ (৯:৪০ — ছওর গুহার ঘটনা)-এ বর্ণিত মহা-হিজরত। বিশ্বস্ত পথপ্রদর্শক আবদুল্লাহ ইবনে উরাইকিতের সহায়তায় রাসূলুল্লাহ ﷺ ও আবু বকর (রা.) মক্কার দক্ষিণে ছওর গুহায় ৩ রাত অবস্থান করে লোহিত সাগর উপকূলীয় বিকল্প পথে—উসফান, কুদাইদ, উম্মে মাবাদের তাঁবু, আল-জুহফা, বদর উপকণ্ঠ ও আল-আরজ হয়ে কুবা ও মদিনায় উপনীত হন। এখানে হিজরতের ৫টি সুদূরপ্রসারী ফলাফল সংকলিত হয়েছে।',
     historicalNotesEn: [
-      'Five historic outcomes highlighted (p. 230): (1) Founding the Islamic State & Constitution of Madinah; (2) Brotherhood between Muhajirun and Ansar; (3) Building Masjid Quba’ and Masjid An-Nabawi; (4) Protecting religious freedom from Makkan persecution; (5) Beginning of the Islamic Hijri Calendar.',
+      'Five historic outcomes of the Hijrah: (1) Founding the Islamic State & Constitution of Madinah; (2) Brotherhood between Muhajirun and Ansar; (3) Building Masjid Quba’ and Masjid An-Nabawi; (4) Protecting religious freedom from Makkan persecution; (5) Beginning of the Islamic Hijri Calendar.',
     ],
     historicalNotesBn: [
-      'হিজরতের ৫টি প্রধান ফলাফল (পৃ. ২৩০): (১) প্রথম ইসলামী রাষ্ট্র ও মদিনা সনদ প্রতিষ্ঠা; (২) মুহাজির ও আনসারদের মধ্যে ভ্রাতৃত্ব বন্ধন; (৩) মসজিদে কুবা ও মসজিদে নববী নির্মাণ; (৪) নিরাপদ ইবাদতের পরিবেশ; (৫) হিজরি সনের সূচনা।',
+      'হিজরতের ৫টি প্রধান ফলাফল: (১) প্রথম ইসলামী রাষ্ট্র ও মদিনা সনদ প্রতিষ্ঠা; (২) মুহাজির ও আনসারদের মধ্যে ভ্রাতৃত্ব বন্ধন; (৩) মসজিদে কুবা ও মসজিদে নববী নির্মাণ; (৪) নিরাপদ ইবাদতের পরিবেশ; (৫) হিজরি সনের সূচনা।',
     ],
     regionFocus: 'hijaz',
     diagramType: 'hijrah_dual',
@@ -98,14 +98,14 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     summaryEn:
       'Centers on the Rajab 2 H reconnaissance mission of ‘Abdullah ibn Jahsh (RA) to Batn Nakhlah (between Makkah and Ta’if), yielding the revelation of 2:217–218 explaining that persecution (Fitnah) is worse than fighting near the Sacred Month. Includes an expedition dispersal map and the COMPLETE 56-ROW TABLE of every Sariyah recorded by Ibn Sa‘d in At-Tabaqat Al-Kubra.',
     summaryBn:
-      '২য় হিজরির রজব মাসে মক্কা ও তায়েফের মধ্যবর্তী বাতন নাখলায় আবদুল্লাহ ইবনে জাহশ (রা.)-এর গোয়েন্দা অভিযানের প্রেক্ষিতে সূরা বাকারা ২:২১৭-২১৮ আয়াত নাযিল হয় (ফিতনা হত্যার চেয়েও জঘন্য)। এটলাস পৃ. ২৩৭-২৪২-এ ৩টি মহামানচিত্র এবং তাবাকাতে ইবনে সাদ অনুযায়ী রাসূলুল্লাহ ﷺ কর্তৃক প্রেরিত ৫৬টি সারিয়্যাহর সম্পূর্ণ সারণি (কমান্ডার, তারিখ, স্থান, সৈন্যসংখ্যা) দেওয়া হয়েছে।',
+      '২য় হিজরির রজব মাসে মক্কা ও তায়েফের মধ্যবর্তী বাতন নাখলায় আবদুল্লাহ ইবনে জাহশ (রা.)-এর গোয়েন্দা অভিযানের প্রেক্ষিতে সূরা বাকারা ২:২১৭-২১৮ আয়াত নাযিল হয় (ফিতনা হত্যার চেয়েও জঘন্য)। এখানে ৩টি অভিযান মানচিত্র এবং তাবাকাতে ইবনে সাদ অনুযায়ী রাসূলুল্লাহ ﷺ কর্তৃক প্রেরিত ৫৬টি সারিয়্যাহর সম্পূর্ণ সারণি (কমান্ডার, তারিখ, স্থান, সৈন্যসংখ্যা) দেওয়া হয়েছে।',
     historicalNotesEn: [
       '‘Abdullah ibn Jahsh’s unit was the first expedition to capture Quraish spoils and a prisoner (‘Amr ibn Al-Hadrami was slain).',
-      'Below is the complete searchable 56-Sariyah master table matching Tabaqat Ibn Sa‘d / Atlas pp. 239–242 1:1 (plus Usamah ibn Zaid’s 11 H Syrian mobilization noted on campaign maps).',
+      'Below is the complete searchable 56-Sariyah master table matching Tabaqat Ibn Sa‘d 1:1 (plus Usamah ibn Zaid’s 11 H Syrian mobilization noted on campaign maps).',
     ],
     historicalNotesBn: [
       'আবদুল্লাহ ইবনে জাহশ (রা.)-এর দলই সর্বপ্রথম কুরাইশদের বাণিজ্য কাফেলা থেকে গনিমত লাভ করে (আমর ইবনুল হাদরামি নিহত হন)।',
-      'নিচে তাবাকাতে ইবনে সাদ ও এটলাস পৃ. ২৩৯-২৪২ অনুযায়ী ১ থেকে ৫৬ পর্যন্ত হুবহু সারণি দেওয়া হলো (সাথে ১১ হিজরির উসামা বিন যায়েদ রা.-এর অভিযান)।',
+      'নিচে তাবাকাতে ইবনে সাদ অনুযায়ী ১ থেকে ৫৬ পর্যন্ত হুবহু সারণি দেওয়া হলো (সাথে ১১ হিজরির উসামা বিন যায়েদ রা.-এর অভিযান)।',
     ],
     regionFocus: 'hijaz',
     locations: [
@@ -124,8 +124,8 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'saraya_56_complete',
-        titleEn: 'Complete Table of All 56 Prophetic Saraya (Tabaqat Ibn Sa‘d, Atlas pp. 239–242)',
-        titleBn: 'তাবাকাতে ইবনে সাদ অনুযায়ী ৫৬টি সারিয়্যাহর সম্পূর্ণ তালিকা (পৃ. ২৩৯-২৪২)',
+        titleEn: 'Complete Table of All 56 Prophetic Saraya (Tabaqat Ibn Sa‘d)',
+        titleBn: 'তাবাকাতে ইবনে সাদ অনুযায়ী ৫৬টি সারিয়্যাহর সম্পূর্ণ তালিকা',
         headersEn: ['#', 'Commander', 'Location / Target', 'Date (H)', 'Strength'],
         headersBn: ['ক্রম', 'কমান্ডার / আমীর', 'স্থান / লক্ষ্যবস্তু', 'সাল (হি.)', 'সৈন্যসংখ্যা'],
         rows: [
@@ -237,8 +237,8 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'ghazawat_27_table',
-        titleEn: 'Complete Atlas Registry of All 27 Ghazawat (Exact Order & Dates, pp. 246–249)',
-        titleBn: 'রাসূলুল্লাহ ﷺ-এর সম্পূর্ণ ২৭টি গাজওয়ার তালিকা (পৃ. ২৪৬-২৪৯ অনুযায়ী হুবহু)',
+        titleEn: 'Complete Registry of All 27 Ghazawat (Chronological Order & Dates)',
+        titleBn: 'রাসূলুল্লাহ ﷺ-এর সম্পূর্ণ ২৭টি গাজওয়ার ধারাবাহিক তালিকা',
         headersEn: ['#', 'Campaign (Ghazwah)', 'Year (H)', 'Notes / Outcome'],
         headersBn: ['নং', 'গাজওয়ার নাম', 'সাল (হি.)', 'মূল ফলাফল ও তথ্য'],
         rows: [
@@ -392,9 +392,9 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Assassination Plot at Quba’ Border · 600 Camels Exiled to Khaibar & Syria',
     subtitleBn: 'হত্যার ষড়যন্ত্র · ৬০০ উটে করে খাইবার ও শাম অভিমুখে নির্বাসন (৫৯:২-১৭)',
     summaryEn:
-      'Revealed in Surah Al-Hashr (59:2, 5, 7–8, 11–17). After Banu An-Nadir plotted to drop a millstone onto the Prophet ﷺ from a wall, their palm-grove forts southeast of Madinah were besieged (Rabi‘ I 4 H). They dismantled their own homes with their hands (59:2) and departed on 600 loaded camels toward Khaibar and Ash-Sham. Atlas includes ruins photographs on p. 274.',
+      'Revealed in Surah Al-Hashr (59:2, 5, 7–8, 11–17). After Banu An-Nadir plotted to drop a millstone onto the Prophet ﷺ from a wall, their palm-grove forts southeast of Madinah were besieged (Rabi‘ I 4 H). They dismantled their own homes with their hands (59:2) and departed on 600 loaded camels toward Khaibar and Ash-Sham.',
     summaryBn:
-      'সূরা আল-হাশর (৫৯:২, ৫, ৭-৮, ১১-১৭)-এ বর্ণিত বনু আন-নাযীরের ঘটনা। তারা রাসূলুল্লাহ ﷺ-এর মাথার ওপর পাথর ফেলে হত্যার ষড়যন্ত্র করলে ৪র্থ হিজরির রবিউল আউয়াল মাসে তাদের দুর্গ অবরোধ করা হয়। তারা নিজ হাতে নিজেদের ঘরবাড়ি ভেঙে ফেলে (৫৯:২) এবং ৬০০ উট বোঝাই সম্পদ নিয়ে খাইবার ও শাম অভিমুখে নির্বাসিত হয় (পৃ. ২৭৪-এ ধ্বংসাবশেষের ছবি)।',
+      'সূরা আল-হাশর (৫৯:২, ৫, ৭-৮, ১১-১৭)-এ বর্ণিত বনু আন-নাযীরের ঘটনা। তারা রাসূলুল্লাহ ﷺ-এর মাথার ওপর পাথর ফেলে হত্যার ষড়যন্ত্র করলে ৪র্থ হিজরির রবিউল আউয়াল মাসে তাদের দুর্গ অবরোধ করা হয়। তারা নিজ হাতে নিজেদের ঘরবাড়ি ভেঙে ফেলে (৫৯:২) এবং ৬০০ উট বোঝাই সম্পদ নিয়ে খাইবার ও শাম অভিমুখে নির্বাসিত হয়।',
     historicalNotesEn: [
       'Their untouched estates became Fai’ (property acquired without combat) distributed especially to poor Muhajirun (59:7–8).',
     ],
@@ -468,16 +468,16 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Trench Engineering Specs: Length 5,544 m · Width 4.62 m · Depth 3.34 m | 3,000 vs. 10,000',
     subtitleBn: 'খন্দকের মাপ: দৈর্ঘ্য ৫,৫৪৪ মিটার · প্রস্থ ৪.৬২ মিটার · গভীরতা ৩.৩৪ মিটার | ৩,০০০ বনাম ১০,০০০',
     summaryEn:
-      'Immortalized in Surah Al-Ahzab (33:9–25). Following Salman Al-Farisi’s strategic counsel, 3,000 Muslims excavated a massive northern defensive trench in freezing hunger between Madinah’s eastern (Harrat Waqim) and western (Harrat Al-Wabarah) volcanic lava fields (photos p. 283). The Atlas provides EXACT engineering measurements of Al-Khandaq: Length 5,544 meters (12,000 cubits), Average Width 4.62 meters (10 cubits), Average Depth 3.34 meters! Nu‘aim ibn Mas‘ud fractured the 10,000 confederates before freezing winds routed them.',
+      'Immortalized in Surah Al-Ahzab (33:9–25). Following Salman Al-Farisi’s strategic counsel, 3,000 Muslims excavated a massive northern defensive trench in freezing hunger between Madinah’s eastern (Harrat Waqim) and western (Harrat Al-Wabarah) volcanic lava fields. The exact engineering measurements of Al-Khandaq are: Length 5,544 meters (12,000 cubits), Average Width 4.62 meters (10 cubits), Average Depth 3.34 meters! Nu‘aim ibn Mas‘ud fractured the 10,000 confederates before freezing winds routed them.',
     summaryBn:
-      'সূরা আল-আহযাব (৩৩:৯-২৫)-এ বর্ণিত সম্মিলিত বাহিনীর বিরুদ্ধে খন্দক (পরিখা) যুদ্ধ। হযরত সালমান আল-ফারিসী (রা.)-এর পরামর্শে ৩,০০০ সাহাবি প্রচণ্ড শীত ও ক্ষুধার মাঝে মদিনার উত্তর দিকে পূর্ব ও পশ্চিম আগ্নেয় লাভা ক্ষেত্র (হাররাহ — পৃ. ২৮৩-এ ছবি) সংযুক্ত করে বিশাল খন্দক খনন করেন। এটলাসে খন্দকের নিখুঁত পরিমাপ প্রদত্ত হয়েছে: দৈর্ঘ্য ৫,৫৪৪ মিটার (১২,০০০ হাত), গড় প্রস্থ ৪.৬২ মিটার এবং গড় গভীরতা ৩.৩৪ মিটার! হযরত নুআইম ইবনে মাসউদ (রা.)-এর কৌশল ও আল্লাহর প্রেরিত হিমশীতল ঝড়ে ১০,০০০ জোট বাহিনী ছত্রভঙ্গ হয়ে পালিয়ে যায়।',
+      'সূরা আল-আহযাব (৩৩:৯-২৫)-এ বর্ণিত সম্মিলিত বাহিনীর বিরুদ্ধে খন্দক (পরিখা) যুদ্ধ। হযরত সালমান আল-ফারিসী (রা.)-এর পরামর্শে ৩,০০০ সাহাবি প্রচণ্ড শীত ও ক্ষুধার মাঝে মদিনার উত্তর দিকে পূর্ব ও পশ্চিম আগ্নেয় লাভা ক্ষেত্র (হাররাহ) সংযুক্ত করে বিশাল খন্দক খনন করেন। খন্দকের নিখুঁত পরিমাপ: দৈর্ঘ্য ৫,৫৪৪ মিটার (১২,০০০ হাত), গড় প্রস্থ ৪.৬২ মিটার এবং গড় গভীরতা ৩.৩৪ মিটার! হযরত নুআইম ইবনে মাসউদ (রা.)-এর কৌশল ও আল্লাহর প্রেরিত হিমশীতল ঝড়ে ১০,০০০ জোট বাহিনী ছত্রভঙ্গ হয়ে পালিয়ে যায়।',
     historicalNotesEn: [
-      'Exact Atlas Measurements (p. 282): Trench Length = 5,544 m · Average Width = 4.62 m · Average Depth = 3.34 m.',
+      'Exact Trench Measurements: Length = 5,544 m · Average Width = 4.62 m · Average Depth = 3.34 m.',
       'Bounded naturally by volcanic basalt fields (Harrat Waqim east, Harrat Al-Wabarah west) and dense orchards to the south.',
       '‘Ali ibn Abi Talib (RA) slew the dreaded champion ‘Amr ibn ‘Abd Wudd when he leaped the trench.',
     ],
     historicalNotesBn: [
-      'খন্দকের সঠিক পরিমাপ (পৃ. ২৮২): দৈর্ঘ্য = ৫,৫৪৪ মিটার · গড় প্রস্থ = ৪.৬২ মিটার · গড় গভীরতা = ৩.৩৪ মিটার।',
+      'খন্দকের সঠিক পরিমাপ: দৈর্ঘ্য = ৫,৫৪৪ মিটার · গড় প্রস্থ = ৪.৬২ মিটার · গড় গভীরতা = ৩.৩৪ মিটার।',
       'হযরত আলী (রা.) পরিখা অতিক্রমকারী কুরাইশ বীর আমর ইবনে আবদ উদ-কে দ্বন্দ্বযুদ্ধে পরাজিত করেন।',
     ],
     regionFocus: 'madinah',
@@ -730,7 +730,7 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
       'Prophet ﷺ spared Makkah’s inhabitants echoing Prophet Yusuf’s words: "La tathriba ‘alaikumul-yawm — Go, for you are free!"',
     ],
     historicalNotesBn: [
-      'মক্কা জয়ের পূর্বে পথে রাওদাতে খাখ নামক স্থানে হাতিব (রা.)-এর চিঠি উদ্ধার হয় এবং ৬০:১-৩ নাযিল হয় (পরিশিষ্ট পৃ. ৩৮১-তেও উল্লেখিত)।',
+      'মক্কা জয়ের পূর্বে পথে রাওদাতে খাখ নামক স্থানে হাতিব (রা.)-এর চিঠি উদ্ধার হয় এবং ৬০:১-৩ নাযিল হয় (পরিশিষ্টেও বিস্তারিত উল্লেখিত)।',
       'জয়ী হয়েও রাসূলুল্লাহ ﷺ ঘোষণা করেন: "আজ তোমাদের প্রতি কোনো অভিযোগ নেই, যাও তোমরা সবাই মুক্ত!"',
     ],
     regionFocus: 'makkah',
@@ -807,18 +807,18 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     subtitleEn: '5 Sub-Sections: The Weepers · 82 Excuse-Givers · Three Left Behind · Hypocrites · Sabiqun + Al-Hutam Map',
     subtitleBn: '৫টি উপ-বিভাগ (ক্রন্দনকারী ৭ সাহাবি, ৮২ অজুহাতকারী, ৩ জন পেছনে থাকা ও তাওবা, মুনাফিক, সাবিকূন) ও আল-হুতাম (৫:২) মানচিত্র',
     summaryEn:
-      'Exhaustively covered in Surah At-Tawbah (9:42–44, 81–82, 90, 92, 100, 117–118; 4:145). In scorching summer hardship ("Army of Hardship"), 30,000 foot soldiers and 10,000 cavalry marched ~700 km north to Tabuk facing Byzantine forces, bringing northern tribes (Ailah, Dumatul-Jandal, Jarba’, Adhruh) into peaceful treaties. Atlas details 5 sub-sections (the 7 Weepers / Al-Bakka’un who lacked mounts 9:92; the 82 excuse-makers of Banu Ghifar 9:90; the Three sincerely repentant believers Ka‘b ibn Malik, Hilal ibn Umayyah, Murarah ibn Ar-Rabi‘ 9:118 + Abu Khaithamah catching up; 12 hypocrites plotting at Aqabah pass; and As-Sabiqun Al-Awwalun 9:100) PLUS dedicated map on p. 332 for Al-Hutam ibn Hind Al-Bakri (5:2).',
+      'Exhaustively covered in Surah At-Tawbah (9:42–44, 81–82, 90, 92, 100, 117–118; 4:145). In scorching summer hardship ("Army of Hardship"), 30,000 foot soldiers and 10,000 cavalry marched ~700 km north to Tabuk facing Byzantine forces, bringing northern tribes (Ailah, Dumatul-Jandal, Jarba’, Adhruh) into peaceful treaties. Includes 5 sub-sections (the 7 Weepers / Al-Bakka’un who lacked mounts 9:92; the 82 excuse-makers of Banu Ghifar 9:90; the Three sincerely repentant believers Ka‘b ibn Malik, Hilal ibn Umayyah, Murarah ibn Ar-Rabi‘ 9:118 + Abu Khaithamah catching up; 12 hypocrites plotting at Aqabah pass; and As-Sabiqun Al-Awwalun 9:100) plus a dedicated map for Al-Hutam ibn Hind Al-Bakri (5:2).',
     summaryBn:
-      'সূরা তাওবাহ (৯:৪২-৪৪, ৮১-৮২, ৯০, ৯২, ১০০, ১১৭-১১৮) ও নিসা ৪:১৪৫-এ বিস্তৃতভাবে বর্ণিত তাবুক অভিযান। তীব্র গরমের দুর্ভিক্ষ ও কষ্টের সময় (সাআতুল উসরাহ) ৩০,০০০ পদাতিক ও ১০,০০০ অশ্বারোহী বাহিনী নিয়ে রাসূলুল্লাহ ﷺ প্রায় ৭০০ কি.মি. উত্তরে তাবুক পর্যন্ত যাত্রা করেন; এতে আইলাহ, দুমাতুল জান্দাল, জারবা ও আযরুহের শাসকরা বশ্যতা স্বীকার করে। এটলাসে ৫টি উপ-বিভাগ (যানবাহনের অভাবে ক্রন্দনকারী ৭ সাহাবি ৯:৯২; ৮২ জন ওজর পেশকারী ৯:৯০; কাব ইবনে মালিক, হিলাল ও মুরারার ৫০ দিনের তাওবা ৯:১১৮ এবং আবু খাইসামার পরে যোগদান; মুনাফিকদের ষড়যন্ত্র ও হুজাইফা রা.; এবং প্রথম যুগের মুহাজির-আনসার ৯:১০০) এবং পৃ. ৩৩২-এ আল-হুতাম ইবনে হিন্দ আল-বাকরী (৫:২)-এর পৃথক মানচিত্র সংযুক্ত রয়েছে।',
+      'সূরা তাওবাহ (৯:৪২-৪৪, ৮১-৮২, ৯০, ৯২, ১০০, ১১৭-১১৮) ও নিসা ৪:১৪৫-এ বিস্তৃতভাবে বর্ণিত তাবুক অভিযান। তীব্র গরমের দুর্ভিক্ষ ও কষ্টের সময় (সাআতুল উসরাহ) ৩০,০০০ পদাতিক ও ১০,০০০ অশ্বারোহী বাহিনী নিয়ে রাসূলুল্লাহ ﷺ প্রায় ৭০০ কি.মি. উত্তরে তাবুক পর্যন্ত যাত্রা করেন; এতে আইলাহ, দুমাতুল জান্দাল, জারবা ও আযরুহের শাসকরা বশ্যতা স্বীকার করে। এতে ৫টি উপ-বিভাগ (যানবাহনের অভাবে ক্রন্দনকারী ৭ সাহাবি ৯:৯২; ৮২ জন ওজর পেশকারী ৯:৯০; কাব ইবনে মালিক, হিলাল ও মুরারার ৫০ দিনের তাওবা ৯:১১৮ এবং আবু খাইসামার পরে যোগদান; মুনাফিকদের ষড়যন্ত্র ও হুজাইফা রা.; এবং প্রথম যুগের মুহাজির-আনসার ৯:১০০) এবং আল-হুতাম ইবনে হিন্দ আল-বাকরী (৫:২)-এর পৃথক মানচিত্র সংযুক্ত রয়েছে।',
     historicalNotesEn: [
       'Donations of the Hour of Hardship: ‘Uthman ibn ‘Affan (RA) outfitted 900 camels and 100 horses + 1,000 gold dinars; Abu Bakr (RA) gave 100% of his wealth; ‘Umar (RA) gave 50%.',
       'Three Faithful Who Stayed Behind (Ka‘b ibn Malik, Murarah ibn Ar-Rabi‘, Hilal ibn Umayyah): pardoned by Allah after 50 nights of sincere repentance (9:118).',
-      'Al-Hutam ibn Hind Al-Bakri (p. 332, Qur’an 5:2): raided Madinah flocks near Yamamah/Hijaz after mocking Muslims; Qur’an taught believers not to retaliate against pilgrims violating the Sacred Months.',
+      'Al-Hutam ibn Hind Al-Bakri (Qur’an 5:2): raided Madinah flocks near Yamamah/Hijaz after mocking Muslims; Qur’an taught believers not to retaliate against pilgrims violating the Sacred Months.',
     ],
     historicalNotesBn: [
       'আবু বকর (রা.) সম্পূর্ণ সম্পদ, উমর (রা.) অর্ধেক সম্পদ এবং উসমান (রা.) ৯০০ উট, ১০০ ঘোড়া ও ১,০০০ স্বর্ণমুদ্রা দান করেন।',
       'কাব ইবনে মালিক, মুরারাহ ইবনে রাবী ও হিলাল ইবনে উমাইয়্যাহ (রা.)-এর ৫০ দিন পর তাওবা কবুলের সুসংবাদ নাযিল হয় (৯:১১৮)।',
-      'পৃ. ৩৩২-এ সূরা মায়িদাহ ৫:২ নাযিলের প্রেক্ষাপট আল-হুতাম ইবনে হিন্দ আল-বাকরীর ইয়ামামাহ থেকে মদিনা গমনের মানচিত্র রয়েছে।',
+      'সূরা মায়িদাহ ৫:২ নাযিলের প্রেক্ষাপট আল-হুতাম ইবনে হিন্দ আল-বাকরীর ইয়ামামাহ থেকে মদিনা গমনের মানচিত্র এখানে রয়েছে।',
     ],
     regionFocus: 'hijaz',
     locations: [
@@ -842,8 +842,8 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'tabuk_sub_groups',
-        titleEn: 'Tabuk Five Sub-Sections & Al-Hutam Map Breakdown (pp. 327–333)',
-        titleBn: 'তাবুক অভিযানের ৫টি উপ-বিভাগ ও আল-হুতাম (৫:২) বিবরণী (পৃ. ৩২৭-৩৩৩)',
+        titleEn: 'Tabuk Five Sub-Sections & Al-Hutam Map Breakdown',
+        titleBn: 'তাবুক অভিযানের ৫টি উপ-বিভাগ ও আল-হুতাম (৫:২) বিবরণী',
         headersEn: ['#', 'Sub-Section / Group (Surah At-Tawbah)', 'Named Companions & Details'],
         headersBn: ['ক্রম', 'উপ-বিভাগ ও সূরা তাওবাহর সূত্র', 'বর্ণিত সাহাবি ও ঐতিহাসিক বিবরণ'],
         rows: [
@@ -852,7 +852,7 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
           { cellsEn: ['3', 'The Three Repentant Believers (9:117–118) & Abu Khaithamah', 'Ka‘b ibn Malik, Murarah ibn Ar-Rabi‘ & Hilal ibn Umayyah pardoned after 50 nights; Abu Khaithamah joined late across the desert!'], cellsBn: ['৩', 'পেছনে থাকা ৩ সাহাবি (৯:১১৮) ও আবু খাইসামা', 'কাব বিন মালিক, মুরারাহ ও হিলাল (রা.) ৫০ দিন পর তাওবা কবুল হয়; আবু খাইসামা পরে একা ছুটে গিয়ে তাবুকে যোগ দেন।'], surahJump: { surah: 9, ayah: 118 } },
           { cellsEn: ['4', '12 Hypocrites of Al-‘Aqabah (9:74)', 'Masked hypocrites who plotted an ambush at the mountain pass upon return; revealed privately by the Prophet ﷺ to Hudhaifah ibn Al-Yaman (RA).'], cellsBn: ['৪', 'আকাবা গিরিপথে ১২ মুনাফিকের ষড়যন্ত্র', 'হুজাইফা ইবনুল ইয়ামান (রা.)-কে রাসূলুল্লাহ ﷺ তাদের গোপন পরিচয় জানিয়ে দেন।'], surahJump: { surah: 9, ayah: 74 } },
           { cellsEn: ['5', 'As-Sabiqun Al-Awwalun (9:100)', 'Vanguard Muhajirun, Ansar, and those who followed them in excellence—promised eternal gardens.'], cellsBn: ['৫', 'আস-সাবিকূনাল আউয়ালূন (৯:১০০)', 'প্রথম যুগের মুহাজির, আনসার ও তাঁদের সৎকর্মশীল অনুসারীগণ।'], surahJump: { surah: 9, ayah: 100 } },
-          { cellsEn: ['6', 'Al-Hutam ibn Hind Al-Bakri (p. 332, Qur’an 5:2)', 'Raided Madinah camels near Al-Yamamah after mocking the faith; Qur’an 5:2 forbade Muslims from transgressing against his later ‘Umrah caravan during Sacred Months.'], cellsBn: ['৬', 'আল-হুতাম ইবনে হিন্দ আল-বাকরী (পৃ. ৩৩২, ৫:২)', 'ইয়ামামাহ থেকে মদিনার পশু লুট করলেও হারাম মাসে উমরাহ কাফেলার বিরুদ্ধে প্রতিশোধ নিতে নিষেধ করা হয়।'], surahJump: { surah: 5, ayah: 2 } },
+          { cellsEn: ['6', 'Al-Hutam ibn Hind Al-Bakri (Qur’an 5:2)', 'Raided Madinah camels near Al-Yamamah after mocking the faith; Qur’an 5:2 forbade Muslims from transgressing against his later ‘Umrah caravan during Sacred Months.'], cellsBn: ['৬', 'আল-হুতাম ইবনে হিন্দ আল-বাকরী (৫:২)', 'ইয়ামামাহ থেকে মদিনার পশু লুট করলেও হারাম মাসে উমরাহ কাফেলার বিরুদ্ধে প্রতিশোধ নিতে নিষেধ করা হয়।'], surahJump: { surah: 5, ayah: 2 } },
         ],
       },
     ],
@@ -872,7 +872,7 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     summaryEn:
       'Following the 9 H revelation of Surah At-Tawbah (9:1–23) proclaimed at Mina by ‘Ali ibn Abi Talib and Abu Bakr (RA), idolaters were barred from the Sanctuary and Hajj was purified forever (2:198; 22:27). The Atlas presents detailed maps of Mina, Muzdalifah, and Arafat (22 km east of Makkah), a Global Pilgrimage Convergence Map, and FOUR dedicated historical Hajj route maps: (1) Ash-Shami Route (Damascus–Maan–Tabuk–Madinah), (2) Iraqi Darb Zubaidah Route (Kufah–Faid–Madinah), (3) Egyptian Land & Red Sea Routes (Cairo–Suez–Aqabah–Yanbu‘ / ‘Aidhab–Jeddah), and (4) Yemeni Highlands & Coastal Routes (San‘a–Sa‘dah–Ta’if). Also includes photographs of the Ka‘bah Door/Kiswah, Safa-Marwah Sa‘y, and the Prophet’s ﷺ Sacred Chamber.',
     summaryBn:
-      '৯ম হিজরিতে হযরত আবু বকর ও আলী (রা.)-এর ঘোষণার (৯:১-২৩) মাধ্যমে কাবা শরীফে মুশরিকদের প্রবেশ নিষিদ্ধ ও তাওহীদী হজ্জ পুনঃপ্রতিষ্ঠিত হয় (২:১৯৮; ২২:২৭)। এটলাস পৃ. ৩৩৪-৩৪৮-এ মক্কা থেকে পূর্ব দিকে ২২ কি.মি. বিস্তৃত মিনা, মুযদালিফা ও আরাফাতের মানচিত্র, বৈশ্বিক হজ্জ মানচিত্র এবং ইতিহাসের ৪টি প্রধান হজ্জ পথ প্রদর্শিত হয়েছে: (১) শামী হজ্জ পথ (দামেস্ক-তাবুক-মদিনা); (২) ইরাকী পথ / দারবে জুবাইদাহ (কুফা-ফাইদ-মদিনা); (৩) মিশরীয় স্থল ও লোহিত সাগরীয় পথ (কায়রো-সুয়েজ-ইয়ানবু / আইযাব-জেদ্দা); এবং (৪) ইয়েমেনি পাহাড়ি ও উপকূলীয় পথ (সানআ-সাদা-তায়েফ)। সাথে কাবার দরজা, সাঈ ও রওজা মুবারকের ছবি যুক্ত রয়েছে।',
+      '৯ম হিজরিতে হযরত আবু বকর ও আলী (রা.)-এর ঘোষণার (৯:১-২৩) মাধ্যমে কাবা শরীফে মুশরিকদের প্রবেশ নিষিদ্ধ ও তাওহীদী হজ্জ পুনঃপ্রতিষ্ঠিত হয় (২:১৯৮; ২২:২৭)। মক্কা থেকে পূর্ব দিকে ২২ কি.মি. বিস্তৃত মিনা, মুযদালিফা ও আরাফাতের মানচিত্র, বৈশ্বিক হজ্জ মানচিত্র এবং ইতিহাসের ৪টি প্রধান হজ্জ পথ প্রদর্শিত হয়েছে: (১) শামী হজ্জ পথ (দামেস্ক-তাবুক-মদিনা); (২) ইরাকী পথ / দারবে জুবাইদাহ (কুফা-ফাইদ-মদিনা); (৩) মিশরীয় স্থল ও লোহিত সাগরীয় পথ (কায়রো-সুয়েজ-ইয়ানবু / আইযাব-জেদ্দা); এবং (৪) ইয়েমেনি পাহাড়ি ও উপকূলীয় পথ (সানআ-সাদা-তায়েফ)।',
     historicalNotesEn: [
       'Spatial distances from Makkah: Mina (~7 km E), Muzdalifah (~13 km E), ‘Arafat (~22 km E).',
       'Four classical Hajj caravans maintained water cisterns, mileposts, and stations for over a millennium.',
@@ -915,17 +915,17 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'hajj_4_routes_stations',
-        titleEn: 'Station-by-Station Breakdown: 4 Historic Hajj Routes & Arafat Plates (pp. 336–348)',
-        titleBn: '৪টি ঐতিহাসিক হজ্জ রুট, আরাফাত মানচিত্র ও ৩টি আলোকচিত্র বিবরণী (পৃ. ৩৩৬-৩৪৮)',
-        headersEn: ['Route / Map', 'PDF Page', 'Complete Sequence of Stations & Landmarks'],
-        headersBn: ['হজ্জ পথ / মানচিত্র', 'পৃষ্ঠা', 'স্টেশন, মঞ্জিল ও নিদর্শনসমূহের ধারাবাহিক তালিকা'],
+        titleEn: 'Station-by-Station Breakdown: 4 Historic Hajj Routes & Arafat Map',
+        titleBn: '৪টি ঐতিহাসিক হজ্জ রুট, আরাফাত মানচিত্র ও পবিত্র নিদর্শনসমূহের বিবরণী',
+        headersEn: ['Route / Map', 'Complete Sequence of Stations & Landmarks'],
+        headersBn: ['হজ্জ পথ / মানচিত্র', 'স্টেশন, মঞ্জিল ও নিদর্শনসমূহের ধারাবাহিক তালিকা'],
         rows: [
-          { cellsEn: ['Arafat, Muzdalifah & Mina Plain', 'pp. 334–336', 'Wadi Ibrahim, Makkah → Mina (7 km E) → Muzdalifah (13 km E) → Wadi ‘Uranah → Masjid Namirah → Jabal Ar-Rahmah → ‘Ain Zubaidah & Jabal An-Numan → Arafat (22 km E).'], cellsBn: ['আরাফাত, মুযদালিফা ও মিনা মানচিত্র', 'পৃ. ৩৩৪-৩৩৬', 'ওয়াদি ইবরাহীম → মিনা (৭ কি.মি.) → মুযদালিফা (১৩ কি.মি.) → ওয়াদি উরানাহ → মসজিদে নামিরাহ → জাবালে রহমত → আইন জুবাইদাহ → আরাফাত (২২ কি.মি. পূর্ব)।'], surahJump: { surah: 2, ayah: 198 } },
-          { cellsEn: ['1. Ash-Shami Hajj Route (Syrian)', 'p. 338', 'Damascus → Al-Kiswah → Dar‘a → Al-Mafraq → Az-Zarqa’ → Al-Qatranah → Ma‘an → Mudawarra → Tabuk → Al-Ukhaydir → Al-Mu‘azzam → Al-Hijr (Mada’in Salih) → Al-‘Ula → Al-Madinah Al-Munawwarah → Dhul-Hulaifah → Badr / Ar-Rawha’ → Al-Juhfah → Makkah.'], cellsBn: ['১. শামী হজ্জ পথ (দামেস্ক রুট)', 'পৃ. ৩৩৮', 'দামেস্ক → দারআ → মাফ্রাক → জারকা → মাআন → তাবুক → আল-হিজর → আল-উলা → মদিনা শরীফ → যুল-হুলাইফা → বদর/জুহফা → মক্কা।'], surahJump: { surah: 9, ayah: 3 } },
-          { cellsEn: ['2. Iraqi Hajj Route (Darb Zubaidah)', 'p. 340', 'Baghdad / Al-Kufah → Al-Qadisiyyah → ‘Aqabah → Al-Qahwah → Waqisah → Zubalah → Ash-Shuquq → Al-Bitanah → Al-Tha‘labiyyah → Al-Khuzaymiyyah → Al-Ajfur → Faid (Ha’il region) → As-Samirah → Ma‘din An-Naqirah → Ar-Rabadhah → Dhat ‘Irq → Makkah (also branching directly to Al-Madinah).'], cellsBn: ['২. ইরাকী হজ্জ পথ (দারবে জুবাইদাহ)', 'পৃ. ৩৪০', 'কুফা → কাদিসিয়া → জুবআলাহ → ফাইদ (হাইল) → আর-রাবাযাহ → মদিনা / যাতু ইর্ক → মক্কা।'], surahJump: { surah: 22, ayah: 27 } },
-          { cellsEn: ['3. Egyptian Land & Red Sea Routes', 'p. 342', 'Land: Cairo (Birkat Al-Hajj) → ‘Ajrud → Nakhl (Sinai) → Al-‘Aqabah (Ailah) → Haql → Al-Bad‘ / Madyan → ‘Uyun Al-Qasab → Al-Wajh → Al-Hawra’ → Yanbu‘ → Rabigh → Makkah. Sea/Upper Nile: Qus → ‘Aidhab Port → Red Sea Crossing → Jeddah Port → Makkah.'], cellsBn: ['৩. মিশরীয় স্থল ও লোহিত সাগর পথ', 'পৃ. ৩৪২', 'স্থলপথ: কায়রো → সিনাই → আকাবা (আইলাহ) → মাদইয়ান → আল-ওয়াজহ → ইয়ানবু → রাবিগ → মক্কা। জলপথ: কুস → আইযাব বন্দর → জেদ্দা → মক্কা।'] },
-          { cellsEn: ['4. Yemeni Highlands & Coastal Routes', 'p. 344', 'Highland Darb As‘ad: Aden / Ta‘izz / Zabid → Dhamar → San‘a’ → ‘Amran → Sa‘dah → Zahran Al-Janub → Bishah / Jurash → Tabalah → At-Ta’if → Qarn Al-Manazil → Makkah. Coastal Tihamah Road: Zabid → Hodeidah → Harad → Jazan → Ash-Shaqiq → Hali → Al-Qunfudhah → Al-Lith → Yalamlam → Makkah.'], cellsBn: ['৪. ইয়েমেনি পাহাড়ি ও তিহামা পথ', 'পৃ. ৩৪৪', 'পাহাড়ি পথ: এডেন/জাবীদ → সানআ → সাদা → তাবালাহ → তায়েফ → করনুল মানাযিল → মক্কা। উপকূলীয় পথ: হোদেইদাহ → জাজান → আল-লিথ → ইয়ালামলাম → মক্কা।'] },
-          { cellsEn: ['Three Sacred Photograph Plates', 'pp. 346–348', '(1) Al-Multazam & Gold-Embroidered Ka‘bah Door/Kiswah (p. 346); (2) Pilgrims performing Sa‘y between As-Safa and Al-Marwah (p. 347); (3) Exterior Green Dome view of the Prophet’s ﷺ Sacred Chamber (p. 348).'], cellsBn: ['৩টি পবিত্র আলোকচিত্র বিবরণ', 'পৃ. ৩৪৬-৩৪৮', '(১) মুলতাযাম ও কাবার স্বর্ণখচিত দরজা-গিলাফ (পৃ. ৩৪৬); (২) সাফা-মারওয়ার মধ্যবর্তী সাঈ (পৃ. ৩৪৭); (৩) সবুজ গম্বুজ ও রওজা মুবারকের বহিঃদৃশ্য (পৃ. ৩৪৮)।'] },
+          { cellsEn: ['Arafat, Muzdalifah & Mina Plain', 'Wadi Ibrahim, Makkah → Mina (7 km E) → Muzdalifah (13 km E) → Wadi ‘Uranah → Masjid Namirah → Jabal Ar-Rahmah → ‘Ain Zubaidah & Jabal An-Numan → Arafat (22 km E).'], cellsBn: ['আরাফাত, মুযদালিফা ও মিনা মানচিত্র', 'ওয়াদি ইবরাহীম → মিনা (৭ কি.মি.) → মুযদালিফা (১৩ কি.মি.) → ওয়াদি উরানাহ → মসজিদে নামিরাহ → জাবালে রহমত → আইন জুবাইদাহ → আরাফাত (২২ কি.মি. পূর্ব)।'], surahJump: { surah: 2, ayah: 198 } },
+          { cellsEn: ['1. Ash-Shami Hajj Route (Syrian)', 'Damascus → Al-Kiswah → Dar‘a → Al-Mafraq → Az-Zarqa’ → Al-Qatranah → Ma‘an → Mudawarra → Tabuk → Al-Ukhaydir → Al-Mu‘azzam → Al-Hijr (Mada’in Salih) → Al-‘Ula → Al-Madinah Al-Munawwarah → Dhul-Hulaifah → Badr / Ar-Rawha’ → Al-Juhfah → Makkah.'], cellsBn: ['১. শামী হজ্জ পথ (দামেস্ক রুট)', 'দামেস্ক → দারআ → মাফ্রাক → জারকা → মাআন → তাবুক → আল-হিজর → আল-উলা → মদিনা শরীফ → যুল-হুলাইফা → বদর/জুহফা → মক্কা।'], surahJump: { surah: 9, ayah: 3 } },
+          { cellsEn: ['2. Iraqi Hajj Route (Darb Zubaidah)', 'Baghdad / Al-Kufah → Al-Qadisiyyah → ‘Aqabah → Al-Qahwah → Waqisah → Zubalah → Ash-Shuquq → Al-Bitanah → Al-Tha‘labiyyah → Al-Khuzaymiyyah → Al-Ajfur → Faid (Ha’il region) → As-Samirah → Ma‘din An-Naqirah → Ar-Rabadhah → Dhat ‘Irq → Makkah (also branching directly to Al-Madinah).'], cellsBn: ['২. ইরাকী হজ্জ পথ (দারবে জুবাইদাহ)', 'কুফা → কাদিসিয়া → জুবআলাহ → ফাইদ (হাইল) → আর-রাবাযাহ → মদিনা / যাতু ইর্ক → মক্কা।'], surahJump: { surah: 22, ayah: 27 } },
+          { cellsEn: ['3. Egyptian Land & Red Sea Routes', 'Land: Cairo (Birkat Al-Hajj) → ‘Ajrud → Nakhl (Sinai) → Al-‘Aqabah (Ailah) → Haql → Al-Bad‘ / Madyan → ‘Uyun Al-Qasab → Al-Wajh → Al-Hawra’ → Yanbu‘ → Rabigh → Makkah. Sea/Upper Nile: Qus → ‘Aidhab Port → Red Sea Crossing → Jeddah Port → Makkah.'], cellsBn: ['৩. মিশরীয় স্থল ও লোহিত সাগর পথ', 'স্থলপথ: কায়রো → সিনাই → আকাবা (আইলাহ) → মাদইয়ান → আল-ওয়াজহ → ইয়ানবু → রাবিগ → মক্কা। জলপথ: কুস → আইযাব বন্দর → জেদ্দা → মক্কা।'] },
+          { cellsEn: ['4. Yemeni Highlands & Coastal Routes', 'Highland Darb As‘ad: Aden / Ta‘izz / Zabid → Dhamar → San‘a’ → ‘Amran → Sa‘dah → Zahran Al-Janub → Bishah / Jurash → Tabalah → At-Ta’if → Qarn Al-Manazil → Makkah. Coastal Tihamah Road: Zabid → Hodeidah → Harad → Jazan → Ash-Shaqiq → Hali → Al-Qunfudhah → Al-Lith → Yalamlam → Makkah.'], cellsBn: ['৪. ইয়েমেনি পাহাড়ি ও তিহামা পথ', 'পাহাড়ি পথ: এডেন/জাবীদ → সানআ → সাদা → তাবালাহ → তায়েফ → করনুল মানাযিল → মক্কা। উপকূলীয় পথ: হোদেইদাহ → জাজান → আল-লিথ → ইয়ালামলাম → মক্কা।'] },
+          { cellsEn: ['Sacred Landmarks of Makkah & Madinah', '(1) Al-Multazam & Gold-Embroidered Ka‘bah Door/Kiswah; (2) Performing Sa‘y between As-Safa and Al-Marwah; (3) Green Dome & the Prophet’s ﷺ Sacred Chamber.'], cellsBn: ['মক্কা ও মদিনার পবিত্র নিদর্শন', '(১) মুলতাযাম ও কাবার স্বর্ণখচিত দরজা-গিলাফ; (২) সাফা-মারওয়ার মধ্যবর্তী সাঈ; (৩) সবুজ গম্বুজ ও রওজা মুবারকের প্রাঙ্গণ।'] },
         ],
       },
     ],
@@ -947,10 +947,10 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     summaryBn:
       'সূরা আলে ইমরান ৩:১৪৪ এবং সূরা মায়িদাহ ৫:৫৪-এর আলোকে ১১-১২ হিজরির ঐতিহাসিক রিদ্দার যুদ্ধ। রাসূলুল্লাহ ﷺ-এর ইন্তিকালের পর ভণ্ড নবী (মুসাইলামাতুল কাযযাব, তুলাইহাহ, আসওয়াদ আনসী, সাজাহ) ও যাকাত অস্বীকারকারীরা বিদ্রোহ করলে খলিফা আবু বকর (রা.) যুল-কাসসাহ থেকে সমগ্র আরব উপদ্বীপে ১১টি সামরিক বাহিনী প্রেরণ করেন এবং ১ বছরের মধ্যে পুরো আরবে ইসলামের একতা ও শান্তি পুনঃপ্রতিষ্ঠা করেন।',
     historicalNotesEn: [
-      'Complete 11-Banner Table from Atlas pp. 351–353 is included below.',
+      'Complete 11-Banner Table is included below.',
     ],
     historicalNotesBn: [
-      'এটলাস পৃ. ৩৫১-৩৫৩ থেকে ১১টি সেনাবাহিনীর সেনাপতি, গন্তব্য ও প্রতিপক্ষের সম্পূর্ণ তালিকা নিচে সংকলিত হলো।',
+      '১১টি সেনাবাহিনীর সেনাপতি, গন্তব্য ও প্রতিপক্ষের সম্পূর্ণ তালিকা নিচে সংকলিত হলো।',
     ],
     regionFocus: 'all',
     diagramType: 'riddah_11',
@@ -979,8 +979,8 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'riddah_11_armies_table',
-        titleEn: 'All 11 Islamic Banners of the Riddah Wars (11–12 H, pp. 351–353)',
-        titleBn: 'রিদ্দার যুদ্ধের ১১টি ইসলামী সেনাবাহিনী ও সেনাপতির পূর্ণ তালিকা (পৃ. ৩৫১-৩৫৩)',
+        titleEn: 'All 11 Islamic Banners of the Riddah Wars (11–12 H)',
+        titleBn: 'রিদ্দার যুদ্ধের ১১টি ইসলামী সেনাবাহিনী ও সেনাপতির পূর্ণ তালিকা',
         headersEn: ['#', 'Commander', 'Destination & Mission'],
         headersBn: ['নং', 'সেনাপতি (সাহাবি)', 'গন্তব্য ও প্রতিপক্ষ'],
         rows: [
@@ -1005,21 +1005,21 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     category: 'appendix',
     pdfPages: 'pp. 354–383',
     eraEn: 'Complete Verse-by-Verse Index & Solar Solstice Diagram',
-    eraBn: 'পরিশিষ্ট: আয়াতভিত্তিক ঐতিহাসিক সূচি ও পূর্ব-পশ্চিম অয়নান্ত ডায়াগ্রাম (পৃ. ৩৫৪-৩৮৩)',
+    eraBn: 'পরিশিষ্ট: আয়াতভিত্তিক ঐতিহাসিক সূচি ও পূর্ব-পশ্চিম অয়নান্ত ডায়াগ্রাম',
     titleEn: 'Complete Appendix: 34+ Verse Chronicles & East–West Solar Diagram',
     titleBn: 'সম্পূর্ণ পরিশিষ্ট: ৩৪+ ঐতিহাসিক আয়াত বিবরণ এবং পূর্ব-পশ্চিম অয়নান্ত মানচিত্র',
     titleAr: 'الملحق الكامل — فهرس الآيات ومخطط المشارق والمغارب',
-    subtitleEn: 'Every Individual, Place & Geographical Phenomenon from Appendix pp. 354–383 (Incl. 23.5° Tropics)',
+    subtitleEn: 'Every Individual, Place & Geographical Phenomenon in the Appendix (Incl. 23.5° Tropics)',
     subtitleBn: 'সাবিত বিন কাইস, আবু লাহাব, আসিয়া, জাইরুন, আস-সাদ্দাইন, কারূন, খওলা, আল-ফাইয়ূম, আসহাবে সুফফাহ, সূর্যের ২৩.৫° অয়নান্ত ও সম্পূর্ণ তালিকা',
     summaryEn:
-      'Preserves ALL 34+ entries from the Appendix (pp. 354–383) so nothing in the Atlas is omitted: including historical profiles of revealed verses (Thabit ibn Qais 6:141, Abu Lahab & ‘Arwa Umm Jamil 111:1–5, Aasiyah wife of Pharaoh 28:9, Jairun highland of Damascus 23:50, Zaid & Zainab 33:37, As-Samiri from Bajarma Syria 20:85, Derbend/As-Saddain 18:93, Al-Walid ibn Al-Mughirah 68:16, Hilal ibn Umayyah 24:6, Banu Tamim delegation 49:4–5, Qarun 28:76, Blessed Towns of Saba’ 34:18, ‘Ammar ibn Yasir 16:106, Khaulah bint Tha‘labah 58:1–4, Hadur in Yemen 21:11, Al-Fayum Egypt 26:57–58, ‘Abdullah ibn Umm Maktum 80:1–2, People of Suffah ~400 men 59:8, Anas ibn An-Nadr 33:23, Suhaib Ar-Rumi 2:207, Al-Mu’allafatu Qulubuhum 9:60, and the Astronomical East/West Solar Solstice Diagram at 23.5° N/S Tropic of Cancer & Capricorn!).',
+      'Preserves ALL 34+ entries from the Historical Verse Appendix: including profiles of revealed verses (Thabit ibn Qais 6:141, Abu Lahab & ‘Arwa Umm Jamil 111:1–5, Aasiyah wife of Pharaoh 28:9, Jairun highland of Damascus 23:50, Zaid & Zainab 33:37, As-Samiri from Bajarma Syria 20:85, Derbend/As-Saddain 18:93, Al-Walid ibn Al-Mughirah 68:16, Hilal ibn Umayyah 24:6, Banu Tamim delegation 49:4–5, Qarun 28:76, Blessed Towns of Saba’ 34:18, ‘Ammar ibn Yasir 16:106, Khaulah bint Tha‘labah 58:1–4, Hadur in Yemen 21:11, Al-Fayum Egypt 26:57–58, ‘Abdullah ibn Umm Maktum 80:1–2, People of Suffah ~400 men 59:8, Anas ibn An-Nadr 33:23, Suhaib Ar-Rumi 2:207, Al-Mu’allafatu Qulubuhum 9:60, and the Astronomical East/West Solar Solstice Diagram at 23.5° N/S Tropic of Cancer & Capricorn!).',
     summaryBn:
-      'এটলাসের পরিশিষ্ট অংশের (পৃ. ৩৫৪-৩৮৩) একটিও তথ্য বাদ না দিয়ে সম্পূর্ণ ৩৪+ ঐতিহাসিক আয়াত বিবরণ ও মানচিত্র সংযুক্ত করা হয়েছে: সাবিত ইবনে কাইস (৬:১৪১), আস ইবনে ওয়ায়েল (১০৮:৩; ৪:৫৬), আবু লাহাব ও উম্মে জামীল (১১১:১-৫), ৪ হারাম মাস (৯:৩৬), আসিয়া (আ.) (২৮:৯), জাইরুন/দামেস্ক (২৩:৫০), যায়েদ ও যয়নাব (৩৩:৩৭), সিরিয়ার বাজারমা থেকে সামেরী (২০:৮৫), দারবান্দ/আস-সাদ্দাইন (১৮:৯৩), নমরুদ (২:২৫৮), উযাইর/বুখতে নসর-পরবর্তী জেরুজালেম (২:২৫৯), হিলাল ইবনে উমাইয়্যাহ (২৪:৬), কারূন (২৮:৭৬), আম্মার ইবনে ইয়াসির (১৬:১০৬), খাওলা বিনতে সালাবাহ (৫৮:১-৪), হাদূর/ইয়েমেন (২১:১১), আল-ফাইয়ূম/মিশর (২৬:৫৭-৫৮), আবদুল্লাহ ইবনে উম্মে মাকতুম (৮০:১-২), ৪০০ জন আসহাবে সুফফাহ (৫৯:৮), সূর্যের ২৩.৫° উত্তর-দক্ষিণ কর্কট ও মকর ক্রান্তি (পূর্ব-পশ্চিম অয়নান্ত ডায়াগ্রাম পৃ. ৩৭৯), আনাস ইবনুন নাদর (৩৩:২৩), আল-মুআল্লাফাতু কুলূবুহুম (৯:৬০), সুহাইব আর-রুমী (২:২০৭) এবং সম্পূর্ণ তালিকা!',
+      'পরিশিষ্ট অংশের সম্পূর্ণ ৩৪+ ঐতিহাসিক আয়াত বিবরণ ও মানচিত্র সংযুক্ত করা হয়েছে: সাবিত ইবনে কাইস (৬:১৪১), আস ইবনে ওয়ায়েল (১০৮:৩; ৪:৫৬), আবু লাহাব ও উম্মে জামীল (১১১:১-৫), ৪ হারাম মাস (৯:৩৬), আসিয়া (আ.) (২৮:৯), জাইরুন/দামেস্ক (২৩:৫০), যায়েদ ও যয়নাব (৩৩:৩৭), সিরিয়ার বাজারমা থেকে সামেরী (২০:৮৫), দারবান্দ/আস-সাদ্দাইন (১৮:৯৩), নমরুদ (২:২৫৮), উযাইর/বুখতে নসর-পরবর্তী জেরুজালেম (২:২৫৯), হিলাল ইবনে উমাইয়্যাহ (২৪:৬), কারূন (২৮:৭৬), আম্মার ইবনে ইয়াসির (১৬:১০৬), খাওলা বিনতে সালাবাহ (৫৮:১-৪), হাদূর/ইয়েমেন (২১:১১), আল-ফাইয়ূম/মিশর (২৬:৫৭-৫৮), আবদুল্লাহ ইবনে উম্মে মাকতুম (৮০:১-২), ৪০০ জন আসহাবে সুফফাহ (৫৯:৮), সূর্যের ২৩.৫° উত্তর-দক্ষিণ কর্কট ও মকর ক্রান্তি (পূর্ব-পশ্চিম অয়নান্ত ডায়াগ্রাম), আনাস ইবনুন নাদর (৩৩:২৩), আল-মুআল্লাফাতু কুলূবুহুম (৯:৬০), সুহাইব আর-রুমী (২:২০৭) এবং সম্পূর্ণ তালিকা!',
     historicalNotesEn: [
-      'Astronomy & Geography Diagram (p. 379): Explains why the Qur’an mentions "Lord of the East and West" (2:115, 73:9), "Two Easts and Two Wests" (55:17 — Winter & Summer solstice sunrises/sunsets at ±23.5° Tropic of Cancer & Capricorn), and "Lord of the Easts and Wests" (70:40 — 365 daily solar horizon shifts).',
+      'Astronomy & Geography Diagram: Explains why the Qur’an mentions "Lord of the East and West" (2:115, 73:9), "Two Easts and Two Wests" (55:17 — Winter & Summer solstice sunrises/sunsets at ±23.5° Tropic of Cancer & Capricorn), and "Lord of the Easts and Wests" (70:40 — 365 daily solar horizon shifts).',
     ],
     historicalNotesBn: [
-      'সূর্যের উদয়-অস্তের গাণিতিক ও জ্যোতির্বৈজ্ঞানিক ডায়াগ্রাম (পৃ. ৩৭৯): কুরআনে "মাশরিক ও মাগরিব" (৭৩:৯), "মাশরিকাইন ও মাগরিবাইন" (৫৫:১৭ — গ্রীষ্ম ও শীতকালীন অয়নান্ত ২৩.৫° উত্তর কর্কটক্রান্তি ও ২৩.৫° দক্ষিণ মকরক্রান্তি) এবং "মাশারিক ও মাগারিব" (৭০:৪০ — বছরের ৩৬৫ দিনের উদয়-অস্ত বিন্দু)-এর চমৎকার জ্যামিতিক ব্যাখ্যা প্রদত্ত হয়েছে।',
+      'সূর্যের উদয়-অস্তের গাণিতিক ও জ্যোতির্বৈজ্ঞানিক ডায়াগ্রাম: কুরআনে "মাশরিক ও মাগরিব" (৭৩:৯), "মাশরিকাইন ও মাগরিবাইন" (৫৫:১৭ — গ্রীষ্ম ও শীতকালীন অয়নান্ত ২৩.৫° উত্তর কর্কটক্রান্তি ও ২৩.৫° দক্ষিণ মকরক্রান্তি) এবং "মাশারিক ও মাগারিব" (৭০:৪০ — বছরের ৩৬৫ দিনের উদয়-অস্ত বিন্দু)-এর জ্যামিতিক ব্যাখ্যা।',
     ],
     regionFocus: 'all',
     diagramType: 'solstice_east_west',
@@ -1056,8 +1056,8 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'appendix_48_all_entries',
-        titleEn: 'Complete Verse-by-Verse Appendix Index (pp. 354–383 — ALL 48 Individual Entries)',
-        titleBn: 'এটলাস পরিশিষ্টের সম্পূর্ণ ৪৮টি ঐতিহাসিক আয়াত ও ব্যক্তির সূচি (পৃ. ৩৫৪-৩৮৩)',
+        titleEn: 'Complete Verse-by-Verse Appendix Index (All 48 Individual Entries)',
+        titleBn: 'পরিশিষ্টের সম্পূর্ণ ৪৮টি ঐতিহাসিক আয়াত ও ব্যক্তির সূচি',
         headersEn: ['Surah:Ayah', 'Subject / Person / Place', 'Atlas Note & Historical Context'],
         headersBn: ['সূরা : আয়াত', 'বিষয় / ব্যক্তি / স্থান', 'এটলাস বিবরণ ও পটভূমি'],
         rows: [
@@ -1105,7 +1105,7 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
           { cellsEn: ['18:96', 'Blocks of Iron & Molten Copper (Zubar Al-Hadid)', 'Metallurgical barrier engineered by Dhul-Qarnain between the two peaks against Ya’juj and Ma’juj.'], cellsBn: ['১৮:৯৬', 'লোহার পিণ্ড ও গলিত তামা (যুলকারনাইন)', 'ইয়াজুজ-মাজুজ প্রতিরোধে দুই পর্বতের মধ্যবর্তী লোহা-তামার প্রাচীর।'], surahJump: { surah: 18, ayah: 96 } },
           { cellsEn: ['59:8; 2:273', 'People of As-Suffah (~400 Companions)', 'Devoted impoverished Muhajirun residing on the shaded platform of Masjid An-Nabawi dedicated to Qur’an & Hadith.'], cellsBn: ['৫৯:৮', 'আসহাবে সুফফাহ (~৪০০ সাহাবি)', 'মসজিদে নববীর ছায়াযুক্ত চত্বরে অবস্থানকারী ইলম ও তাযকিয়াহ-নিবেদিত সাহাবিগণ।'], surahJump: { surah: 59, ayah: 8 } },
           { cellsEn: ['2:249', 'Jordan / Ash-Shari‘ah River (Talut’s Water Test)', 'River separating Palestine and Jordan where Talut tested his army; only those sipping a single handful prevailed against Jalut.'], cellsBn: ['২:২৪৯', 'জর্ডান / আশ-শরীআহ নদী (তালূতের পরীক্ষা)', 'ফিলিস্তিন-জর্ডান সীমান্তবর্তী নদী, যেখানে এক আঁজলা পানকারী মুষ্টিমেয় মুমিন জয়ী হন।'], surahJump: { surah: 2, ayah: 249 } },
-          { cellsEn: ['2:115; 55:17; 70:40; 73:9', 'East & West Solar Solstice Diagram (±23.5° N/S, p. 379)', 'Winter & Summer Solstice extremes (±23.5° Tropics of Cancer & Capricorn) reconciling Singular East/West, Dual Easts/Wests (55:17), and Plural Easts/Wests (70:40).'], cellsBn: ['২:১১৫; ৫৫:১৭; ৭০:৪০', 'পূর্ব-পশ্চিম অয়নান্ত ও ২৩.৫° ক্রান্তিরেখা ডায়াগ্রাম (পৃ. ৩৭৯)', 'গ্রীষ্ম ও শীতকালে সূর্যের ২৩.৫° উত্তর-দক্ষিণ সরণ ও উদয়-অস্তের গাণিতিক সমন্বয়।'], surahJump: { surah: 55, ayah: 17 } },
+          { cellsEn: ['2:115; 55:17; 70:40; 73:9', 'East & West Solar Solstice Diagram (±23.5° N/S)', 'Winter & Summer Solstice extremes (±23.5° Tropics of Cancer & Capricorn) reconciling Singular East/West, Dual Easts/Wests (55:17), and Plural Easts/Wests (70:40).'], cellsBn: ['২:১১৫; ৫৫:১৭; ৭০:৪০', 'পূর্ব-পশ্চিম অয়নান্ত ও ২৩.৫° ক্রান্তিরেখা ডায়াগ্রাম', 'গ্রীষ্ম ও শীতকালে সূর্যের ২৩.৫° উত্তর-দক্ষিণ সরণ ও উদয়-অস্তের গাণিতিক সমন্বয়।'], surahJump: { surah: 55, ayah: 17 } },
           { cellsEn: ['33:23', 'Anas ibn An-Nadr (RA) — 80+ Wounds at Uhud', 'Missed Badr and vowed to prove his devotion at Uhud; martyred with 80+ sword, spear & arrow wounds, identified only by his fingertips by his sister Ar-Rubayyi‘a.'], cellsBn: ['৩৩:২৩', 'আনাস ইবনুন নাদর (রা.) — উহুদে ৮০+ জখম', 'বদরে অনুপস্থিত থাকার আক্ষেপ থেকে উহুদে ৮০-টিরও বেশি আঘাতে শহীদ হন; বোন রুবাইয়্যা আঙুলের গিরা দেখে শনাক্ত করেন।'], surahJump: { surah: 33, ayah: 23 } },
           { cellsEn: ['2:204', 'Al-Akhnas ibn Shuraiq', 'Eloquent sweet-spoken hypocrite whose outwardly pleasing speech masked hostility toward believers’ crops & livestock.'], cellsBn: ['২:২০৪', 'আল-আখনাস ইবনে শুরাইক', 'মিষ্টভাষী মুনাফিক যে বাইরে ভদ্রতা দেখিয়ে গোপনে ফসল ও গবাদিপশুর ক্ষতি করত।'], surahJump: { surah: 2, ayah: 204 } },
           { cellsEn: ['9:60 · 9:49 · 60:1–3 · 2:207 · 59:2 · 46:15', '16 Named Al-Mu’allafatu Qulubuhum · Al-Jadd · Hatib · Suhaib · Nadir · Abu Bakr (46:15)', 'All 16 chiefs given after Hunain: 100 camels each to Al-Aqra‘, Al-‘Abbas ibn Mirdas, ‘Uyainah, Abu Sufyan, Mu‘awiyah, Al-Harith ibn Hisham, Hakim ibn Taliq, Khalid ibn Asid, Safwan ibn Umayyah, Hakim ibn Hizam, Abu Sufyan ibn Al-Harith, Suhail ibn ‘Amr, Malik ibn ‘Awf & Al-‘Ala’ ibn Jariyah; 50 camels each to Sa‘id ibn Yurbu‘ & Huwaitib ibn ‘Abdul-‘Uzza. Plus Al-Jadd ibn Qais (9:49), Hatib’s intercepted letter (60:1–3), Suhaib Ar-Rumi trading all wealth for Hijrah (2:207), Banu An-Nadir expulsion (59:2), and Abu Bakr As-Siddiq dutiful to parents & progeny (46:15).'], cellsBn: ['৯:৬০ · ৬০:১ · ২:২০৭ · ৪৬:১৫', '১৬ জন মুআল্লাফাতুল কুলূব · আল-জাদ্দ · হাতিব · সুহাইব (রা.) · আবু বকর (রা.)', '৯:৬০-এ ১৬ জন সরদার (আকরা, আব্বাস বিন মিরদাস, উয়াইনাহ, আবু সুফিয়ান, মুআবিয়া, সাফওয়ান, সুহাইল, মালিক প্রমুখ—সাদ বিন ইয়ারবু ও হুয়াইতিব ৫০ উট, বাকি সবাই ১০০ উট করে পান); সুহাইব রুমী (রা.) (২:২০৭); হাতিব (রা.) (৬০:১-৩); আবু বকর (রা.) (৪৬:১৫)।'], surahJump: { surah: 9, ayah: 60 } },
@@ -1119,28 +1119,28 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     category: 'references',
     pdfPages: 'pp. 384–390',
     eraEn: 'Classical & Modern Scholarship',
-    eraBn: 'প্রাচীন ও আধুনিক প্রামাণ্য গ্রন্থপঞ্জি',
-    titleEn: 'Scholarly Bibliography & Complete 45-Work References (pp. 384–390)',
-    titleBn: 'এটলাস অব দ্য কুরআনের সম্পূর্ণ ৪৫টি উৎস ও গ্রন্থপঞ্জি (পৃ. ৩৮৪-৩৯০)',
-    titleAr: 'المصادر والمراجع العلمية الكاملة لأطلس القرآن (٤٥ مرجعاً)',
-    subtitleEn: 'Every Tafsir, Hadith, Maghazi, Classical Arabic Geography & Encyclopedia Cited by Dr. Shawqi Abu Khalil',
-    subtitleBn: 'ড. শওকী আবু খলিল কর্তৃক উদ্ধৃত ৪৫টি তাফসীর, সীরাত, ইতিহাস, ভূগোল ও বিশ্বকোষের পূর্ণাঙ্গ তালিকা',
+    eraBn: 'প্রাচীন ও আধুনিক প্রামাণ্য তথ্যসূত্র',
+    titleEn: 'Historical Sources & Classical Scholarship (45 Works)',
+    titleBn: 'ঐতিহাসিক ৪৫টি আকর ও প্রামাণ্য তথ্যসূত্র',
+    titleAr: 'المصادر والمراجع العلمية الكاملة (٤٥ مرجعاً)',
+    subtitleEn: 'Foundational Tafsir, Hadith, Maghazi, Classical Arabic Geography & Encyclopedias',
+    subtitleBn: 'তাফসীর, সীরাত, ইতিহাস, ভূগোল ও বিশ্বকোষের ৪৫টি প্রামাণ্য আকর উৎসের পূর্ণাঙ্গ তালিকা',
     summaryEn:
-      'Preserves ALL 45 classical and modern reference works listed in the closing References section of the English Atlas (PDF pp. 384–390 / Book pp. 386–392), spanning foundational Tafsir commentaries (At-Tabari, Ibn Kathir, Al-Fakhr Ar-Razi, Al-Alusi, Az-Zamakhshari, As-Suyuti, Al-Maraghi, Wahbah Az-Zuhaili), early biographies and histories (Ibn Hisham, Ibn Sa‘d, At-Tabari, Ibn Al-Athir, Ibn Khaldun, Al-Baladhuri), and geographical dictionaries (Yaqut Al-Hamawi’s Mo‘jam Al-Buldan, Al-Himyari).',
+      'Collects all 45 classical and modern historical reference works supporting this Qur’anic Atlas, spanning foundational Tafsir commentaries (At-Tabari, Ibn Kathir, Al-Fakhr Ar-Razi, Al-Alusi, Az-Zamakhshari, As-Suyuti, Al-Maraghi, Wahbah Az-Zuhaili), early biographies and histories (Ibn Hisham, Ibn Sa‘d, At-Tabari, Ibn Al-Athir, Ibn Khaldun, Al-Baladhuri), and geographical dictionaries (Yaqut Al-Hamawi’s Mo‘jam Al-Buldan, Al-Himyari).',
     summaryBn:
-      'গ্রন্থের শেষ পরিচ্ছেদে (পিডিএফ পৃ. ৩৮৪-৩৯০) ড. শওকী আবু খলিল কর্তৃক ব্যবহৃত সম্পূর্ণ ৪৫টি মৌলিক প্রামাণ্য গ্রন্থের তালিকা এখানে হুবহু সংকলিত হলো—যার মধ্যে তাফসীরে তাবারী, ইবনে কাছীর, ফখরে রাযী, আলূসী, যামাখশারী, সূয়ূতী ও যুহাইলী; সীরাত ও ইতিহাস গ্রন্থ ইবনে হিশাম, ইবনে সাদ, তাবারী, ইবনুল আসীর, ইবনে খালদুন; এবং ভূগোল কোষ ইয়াকুত আল-হামাবীর মুজামুল বুলদান অন্তর্ভুক্ত।',
+      'এই কুরআনিক এটলাসের ঐতিহাসিক ও ভৌগোলিক তথ্যের ভিত্তি হিসেবে ব্যবহৃত সম্পূর্ণ ৪৫টি মৌলিক প্রামাণ্য উৎসের তালিকা এখানে সংকলিত হলো—যার মধ্যে তাফসীরে তাবারী, ইবনে কাছীর, ফখরে রাযী, আলূসী, যামাখশারী, সূয়ূতী ও যুহাইলী; সীরাত ও ইতিহাস গ্রন্থ ইবনে হিশাম, ইবনে সাদ, তাবারী, ইবনুল আসীর, ইবনে খালদুন; এবং ভূগোল কোষ ইয়াকুত আল-হামাবীর মুজামুল বুলদান অন্তর্ভুক্ত।',
     historicalNotesEn: [
-      'Author: Prof. Dr. Shawqi Abu Khalil (Damascus, 2001 CE / 1421 H). English edition published by Darussalam Publishers & Distributors, Riyadh.',
-      'Complete 45-source bibliographic registry verified against PDF pp. 384–390 is searchable below.',
+      'Spans classical Islamic historiography, exegetical encyclopedias, and geographical dictionaries from the 2nd to 15th Hijri centuries.',
+      'Complete 45-source bibliographic registry is searchable below.',
     ],
     historicalNotesBn: [
-      'লেখক: প্রফেসর ড. শওকী আবু খলিল (দামেস্ক, ২০০১ / ১৪২১ হি.)। ইংরেজি প্রকাশক: দারুসসালাম পাবলিশার্স, রিয়াদ।',
-      'নিচে পিডিএফ পৃ. ৩৮৪-৩৯০ অনুযায়ী সম্পূর্ণ ৪৫টি রেফারেন্স গ্রন্থের সার্চযোগ্য তালিকা দেওয়া হলো।',
+      'হিজরি দ্বিতীয় শতাব্দী থেকে আধুনিক যুগ পর্যন্ত শ্রেষ্ঠ তাফসীর, সীরাত, ইতিহাস ও ভূগোল কোষের প্রামাণ্য সংকলন।',
+      'নিচে সম্পূর্ণ ৪৫টি রেফারেন্স উৎসের সার্চযোগ্য তালিকা দেওয়া হলো।',
     ],
     regionFocus: 'all',
     locations: [
-      makeLoc('damascus_author', 'Damascus (Written 1421 H / 2001 CE)', 'দামেস্ক (রচনাস্থল ১৪২১ হি.)', 33.51, 36.29, 'landmark'),
-      makeLoc('riyadh_darussalam', 'Riyadh (Darussalam Publication)', 'রিয়াদ (দারুসসালাম প্রকাশনা)', 24.71, 46.67, 'landmark'),
+      makeLoc('damascus_scholarship', 'Damascus (Classical Levant Scholarship)', 'দামেস্ক (প্রাচীন শাম বিদ্যাপীঠ)', 33.51, 36.29, 'landmark'),
+      makeLoc('baghdad_scholarship', 'Baghdad (Historical & Geographical Academies)', 'বাগদাদ (ইতিহাস ও ভূগোল কেন্দ্র)', 33.31, 44.36, 'landmark'),
     ],
     verseOccurrences: [
       { surah: 12, surahNameEn: 'Yusuf', surahNameBn: 'ইউসুফ', ayahs: '111 (Lessons in histories for people of understanding)' },
@@ -1150,10 +1150,10 @@ export const ATLAS_BATTLES_APPENDIX_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'bibliography_45_sources',
-        titleEn: 'Complete References / Bibliography of Atlas of the Qur’an (All 45 Works, Book pp. 386–392)',
-        titleBn: 'এটলাস অব দ্য কুরআনের সম্পূর্ণ ৪৫টি প্রামাণ্য গ্রন্থপঞ্জি (বই পৃ. ৩৮৬-৩৯২)',
-        headersEn: ['#', 'Book Title (Transliterated / Arabic)', 'Author / Publication Details'],
-        headersBn: ['ক্রম', 'গ্রন্থের নাম', 'লেখক ও প্রকাশনা তথ্য'],
+        titleEn: 'Complete Scholarly References & Classical Sources (45 Works)',
+        titleBn: 'সম্পূর্ণ ৪৫টি প্রামাণ্য আকর তথ্যসূত্র ও তালিকা',
+        headersEn: ['#', 'Work / Source Title (Transliterated / Arabic)', 'Scholar / Historical Era'],
+        headersBn: ['ক্রম', 'তথ্যসূত্র / উৎসের নাম', 'সংকলক ও পরিচিতি'],
         rows: [
           { cellsEn: ['1', 'Asbab An-Nuzul', 'Al-Wahidi (Abu Al-Hasan ‘Ali ibn Ahmad, d. 468 H)'], cellsBn: ['১', 'আসবাবুন নুযূল', 'ইমাম আল-ওয়াহিদী'] },
           { cellsEn: ['2', "Al-Isti'ab fi Ma'rifat Al-Ashab", 'Ibn ‘Abd Al-Barr (d. 463 H)'], cellsBn: ['২', 'আল-ইস্তীআব ফী মারিফাতিল আসহাব', 'ইমাম ইবনে আবদিল বার'] },

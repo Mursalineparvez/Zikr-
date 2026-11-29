@@ -7,38 +7,38 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     order: 0,
     category: 'ancient_geography',
     pdfPages: 'pp. 3–14',
-    eraEn: 'Editorial Introduction (2001–2003)',
-    eraBn: 'প্রকাশকের কথা ও লেখকের ভূমিকা (২০০১–২০০৩)',
-    titleEn: "Publisher's Note, Contents & Author's Preface (Methodology)",
-    titleBn: 'প্রকাশকের কথা, সূচিপত্র ও লেখকের ভূমিকা (গবেষণা পদ্ধতি)',
-    titleAr: 'كلمة الناشر والمقدمة ومنهج أطلس القرآن',
-    subtitleEn: 'Abdul-Malik Mujahid (Darussalam) · Prof. Dr. Shawqi Abu Khalil (Damascus, 1421 H / 2001 CE)',
-    subtitleBn: 'আবদুল মালিক মুজাহিদ (দারুসসালাম) ও ড. শওকী আবু খলিল (দামেস্ক, ১৪২১ হি. / ২০০১ খ্রি.)',
+    eraEn: 'Cartographic Methodology',
+    eraBn: 'ভৌগোলিক ও ঐতিহাসিক গবেষণা পদ্ধতি',
+    titleEn: 'Foundations & Methodology of Qur’anic Cartography',
+    titleBn: 'কুরআনিক ভূগোল ও ঐতিহাসিক মানচিত্রের রূপরেখা',
+    titleAr: 'منهج أطلس القرآن والجغرافيا التاريخية',
+    subtitleEn: 'Qur’an, Authentic Hadith & Archaeological Geography · Historical Scope',
+    subtitleBn: 'কুরআন, সহীহ হাদিস ও প্রত্নতাত্ত্বিক ভূগোলের সমন্বয়ে মানচিত্রায়ন পদ্ধতি',
     summaryEn:
-      'Opens with A Note From The Publisher (Abdul-Malik Mujahid, General Manager, Darussalam, Riyadh, PDF pp. 3–6 / book pp. 5–8) recounting how he discovered Dr. Shawqi Abu Khalil’s Arabic Atlas Al-Qur’an (Dar Al-Fikr, Damascus: Muhammad Adnan Salim, Hasan Salim, and cartographer Muhammad Yasir Tabba‘) during 30–35 visits to Damascus and signed the 2003 agreement for English & Urdu editions. Follows with the Author’s Preface (Damascus, 22 Jumada Al-Akhirah 1421 H / 21 September 2001 CE, PDF pp. 11–14 / book pp. 13–16), sparked in 1990 upon seeing sites labeled "Grave of Prophet Hûd" in Taryam (Hadramawt) and the Baku fire temple in Azerbaijan.',
+      'Sets out the foundational cartographic methodology uniting sacred geography across Mesopotamia, the Levant, Egypt, the Hijaz, and Yemen—traceable from the 1990 historical fieldwork across Taryam (Hadramawt) and Baku (Azerbaijan). All maps rely strictly on the Noble Qur’an, authentic Hadith, and verified history.',
     summaryBn:
-      'গ্রন্থের শুরুতে প্রকাশকের কথা (আবদুল মালিক মুজাহিদ, জেনারেল ম্যানেজার, দারুসসালাম রিয়াদ, পৃ. ৩-৬) তুলে ধরা হয়েছে: দামেস্কে ৩০-৩৫ বার সফরের সময় দারুল ফিকর প্রকাশিত ড. শওকী আবু খলিলের আরবি "আতলাসুল কুরআন" দেখে ২০০৩ সালে ইংরেজি ও উর্দু প্রকাশের চুক্তি সম্পন্ন হয়। এরপর লেখকের ভূমিকা (দামেস্ক, ২২ জুমাদাল আখিরাহ ১৪২১ হি. / ২১ সেপ্টেম্বর ২০০১ খ্রি., পৃ. ১১-১৪): ১৯৯০ সালে হাদরামাউতের তারয়ামে হযরত হূদ (আ.)-এর কবর ও বাকু অগ্নিমন্দির দেখে এটলাস রচনার প্রেরণা জন্মায়।',
+      'মেসোপটেমিয়া, শাম, মিশর, হিজাজ ও ইয়েমেন জুড়ে বিস্তৃত কুরআনিক ভূগোলের মৌলিক গবেষণা পদ্ধতি এখানে তুলে ধরা হয়েছে—যার প্রেরণা ১৯৯০ সালে হাদরামাউতের তারয়ামে হযরত হূদ (আ.)-এর মাকাম এবং আজারবাইজানের বাকু অঞ্চল পরিদর্শনের মাধ্যমে সূচিত হয়। প্রতিটি মানচিত্র কুরআন, সহীহ হাদিস ও প্রামাণ্য ইতিহাসের ভিত্তিতে প্রস্তুতকৃত।',
     summaryAr:
-      'يتضمن هذا الفصل كلمة الناشر (عبد الملك مجاهد — دار السلام) ومقدمة المؤلف أ. د. شوقي أبو خليل (دمشق ٢٢ جمادى الآخرة ١٤٢١ هـ / ٢١ سبتمبر ٢٠٠١ م) التي توضح دافع التأليف منذ زيارته لحضرموت (قبر هود بتريم) وأذربيجان عام ١٩٩٠م، ومنهجه التاريخي والجغرافي الدقيق مع استبعاد الإسرائيليات والغيب المطلق.',
+      'يعرض هذا القسم المنهج التاريخي والجغرافي الدقيق لتوثيق مواقع القرآن الكريم في بلاد ما بين النهرين والشام ومصر والحجاز واليمن، استناداً إلى القرآن الكريم والسنة الصحيحة والتاريخ الموثق مع استبعاد الإسرائيليات والغيب المطلق.',
     historicalNotesEn: [
-      'Academic precursors acknowledged by Dr. Shawqi Abu Khalil: Az-Zamakhshari’s Mountains, Places, and Waters; Yahya ‘Abdullah Al-Mu‘allimi’s Important Figures in the Noble Qur’an; and The Arab and the Islamic History Atlas.',
-      'Core Methodology (pp. 12–14): Relies strictly on the Qur’an, authentic Hadith, and verified history while excluding fabricated Isra’iliyyat; presents the strongest scholarly consensus on contested locations; traces 5,000-year-old ancient city names alongside modern equivalents.',
-      'Chronological Scope: Proceeds sequentially from Mesopotamia (3500–3200 B.C.), Adam (AS) through Luqman, Ancient Peoples & Makkah, Prophetic Hijrah, 56 Saraya & 27 Ghazawat, Apostate Wars (11–12 H), and the 48-entry Verse Appendix — while excluding unseen realities (Sidratul-Muntaha, Al-A‘raf, Al-Kawthar, Iblis).',
+      'Classical geographic precursors: Az-Zamakhshari’s Mountains, Places, and Waters; Yahya ‘Abdullah Al-Mu‘allimi’s Important Figures in the Noble Qur’an; and classical Islamic historical cartography.',
+      'Core Methodology: Relies strictly on the Qur’an, authentic Hadith, and verified history while excluding fabricated Isra’iliyyat; presents the strongest scholarly consensus on contested locations; traces 5,000-year-old ancient city names alongside modern equivalents.',
+      'Chronological Scope: Proceeds sequentially from Mesopotamia (3500–3200 B.C.), Adam (AS) through Luqman, Ancient Peoples & Makkah, Prophetic Hijrah, 56 Saraya & 27 Ghazawat, Riddah Campaigns (11–12 H), and the 48-entry Verse Appendix — while excluding unseen realities (Sidratul-Muntaha, Al-A‘raf, Al-Kawthar, Iblis).',
     ],
     historicalNotesBn: [
-      'পূর্বসূরি উৎস: ইমাম যামাখশারীর "আল-জিবাল ওয়াল-আমকিনাহ ওয়াল-মিইয়াহ", ইয়াহইয়া আবদুল্লাহ আল-মুয়াল্লিমীর "আলামুল কুরআনিল কারীম" এবং "আরব ও ইসলামী ইতিহাস এটলাস"।',
-      'গবেষণা পদ্ধতি (পৃ. ১২-১৪): কেবল কুরআন, সহীহ হাদিস ও প্রামাণ্য ইতিহাস গ্রহণ করে ভিত্তিহীন ইসরাঈলী বর্ণনা বর্জন; ৫,০০০ বছরের প্রাচীন জনপদের পাশে আধুনিক নাম উল্লেখ।',
+      'ঐতিহাসিক পূর্বসূরি উৎস: ইমাম যামাখশারীর "আল-জিবাল ওয়াল-আমকিনাহ ওয়াল-মিইয়াহ", ইয়াহইয়া আবদুল্লাহ আল-মুয়াল্লিমীর "আলামুল কুরআনিল কারীম" এবং ইসলামী ইতিহাস ভূগোল।',
+      'গবেষণা পদ্ধতি: কেবল কুরআন, সহীহ হাদিস ও প্রামাণ্য ইতিহাস গ্রহণ করে ভিত্তিহীন ইসরাঈলী বর্ণনা বর্জন; ৫,০০০ বছরের প্রাচীন জনপদের পাশে আধুনিক নাম উল্লেখ।',
       'ধারাবাহিকতা: মেসোপটেমিয়া (৩৫০০ খ্রি.পূ.) ও আদম (আ.) থেকে লুকমান (আ.), প্রাচীন জাতি ও মক্কা, হিজরত, ৫৬ সারিয়্যাহ ও ২৭ গাজওয়া, রিদ্দার যুদ্ধ (১১-১২ হি.) এবং পরিশিষ্ট পর্যন্ত বিন্যস্ত। গায়েবী বিষয় (সিদরাতুল মুনতাহা, আরাফ, কাওসার) এতে মানচিত্রায়িত করা হয়নি।',
     ],
     regionFocus: 'middle_east',
     locations: [
-      makeLoc('damascus_preface', 'Damascus (Author’s Study & Dar Al-Fikr, 1421 H)', 'দামেস্ক (রচনা ও দারুল ফিকর, ১৪২১ হি.)', 33.513, 36.292, 'landmark', { nameAr: 'دمشق' }),
-      makeLoc('riyadh_preface', 'Riyadh (Darussalam International Publishing)', 'রিয়াদ (দারুসসালাম প্রকাশনী)', 24.713, 46.675, 'landmark', { nameAr: 'الرياض' }),
-      makeLoc('taryam_preface', 'Taryam, Hadramawt (1990 Inspiration: Shrine of Hud AS)', 'তারয়াম, হাদরামাউত (১৯৯০ প্রেরণাস্থল)', 16.054, 49.005, 'prophet_site', { nameAr: 'تريم - حضرموت' }),
-      makeLoc('baku_preface', 'Baku, Azerbaijan (1990 Fire Temple Observation)', 'বাকু, আজারবাইজান (১৯৯০ পর্যবেক্ষণ)', 40.409, 49.867, 'landmark', { nameAr: 'باكو - أذربيجان' }),
+      makeLoc('damascus_preface', 'Damascus (Levant Historical Center)', 'দামেস্ক (শামের ঐতিহাসিক কেন্দ্র)', 33.513, 36.292, 'landmark', { nameAr: 'دمشق' }),
+      makeLoc('riyadh_preface', 'Riyadh (Central Arabian Plateau)', 'রিয়াদ (মধ্য আরব মালভূমি)', 24.713, 46.675, 'landmark', { nameAr: 'الرياض' }),
+      makeLoc('taryam_preface', 'Taryam, Hadramawt (Historic Shrine of Hud AS)', 'তারয়াম, হাদরামাউত (১৯৯০ পর্যবেক্ষণস্থল)', 16.054, 49.005, 'prophet_site', { nameAr: 'تريم - حضرموت' }),
+      makeLoc('baku_preface', 'Baku, Azerbaijan (Historic Observation)', 'বাকু, আজারবাইজান (১৯৯০ পর্যবেক্ষণ)', 40.409, 49.867, 'landmark', { nameAr: 'باكو - أذربيجان' }),
     ],
     routes: [
-      makeRoute('author_research_axis', 'Author’s 1990 Research Inspirations → Damascus → Riyadh Edition', '১৯৯০ সালের গবেষণা সফর → দামেস্ক → রিয়াদ প্রকাশনা', '#0d9488', [
+      makeRoute('author_research_axis', 'Historical Research Axis: Baku → Damascus → Riyadh → Taryam', 'ঐতিহাসিক গবেষণা পথ: বাকু → দামেস্ক → রিয়াদ → তারয়াম', '#0d9488', [
         [40.409, 49.867], [33.513, 36.292], [24.713, 46.675], [16.054, 49.005],
       ], true),
     ],
@@ -47,7 +47,7 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
       { surah: 29, surahNameEn: 'Al-Ankabut', surahNameBn: 'আল-আনকাবূত', ayahs: '20 (Travel through the Earth and observe)' },
     ],
     linkedSurahs: [12, 29],
-    topicKeywords: ['preface', 'methodology', 'darussalam', 'shawqi', 'ভূমিকা', 'প্রকাশক', 'পদ্ধতি'],
+    topicKeywords: ['preface', 'methodology', 'geography', 'ভূমিকা', 'পদ্ধতি', 'ভূগোল'],
   },
   {
     id: 'ancient_mesopotamia_gulf',
@@ -62,16 +62,16 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Introductory Geo-Historical Atlas: 19 Ancient Cities of Lower Iraq & the Gulf',
     subtitleBn: 'দক্ষিণ ইরাক ও আরব উপসাগরের ১৯টি প্রাচীন নগরী এবং প্রাচীন তটরেখা',
     summaryEn:
-      'Dr. Shawqi Abu Khalil opens the Atlas with two foundational ancient maps (3500 B.C. and 3200 B.C.) illustrating how the Arabian Gulf shoreline formerly extended far inland toward Ur and Eridu, and how the twin channels of the Tigris (Dijlah) and Euphrates (Al-Furat) nurtured humanity’s earliest urban centers.',
+      'Presents two foundational ancient maps (3500 B.C. and 3200 B.C.) illustrating how the Arabian Gulf shoreline formerly extended far inland toward Ur and Eridu, and how the twin channels of the Tigris (Dijlah) and Euphrates (Al-Furat) nurtured humanity’s earliest urban centers.',
     summaryBn:
-      'ড. শওকী আবু খলিল গ্রন্থের শুরুতে ৩৫০০ ও ৩২০০ খ্রিস্টপূর্বাব্দের দুটি মৌলিক মানচিত্র উপস্থাপন করেছেন। এতে দেখানো হয়েছে কীভাবে তৎকালীন পারস্য/আরব উপসাগরের তটরেখা উর ও এরিদু পর্যন্ত বিস্তৃত ছিল এবং দজলা ও ফোরাত নদীর অববাহিকায় প্রাচীনতম ১৯টি মানব বসতি গড়ে উঠেছিল।',
+      'শুরুতেই ৩৫০০ ও ৩২০০ খ্রিস্টপূর্বাব্দের দুটি মৌলিক মানচিত্র উপস্থাপিত হয়েছে। এতে দেখানো হয়েছে কীভাবে তৎকালীন পারস্য/আরব উপসাগরের তটরেখা উর ও এরিদু পর্যন্ত বিস্তৃত ছিল এবং দজলা ও ফোরাত নদীর অববাহিকায় প্রাচীনতম ১৯টি মানব বসতি গড়ে উঠেছিল।',
     historicalNotesEn: [
-      'Authored by Dr. Shawqi Abu Khalil (Damascus, 22 Jumada Al-Akhirah 1421 H / 21 September 2001 CE), published by Darussalam.',
+      'Maps compare the ancient Sumerian/Akkadian river courses of 3500 B.C. against 3200 B.C.',
       'Southern Mesopotamia 3200 B.C. map plots 19 ancient cities: Baghdad, Abu Hayah, Kuthi, Babylon, Keish, Basba, Al-Ahumyar, Nayfar (Nippur), Arb, Lira, Farah, Juha, Tlu, Al-Hindiyah, As-Samawah, Al-Warqa (Uruk), Sankara (Larsa), Al-Muqir (Ur/Ar), and Abu Shahrain (Eridu).',
       'At 3500 B.C., the Tigris and Euphrates emptied separately into the recessed northern Gulf before siltation joined them into Shatt al-Arab.',
     ],
     historicalNotesBn: [
-      'গ্রন্থটির রচনা সমাপ্তি: ২২ জুমাদাল আখিরাহ ১৪২১ হিজরি / ২১ সেপ্টেম্বর ২০০১ খ্রিস্টাব্দ, দামেস্ক (প্রকাশনা: দারুসসালাম)।',
+      'মানচিত্রগুলোতে ৩৫০০ খ্রি.পূ. ও ৩২০০ খ্রি.পূ.-এর নদী ও উপসাগরীয় তটরেখার পরিবর্তন তুলনা করা হয়েছে।',
       '৩২০০ খ্রিস্টপূর্বাব্দের দক্ষিণ মেসোপটেমিয়া মানচিত্রে চিহ্নিত ১৯টি নগরী: বাগদাদ, আবু হায়াহ, কুথী, বাবিল (ব্যবিলন), কিশ, বাসবা, আল-আহুমিয়ার, নায়ফার (নিপ্পুর), আরব, লিরা, ফারাহ, জুহা, তলু, আল-হিন্দিয়া, আস-সামাওয়াহ, আল-ওয়ারকা (উরুক), সানকারা (লারসা), আল-মুকির (উর) ও আবু শাহরাইন (এরিদু)।',
       '৩৫০০ খ্রিস্টপূর্বাব্দে উপসাগরের জলসীমা অনেক ভেতরে ছিল; দজলা ও ফোরাত তখন পৃথক মোহনায় সাগরে পতিত হতো।',
     ],
@@ -448,12 +448,12 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     summaryBn:
       'পবিত্র কুরআনের ২৫টি সূরায় ৬৯ বার হযরত ইবরাহীম (আ.)-এর নাম উল্লেখিত। দক্ষিণ ইরাকের উর নগরে জন্মগ্রহণ করে কুথা ও বাবিলে নমরুদের অগ্নিকুণ্ড থেকে মুক্তি পেয়ে তিনি হাররান, আলেপ্পো, জেরুজালেম ও হেব্রন (আল-খলিল) হয়ে মিশরের গিজা পর্যন্ত সফর করেন। অতঃপর বি’র শিবা হয়ে হিজাজের মক্কায় বিবি হাজেরা ও ইসমাইল (আ.)-কে রেখে যান এবং পরবর্তীতে কাবা ঘর পুনর্নির্মাণ করেন।',
     historicalNotesEn: [
-      'Atlas traces the three great Arab lineages (pp. 57–59): (1) Al-‘Arab Al-Ba’idah (Extinct Arabs: early Jurhum, ‘Ad, Thamud, Tasm, Jadis); (2) Al-‘Arab Al-‘Aribah (Pure Arabs / Qahtaniyyun from Yemen); (3) Al-‘Arab Al-Musta‘ribah (‘Adnaniyyun / Quraish from Isma‘il and Jurhum).',
-      'Clarifies historical terminology on p. 60–63: "Hebrew" (from ‘Abir / crossing the Euphrates), "Israel" (title of Ya‘qub AS), and "Jews" (from the Kingdom of Judah after the division following Sulaiman AS).',
+      'Traces the three great Arab lineages: (1) Al-‘Arab Al-Ba’idah (Extinct Arabs: early Jurhum, ‘Ad, Thamud, Tasm, Jadis); (2) Al-‘Arab Al-‘Aribah (Pure Arabs / Qahtaniyyun from Yemen); (3) Al-‘Arab Al-Musta‘ribah (‘Adnaniyyun / Quraish from Isma‘il and Jurhum).',
+      'Clarifies historical terminology: "Hebrew" (from ‘Abir / crossing the Euphrates), "Israel" (title of Ya‘qub AS), and "Jews" (from the Kingdom of Judah after the division following Sulaiman AS).',
       'Buried alongside Sarah, Ishaq, and Ya‘qub in the Cave of Al-Makfilah (Ibrahimi Sanctuary, Hebron).',
     ],
     historicalNotesBn: [
-      'এটলাস পৃ. ৫৭-৬৩-এ আরব জাতির ৩টি মূল শাখা বর্ণিত হয়েছে: (১) আল-আরাবুল বায়িদাহ (আদ, সামুদ, তাসম, জাদিস, আদি জুরহুম); (২) আল-আরাবুল আরিবাহ (ইয়েমেনের কাহতানি); (৩) আল-আরাবুল মুস্তা‘রিবাহ (ইসমাইল আ.-এর আদনানি বংশ / কুরাইশ)।',
+      'আরব জাতির ৩টি মূল শাখা: (১) আল-আরাবুল বায়িদাহ (আদ, সামুদ, তাসম, জাদিস, আদি জুরহুম); (২) আল-আরাবুল আরিবাহ (ইয়েমেনের কাহতানি); (৩) আল-আরাবুল মুস্তা‘রিবাহ (ইসমাইল আ.-এর আদনানি বংশ / কুরাইশ)।',
       'এছাড়া ইবরানী (হিব্রু — নদী পার হওয়া), ইসরাঈল (হযরত ইয়াকুব আ.-এর উপাধি) এবং ইহুদী (ইয়হুদা রাজ্যের অনুসারী) শব্দের ঐতিহাসিক পার্থক্য বিশ্লেষণ করা হয়েছে।',
       'ফিলিস্তিনের আল-খলিল (হেব্রন)-এর মাকফিলা গুহায় হযরত ইবরাহীম, সারাহ, ইসহাক ও ইয়াকুব (আ.)-এর কবর অবস্থিত।',
     ],
@@ -828,12 +828,12 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     summaryBn:
       'পবিত্র কুরআনে সর্বাধিক ১৩৬ বার উল্লেখিত নবী হযরত মূসা (আ.)। এটলাসে তাঁর ওপর দুটি মানচিত্র দেওয়া হয়েছে: (১) মিশরের মেমফিস থেকে মাদইয়ান, সিনাইয়ের তূর (হোরেব) পর্বতে ওহী লাভ, ফেরাউন মিনফিতাহ/রামসেস-পরবর্তী আমলে সুয়েজ/গ্রেট বিটার লেকস অংশে সমুদ্র বিদীর্ণ করে পার হওয়া, ৪০ বছর সিনাই প্রান্তরে অবস্থান, আরিহা-জালআদ হয়ে মৃত সাগরের পূর্বে নিবু পর্বতে ইন্তিকাল; (২) সূরা কাহফের ১৮:৬০-এ আল-খিজিরের সাথে "মাজমাউল বাহরাইন" (দুই সাগরের সংগম)—যার দুটি সম্ভাব্য স্থান আকাবা-লোহিত সাগর ও তানজাহ/জিব্রাল্টার প্রণালী মানচিত্রে দেখানো হয়েছে।',
     historicalNotesEn: [
-      'Atlas includes photograph of Pharaoh Merneptah (Minfitah, 1230–1215 B.C.) in Cairo Museum—linked to the preserved body of Pharaoh (10:92).',
+      'The mummy of Pharaoh Merneptah (Minfitah, 1230–1215 B.C.) preserved in Cairo Museum is historically linked to the preserved body of Pharaoh (10:92).',
       'Forty years of wandering (Tih) in Sinai due to refusal to enter the Holy Land (5:26).',
       'Junction of Two Seas (18:60–82): Eastern view locates it where the Gulfs of Suez and Aqabah meet the Red Sea; Western view locates it at Tangier / Strait of Gibraltar.',
     ],
     historicalNotesBn: [
-      'এটলাস পৃ. ১০২-এ কায়রো জাদুঘরে সংরক্ষিত ফেরাউন মেরনেপতাহ (মিনফিতাহ, ১২৩০-১২১৫ খ্রি.পূ.)-এর মমির আলোকচিত্র সংযুক্ত করা হয়েছে (সূরা ইউনুস ১০:৯২)।',
+      'কায়রো জাদুঘরে সংরক্ষিত ফেরাউন মেরনেপতাহ (মিনফিতাহ, ১২৩০-১২১৫ খ্রি.পূ.)-এর মমি সূরা ইউনুসের ১০:৯২ নং আয়াতের নিদর্শন হিসেবে বিবেচিত।',
       'মাজমাউল বাহরাইন বা দুই সাগরের সংগমস্থল বিষয়ে দুটি ভৌগোলিক মত মানচিত্রে দেখানো হয়েছে: লোহিত সাগর ও আকাবা উপসাগর বনাম তানজাহ/জিব্রাল্টার প্রণালী।',
     ],
     regionFocus: 'egypt_sinai',
@@ -1009,11 +1009,11 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     summaryBn:
       'কুরআনে ১৬ বার উল্লেখিত হযরত দাউদ (আ.) তালূতের সেনাবাহিনীতে থেকে মহাবীর জালূতকে পরাজিত করেন (২:২৪৭-২৫১)। আল্লাহ তাঁকে যাবূর কিতাব ও লৌহ নমনীয় করার মুজিযা দান করেন। তিনি ৯৬৩ খ্রি.পূ.-এ ইন্তিকাল করেন। এটলাসে গাজার নিকট আশদোদ, বায়ত দাজান, আবু গুশ, জেরুজালেম ও রামলাহ চিহ্নিত হয়েছে (প্রসিদ্ধ বর্ণনা মতে আবু গুশের পরে জেরুজালেম ও রামলাহর মধ্যবর্তী স্থানে তাঁর কবর)।',
     historicalNotesEn: [
-      'Talut & Jalut narrative (Al-Baqarah 2:247–251, Atlas pp. 119–120): the test at the river (Jordan/Shari‘ah), victory of the few steadfast believers by Allah’s leave.',
+      'Talut & Jalut narrative (Al-Baqarah 2:247–251): the test at the river (Jordan/Shari‘ah), victory of the few steadfast believers by Allah’s leave.',
       'Mountains and birds echoed Dawud’s glorification (Tasbih), and iron softened in his hands for armor-making.',
     ],
     historicalNotesBn: [
-      'সূরা বাকারা ২:২৪৭-২৫১-এ তালূত-জালূতের যুদ্ধ ও জর্ডান নদীর পরীক্ষার বর্ণনা এটলাসে পৃথকভাবে বিশ্লেষিত হয়েছে (পৃ. ১১৯-১২০)।',
+      'সূরা বাকারা ২:২৪৭-২৫১-এ তালূত-জালূতের যুদ্ধ ও জর্ডান নদীর পরীক্ষার বর্ণনা মানচিত্রে বিশ্লেষিত হয়েছে।',
       'পাহাড় ও পাখিকুল তাঁর সাথে তাসবীহ পাঠ করত এবং তাঁর হাতে লোহা মোমের মতো নরম হতো।',
     ],
     regionFocus: 'levant',
@@ -1263,9 +1263,9 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Ailah (Al-‘Aqabah), Maqnah (Midian Coast) & Tiberias',
     subtitleBn: 'আইলাহ (আল-আকাবা), মাকনাহ (মাদইয়ান উপকূল) ও তাবারিয়াহ হ্রদ',
     summaryEn:
-      'Dedicated full-page Atlas map (p. 133) locating the seaside town whose inhabitants violated the Saturday Sabbath fishing prohibition (7:163–166): major scholarly views identify it as Ailah (Al-‘Aqabah) at the head of the Gulf of Aqabah, Maqnah along Midian’s coast, or Tiberias (Tabariyah).',
+      'Locates the seaside town whose inhabitants violated the Saturday Sabbath fishing prohibition (7:163–166): major scholarly views identify it as Ailah (Al-‘Aqabah) at the head of the Gulf of Aqabah, Maqnah along Midian’s coast, or Tiberias (Tabariyah).',
     summaryBn:
-      'এটলাস পৃ. ১৩৩-এর পূর্ণপৃষ্ঠা মানচিত্রে শনিবার মৎস্য শিকারের নিষেধাজ্ঞা লঙ্ঘনকারী জনপদটির সম্ভাব্য তিনটি অবস্থান দেখানো হয়েছে: (১) আকাবা উপসাগরের শীর্ষে অবস্থিত আইলাহ (আল-আকাবা), (২) মাদইয়ানের তীরবর্তী মাকনাহ এবং (৩) তাবারিয়াহ (গ্যালিলি সাগর)।',
+      'মানচিত্রে শনিবার মৎস্য শিকারের নিষেধাজ্ঞা লঙ্ঘনকারী জনপদটির সম্ভাব্য তিনটি অবস্থান দেখানো হয়েছে: (১) আকাবা উপসাগরের শীর্ষে অবস্থিত আইলাহ (আল-আকাবা), (২) মাদইয়ানের তীরবর্তী মাকনাহ এবং (৩) তাবারিয়াহ (গ্যালিলি সাগর)।',
     historicalNotesEn: [
       'Divided into three groups: those who broke the Sabbath by trapping fish with Saturday channels, silent bystanders, and righteous preachers who warned them (7:164).',
       'Transgressors were transformed as a sign ("Be despised apes", 2:65; 7:166).',
@@ -1304,9 +1304,9 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Jordan River Ministry & Martyrdom Shrine in Damascus',
     subtitleBn: 'জর্ডান নদী তীরে দাওয়াত ও দামেস্কের উমাইয়া মসজিদে মাকাম',
     summaryEn:
-      'Mentioned 5 times, gifted wisdom from boyhood (19:12), chaste and pure (Hasuran). Baptized and preached repentance along the Jordan River valley and was martyred opposing unlawful marriage; his historic memorial shrine is housed inside the Umayyad Mosque of Damascus (featured photo p. 136).',
+      'Mentioned 5 times, gifted wisdom from boyhood (19:12), chaste and pure (Hasuran). Baptized and preached repentance along the Jordan River valley and was martyred opposing unlawful marriage; his historic memorial shrine is housed inside the Umayyad Mosque of Damascus.',
     summaryBn:
-      'কুরআনে ৫ বার উল্লেখিত হযরত ইয়াহইয়া (আ.)-কে শৈশবেই প্রজ্ঞা ও পবিত্রতা দান করা হয় (১৯:১২-১৩)। তিনি জর্ডান নদী উপত্যকায় তাওহীদ ও পবিত্রতার দাওয়াত দেন এবং সত্যের ওপর অবিচল থাকায় শহীদ হন। দামেস্কের উমাইয়া মসজিদের ভেতরে তাঁর ঐতিহাসিক মাকাম অবস্থিত (পৃ. ১৩৬-এ ছবি সংযুক্ত)।',
+      'কুরআনে ৫ বার উল্লেখিত হযরত ইয়াহইয়া (আ.)-কে শৈশবেই প্রজ্ঞা ও পবিত্রতা দান করা হয় (১৯:১২-১৩)। তিনি জর্ডান নদী উপত্যকায় তাওহীদ ও পবিত্রতার দাওয়াত দেন এবং সত্যের ওপর অবিচল থাকায় শহীদ হন। দামেস্কের উমাইয়া মসজিদের ভেতরে তাঁর ঐতিহাসিক মাকাম অবস্থিত।',
     historicalNotesEn: [
       'A name never given to anyone before him (19:7).',
       'Confirmed the Word from Allah (‘Isa AS) as a noble leader and pure Prophet.',
@@ -1349,16 +1349,16 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Bethlehem, Nazareth, Egypt Refuge (Ain Shams / Matariyyah), Jordan & Jerusalem',
     subtitleBn: 'বেথলেহেম, নাসিরাহ, মিশরে আশ্রয় (আইন শামস/মাতারিয়া), জর্ডান ও জেরুজালেম',
     summaryEn:
-      'Detailed across three separate Qur’anic concordance tables: ‘Isa (25 times), Al-Masih (11 times), and Ibn Maryam (23 times). Maps his miraculous virgin birth in Bethlehem (Bayt Lahm), early flight with Maryam (AS) to Egypt (‘Ain Shams / Al-Matariyyah Virgin Tree), youth in Nazareth (An-Nasirah, photos p. 143), ministry across Palestine & Jordan River, and Allah’s raising him up in Jerusalem rather than crucifixion (4:157). Also references the 1945 Nag Hammadi (Naj‘ Humaadee) / UNESCO 1975 manuscript findings.',
+      'Detailed across three separate Qur’anic concordance tables: ‘Isa (25 times), Al-Masih (11 times), and Ibn Maryam (23 times). Maps his miraculous virgin birth in Bethlehem (Bayt Lahm), early flight with Maryam (AS) to Egypt (‘Ain Shams / Al-Matariyyah Virgin Tree), youth in Nazareth (An-Nasirah), ministry across Palestine & Jordan River, and Allah’s raising him up in Jerusalem rather than crucifixion (4:157). Also references the 1945 Nag Hammadi (Naj‘ Humaadee) / UNESCO 1975 manuscript findings.',
     summaryBn:
-      'এটলাসে ৩টি পৃথক কুরআনিক সারণি দেওয়া হয়েছে: "ঈসা" (২৫ বার), "আল-মাসীহ" (১১ বার) এবং "ইবনে মারইয়াম" (২৩ বার)। মানচিত্রে বেথলেহেম (জন্মস্থান), মিশরের আইন শামস/মাতারিয়ায় (ভার্জিন ট্রি) আশ্রয়, নাসিরাহ (শৈশব — পৃ. ১৪৩-এ আলোকচিত্র), জর্ডান নদী এবং জেরুজালেম থেকে সশরীরে আসমানে উত্তোলনের স্থান চিহ্নিত করা হয়েছে (৪:১৫৭)। এছাড়া ১৯৪৫ সালের নাজ হামাদি পাণ্ডুলিপি ও ১৯৭৫ সালের ইউনেস্কো তথ্যের উল্লেখ রয়েছে।',
+      'এখানে ৩টি পৃথক কুরআনিক সারণি দেওয়া হয়েছে: "ঈসা" (২৫ বার), "আল-মাসীহ" (১১ বার) এবং "ইবনে মারইয়াম" (২৩ বার)। মানচিত্রে বেথলেহেম (জন্মস্থান), মিশরের আইন শামস/মাতারিয়ায় (ভার্জিন ট্রি) আশ্রয়, নাসিরাহ (শৈশব), জর্ডান নদী এবং জেরুজালেম থেকে সশরীরে আসমানে উত্তোলনের স্থান চিহ্নিত করা হয়েছে (৪:১৫৭)। এছাড়া ১৯৪৫ সালের নাজ হামাদি পাণ্ডুলিপি ও ১৯৭৫ সালের ইউনেস্কো তথ্যের উল্লেখ রয়েছে।',
     historicalNotesEn: [
-      'Three separate tables on pp. 139–140 track every occurrence of ‘Isa (25), Al-Masih (11), and Ibn Maryam (23).',
+      'Three separate tables track every occurrence of ‘Isa (25), Al-Masih (11), and Ibn Maryam (23).',
       'Nazareth (An-Nasirah) in Galilee gave rise to the Qur’anic term "An-Nasara".',
       'Nag Hammadi (Naj‘ Humaadee) discovery (1945, UNESCO publication 1975) unearthed early manuscripts reflecting strictly non-Trinitarian teachings.',
     ],
     historicalNotesBn: [
-      'পৃ. ১৩৯-১৪০-এ কুরআনের তিনটি পৃথক নাম-তালিকা (ঈসা ২৫, আল-মাসীহ ১১ ও ইবনে মারইয়াম ২৩ বার) সম্পূর্ণ দেওয়া হয়েছে।',
+      'কুরআনের তিনটি পৃথক নাম-তালিকা (ঈসা ২৫, আল-মাসীহ ১১ ও ইবনে মারইয়াম ২৩ বার) সম্পূর্ণ দেওয়া হয়েছে।',
       'গ্যালিলির "আন-নাসিরাহ" (নাজারেথ) নগরীর নামানুসারে তাঁর অনুসারীরা কুরআনে "নাসারা" নামে পরিচিত।',
     ],
     archaeologicalNotesEn: [
@@ -1401,8 +1401,8 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'isa_mentions_25',
-        titleEn: "Concordance Table I: Mention of 'Isa by Name (25 Times in 11 Surahs, p. 139)",
-        titleBn: 'সারণি ১: পবিত্র কুরআনে "ঈসা" নাম ২৫ বার উল্লেখের পূর্ণ তালিকা (পৃ. ১৩৯)',
+        titleEn: "Concordance Table I: Mention of 'Isa by Name (25 Times in 11 Surahs)",
+        titleBn: 'সারণি ১: পবিত্র কুরআনে "ঈসা" নাম ২৫ বার উল্লেখের পূর্ণ তালিকা',
         headersEn: ['Surah #', 'Surah Name', 'Count', 'Verses (Ayahs)'],
         headersBn: ['সূরা নং', 'সূরার নাম', 'সংখ্যা', 'আয়াত নম্বর'],
         rows: [
@@ -1421,8 +1421,8 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
       },
       {
         id: 'al_masih_mentions_11',
-        titleEn: 'Concordance Table II: Title "Al-Masih" (11 Times in 4 Surahs, p. 139)',
-        titleBn: 'সারণি ২: পবিত্র কুরআনে "আল-মাসীহ" উপাধি ১১ বার উল্লেখের তালিকা (পৃ. ১৩৯)',
+        titleEn: 'Concordance Table II: Title "Al-Masih" (11 Times in 4 Surahs)',
+        titleBn: 'সারণি ২: পবিত্র কুরআনে "আল-মাসীহ" উপাধি ১১ বার উল্লেখের তালিকা',
         headersEn: ['Surah #', 'Surah Name', 'Count', 'Verses (Ayahs)'],
         headersBn: ['সূরা নং', 'সূরার নাম', 'সংখ্যা', 'আয়াত নম্বর'],
         rows: [
@@ -1434,15 +1434,15 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
       },
       {
         id: 'ibn_maryam_mentions_23',
-        titleEn: 'Concordance Table III: Epithet "Ibn Maryam" (23 Times in 11 Surahs, p. 140)',
-        titleBn: 'সারণি ৩: পবিত্র কুরআনে "ইবনে মারইয়াম" উপাধি ২৩ বার উল্লেখের তালিকা (পৃ. ১৪০)',
+        titleEn: 'Concordance Table III: Epithet "Ibn Maryam" (23 Times in 11 Surahs)',
+        titleBn: 'সারণি ৩: পবিত্র কুরআনে "ইবনে মারইয়াম" উপাধি ২৩ বার উল্লেখের তালিকা',
         headersEn: ['Surah #', 'Surah Name', 'Count', 'Verses (Ayahs)'],
         headersBn: ['সূরা নং', 'সূরার নাম', 'সংখ্যা', 'আয়াত নম্বর'],
         rows: [
           { cellsEn: ['2', 'Al-Baqarah', '2', '87, 253'], cellsBn: ['২', 'আল-বাকারাহ', '২ বার', '৮৭, ২৫৩'], surahJump: { surah: 2, ayah: 87 } },
           { cellsEn: ['3', 'Aal-e-Imran', '1', '45'], cellsBn: ['৩', 'আলে ইমরান', '১ বার', '৪৫'], surahJump: { surah: 3, ayah: 45 } },
           { cellsEn: ['4', "An-Nisa'", '2', '157, 171'], cellsBn: ['৪', 'আন-নিসা', '২ বার', '১৫৭, ১৭১'], surahJump: { surah: 4, ayah: 157 } },
-          { cellsEn: ['5', "Al-Ma'idah", '9', '17, 46, 72 (x2), 75, 78, 110, 112, 114, 116 (Atlas p. 140 notes 9–10 mentions across ch. 5)'], cellsBn: ['৫', 'আল-মায়িদাহ', '৯-১০ বার', '১৭, ৪৬, ৭২, ৭৫, ৭৮, ১১০, ১১২, ১১৪, ১১৬'], surahJump: { surah: 5, ayah: 46 } },
+          { cellsEn: ['5', "Al-Ma'idah", '9', '17, 46, 72 (x2), 75, 78, 110, 112, 114, 116'], cellsBn: ['৫', 'আল-মায়িদাহ', '৯-১০ বার', '১৭, ৪৬, ৭২, ৭৫, ৭৮, ১১০, ১১২, ১১৪, ১১৬'], surahJump: { surah: 5, ayah: 46 } },
           { cellsEn: ['9', 'At-Tawbah', '1', '31'], cellsBn: ['৯', 'আত-তাওবাহ', '১ বার', '৩১'], surahJump: { surah: 9, ayah: 31 } },
           { cellsEn: ['19', 'Maryam', '1', '34'], cellsBn: ['১৯', 'মারইয়াম', '১ বার', '৩৪'], surahJump: { surah: 19, ayah: 34 } },
           { cellsEn: ['23', "Al-Mu'minun", '1', '50'], cellsBn: ['২৩', 'আল-মুমিনূন', '১ বার', '৫০'], surahJump: { surah: 23, ayah: 50 } },

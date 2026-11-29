@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Compass,
   Copy,
+  Layers,
   Search,
   Table,
   X,
@@ -200,14 +201,9 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
             <Compass className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <h3 className="text-base sm:text-lg font-extrabold font-serif text-balance text-[#006747] dark:text-emerald-300">
-                {ui.atlasTitle}
-              </h3>
-              <span className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
-                · {ui.authorCredit}
-              </span>
-            </div>
+            <h3 className="text-base sm:text-lg font-extrabold font-serif text-balance text-[#006747] dark:text-emerald-300">
+              {ui.atlasTitle}
+            </h3>
             <p className="text-xs text-stone-600 dark:text-slate-300 truncate">
               {activeTopicNameBn ? `${ui.sidePanelSubtitle}: ${activeTopicNameBn}` : ui.atlasSubtitle}
             </p>
@@ -235,7 +231,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                   : 'text-slate-300 hover:bg-[#0d2a35]'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <Layers className="w-3.5 h-3.5" />
               <span>{ui.allSubPages}</span>
             </button>
             <button
@@ -313,7 +309,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                         {loc.title}
                       </div>
                       <div className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
-                        {item.pdfPages} · {loc.era}
+                        {loc.era}
                       </div>
                     </div>
                   </div>
@@ -434,7 +430,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                           <div className="space-y-1.5">
                             <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
                               <span className="font-bold text-[#006747] dark:text-emerald-300">
-                                {entry.order === 0 ? '00' : String(entry.order).padStart(2, '0')} · {entry.pdfPages}
+                                {entry.order === 0 ? '00' : String(entry.order).padStart(2, '0')}
                               </span>
                               {entry.mentionCount && (
                                 <span>
@@ -527,7 +523,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
             <header className={`space-y-2 pb-4 border-b ${hairlineDivider}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs font-mono tabular-nums text-stone-500 dark:text-slate-400">
                 <span>
-                  {activeLoc.era} · {activeEntry.pdfPages}
+                  {activeLoc.era}
                   {activeLoc.mentionLabel ? ` · ${activeLoc.mentionLabel}` : ''}
                 </span>
                 {activeEntry.titleAr && (
@@ -815,14 +811,10 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
-                  {activeEntry.pdfPages}
-                </span>
-
                 <button
                   type="button"
                   onClick={() => {
-                    const text = `[Atlas of the Qur'an: ${activeLoc.title}]\nEra: ${activeLoc.era} (${activeEntry.pdfPages})\n\n${activeLoc.summary}\n\nHistorical Insights:\n${activeLoc.historicalNotes.join('\n')}`;
+                    const text = `[${ui.atlasTitle}: ${activeLoc.title}]\n${ui.eraLabel}: ${activeLoc.era}\n\n${activeLoc.summary}\n\n${ui.historicalNotesTitle}:\n${activeLoc.historicalNotes.join('\n')}`;
                     copyToClipboard(text);
                     setCopiedToast(true);
                     setTimeout(() => setCopiedToast(false), 2500);

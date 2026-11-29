@@ -142,8 +142,8 @@ const SchematicOverlay: React.FC<{
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
             {isBn
-              ? 'দজলা ও ফোরাত অববাহিকা: সুমের, আক্কাদ, ব্যাবিলন ও নিনেভা (পৃ. ১৬–২০)'
-              : 'Tigris & Euphrates Basin: Sumer, Akkad, Babylon & Nineveh (pp. 16–20)'}
+              ? 'দজলা ও ফোরাত অববাহিকা: সুমের, আক্কাদ, ব্যাবিলন ও নিনেভা'
+              : 'Tigris & Euphrates Basin: Sumer, Akkad, Babylon & Nineveh'}
           </span>
           <span className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-teal-300/80">
             {ui.diagramSubtitle} · 3500–539 BC
@@ -186,7 +186,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'হিজরতের উপকূলীয় গোপন পথ ও মক্কী কাফেলার পথ (পৃ. ২২৬–২৩২)' : 'Dual Hijrah Trajectory: Coastal Secret Route vs Caravan Road (pp. 226–232)'}
+            {isBn ? 'হিজরতের উপকূলীয় গোপন পথ ও মক্কী কাফেলার পথ' : 'Dual Hijrah Trajectory: Coastal Secret Route vs Caravan Road'}
           </span>
           <span className="text-[11px] font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
             ~380–450 km · 1–12 Rabi‘ al-Awwal 1 H
@@ -220,7 +220,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'খন্দক (পরিখা) কৌশলগত নকশা ও প্রকৌশল মাপ (পৃ. ২৮২)' : 'Trench Schematic & Engineering Specs (Atlas p. 282)'}
+            {isBn ? 'খন্দক (পরিখা) কৌশলগত নকশা ও প্রকৌশল মাপ' : 'Trench Schematic & Engineering Specs'}
           </span>
           <span className="text-[11px] font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
             5,544 m × 4.62 m × 3.34 m
@@ -257,7 +257,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'বদরের রণক্ষেত্রের কৌশলগত ব্যূহ (পৃ. ২৪৩)' : 'Battle of Badr Tactical Schematic (Atlas p. 243)'}
+            {isBn ? 'বদরের রণক্ষেত্রের কৌশলগত ব্যূহ' : 'Battle of Badr Tactical Schematic'}
           </span>
           <span className="text-[11px] font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
             313 vs 950–1,000 · 17 Ramadan 2 H
@@ -302,7 +302,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'উহুদের রণক্ষেত্র: জাবালে রুমাত ও খালিদের পার্শ্ব আক্রমণ (পৃ. ২৫৩)' : 'Battle of Uhud Schematic: Archers’ Mount & Cavalry Turn (p. 253)'}
+            {isBn ? 'উহুদের রণক্ষেত্র: জাবালে রুমাত ও খালিদের পার্শ্ব আক্রমণ' : 'Battle of Uhud Schematic: Archers’ Mount & Cavalry Turn'}
           </span>
           <span className="text-[11px] font-mono tabular-nums text-amber-700 dark:text-amber-300">
             700 vs 3,000 · Shawwal 3 H
@@ -348,7 +348,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'খাইবারের ৩টি অঞ্চল ও ৮টি দুর্গের বিন্যাস (পৃ. ৩০৪–৩০৬)' : 'Khaibar 8 Fortresses Across 3 Defensive Zones (Atlas pp. 304–306)'}
+            {isBn ? 'খাইবারের ৩টি অঞ্চল ও ৮টি দুর্গের বিন্যাস' : 'Khaibar 8 Fortresses Across 3 Defensive Zones'}
           </span>
           <span className="text-[11px] font-mono tabular-nums opacity-70">Muharram 7 H</span>
         </div>
@@ -386,7 +386,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'মক্কা বিজয়ের ৪টি সেনা দলের প্রবেশপথ — মাররুয যাহরান থেকে কাবা (পৃ. ৩১৭–৩২২)' : 'Four Converging Columns Entering Makkah — Marr Az-Zahran to Ka‘bah (pp. 317–322)'}
+            {isBn ? 'মক্কা বিজয়ের ৪টি সেনা দলের প্রবেশপথ — মাররুয যাহরান থেকে কাবা' : 'Four Converging Columns Entering Makkah — Marr Az-Zahran to Ka‘bah'}
           </span>
           <span className="text-[11px] font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
             10,000 Companions · 20 Ramadan 8 H
@@ -433,7 +433,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'মক্কা মুকাররমার ঐতিহাসিক ভূপ্রকৃতি — মানচিত্র ১ ও ২ (পৃ. ২০৩–২১০)' : 'Makkah Sacred Basin Topography — Maps 1 & 2 (Atlas pp. 203–210)'}
+            {isBn ? 'মক্কা মুকাররমার ঐতিহাসিক ভূপ্রকৃতি — মানচিত্র ১ ও ২' : 'Makkah Sacred Basin Topography — Maps 1 & 2'}
           </span>
           <span className="text-[11px] font-mono tabular-nums opacity-70">Umm Al-Qura</span>
         </div>
@@ -467,7 +467,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'জাহিলি যুগের ১৪টি প্রধান মূর্তি ও উপাস্য কেন্দ্র (পৃ. ১৮৭–২০২)' : 'Geographic Matrix of 14 Pre-Islamic Idols Across Arabia (pp. 187–202)'}
+            {isBn ? 'জাহিলি যুগের ১৪টি প্রধান মূর্তি ও উপাস্য কেন্দ্র' : 'Geographic Matrix of 14 Pre-Islamic Idols Across Arabia'}
           </span>
           <span className="text-[11px] font-mono tabular-nums opacity-70">71:23 · 53:19–20</span>
         </div>
@@ -498,7 +498,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'মক্কায় মিলিত ৪টি ঐতিহাসিক হজ মহাসড়ক (পৃ. ৩৩৬–৩৪৮)' : 'Four Historic Hajj Corridors Converging on Makkah (pp. 336–348)'}
+            {isBn ? 'মক্কায় মিলিত ৪টি ঐতিহাসিক হজ মহাসড়ক' : 'Four Historic Hajj Corridors Converging on Makkah'}
           </span>
           <span className="text-[11px] font-mono tabular-nums opacity-70">9:3 · 22:27</span>
         </div>
@@ -522,7 +522,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'যুল-কিসসা থেকে প্রেরিত ১১টি রিদ্দা যুদ্ধের সেনাবাহিনী (১১–১২ হি., পৃ. ৩৪৯–৩৫৩)' : 'Eleven Riddah Armies Dispatched From Dhul-Qissah (11–12 H, pp. 349–353)'}
+            {isBn ? 'যুল-কিসসা থেকে প্রেরিত ১১টি রিদ্দা যুদ্ধের সেনাবাহিনী (১১–১২ হি.)' : 'Eleven Riddah Armies Dispatched From Dhul-Qissah (11–12 H)'}
           </span>
           <span className="text-[11px] font-mono tabular-nums opacity-70">11 Banners · Abu Bakr RA</span>
         </div>
@@ -554,7 +554,7 @@ const SchematicOverlay: React.FC<{
       <div className={`mt-3 rounded-xl border p-3.5 ${containerStyle}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
           <span className="text-xs font-bold font-serif">
-            {isBn ? 'সূর্যের ২৩.৫° উত্তর-দক্ষিণ অয়নান্ত ও উদয়-অস্ত ডায়াগ্রাম (পৃ. ৩৭৯)' : 'East & West Solar Solstice Diagram (±23.5° Tropics, p. 379)'}
+            {isBn ? 'সূর্যের ২৩.৫° উত্তর-দক্ষিণ অয়নান্ত ও উদয়-অস্ত ডায়াগ্রাম' : 'East & West Solar Solstice Diagram (±23.5° Tropics)'}
           </span>
           <span className="text-[11px] font-mono tabular-nums text-amber-700 dark:text-amber-300">55:17 · 70:40 · 73:9</span>
         </div>

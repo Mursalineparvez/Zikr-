@@ -129,10 +129,10 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     summaryEn:
       'Recounted in Surah Al-Kahf (18:93–98) and Al-Anbiya’ (21:96). Atlas maps the Eurasian/Central Asian belt of nomadic Turkic/Mongolic steppe peoples behind the Caucasus ("As-Saddain" — Between the Two Mountain Barriers), specifically highlighting the Derbend (Bab Al-Abwab) / Daryal pass between the Caspian and Black Seas where Dhul-Qarnain poured molten copper over iron blocks.',
     summaryBn:
-      'সূরা আল-কাহফ (১৮:৯৩-৯৮) ও আম্বিয়া (২১:৯৬)-এ বর্ণিত ইয়াজূজ-মাজূজ এবং যুলকারনাইন নির্মিত লৌহ-তাম্র প্রাচীর (আস-সাদ্দাইন)। এটলাস (পৃ. ১৫৭-১৫৯ ও পরিশিষ্ট পৃ. ৩৬০) অনুযায়ী মধ্য এশিয়া ও ইউরেশীয় স্তেপ অঞ্চল এবং কাস্পিয়ান ও কৃষ্ণ সাগরের মধ্যবর্তী ককেশাসের দারবান্দ (বাবুল আবওয়াব) ও দারিয়াল গিরিপথে প্রাচীরটির অবস্থান চিহ্নিত হয়েছে।',
+      'সূরা আল-কাহফ (১৮:৯৩-৯৮) ও আম্বিয়া (২১:৯৬)-এ বর্ণিত ইয়াজূজ-মাজূজ এবং যুলকারনাইন নির্মিত লৌহ-তাম্র প্রাচীর (আস-সাদ্দাইন)। মধ্য এশিয়া ও ইউরেশীয় স্তেপ অঞ্চল এবং কাস্পিয়ান ও কৃষ্ণ সাগরের মধ্যবর্তী ককেশাসের দারবান্দ (বাবুল আবওয়াব) ও দারিয়াল গিরিপথে প্রাচীরটির অবস্থান চিহ্নিত হয়েছে।',
     historicalNotesEn: [
       'Dhul-Qarnain traveled west, east, and north to the mountain pass ("As-Saddain") to seal off Ya’juj & Ma’juj’s raids using iron ingots and molten copper/brass (Qitr).',
-      'Appendix (p. 360) specifically examines Derbend (Bab Al-Abwab) on the Caspian-Caucasus defile.',
+      'Specifically highlights Derbend (Bab Al-Abwab) on the Caspian-Caucasus mountain defile.',
     ],
     historicalNotesBn: [
       'যুলকারনাইন লোহার পাত ও গলিত তামা (ক্বিতর) ঢেলে দুই পাহাড়ের মধ্যবর্তী গিরিপথ (আস-সাদ্দাইন) বন্ধ করে দেন।',
@@ -303,15 +303,15 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Baku Fire Temple (Azerbaijan), Isfahan, Yazd, Kirman, Yemen & Bombay',
     subtitleBn: 'বাকু অগ্নিমন্দির (আজারবাইজান), ইসফাহান, ইয়াজদ, কিরমান, ইয়েমেন ও বোম্বে (পারসি)',
     summaryEn:
-      'Mentioned in Surah Al-Hajj (22:17). Founded by Zoroaster (c. 600 B.C.) with the Avesta scripture emphasizing dualism (Ahura Mazda / Light vs. Ahriman / Darkness) and sacred fire altars. The Atlas maps Baku (featuring the photo of Baku’s Ateshgah Fire Temple on p. 175), Iranian centers (Isfahan, Yazd, Kirman), Sassanid Yemen, and the later Parsee migration to Bombay (India).',
+      'Mentioned in Surah Al-Hajj (22:17). Founded by Zoroaster (c. 600 B.C.) with the Avesta scripture emphasizing dualism (Ahura Mazda / Light vs. Ahriman / Darkness) and sacred fire altars. Maps Baku (Ateshgah Fire Temple), Iranian centers (Isfahan, Yazd, Kirman), Sassanid Yemen, and the later Parsee migration to Bombay (India).',
     summaryBn:
-      'সূরা আল-হজ্জ (২২:১৭)-এ উল্লেখিত আল-মাজূস বা অগ্নিপূজক সম্প্রদায়। খ্রিস্টপূর্ব ৬০০ অব্দে জরথুস্ত্র (গ্রন্থ: আবেস্তা) কর্তৃক প্রবর্তিত আলো ও অন্ধকারের দ্বৈতবাদী ধর্ম। মানচিত্রে আজারবাইজানের বাকু অগ্নিমন্দির (পৃ. ১৭৫-এ ছবি), ইরানের ইসফাহান, ইয়াজদ, কিরমান, সাসানীয় প্রভাবিত ইয়েমেন এবং পরবর্তীতে ভারতের বোম্বে (পারসি সম্প্রদায়) পর্যন্ত বিস্তার দেখানো হয়েছে।',
+      'সূরা আল-হজ্জ (২২:১৭)-এ উল্লেখিত আল-মাজূস বা অগ্নিপূজক সম্প্রদায়। খ্রিস্টপূর্ব ৬০০ অব্দে জরথুস্ত্র (গ্রন্থ: আবেস্তা) কর্তৃক প্রবর্তিত আলো ও অন্ধকারের দ্বৈতবাদী ধর্ম। মানচিত্রে আজারবাইজানের বাকু অগ্নিমন্দির, ইরানের ইসফাহান, ইয়াজদ, কিরমান, সাসানীয় প্রভাবিত ইয়েমেন এবং পরবর্তীতে ভারতের বোম্বে (পারসি সম্প্রদায়) পর্যন্ত বিস্তার দেখানো হয়েছে।',
     historicalNotesEn: [
-      'Atlas page 175 showcases the Fire Temple of Baku (Azerbaijan) fueled by natural gas vents.',
+      'Features the historic Fire Temple of Baku (Azerbaijan) fueled by natural subterranean gas vents.',
       'After the Islamic conquest of Persia, communities preserved temples in Yazd and Kirman or migrated via Hormuz to Gujarat/Bombay as Parsees.',
     ],
     historicalNotesBn: [
-      'এটলাস পৃ. ১৭৫-এ আজারবাইজানের বাকুতে অবস্থিত প্রাকৃতিক গ্যাস-জ্বালিত প্রাচীন অগ্নিমন্দিরের আলোকচিত্র রয়েছে।',
+      'আজারবাইজানের বাকুতে অবস্থিত প্রাকৃতিক গ্যাস-জ্বালিত প্রাচীন অগ্নিমন্দির এই সম্প্রদায়ের অন্যতম ঐতিহাসিক নিদর্শন।',
     ],
     regionFocus: 'eurasia',
     locations: [
@@ -499,9 +499,9 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Hashim (Syria/Gaza) · Al-Muttalib (Yemen) · Naufal (Iraq) · ‘Abd Shams (Abyssinia)',
     subtitleBn: 'হাশিম (শাম/গাজা) · মুত্তালিব (ইয়েমেন) · নওফল (ইরাক) · আবদে শামস (আবিসিনিয়া)',
     summaryEn:
-      'Revealed in Surah Quraish (106:1–4). The four sons of ‘Abd Manaf secured sacred safe-passage trade charters (Ilaf): Hashim negotiated routes north in Summer to Ash-Sham (dying and buried at Gaza Hashim — photo p. 191); Al-Muttalib secured Winter routes south to Yemen & Habashah (photo of Old San‘a); Naufal secured Iraq; and ‘Abd Shams secured Abyssinia.',
+      'Revealed in Surah Quraish (106:1–4). The four sons of ‘Abd Manaf secured sacred safe-passage trade charters (Ilaf): Hashim negotiated routes north in Summer to Ash-Sham (dying and buried at Gaza Hashim); Al-Muttalib secured Winter routes south to Yemen & Habashah (Old San‘a); Naufal secured Iraq; and ‘Abd Shams secured Abyssinia.',
     summaryBn:
-      'সূরা কুরাইশ (১০৬:১-৪)-এ বর্ণিত কুরাইশের দুটি মহাবাণিজ্য সফর (ঈলাফ)। আবদে মানাফের চার পুত্র চারটি আন্তর্জাতিক বাণিজ্য চুক্তি সম্পাদন করেন: (১) গ্রীষ্মকালে হাশিম শামের গাজায় (গাজ্জা হাশিম — পৃ. ১৯১-এ ছবি; যেখানে তাঁর কবর); (২) শীতকালে আল-মুত্তালিব ইয়েমেন ও হাবাশায় (পুরনো সানআর ছবি); (৩) নওফল ইরাকে এবং (৪) আবদে শামস আবিসিনিয়ায়।',
+      'সূরা কুরাইশ (১০৬:১-৪)-এ বর্ণিত কুরাইশের দুটি মহাবাণিজ্য সফর (ঈলাফ)। আবদে মানাফের চার পুত্র চারটি আন্তর্জাতিক বাণিজ্য চুক্তি সম্পাদন করেন: (১) গ্রীষ্মকালে হাশিম শামের গাজায় (গাজ্জা হাশিম — যেখানে তাঁর কবর); (২) শীতকালে আল-মুত্তালিব ইয়েমেন ও হাবাশায়; (৩) নওফল ইরাকে এবং (৪) আবদে শামস আবিসিনিয়ায়।',
     historicalNotesEn: [
       'Gaza in Palestine is still historically called "Ghazzat Hashim" after Hashim ibn ‘Abd Manaf (great-grandfather of Prophet Muhammad ﷺ) buried there.',
     ],
@@ -547,9 +547,9 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Wadd, Suwa‘, Yaghuth, Ya‘uq, Nasr, Al-Lat, Al-‘Uzza, Manat, Hubal & Regional Shrines',
     subtitleBn: 'ওয়াদ, সুওয়া‘, ইয়াগুস, ইয়াউক, নাসর, লাত, উজ্জা, মানাত, হুবাল ও ১৪টি আঞ্চলিক মূর্তির মানচিত্র',
     summaryEn:
-      'Combines verses 71:23–24 (five idols of Nuh’s people revived in Arabia) and 53:19–23 (Al-Lat, Al-‘Uzza, Manat). Atlas pp. 193–196 provides a numbered map (1–14) pinpointing every major pre-Islamic idol across the Peninsula—introduced largely after ‘Amr ibn Luhai Al-Khuza‘i brought Hubal from Balqa/Syria—along with Al-Uqaisar, Al-Jalsad, Ad-Daizanan, and ‘A’im.',
+      'Combines verses 71:23–24 (five idols of Nuh’s people revived in Arabia) and 53:19–23 (Al-Lat, Al-‘Uzza, Manat). Provides a numbered map (1–14) pinpointing every major pre-Islamic idol across the Peninsula—introduced largely after ‘Amr ibn Luhai Al-Khuza‘i brought Hubal from Balqa/Syria—along with Al-Uqaisar, Al-Jalsad, Ad-Daizanan, and ‘A’im.',
     summaryBn:
-      'সূরা নূহ (৭১:২৩-২৪) এবং সূরা নাজম (৫৩:১৯-২৩)-এ উল্লেখিত প্রাচীন মূর্তিসমূহের পূর্ণাঙ্গ মানচিত্র (এটলাস পৃ. ১৯৩-১৯৬)। আমর ইবনে লুহাই আল-খুজায়ী শামের বালকা থেকে হুবাল এনে কাবা প্রাঙ্গণে প্রথম মূর্তিপূজার প্রচলন করে। মানচিত্রে ১ থেকে ১৪ নম্বর দিয়ে প্রতিটি মূর্তির সঠিক ভৌগোলিক স্থান, গোত্র এবং ধ্বংসকারী সাহাবির নাম যুক্ত রয়েছে।',
+      'সূরা নূহ (৭১:২৩-২৪) এবং সূরা নাজম (৫৩:১৯-২৩)-এ উল্লেখিত প্রাচীন মূর্তিসমূহের পূর্ণাঙ্গ মানচিত্র। আমর ইবনে লুহাই আল-খুজায়ী শামের বালকা থেকে হুবাল এনে কাবা প্রাঙ্গণে প্রথম মূর্তিপূজার প্রচলন করে। মানচিত্রে ১ থেকে ১৪ নম্বর দিয়ে প্রতিটি মূর্তির সঠিক ভৌগোলিক স্থান, গোত্র এবং ধ্বংসকারী সাহাবির নাম যুক্ত রয়েছে।',
     historicalNotesEn: [
       '‘Amr ibn Luhai Al-Khuza‘i originally corrupted the Abrahamic monotheism of Makkah by bringing Hubal from Al-Balqa (Syria) and distributing the five ancient idols of Nuh’s time found near Jeddah.',
       'All major shrines were demolished by order of the Prophet ﷺ after the Conquest of Makkah (8 H).',
@@ -584,8 +584,8 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'idols_14_table',
-        titleEn: 'Complete Atlas Table of Pre-Islamic Arabian Idols (pp. 193–196)',
-        titleBn: 'আরবের মূর্তিসমূহের পূর্ণাঙ্গ তালিকা (পৃ. ১৯৩-১৯৬)',
+        titleEn: 'Complete Registry of Pre-Islamic Arabian Idols',
+        titleBn: 'আরবের মূর্তিসমূহের পূর্ণাঙ্গ তালিকা',
         headersEn: ['#', 'Idol Name', 'Location', 'Worshipping Tribe / Notes'],
         headersBn: ['নং', 'মূর্তির নাম', 'অবস্থান', 'পূজারী গোত্র ও তথ্য'],
         rows: [
@@ -696,16 +696,16 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     subtitleEn: 'Umm Al-Qura (6:92) · Bakkah (3:96) · Al-Hujun · Khadijah’s Grave · Prophet’s Birthplace · Safa & Marwah · Ajyad',
     subtitleBn: 'উম্মুল কুরা (৬:৯২) · বাক্কা (৩:৯৬) · আল-হুজুন · খাদিজা (রা.)-এর কবর · নবীজীর জন্মস্থান · সাফা-মারওয়া · আজইয়াদ',
     summaryEn:
-      'Featuring the first detailed map of historic Makkah (p. 203) plotting Al-Hujun, Khadijah’s (RA) resting place, An-Nuq Mosque, Al-Mu‘allah, the Prophet’s ﷺ Birthplace, Safa & Marwah hills, Bilal Mosque, historic wells, Ajyad, and roads toward Arafat & Wadi Fatimah. Records over 16 classical names of Makkah cited from Yaqut Al-Hamawi’s Mo‘jam Al-Buldan (5/181) alongside Qur’anic titles (Umm Al-Qura, Bakkah, Al-Balad Al-Amin, Al-Bait Al-Haram, Al-Bait Al-‘Atiq).',
+      'Featuring the first detailed map of historic Makkah plotting Al-Hujun, Khadijah’s (RA) resting place, An-Nuq Mosque, Al-Mu‘allah, the Prophet’s ﷺ Birthplace, Safa & Marwah hills, Bilal Mosque, historic wells, Ajyad, and roads toward Arafat & Wadi Fatimah. Records over 16 classical names of Makkah cited from Yaqut Al-Hamawi’s Mo‘jam Al-Buldan (5/181) alongside Qur’anic titles (Umm Al-Qura, Bakkah, Al-Balad Al-Amin, Al-Bait Al-Haram, Al-Bait Al-‘Atiq).',
     summaryBn:
-      'এটলাস পৃ. ২০৩-২০৬-এ মক্কা শরীফের ১ম বিস্তারিত মানচিত্র রয়েছে: আল-হুজুন, হযরত খাদিজা (রা.)-এর কবর, আন-নুক মসজিদ, আল-মুআল্লা, নবীজী ﷺ-এর জন্মস্থান, সাফা-মারওয়া, বিলাল মসজিদ, প্রাচীন কূপসমূহ, আজইয়াদ এবং আরাফাত ও ওয়াদি ফাতিমার পথ। এতে ইয়াকুত আল-হামাবীর "মুজামুল বুলদান (৫/১৮১)" থেকে মক্কার ১৬টিরও বেশি ঐতিহাসিক নাম ও কুরআনিক উপাধি সংকলিত হয়েছে।',
+      'মক্কা শরীফের ১ম বিস্তারিত মানচিত্রে চিহ্নিত রয়েছে: আল-হুজুন, হযরত খাদিজা (রা.)-এর কবর, আন-নুক মসজিদ, আল-মুআল্লা, নবীজী ﷺ-এর জন্মস্থান, সাফা-মারওয়া, বিলাল মসজিদ, প্রাচীন কূপসমূহ, আজইয়াদ এবং আরাফাত ও ওয়াদি ফাতিমার পথ। এতে ইয়াকুত আল-হামাবীর "মুজামুল বুলদান (৫/১৮১)" থেকে মক্কার ১৬টিরও বেশি ঐতিহাসিক নাম ও কুরআনিক উপাধি সংকলিত হয়েছে।',
     historicalNotesEn: [
       'Qur’anic verses highlighted: 6:92 (Umm Al-Qura), 48:24 (Batn Makkah), 3:96 (Bakkah), 5:2 & 5:97 (Al-Bait Al-Haram), 22:29 & 22:33 (Al-Bait Al-‘Atiq), 95:3 (Al-Balad Al-Amin).',
-      'Map 1 (p. 203) landmarks: Al-Hujun, Khadijah’s Grave, An-Nuq Mosque, Al-Mu‘allah, Prophet’s ﷺ Birthplace, Safa & Marwah, Bilal Mosque, Wells, Ajyad, Road to Arafat & Road to Wadi Fatimah.',
+      'Map 1 landmarks: Al-Hujun, Khadijah’s Grave, An-Nuq Mosque, Al-Mu‘allah, Prophet’s ﷺ Birthplace, Safa & Marwah, Bilal Mosque, Wells, Ajyad, Road to Arafat & Road to Wadi Fatimah.',
     ],
     historicalNotesBn: [
       'কুরআনের বিভিন্ন আয়াতে মক্কার ৫টি প্রধান উপাধি: উম্মুল কুরা (৬:৯২), বাক্কা (৩:৯৬), আল-বালাদুল আমীন (৯৫:৩), আল-বাইতুল হারাম (৫:৯৭) ও আল-বাইতুল আতীক (২২:২৯)।',
-      'মানচিত্র ১ (পৃ. ২০৩): আল-হুজুন, খাদিজা (রা.)-এর কবর, আন-নুক মসজিদ, আল-মুআল্লা, নবী ﷺ-এর জন্মস্থান, সাফা-মারওয়া, বিলাল মসজিদ, আজইয়াদ ও আরাফাত-ওয়াদি ফাতিমার পথ।',
+      'মানচিত্র ১-এর নিদর্শন: আল-হুজুন, খাদিজা (রা.)-এর কবর, আন-নুক মসজিদ, আল-মুআল্লা, নবী ﷺ-এর জন্মস্থান, সাফা-মারওয়া, বিলাল মসজিদ, আজইয়াদ ও আরাফাত-ওয়াদি ফাতিমার পথ।',
     ],
     regionFocus: 'makkah',
     diagramType: 'makkah_landmarks',
@@ -729,8 +729,8 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     tables: [
       {
         id: 'makkah_names_table',
-        titleEn: "All 16+ Classical Names of Makkah (Mo'jam Al-Buldan 5/181 & Qur'an, pp. 206–207)",
-        titleBn: 'মুজামুল বুলদান (৫/১৮১) ও কুরআনে মক্কার ১৬+ প্রসিদ্ধ নাম (পৃ. ২০৬-২০৭)',
+        titleEn: "All 16+ Classical Names of Makkah (Mo'jam Al-Buldan 5/181 & Qur'an)",
+        titleBn: 'মুজামুল বুলদান (৫/১৮১) ও কুরআনে মক্কার ১৬+ প্রসিদ্ধ নাম',
         headersEn: ['Name (Arabic)', 'Transliteration', 'Meaning / Significance'],
         headersBn: ['নাম (আরবি)', 'উচ্চারণ', 'অর্থ ও তাৎপর্য'],
         rows: [
@@ -744,7 +744,7 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
           { cellsEn: ['معاد / صلاح', 'Ma‘ad / Salah', 'Place of return for believers / Righteousness and peace.'], cellsBn: ['معاد / صلاح', 'মাআদ / সালাহ', 'মুমিনদের প্রত্যাবর্তনস্থল / কল্যাণ ও শান্তি।'] },
           { cellsEn: ['النّاسّة / النّساسة', 'An-Nasah / An-Nasasah', 'Expels unjust oppressors and severe drought/scarcity.'], cellsBn: ['النّاسّة / النّساسة', 'আন-নাসাহ / আন-নাসাসাহ', 'জালিমদের বহিষ্কারকারী।'] },
           { cellsEn: ['سبوحة / الرأس', 'Subuhah / Ar-Ra’s', 'Glorified sacred city & Head/Summit of all towns.'], cellsBn: ['سبوحة / الرأس', 'সুবুহা / আর-রাস', 'পবিত্র ও সমগ্র জনপদের মস্তকস্বরূপ।'] },
-          { cellsEn: ['أم رحم / العرش / القادس / المقدسة / كوثى', 'Umm Ruhm, Al-Arsh, Al-Qadis, The Sacred (Al-Muqaddasah), Kutha', 'Additional classical epithets listed by Yaqut Al-Hamawi (Mo‘jam Al-Buldan 5/181, Atlas p. 207).'], cellsBn: ['أم رحم / العرش / القادس / المقدسة / كوثى', 'উম্মু রুহম, আল-আরশ, আল-কাদিস, আল-মুকাদ্দাসা, কুথা', 'ইয়াকুত আল-হামাবী বর্ণিত মক্কার অন্যান্য প্রাচীন ও সম্মানিত নাম (পৃ. ২০৭)।'] },
+          { cellsEn: ['أم رحم / العرش / القادس / المقدسة / كوثى', 'Umm Ruhm, Al-Arsh, Al-Qadis, The Sacred (Al-Muqaddasah), Kutha', 'Additional classical epithets listed by Yaqut Al-Hamawi (Mo‘jam Al-Buldan 5/181).'], cellsBn: ['أم رحم / العرش / القادس / المقدسة / كوثى', 'উম্মু রুহম, আল-আরশ, আল-কাদিস, আল-মুকাদ্দাসা, কুথা', 'ইয়াকুত আল-হামাবী বর্ণিত মক্কার অন্যান্য প্রাচীন ও সম্মানিত নাম।'] },
         ],
       },
     ],
@@ -759,25 +759,25 @@ export const ATLAS_NATIONS_PLACES_ENTRIES: AtlasEntry[] = [
     titleEn: 'Makkah Al-Mukarramah — An Uncultivable Valley (Map 2 & Cave of Hira)',
     titleBn: 'মক্কা আল-মুকাররামা — অনুর্বর উপত্যকা (মানচিত্র ২, জাবালে নূর ও হেরা গুহা)',
     titleAr: 'مكة المكرمة — بوادٍ غير ذي زرع (الخريطة الثانية وغار حراء)',
-    subtitleEn: 'Ibrahim’s Prayer (14:35–37) · First Revelation (96:1–5) · Sheikh Mohd. Saeed Faris Detailed Map (p. 207)',
+    subtitleEn: 'Ibrahim’s Prayer (14:35–37) · First Revelation (96:1–5) · Detailed Makkah Valley Topography',
     subtitleBn: 'ইবরাহীম (আ.)-এর দুআ (১৪:৩৫-৩৭) · প্রথম ওহী (৯৬:১-৫) · আবু কুবাইস, কাইকান, জারওয়াল, দারুল আরকাম ও হেরা গুহা',
     summaryEn:
-      'Dedicated sub-chapter (PDF pp. 207–210 / Book pp. 210–212) presenting the second cartographic map of Makkah prepared by Sheikh Mohd. Saeed Faris alongside full photographs of Al-Masjid Al-Haram and Jabal An-Nur (p. 209). Highlights Ibrahim’s (AS) prayer settling his family in an "uncultivable valley" (14:35–37) and the dawn of the Final Revelation in Cave Hira (96:1–5), plotting every surrounding mountain, pass, and quarter.',
+      'Presents the second detailed cartographic map of Makkah prepared by Sheikh Mohd. Saeed Faris alongside sacred landmarks of Al-Masjid Al-Haram and Jabal An-Nur. Highlights Ibrahim’s (AS) prayer settling his family in an "uncultivable valley" (14:35–37) and the dawn of the Final Revelation in Cave Hira (96:1–5), plotting every surrounding mountain, pass, and quarter.',
     summaryBn:
-      'এটলাসের দ্বিতীয় মক্কা উপ-অধ্যায় (পৃ. ২০৭-২১০): এতে শাইখ মুহাম্মাদ সাঈদ ফারিস প্রণীত মক্কার দ্বিতীয় মানচিত্র (পৃ. ২০৭) এবং মসজিদুল হারাম ও জাবালে নূরের আলোকচিত্র (পৃ. ২০৯) রয়েছে। ইবরাহীম (আ.) কর্তৃক পরিবারকে "ফসলহীন উপত্যকায়" রেখে যাওয়ার দুআ (১৪:৩৫-৩৭) এবং হেরা গুহায় প্রথম ওহী (৯৬:১-৫) নাযিলের বিবরণসহ মক্কার চতুর্দিকের পর্বত, গিরিপথ ও মহল্লা চিহ্নিত হয়েছে।',
+      'মক্কার দ্বিতীয় মানচিত্রে শাইখ মুহাম্মাদ সাঈদ ফারিস প্রণীত ভূপ্রকৃতিসহ মসজিদুল হারাম ও জাবালে নূরের ঐতিহাসিক অবস্থান দেখানো হয়েছে। ইবরাহীম (আ.) কর্তৃক পরিবারকে "ফসলহীন উপত্যকায়" রেখে যাওয়ার দুআ (১৪:৩৫-৩৭) এবং হেরা গুহায় প্রথম ওহী (৯৬:১-৫) নাযিলের বিবরণসহ মক্কার চতুর্দিকের পর্বত, গিরিপথ ও মহল্লা চিহ্নিত হয়েছে।',
     historicalNotesEn: [
-      'Map 2 Landmarks (p. 207): Al-Jabal Al-Ahmar, Kada’, Graves, Bani Amer Mountain Passes, Abu Talib Mountain Paths, Qayqan Mountain, Omar Mountain, Jarwal, Al-Khandamah Mountain, Abu Qubais Mountain, Hira Cave, Dar Al-Arqam, Old Castle, Roads to Jeddah, Yemen, Mina, and Iraq.',
-      'Photographic plates on p. 209: Aerial/courtyard view of Al-Masjid Al-Haram and Jabal An-Nur (Cave of Hira, elevated ~634m NE of the Ka‘bah where "Iqra’" 96:1–5 was revealed).',
+      'Map 2 Landmarks: Al-Jabal Al-Ahmar, Kada’, Graves, Bani Amer Mountain Passes, Abu Talib Mountain Passes, Qayqan Mountain, Omar Mountain, Jarwal, Al-Khandamah Mountain, Abu Qubais Mountain, Hira Cave, Dar Al-Arqam, Old Castle, Roads to Jeddah, Yemen, Mina, and Iraq.',
+      'Sacred landmarks: Al-Masjid Al-Haram courtyard and Jabal An-Nur (Cave of Hira, elevated ~634m NE of the Ka‘bah where "Iqra’" 96:1–5 was revealed).',
     ],
     historicalNotesBn: [
-      'মানচিত্র ২-এর নিদর্শন (পৃ. ২০৭): আল-জাবালুল আহমার, কাদা, বনী আমির ও আবু তালিবের গিরিপথ, কাইকান পর্বত, উমর পর্বত, জারওয়াল, আল-খানদামা পর্বত, আবু কুবাইস, হেরা গুহা, দারুল আরকাম, পুরনো দুর্গ এবং জেদ্দা, ইয়েমেন, মিনা ও ইরাকগামী পথ।',
-      'পৃ. ২০৯-এর আলোকচিত্র: মসজিদুল হারাম প্রাঙ্গণ ও জাবালে নূর (হেরা গুহা, যেখানে প্রথম ওহী "ইকরা" ৯৬:১-৫ নাযিল হয়)।',
+      'মানচিত্র ২-এর নিদর্শন: আল-জাবালুল আহমার, কাদা, বনী আমির ও আবু তালিবের গিরিপথ, কাইকান পর্বত, উমর পর্বত, জারওয়াল, আল-খানদামা পর্বত, আবু কুবাইস, হেরা গুহা, দারুল আরকাম, পুরনো দুর্গ এবং জেদ্দা, ইয়েমেন, মিনা ও ইরাকগামী পথ।',
+      'প্রধান কেন্দ্র: মসজিদুল হারাম প্রাঙ্গণ ও জাবালে নূর (হেরা গুহা, যেখানে প্রথম ওহী "ইকরা" ৯৬:১-৫ নাযিল হয়)।',
     ],
     archaeologicalNotesEn: [
-      'Map 2 cartography credited to Sheikh Mohd. Saeed Faris (Atlas p. 207), contrasting ancient pre-urban Makkan mountain valleys with modern pilgrim axes.',
+      'Map 2 cartography credited to Sheikh Mohd. Saeed Faris, contrasting ancient pre-urban Makkan mountain valleys with modern pilgrim axes.',
     ],
     archaeologicalNotesBn: [
-      'মানচিত্র ২-এর মানচিত্রকার: শাইখ মুহাম্মাদ সাঈদ ফারিস (এটলাস পৃ. ২০৭)।',
+      'মানচিত্র ২-এর মানচিত্রকার: শাইখ মুহাম্মাদ সাঈদ ফারিস।',
     ],
     regionFocus: 'makkah',
     diagramType: 'makkah_landmarks',
