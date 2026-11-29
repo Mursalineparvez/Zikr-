@@ -621,24 +621,24 @@ export const DuaView: React.FC<DuaViewProps> = ({
           isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <Heart
-              className={`w-5 h-5 shrink-0 ${
+              className={`w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${
                 isDay ? 'text-[#006747]' : 'text-emerald-400'
               }`}
             />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h1
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
                   {DUA_UI.bannerTitle[selectedLanguage]}
                 </h1>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden xs:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -646,7 +646,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 </span>
               </div>
               <p
-                className={`text-[11px] leading-tight mt-0.5 ${
+                className={`text-[11px] leading-tight mt-0.5 truncate ${
                   isDay ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
@@ -657,7 +657,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -667,7 +667,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
                   return !prev;
                 });
               }}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
                 isSearchOpen || searchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'
