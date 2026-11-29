@@ -158,7 +158,7 @@ interface QuranViewProps {
   onSelectLanguage?: (lang: ZikrLanguage) => void;
 }
 
-type TabType = 'all' | 'mushaf' | 'topics' | 'popular' | 'meccan' | 'medinan' | 'bookmarks';
+type TabType = 'all' | 'mushaf' | 'topics' | 'popular' | 'meccan' | 'medinan' | 'atlas' | 'bookmarks';
 type FontSizeType = 'normal' | 'large' | 'xl' | '2xl';
 
 interface BookmarkItem {
@@ -3246,7 +3246,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
           {/* Category Filter Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {(['all', 'mushaf', 'topics', 'popular', 'meccan', 'medinan', 'bookmarks'] as TabType[]).map((tab) => {
+            {(['all', 'mushaf', 'topics', 'popular', 'meccan', 'medinan', 'atlas', 'bookmarks'] as TabType[]).map((tab) => {
               const label = {
                 all: selectedLanguage === 'bn' ? 'সকল সূরা (১১৪)' : 'All Surahs (114)',
                 mushaf: selectedLanguage === 'bn' ? '📖 শুধু আরবি (মুসহাফ)' : '📖 Pure Arabic (Mushaf)',
@@ -3254,6 +3254,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 popular: selectedLanguage === 'bn' ? 'জনপ্রিয় (১০)' : 'Popular (10)',
                 meccan: selectedLanguage === 'bn' ? 'মাক্কী (৮৬)' : 'Meccan (86)',
                 medinan: selectedLanguage === 'bn' ? 'মাদানী (২৮)' : 'Medinan (28)',
+                atlas: selectedLanguage === 'bn' ? '🗺️ কুরআনিক এটলাস (Atlas)' : '🗺️ Quranic Atlas',
                 bookmarks: selectedLanguage === 'bn' ? `বুকমার্কস (${bookmarks.length})` : `Bookmarks (${bookmarks.length})`,
               }[tab];
 
@@ -3285,8 +3286,22 @@ export const QuranView: React.FC<QuranViewProps> = ({
             })}
           </div>
 
-          {/* Topic-wise Verses Studio */}
-          {activeTab === 'topics' ? (
+          {/* Quranic Atlas Explorer Tab View */}
+          {activeTab === 'atlas' ? (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <QuranAtlasPanel
+                themeMode={themeMode}
+                selectedLanguage={selectedLanguage}
+                soundEnabled={soundEnabled}
+                onJumpToSurah={(sNum, aNum) => {
+                  setSelectedSurahNumber(sNum);
+                  setActiveTab('all');
+                  loadSurah(sNum, aNum);
+                  if (soundEnabled) soundHaptics.playTap();
+                }}
+              />
+            </div>
+          ) : activeTab === 'topics' ? (
             <div className="space-y-5 animate-in fade-in duration-200">
               {/* If NO topic is selected: Show MessageBD Subject Grid */}
               {!selectedTopicId ? (
@@ -3830,23 +3845,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                         </div>
                       )}
 
-                      {/* Quranic Atlas & Geographical Maps from Atlas of the Qur'an */}
-                      <div className="pt-3">
-                        <QuranAtlasPanel
-                          themeMode={themeMode}
-                          selectedLanguage={selectedLanguage}
-                          soundEnabled={soundEnabled}
-                          activeTopicNameBn={currentTopic.nameBn}
-                          activeTopicNameEn={currentTopic.nameEn}
-                          activeTopicAyahs={currentTopic.ayahs}
-                          onJumpToSurah={(sNum, aNum) => {
-                            setSelectedSurahNumber(sNum);
-                            setActiveTab('all');
-                            loadSurah(sNum, aNum);
-                            if (soundEnabled) soundHaptics.playTap();
-                          }}
-                        />
-                      </div>
+
 
                       {/* Related Topics Interactive Chips */}
                       {currentTopic.relatedTopics && currentTopic.relatedTopics.length > 0 && (
