@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpen,
   Check,
+  ChevronRight,
   Compass,
   Copy,
   Search,
@@ -27,6 +28,7 @@ import { getBareSurahName } from '../utils/surahNamesMultiLang';
 import { QuranAtlasInteractiveMap } from './QuranAtlasInteractiveMap';
 import { soundHaptics } from '../utils/audioHaptics';
 import { copyToClipboard } from '../utils/clipboard';
+import { stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { TopicAyah } from '../data/quranTopicsData';
 
 interface QuranAtlasPanelProps {
@@ -65,7 +67,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
   const isDay = themeMode === 'day';
   const ui = getAtlasUI(selectedLanguage);
   const isBn = selectedLanguage === 'bn';
-  const readingStageRef = useRef<HTMLDivElement>(null);
+  const panelTopRef = useRef<HTMLDivElement>(null);
 
   const [viewMode, setViewMode] = useState<'book' | 'frequency'>('book');
   const [selectedCategory, setSelectedCategory] = useState<AtlasCategory | 'all'>('all');
@@ -73,6 +75,13 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [activeTableFilter, setActiveTableFilter] = useState('');
   const [copiedToast, setCopiedToast] = useState(false);
+
+  // Register hardware/browser back layer so clicking device Back returns to the Atlas Index
+  useBackLayer(
+    selectedEntryId !== null && !isModal,
+    () => setSelectedEntryId(null),
+    'atlas-entry'
+  );
 
   const orderedAllEntries = useMemo(
     () => [...ATLAS_OF_QURAN_ENTRIES].sort((a, b) => a.order - b.order),
@@ -108,18 +117,15 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
     return groups;
   }, [displayedEntries]);
 
-  const activeEntry: AtlasEntry = useMemo(() => {
-    if (selectedEntryId) {
-      const found = orderedAllEntries.find((e) => e.id === selectedEntryId);
-      if (found) return found;
-    }
-    return displayedEntries[0] || matchedEntries[0] || orderedAllEntries[0];
-  }, [selectedEntryId, displayedEntries, matchedEntries, orderedAllEntries]);
+  const activeEntry: AtlasEntry | null = useMemo(() => {
+    if (!selectedEntryId) return null;
+    return orderedAllEntries.find((e) => e.id === selectedEntryId) || null;
+  }, [selectedEntryId, orderedAllEntries]);
 
-  const activeLoc = getAtlasEntryLocalized(activeEntry, selectedLanguage);
+  const activeLoc = activeEntry ? getAtlasEntryLocalized(activeEntry, selectedLanguage) : null;
 
   const navigationList = displayedEntries.length > 0 ? displayedEntries : orderedAllEntries;
-  const activeIdx = navigationList.findIndex((e) => e.id === activeEntry.id);
+  const activeIdx = activeEntry ? navigationList.findIndex((e) => e.id === activeEntry.id) : -1;
   const prevEntry = activeIdx > 0 ? navigationList[activeIdx - 1] : null;
   const nextEntry =
     activeIdx >= 0 && activeIdx < navigationList.length - 1
@@ -134,13 +140,31 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
 
   const maxMentionCount = frequencyEntries[0]?.mentionCount || 1;
 
-  const selectEntry = (id: string) => {
+  const scrollToPanelTop = () => {
+    if (panelTopRef.current) {
+      panelTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const openEntry = (id: string) => {
     setSelectedEntryId(id);
     setActiveTableFilter('');
+    setViewMode('book');
     if (soundEnabled) soundHaptics.playTap();
-    if (readingStageRef.current) {
-      readingStageRef.current.scrollTop = 0;
+    scrollToPanelTop();
+  };
+
+  const handleBackToIndex = () => {
+    if (soundEnabled) soundHaptics.playTap();
+    setActiveTableFilter('');
+    if (isModal) {
+      setSelectedEntryId(null);
+    } else {
+      stepBackOr(() => setSelectedEntryId(null));
     }
+    scrollToPanelTop();
   };
 
   const categoriesList: Array<{ id: AtlasCategory | 'all'; label: string }> = [
@@ -164,6 +188,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
 
   return (
     <div
+      ref={panelTopRef}
       className={`rounded-2xl border overflow-hidden transition-colors duration-200 ${surfaceBg} ${
         isModal ? 'max-w-6xl w-full max-h-[90vh] flex flex-col my-auto' : 'w-full'
       }`}
@@ -190,7 +215,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* Reader / Frequency Toggle */}
+          {/* Index / Frequency Toggle */}
           <div
             className={`inline-flex rounded-lg border p-0.5 ${
               isDay ? 'bg-white border-stone-200' : 'bg-[#06161c] border-teal-900/60'
@@ -198,7 +223,10 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
           >
             <button
               type="button"
-              onClick={() => setViewMode('book')}
+              onClick={() => {
+                setViewMode('book');
+                if (soundEnabled) soundHaptics.playTap();
+              }}
               className={`px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 viewMode === 'book'
                   ? 'bg-[#006747] text-white'
@@ -208,11 +236,15 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>{ui.bookView}</span>
+              <span>{ui.allSubPages}</span>
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('frequency')}
+              onClick={() => {
+                setViewMode('frequency');
+                setSelectedEntryId(null);
+                if (soundEnabled) soundHaptics.playTap();
+              }}
               className={`px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 viewMode === 'frequency'
                   ? 'bg-[#006747] text-white'
@@ -246,64 +278,10 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
         </div>
       </div>
 
-      {/* Search & Book Part Filter Strip */}
-      {viewMode === 'book' && (
-        <div className={`px-4 sm:px-6 py-3 border-b space-y-2.5 ${headerStripBg}`}>
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={ui.searchPlaceholder}
-              className={`w-full pl-10 pr-9 py-2 rounded-xl border text-xs sm:text-sm font-medium transition focus:outline-none ${
-                isDay
-                  ? 'bg-white border-stone-300 text-stone-900 focus:border-[#006747]'
-                  : 'bg-[#05141b] border-teal-800 text-white focus:border-emerald-500'
-              }`}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
-            {categoriesList.map((cat) => {
-              const active = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.id);
-                    if (soundEnabled) soundHaptics.playTap();
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer border ${
-                    active
-                      ? 'bg-[#006747] text-white border-[#006747]'
-                      : isDay
-                      ? 'bg-white border-stone-200 text-stone-700 hover:bg-stone-100'
-                      : 'bg-[#0a232e] border-teal-900/60 text-slate-300 hover:bg-[#0e2f3d]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Frequency Index View OR Two-Column Book Reader */}
+      {/* VIEW 1: VERSE FREQUENCY INDEX */}
       {viewMode === 'frequency' ? (
-        <div className="p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[75vh]">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-stone-200 dark:border-teal-900/50">
+        <div className={`p-4 sm:p-6 space-y-4 ${isModal ? 'overflow-y-auto max-h-[75vh]' : ''}`}>
+          <div className={`flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b ${hairlineDivider}`}>
             <h4 className="text-base sm:text-lg font-extrabold font-serif text-balance">
               {ui.statsMentionsTitle}
             </h4>
@@ -321,11 +299,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => {
-                    setViewMode('book');
-                    setSelectedCategory('all');
-                    selectEntry(item.id);
-                  }}
+                  onClick={() => openEntry(item.id)}
                   className={`w-full text-left px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 transition cursor-pointer ${
                     isDay ? 'hover:bg-[#F7F4EE]' : 'hover:bg-[#0c2633]'
                   }`}
@@ -360,102 +334,195 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
             })}
           </div>
         </div>
-      ) : (
-        <div
-          className={`grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x ${
-            isDay ? 'divide-stone-200' : 'divide-teal-900/50'
-          }`}
-        >
-          {/* Left Column: Book Contents Index (4 Cols) */}
-          <div className="lg:col-span-4 overflow-y-auto max-h-[52vh] lg:max-h-[76vh]">
-            <div className={`px-4 py-2.5 border-b flex items-center justify-between text-[11px] font-bold ${headerStripBg}`}>
-              <span className="uppercase tracking-wider text-stone-600 dark:text-slate-300">
-                {ui.contentsLabel}
-              </span>
-              <span className="font-mono tabular-nums text-stone-500 dark:text-slate-400">
+      ) : !activeEntry || !activeLoc ? (
+        /* VIEW 2: BEAUTIFUL BOOK TABLE OF CONTENTS (INDEX SCREEN) */
+        <div className={isModal ? 'overflow-y-auto max-h-[78vh]' : ''}>
+          {/* Search & Book Part Filter Strip */}
+          <div className={`px-4 sm:px-6 py-3.5 border-b space-y-3 ${headerStripBg}`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="relative flex-1">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={ui.searchPlaceholder}
+                  className={`w-full pl-10 pr-9 py-2 rounded-xl border text-xs sm:text-sm font-medium transition focus:outline-none ${
+                    isDay
+                      ? 'bg-white border-stone-300 text-stone-900 focus:border-[#006747]'
+                      : 'bg-[#05141b] border-teal-800 text-white focus:border-emerald-500'
+                  }`}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <span className="text-xs font-mono tabular-nums text-stone-500 dark:text-slate-400 shrink-0">
                 {displayedEntries.length} {ui.showingRows}
               </span>
             </div>
 
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+              {categoriesList.map((cat) => {
+                const active = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(cat.id);
+                      if (soundEnabled) soundHaptics.playTap();
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer border ${
+                      active
+                        ? 'bg-[#006747] text-white border-[#006747]'
+                        : isDay
+                        ? 'bg-white border-stone-200 text-stone-700 hover:bg-stone-100'
+                        : 'bg-[#0a232e] border-teal-900/60 text-slate-300 hover:bg-[#0e2f3d]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Book Table of Contents Grid */}
+          <div className="p-4 sm:p-6 space-y-6">
             {displayedEntries.length === 0 ? (
-              <div className="p-8 text-center space-y-1.5">
-                <p className="text-xs font-medium text-stone-500 dark:text-slate-400">
+              <div className="p-10 text-center space-y-2 border rounded-xl border-stone-200 dark:border-teal-900/50 bg-white dark:bg-[#071921]">
+                <p className="text-sm font-medium text-stone-600 dark:text-slate-300">
                   {ui.noMatchesFound}
                 </p>
               </div>
             ) : (
-              <div>
-                {groupedEntries.map((grp) => (
-                  <div key={grp.category}>
-                    <div
-                      className={`px-4 py-2 border-y text-[11px] font-bold tracking-wide uppercase ${
-                        isDay
-                          ? 'bg-[#F3EEE4] border-stone-200 text-[#006747]'
-                          : 'bg-[#09202a] border-teal-900/50 text-emerald-300'
-                      }`}
-                    >
-                      {ui.bookPartLabels[grp.category]}
-                    </div>
-                    <div className={`divide-y ${isDay ? 'divide-stone-200/80' : 'divide-teal-900/35'}`}>
-                      {grp.items.map((entry) => {
-                        const isSelected = activeEntry.id === entry.id;
-                        const loc = getAtlasEntryLocalized(entry, selectedLanguage);
-                        return (
-                          <button
-                            key={entry.id}
-                            type="button"
-                            onClick={() => selectEntry(entry.id)}
-                            className={`w-full text-left px-4 py-3 transition cursor-pointer space-y-1 ${
-                              isSelected
-                                ? isDay
-                                  ? 'bg-emerald-50/90 text-stone-900'
-                                  : 'bg-[#0d2d39] text-white'
-                                : isDay
-                                ? 'bg-white hover:bg-[#F7F4EE]'
-                                : 'bg-[#06161c] hover:bg-[#0a212b]'
-                            }`}
-                          >
-                            <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono tabular-nums">
-                              <span
-                                className={
-                                  isSelected
-                                    ? 'font-bold text-[#006747] dark:text-emerald-300'
-                                    : 'text-stone-500 dark:text-slate-400'
-                                }
-                              >
+              groupedEntries.map((grp, gIdx) => (
+                <section key={grp.category} className="space-y-3">
+                  {/* Book Part Editorial Heading */}
+                  <div className={`flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b ${hairlineDivider}`}>
+                    <h4 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#006747] dark:text-emerald-300">
+                      {String(gIdx + 1).padStart(2, '0')}. {ui.bookPartLabels[grp.category]}
+                    </h4>
+                    <span className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
+                      {grp.items.length} {ui.showingRows}
+                    </span>
+                  </div>
+
+                  {/* Clean Responsive Index Cards Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {grp.items.map((entry) => {
+                      const loc = getAtlasEntryLocalized(entry, selectedLanguage);
+                      return (
+                        <button
+                          key={entry.id}
+                          type="button"
+                          onClick={() => openEntry(entry.id)}
+                          className={`group text-left p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-2.5 ${
+                            isDay
+                              ? 'bg-white border-stone-200 hover:border-[#006747] hover:bg-[#F7F4EE]/60'
+                              : 'bg-[#071921] border-teal-900/50 hover:border-emerald-500/70 hover:bg-[#0b232e]'
+                          }`}
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
+                              <span className="font-bold text-[#006747] dark:text-emerald-300">
                                 {entry.order === 0 ? '00' : String(entry.order).padStart(2, '0')} · {entry.pdfPages}
                               </span>
                               {entry.mentionCount && (
-                                <span className="text-stone-500 dark:text-slate-400">
+                                <span>
                                   {entry.mentionCount} {ui.mentions}
                                 </span>
                               )}
                             </div>
-                            <h4
-                              className={`text-xs sm:text-sm font-bold leading-snug font-serif ${
-                                isSelected ? 'text-[#006747] dark:text-emerald-300' : ''
-                              }`}
-                            >
+
+                            <h5 className="text-sm sm:text-base font-bold font-serif leading-snug text-stone-900 dark:text-slate-100 group-hover:text-[#006747] dark:group-hover:text-emerald-300 transition-colors">
                               {loc.title}
-                            </h4>
-                            <p className="text-[11px] text-stone-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                            </h5>
+
+                            <p className="text-xs text-stone-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                               {loc.summary}
                             </p>
-                          </button>
-                        );
-                      })}
-                    </div>
+                          </div>
+
+                          <div className={`pt-2 border-t ${hairlineDivider} flex items-center justify-between text-[11px] font-semibold text-stone-500 dark:text-slate-400`}>
+                            <span className="truncate">{loc.era}</span>
+                            <ChevronRight className="w-3.5 h-3.5 text-[#006747] dark:text-emerald-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
+                </section>
+              ))
             )}
           </div>
+        </div>
+      ) : (
+        /* VIEW 3: DEDICATED EVENT / CHAPTER READING STAGE WITH BACK BUTTON */
+        <div className={`bg-white dark:bg-[#071921] ${isModal ? 'overflow-y-auto max-h-[78vh]' : ''}`}>
+          {/* Top Back-to-Index Navigation Ribbon */}
+          <div className={`px-4 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${headerStripBg}`}>
+            <button
+              type="button"
+              onClick={handleBackToIndex}
+              className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                isDay
+                  ? 'bg-white border-stone-300 text-stone-800 hover:bg-stone-100'
+                  : 'bg-[#0c2633] border-teal-800 text-emerald-300 hover:bg-[#113546]'
+              }`}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{ui.backToIndex}</span>
+            </button>
 
-          {/* Right Column: Editorial Reading Stage & Cartographic Plate (8 Cols) */}
-          <div
-            ref={readingStageRef}
-            className="lg:col-span-8 p-4 sm:p-6 space-y-6 overflow-y-auto lg:max-h-[76vh] bg-white dark:bg-[#071921]"
-          >
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
+                {ui.bookPartLabels[activeEntry.category]}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={!prevEntry}
+                  onClick={() => prevEntry && openEntry(prevEntry.id)}
+                  title={ui.prevSubPage}
+                  className={`p-1.5 rounded-lg border text-xs transition ${
+                    prevEntry
+                      ? isDay
+                        ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer'
+                        : 'bg-[#0c2633] border-teal-800 text-slate-200 hover:bg-[#113546] cursor-pointer'
+                      : 'opacity-40 cursor-not-allowed border-stone-200 dark:border-teal-900/40'
+                  }`}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!nextEntry}
+                  onClick={() => nextEntry && openEntry(nextEntry.id)}
+                  title={ui.nextSubPage}
+                  className={`p-1.5 rounded-lg border text-xs transition ${
+                    nextEntry
+                      ? isDay
+                        ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer'
+                        : 'bg-[#0c2633] border-teal-800 text-slate-200 hover:bg-[#113546] cursor-pointer'
+                      : 'opacity-40 cursor-not-allowed border-stone-200 dark:border-teal-900/40'
+                  }`}
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto">
             {/* Chapter Masthead & Unboxed Metadata Strip */}
             <header className={`space-y-2 pb-4 border-b ${hairlineDivider}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs font-mono tabular-nums text-stone-500 dark:text-slate-400">
@@ -503,7 +570,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
               />
             </section>
 
-            {/* Historical & Geographical Insights (Hairline Editorial Block, No Accent Strip or Dot Circles) */}
+            {/* Historical & Geographical Insights */}
             {activeLoc.historicalNotes && activeLoc.historicalNotes.length > 0 && (
               <section className={`p-4 rounded-xl border space-y-3 ${isDay ? 'bg-[#FBF9F5] border-stone-200' : 'bg-[#081e28] border-teal-900/50'}`}>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#006747] dark:text-emerald-300">
@@ -595,7 +662,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
               </section>
             )}
 
-            {/* Complete Historical Tables (Saraya 56, Ghazawat 27, Idols 14, Riddah 11, Appendix 48, Bibliography 45, Concordances) */}
+            {/* Complete Historical Tables */}
             {activeEntry.tables &&
               activeEntry.tables.map((tbl) => {
                 const localizedTbl = getLocalizedTableContent(tbl, selectedLanguage);
@@ -699,13 +766,26 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                 );
               })}
 
-            {/* Sub-Page Footer Navigation & Citation Copy */}
+            {/* Sub-Page Footer Navigation: Back to Index, Prev/Next, and Copy Citation */}
             <footer className={`pt-4 border-t ${hairlineDivider} flex flex-wrap items-center justify-between gap-3`}>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleBackToIndex}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                    isDay
+                      ? 'bg-[#F7F4EE] border-stone-300 text-stone-800 hover:bg-stone-200/70'
+                      : 'bg-[#0d2a35] border-teal-800 text-emerald-300 hover:bg-[#133847]'
+                  }`}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{ui.backToIndex}</span>
+                </button>
+
                 <button
                   type="button"
                   disabled={!prevEntry}
-                  onClick={() => prevEntry && selectEntry(prevEntry.id)}
+                  onClick={() => prevEntry && openEntry(prevEntry.id)}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
                     prevEntry
                       ? isDay
@@ -720,7 +800,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                 <button
                   type="button"
                   disabled={!nextEntry}
-                  onClick={() => nextEntry && selectEntry(nextEntry.id)}
+                  onClick={() => nextEntry && openEntry(nextEntry.id)}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${
                     nextEntry
                       ? isDay

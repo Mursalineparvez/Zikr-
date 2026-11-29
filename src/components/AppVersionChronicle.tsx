@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   BookOpen,
   Check,
-  ChevronDown,
-  ChevronUp,
+  ChevronRight,
   Compass,
   Copy,
   Globe,
@@ -71,7 +71,7 @@ const UI_BY_LANG: Partial<Record<ZikrLanguage, VersionUILabels>> = {
     copyEdition: 'সংস্করণ তথ্য কপি',
     copied: 'কপি হয়েছে',
     behindCraft: 'নেপথ্যের ভাবনা পড়ুন',
-    hideNote: 'সংক্ষিপ্ত করুন',
+    hideNote: 'সূচিতে ফিরুন',
     deviceHeading: 'আপনার ডিভাইস ও পরিবেশ',
     dedicationTitle: 'পাঠকের প্রতি নিবেদন (সদকায়ে জারিয়াহ)',
     dedicationBody:
@@ -100,7 +100,7 @@ const UI_BY_LANG: Partial<Record<ZikrLanguage, VersionUILabels>> = {
     copyEdition: 'نسخ بطاقة الإصدار',
     copied: 'تم النسخ',
     behindCraft: 'تعمّق في الفكرة',
-    hideNote: 'إخفاء',
+    hideNote: 'رجوع للقائمة',
     deviceHeading: 'معلومات الجهاز والنظام',
     dedicationTitle: 'كلمة للقارئ الكريم',
     dedicationBody:
@@ -131,7 +131,7 @@ const DEFAULT_EN_LABELS: VersionUILabels = {
   copyEdition: 'Copy Edition Card',
   copied: 'Copied',
   behindCraft: 'Read Craft Note',
-  hideNote: 'Collapse',
+  hideNote: 'Back to List',
   deviceHeading: 'Device & Runtime Environment',
   dedicationTitle: 'Reader’s Colophon & Intention',
   dedicationBody:
@@ -187,8 +187,8 @@ export const AppVersionChronicle: React.FC<AppVersionChronicleProps> = ({
   const ui = getLabels(selectedLanguage);
 
   const [activeTab, setActiveTab] = useState<ChronicleTab>('highlights');
-  const [expandedHighlight, setExpandedHighlight] = useState<string>('atlas');
-  const [expandedRelease, setExpandedRelease] = useState<string>('38.1');
+  const [selectedHighlightId, setSelectedHighlightId] = useState<string | null>(null);
+  const [selectedReleaseVer, setSelectedReleaseVer] = useState<string | null>(null);
   const [copiedToast, setCopiedToast] = useState(false);
 
   const highlightsData = [
@@ -536,6 +536,8 @@ export const AppVersionChronicle: React.FC<AppVersionChronicleProps> = ({
               type="button"
               onClick={() => {
                 setActiveTab(tab.id);
+                setSelectedHighlightId(null);
+                setSelectedReleaseVer(null);
                 if (soundEnabled) soundHaptics.playTap();
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition border ${
@@ -555,60 +557,77 @@ export const AppVersionChronicle: React.FC<AppVersionChronicleProps> = ({
 
       {/* Active Reading Panel */}
       <div className={compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'}>
-        {activeTab === 'highlights' && (
-          <div className={`divide-y ${isDay ? 'divide-stone-200' : 'divide-teal-900/50'}`}>
-            {highlightsData.map((item) => {
-              const isOpen = expandedHighlight === item.id;
-              return (
-                <div key={item.id} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-baseline gap-3 min-w-0">
-                      <span className={`text-xs font-mono font-bold tabular-nums shrink-0 ${accentText}`}>
-                        {item.num}
-                      </span>
-                      <div className="min-w-0 space-y-0.5">
-                        <h4 className="text-sm sm:text-base font-bold font-serif leading-snug">
-                          {item.title}
-                        </h4>
-                        <p className="text-xs text-stone-600 dark:text-slate-300 leading-relaxed">
-                          {item.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExpandedHighlight(isOpen ? '' : item.id);
-                        if (soundEnabled) soundHaptics.playTap();
-                      }}
-                      className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
-                        isDay
-                          ? 'bg-white border-stone-200 text-stone-700 hover:bg-stone-100'
-                          : 'bg-[#09222b] border-teal-900/60 text-emerald-300 hover:bg-[#0d2f3b]'
-                      }`}
-                    >
-                      <span>{isOpen ? ui.hideNote : ui.behindCraft}</span>
-                      {isOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                    </button>
+        {activeTab === 'highlights' && (() => {
+          const activeHighlight = selectedHighlightId
+            ? highlightsData.find((h) => h.id === selectedHighlightId) || null
+            : null;
+          if (activeHighlight) {
+            return (
+              <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedHighlightId(null);
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                    isDay
+                      ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
+                      : 'bg-[#09222b] border-teal-800 text-emerald-300 hover:bg-[#0d2f3b]'
+                  }`}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{ui.hideNote}</span>
+                </button>
+                <div className={`p-4 rounded-xl border space-y-2.5 ${isDay ? 'bg-white border-stone-200' : 'bg-[#082029] border-teal-900/50'}`}>
+                  <div className={`text-xs font-mono font-bold tabular-nums ${accentText}`}>
+                    {activeHighlight.num}
                   </div>
-
-                  {isOpen && (
-                    <div
-                      className={`ml-7 p-3 rounded-xl border text-xs sm:text-sm leading-relaxed ${
-                        isDay
-                          ? 'bg-white border-stone-200 text-stone-700'
-                          : 'bg-[#082029] border-teal-900/50 text-slate-200'
-                      }`}
-                    >
-                      {item.craftNote}
-                    </div>
-                  )}
+                  <h4 className="text-base sm:text-lg font-extrabold font-serif leading-snug">
+                    {activeHighlight.title}
+                  </h4>
+                  <p className="text-xs text-stone-500 dark:text-slate-400">
+                    {activeHighlight.subtitle}
+                  </p>
+                  <p className={`pt-2 border-t ${hairline} text-xs sm:text-sm leading-relaxed text-stone-700 dark:text-slate-200`}>
+                    {activeHighlight.craftNote}
+                  </p>
                 </div>
-              );
-            })}
-          </div>
-        )}
+              </div>
+            );
+          }
+
+          return (
+            <div className={`divide-y ${isDay ? 'divide-stone-200' : 'divide-teal-900/50'}`}>
+              {highlightsData.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedHighlightId(item.id);
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                  className={`w-full text-left py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 cursor-pointer group`}
+                >
+                  <div className="flex items-baseline gap-3 min-w-0">
+                    <span className={`text-xs font-mono font-bold tabular-nums shrink-0 ${accentText}`}>
+                      {item.num}
+                    </span>
+                    <div className="min-w-0 space-y-0.5">
+                      <h4 className="text-sm sm:text-base font-bold font-serif leading-snug group-hover:underline">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-stone-600 dark:text-slate-300 leading-relaxed truncate">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-stone-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+              ))}
+            </div>
+          );
+        })()}
 
         {activeTab === 'archive' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border border-stone-200 dark:border-teal-900/50 rounded-xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-stone-200 dark:divide-teal-900/50 bg-white dark:bg-[#082029]">
@@ -629,55 +648,82 @@ export const AppVersionChronicle: React.FC<AppVersionChronicleProps> = ({
           </div>
         )}
 
-        {activeTab === 'timeline' && (
-          <div className={`divide-y ${isDay ? 'divide-stone-200' : 'divide-teal-900/50'}`}>
-            {releasesTimeline.map((rel) => {
-              const isOpen = expandedRelease === rel.ver;
-              return (
-                <div key={rel.ver} className="py-3 first:pt-0 last:pb-0 space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExpandedRelease(isOpen ? '' : rel.ver);
-                      if (soundEnabled) soundHaptics.playTap();
-                    }}
-                    className="w-full text-left flex items-center justify-between gap-3 cursor-pointer group"
-                  >
-                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-                      <span className={`text-sm font-mono font-bold tabular-nums ${accentText}`}>
-                        v{rel.ver}
-                      </span>
-                      <span className="text-xs sm:text-sm font-bold font-serif group-hover:underline">
-                        {rel.name}
-                      </span>
-                      <span className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
-                        · {rel.build} · {rel.date}
-                      </span>
-                    </div>
-                    {isOpen ? (
-                      <ChevronUp className="w-4 h-4 text-stone-400 shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-stone-400 shrink-0" />
-                    )}
-                  </button>
-
-                  {isOpen && (
-                    <ol className="space-y-1.5 pl-1 pt-1 text-xs sm:text-sm text-stone-700 dark:text-slate-200">
-                      {rel.notes.map((line, lIdx) => (
-                        <li key={lIdx} className="flex items-baseline gap-2.5">
-                          <span className="font-mono text-[11px] tabular-nums text-stone-400 dark:text-slate-500 shrink-0">
-                            {String(lIdx + 1).padStart(2, '0')}
-                          </span>
-                          <span>{line}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
+        {activeTab === 'timeline' && (() => {
+          const activeRel = selectedReleaseVer
+            ? releasesTimeline.find((r) => r.ver === selectedReleaseVer) || null
+            : null;
+          if (activeRel) {
+            return (
+              <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedReleaseVer(null);
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                    isDay
+                      ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
+                      : 'bg-[#09222b] border-teal-800 text-emerald-300 hover:bg-[#0d2f3b]'
+                  }`}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{ui.hideNote}</span>
+                </button>
+                <div className={`p-4 rounded-xl border space-y-3 ${isDay ? 'bg-white border-stone-200' : 'bg-[#082029] border-teal-900/50'}`}>
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <span className={`text-sm font-mono font-bold tabular-nums ${accentText}`}>
+                      v{activeRel.ver}
+                    </span>
+                    <span className="text-xs font-mono tabular-nums text-stone-500 dark:text-slate-400">
+                      · {activeRel.build} · {activeRel.date}
+                    </span>
+                  </div>
+                  <h4 className="text-base font-extrabold font-serif">{activeRel.name}</h4>
+                  <ol className={`space-y-2 pt-2 border-t ${hairline} text-xs sm:text-sm text-stone-700 dark:text-slate-200`}>
+                    {activeRel.notes.map((line, lIdx) => (
+                      <li key={lIdx} className="flex items-baseline gap-2.5">
+                        <span className="font-mono text-[11px] tabular-nums text-stone-400 dark:text-slate-500 shrink-0">
+                          {String(lIdx + 1).padStart(2, '0')}
+                        </span>
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-              );
-            })}
-          </div>
-        )}
+              </div>
+            );
+          }
+
+          return (
+            <div className={`divide-y ${isDay ? 'divide-stone-200' : 'divide-teal-900/50'}`}>
+              {releasesTimeline.map((rel) => (
+                <button
+                  key={rel.ver}
+                  type="button"
+                  onClick={() => {
+                    setSelectedReleaseVer(rel.ver);
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                  className="w-full text-left py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 cursor-pointer group"
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
+                    <span className={`text-sm font-mono font-bold tabular-nums ${accentText}`}>
+                      v{rel.ver}
+                    </span>
+                    <span className="text-xs sm:text-sm font-bold font-serif group-hover:underline">
+                      {rel.name}
+                    </span>
+                    <span className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
+                      · {rel.build} · {rel.date}
+                    </span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-stone-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+              ))}
+            </div>
+          );
+        })()}
 
         {activeTab === 'colophon' && (
           <div className="space-y-5">

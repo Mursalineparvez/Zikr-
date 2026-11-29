@@ -61,6 +61,7 @@ export interface AtlasUIStrings {
   copied: string;
   allSubPages: string;
   contentsLabel: string;
+  backToIndex: string;
   statsMentionsTitle: string;
   bookPartLabels: Record<AtlasCategory, string>;
   categories: Record<AtlasCategory | 'all', string>;
@@ -119,6 +120,7 @@ const DEFAULT_EN_UI: AtlasUIStrings = {
   copied: 'Copied',
   allSubPages: 'Contents Index',
   contentsLabel: 'Table of Contents',
+  backToIndex: 'Back to Index',
   statsMentionsTitle: 'Qur’anic Frequency Index Across Prophets & Lands',
   bookPartLabels: {
     ancient_geography: 'Preface & Ancient World (pp. 3–16)',
@@ -195,6 +197,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     copied: 'কপি হয়েছে',
     allSubPages: 'সূচিপত্র',
     contentsLabel: 'বইয়ের সূচিপত্র',
+    backToIndex: 'সূচিপত্রে ফিরুন',
     statsMentionsTitle: 'পবিত্র কুরআনে নবী-রাসূল ও ঐতিহাসিক বিষয়ের উল্লেখ সংখ্যা',
     bookPartLabels: {
       ancient_geography: 'ভূমিকা ও প্রাচীন ভূগোল (পৃ. ৩-১৬)',
@@ -271,6 +274,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     copied: 'تم النسخ',
     allSubPages: 'فهرس الكتاب',
     contentsLabel: 'فهرس الموضوعات',
+    backToIndex: 'العودة إلى الفهرس',
     statsMentionsTitle: 'إحصائية ورود الأنبياء والأعلام في القرآن الكريم',
     bookPartLabels: {
       ancient_geography: 'المقدمة والجغرافيا القديمة (ص ٣-١٦)',
@@ -345,6 +349,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     copied: 'نقل ہوگیا',
     allSubPages: 'فہرست',
     contentsLabel: 'فہرستِ مضامین',
+    backToIndex: 'فہرست پر واپس جائیں',
     statsMentionsTitle: 'قرآن میں انبیاء اور مقامات کا ذکر',
     categories: {
       all: 'تمام حصے',
@@ -410,6 +415,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     copied: 'कॉपी हुआ',
     allSubPages: 'विषय सूची',
     contentsLabel: 'विषय-सूची',
+    backToIndex: 'सूची पर वापस जाएँ',
     statsMentionsTitle: 'क़ुरआन में नबियों के उल्लेख की संख्या',
     categories: {
       all: 'सभी खंड',
@@ -475,6 +481,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     copied: 'Tersalin',
     allSubPages: 'Daftar Isi',
     contentsLabel: 'Daftar Isi',
+    backToIndex: 'Kembali ke Daftar Isi',
     statsMentionsTitle: "Frekuensi Penyebutan dalam Al-Qur'an",
     categories: {
       all: 'Semua Bagian',
@@ -540,6 +547,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     copied: 'Kopyalandı',
     allSubPages: 'İçindekiler',
     contentsLabel: 'İçindekiler',
+    backToIndex: 'İçindekilere Dön',
     statsMentionsTitle: "Kur'an'da Peygamber ve Yer Zikir Sayıları",
     categories: {
       all: 'Tüm Bölümler',
@@ -605,6 +613,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     copied: 'Disalin',
     allSubPages: 'Isi Kandungan',
     contentsLabel: 'Isi Kandungan',
+    backToIndex: 'Kembali ke Kandungan',
     categories: {
       all: 'Semua Bahagian',
       ancient_geography: 'Prakata & Geografi Purba',
@@ -643,6 +652,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     resetRoute: 'Réinit.',
     copyNote: 'Copier note',
     copied: 'Copié',
+    backToIndex: 'Retour au sommaire',
     categories: {
       all: 'Toutes sections',
       ancient_geography: 'Préface & Géographie antique',
@@ -681,6 +691,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     resetRoute: 'Reiniciar',
     copyNote: 'Copiar nota',
     copied: 'Copiado',
+    backToIndex: 'Volver al índice',
     categories: {
       all: 'Todas las secciones',
       ancient_geography: 'Prefacio y Geografía',
@@ -719,6 +730,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     resetRoute: 'Сброс',
     copyNote: 'Копировать',
     copied: 'Скопировано',
+    backToIndex: 'Назад к содержанию',
     categories: {
       all: 'Все разделы',
       ancient_geography: 'Предисловие и география',
@@ -757,6 +769,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     resetRoute: 'بازنشانی',
     copyNote: 'کپی یادداشت',
     copied: 'کپی شد',
+    backToIndex: 'بازگشت به فهرست',
     categories: {
       all: 'همه بخش‌ها',
       ancient_geography: 'مقدمه و جغرافیای باستان',
@@ -795,6 +808,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     resetRoute: 'Zurücksetzen',
     copyNote: 'Notiz kopieren',
     copied: 'Kopiert',
+    backToIndex: 'Zurück zum Inhalt',
     categories: {
       all: 'Alle Bereiche',
       ancient_geography: 'Vorwort & Antike Geografie',
@@ -833,6 +847,7 @@ const ATLAS_UI_BY_LANG: Partial<Record<ZikrLanguage, AtlasUIStrings>> = {
     resetRoute: 'Anza Upya',
     copyNote: 'Nakili',
     copied: 'Imenakiliwa',
+    backToIndex: 'Rudi kwenye Orodha',
     categories: {
       all: 'Sehemu Zote',
       ancient_geography: 'Dibaji & Jiografia ya Kale',
