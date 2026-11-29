@@ -2461,8 +2461,8 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
           </div>
         </div>
 
-        {/* Two Sub-Pages Hub Stack (1 Column) */}
-        <div className="grid grid-cols-1 gap-4">
+        {/* Two Sub-Pages Compact Side-by-Side Cards (Ekta pashe arekta) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Sub-Page 1 Card: 25 Prophets & Messengers Biographies */}
           <div
             role="button"
