@@ -19,6 +19,8 @@ import { SETTINGS_UI } from '../utils/appTranslations';
 import { playArabicVoice, soundHaptics } from '../utils/audioHaptics';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { InstallAppModal } from './InstallAppModal';
+import { getDetectedDeviceInfo } from '../utils/deviceInfo';
+import { AppVersionChronicle } from './AppVersionChronicle';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -47,6 +49,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { isInstallable, isInstalled, install } = usePWAInstall();
   const [showInstallModal, setShowInstallModal] = useState(false);
   const isDay = settings.themeMode === 'day';
+  const detectedDevice = getDetectedDeviceInfo();
 
   const handlePlayVoiceSample = () => {
     if (isPlayingSample) {
@@ -568,6 +571,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </label>
         </div>
       </div>
+
+      {/* App Edition & Living Release Chronicle */}
+      <AppVersionChronicle
+        themeMode={settings.themeMode}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={settings.soundEnabled}
+        deviceModel={detectedDevice.model}
+        osVersion={detectedDevice.osVersion}
+        locationLabel={detectedDevice.location}
+      />
 
       {/* 5. Danger Zone */}
       <div

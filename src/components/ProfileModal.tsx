@@ -59,6 +59,7 @@ import { SUPPORTED_LANGUAGES } from '../utils/constants';
 import { SETTINGS_UI } from '../utils/appTranslations';
 import { getDetectedDeviceInfo } from '../utils/deviceInfo';
 import { HistoryChartsDashboard } from './HistoryChartsDashboard';
+import { AppVersionChronicle } from './AppVersionChronicle';
 import {
   HistoryPeriodRange,
   compileAggregatedReport,
@@ -2619,26 +2620,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
               )}
 
-              {/* System Info */}
-              <div
-                className={`p-4 rounded-2xl border text-xs space-y-2 ${
-                  isDay
-                    ? 'bg-[var(--app-surface-soft,#e9f6ef)] border-[var(--app-border,#cbe6d8)] text-slate-900'
-                    : 'bg-[var(--app-dark-canvas,#071f25)] border-[var(--app-dark-border,#174853)] text-white'
-                }`}
-              >
-                <div className={`font-black text-xs ${isDay ? 'text-slate-900' : 'text-emerald-300'}`}>
-                  {t('সিস্টেম তথ্য', 'معلومات النظام', 'System Information')}
-                </div>
-                <div className={`grid grid-cols-2 gap-1.5 text-[11px] font-mono ${
-                  isDay ? 'text-slate-800 font-medium' : 'text-emerald-200/90'
-                }`}>
-                  <div>{t('মডেল:', 'الطراز:', 'Model:')} <span className={isDay ? 'text-[var(--app-ink,#0d2e24)] font-bold' : 'text-emerald-300 font-bold'}>{userProfile.deviceModel || 'Android Phone'}</span></div>
-                  <div>{t('ওএস:', 'النظام:', 'OS:')} <span className={isDay ? 'text-[var(--app-ink,#0d2e24)] font-bold' : 'text-emerald-300 font-bold'}>{userProfile.osVersion || 'Android 10'}</span></div>
-                  <div>{t('অ্যাপ:', 'التطبيق:', 'App:')} <span className={isDay ? 'text-[var(--app-ink,#0d2e24)] font-bold' : 'text-emerald-300 font-bold'}>v411_38.1</span></div>
-                  <div>{t('অবস্থান:', 'الموقع:', 'Location:')} <span className={isDay ? 'text-[var(--app-ink,#0d2e24)] font-bold' : 'text-emerald-300 font-bold'}>{userProfile.location || 'Asia/Dhaka'}</span></div>
-                </div>
-              </div>
+              {/* App Edition & Living Release Chronicle */}
+              <AppVersionChronicle
+                compact
+                themeMode={themeMode}
+                selectedLanguage={selectedLanguage}
+                soundEnabled={soundEnabled}
+                deviceModel={userProfile.deviceModel || 'Android Phone'}
+                osVersion={userProfile.osVersion || 'Android 10'}
+                locationLabel={userProfile.location || 'Asia/Dhaka'}
+              />
 
               {/* Onboarding Welcome Screen Preview Trigger */}
               {onOpenWelcomeScreen && (
