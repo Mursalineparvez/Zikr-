@@ -103,6 +103,7 @@ import {
 } from '../utils/quranTopicTranslations';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { QuranAtlasPanel } from './QuranAtlasPanel';
+import { getAtlasUI } from '../utils/atlasTranslations';
 
 export type WordAnimationType = 'glow' | 'minimal';
 
@@ -3254,7 +3255,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 popular: selectedLanguage === 'bn' ? 'জনপ্রিয় (১০)' : 'Popular (10)',
                 meccan: selectedLanguage === 'bn' ? 'মাক্কী (৮৬)' : 'Meccan (86)',
                 medinan: selectedLanguage === 'bn' ? 'মাদানী (২৮)' : 'Medinan (28)',
-                atlas: selectedLanguage === 'bn' ? '🗺️ কুরআনিক এটলাস (Atlas)' : '🗺️ Quranic Atlas',
+                atlas: getAtlasUI(selectedLanguage).tabLabel,
                 bookmarks: selectedLanguage === 'bn' ? `বুকমার্কস (${bookmarks.length})` : `Bookmarks (${bookmarks.length})`,
               }[tab];
 

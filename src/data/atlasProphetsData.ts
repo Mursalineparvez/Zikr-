@@ -3,6 +3,53 @@ import { makeLoc, makeRoute } from './atlasGeoHelpers';
 
 export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
   {
+    id: 'preface_methodology',
+    order: 0,
+    category: 'ancient_geography',
+    pdfPages: 'pp. 3–14',
+    eraEn: 'Editorial Introduction (2001–2003)',
+    eraBn: 'প্রকাশকের কথা ও লেখকের ভূমিকা (২০০১–২০০৩)',
+    titleEn: "Publisher's Note, Contents & Author's Preface (Methodology)",
+    titleBn: 'প্রকাশকের কথা, সূচিপত্র ও লেখকের ভূমিকা (গবেষণা পদ্ধতি)',
+    titleAr: 'كلمة الناشر والمقدمة ومنهج أطلس القرآن',
+    subtitleEn: 'Abdul-Malik Mujahid (Darussalam) · Prof. Dr. Shawqi Abu Khalil (Damascus, 1421 H / 2001 CE)',
+    subtitleBn: 'আবদুল মালিক মুজাহিদ (দারুসসালাম) ও ড. শওকী আবু খলিল (দামেস্ক, ১৪২১ হি. / ২০০১ খ্রি.)',
+    summaryEn:
+      'Opens with A Note From The Publisher (Abdul-Malik Mujahid, General Manager, Darussalam, Riyadh, PDF pp. 3–6 / book pp. 5–8) recounting how he discovered Dr. Shawqi Abu Khalil’s Arabic Atlas Al-Qur’an (Dar Al-Fikr, Damascus: Muhammad Adnan Salim, Hasan Salim, and cartographer Muhammad Yasir Tabba‘) during 30–35 visits to Damascus and signed the 2003 agreement for English & Urdu editions. Follows with the Author’s Preface (Damascus, 22 Jumada Al-Akhirah 1421 H / 21 September 2001 CE, PDF pp. 11–14 / book pp. 13–16), sparked in 1990 upon seeing sites labeled "Grave of Prophet Hûd" in Taryam (Hadramawt) and the Baku fire temple in Azerbaijan.',
+    summaryBn:
+      'গ্রন্থের শুরুতে প্রকাশকের কথা (আবদুল মালিক মুজাহিদ, জেনারেল ম্যানেজার, দারুসসালাম রিয়াদ, পৃ. ৩-৬) তুলে ধরা হয়েছে: দামেস্কে ৩০-৩৫ বার সফরের সময় দারুল ফিকর প্রকাশিত ড. শওকী আবু খলিলের আরবি "আতলাসুল কুরআন" দেখে ২০০৩ সালে ইংরেজি ও উর্দু প্রকাশের চুক্তি সম্পন্ন হয়। এরপর লেখকের ভূমিকা (দামেস্ক, ২২ জুমাদাল আখিরাহ ১৪২১ হি. / ২১ সেপ্টেম্বর ২০০১ খ্রি., পৃ. ১১-১৪): ১৯৯০ সালে হাদরামাউতের তারয়ামে হযরত হূদ (আ.)-এর কবর ও বাকু অগ্নিমন্দির দেখে এটলাস রচনার প্রেরণা জন্মায়।',
+    summaryAr:
+      'يتضمن هذا الفصل كلمة الناشر (عبد الملك مجاهد — دار السلام) ومقدمة المؤلف أ. د. شوقي أبو خليل (دمشق ٢٢ جمادى الآخرة ١٤٢١ هـ / ٢١ سبتمبر ٢٠٠١ م) التي توضح دافع التأليف منذ زيارته لحضرموت (قبر هود بتريم) وأذربيجان عام ١٩٩٠م، ومنهجه التاريخي والجغرافي الدقيق مع استبعاد الإسرائيليات والغيب المطلق.',
+    historicalNotesEn: [
+      'Academic precursors acknowledged by Dr. Shawqi Abu Khalil: Az-Zamakhshari’s Mountains, Places, and Waters; Yahya ‘Abdullah Al-Mu‘allimi’s Important Figures in the Noble Qur’an; and The Arab and the Islamic History Atlas.',
+      'Core Methodology (pp. 12–14): Relies strictly on the Qur’an, authentic Hadith, and verified history while excluding fabricated Isra’iliyyat; presents the strongest scholarly consensus on contested locations; traces 5,000-year-old ancient city names alongside modern equivalents.',
+      'Chronological Scope: Proceeds sequentially from Mesopotamia (3500–3200 B.C.), Adam (AS) through Luqman, Ancient Peoples & Makkah, Prophetic Hijrah, 56 Saraya & 27 Ghazawat, Apostate Wars (11–12 H), and the 48-entry Verse Appendix — while excluding unseen realities (Sidratul-Muntaha, Al-A‘raf, Al-Kawthar, Iblis).',
+    ],
+    historicalNotesBn: [
+      'পূর্বসূরি উৎস: ইমাম যামাখশারীর "আল-জিবাল ওয়াল-আমকিনাহ ওয়াল-মিইয়াহ", ইয়াহইয়া আবদুল্লাহ আল-মুয়াল্লিমীর "আলামুল কুরআনিল কারীম" এবং "আরব ও ইসলামী ইতিহাস এটলাস"।',
+      'গবেষণা পদ্ধতি (পৃ. ১২-১৪): কেবল কুরআন, সহীহ হাদিস ও প্রামাণ্য ইতিহাস গ্রহণ করে ভিত্তিহীন ইসরাঈলী বর্ণনা বর্জন; ৫,০০০ বছরের প্রাচীন জনপদের পাশে আধুনিক নাম উল্লেখ।',
+      'ধারাবাহিকতা: মেসোপটেমিয়া (৩৫০০ খ্রি.পূ.) ও আদম (আ.) থেকে লুকমান (আ.), প্রাচীন জাতি ও মক্কা, হিজরত, ৫৬ সারিয়্যাহ ও ২৭ গাজওয়া, রিদ্দার যুদ্ধ (১১-১২ হি.) এবং পরিশিষ্ট পর্যন্ত বিন্যস্ত। গায়েবী বিষয় (সিদরাতুল মুনতাহা, আরাফ, কাওসার) এতে মানচিত্রায়িত করা হয়নি।',
+    ],
+    regionFocus: 'middle_east',
+    locations: [
+      makeLoc('damascus_preface', 'Damascus (Author’s Study & Dar Al-Fikr, 1421 H)', 'দামেস্ক (রচনা ও দারুল ফিকর, ১৪২১ হি.)', 33.513, 36.292, 'landmark', { nameAr: 'دمشق' }),
+      makeLoc('riyadh_preface', 'Riyadh (Darussalam International Publishing)', 'রিয়াদ (দারুসসালাম প্রকাশনী)', 24.713, 46.675, 'landmark', { nameAr: 'الرياض' }),
+      makeLoc('taryam_preface', 'Taryam, Hadramawt (1990 Inspiration: Shrine of Hud AS)', 'তারয়াম, হাদরামাউত (১৯৯০ প্রেরণাস্থল)', 16.054, 49.005, 'prophet_site', { nameAr: 'تريم - حضرموت' }),
+      makeLoc('baku_preface', 'Baku, Azerbaijan (1990 Fire Temple Observation)', 'বাকু, আজারবাইজান (১৯৯০ পর্যবেক্ষণ)', 40.409, 49.867, 'landmark', { nameAr: 'باكو - أذربيجان' }),
+    ],
+    routes: [
+      makeRoute('author_research_axis', 'Author’s 1990 Research Inspirations → Damascus → Riyadh Edition', '১৯৯০ সালের গবেষণা সফর → দামেস্ক → রিয়াদ প্রকাশনা', '#0d9488', [
+        [40.409, 49.867], [33.513, 36.292], [24.713, 46.675], [16.054, 49.005],
+      ], true),
+    ],
+    verseOccurrences: [
+      { surah: 12, surahNameEn: 'Yusuf', surahNameBn: 'ইউসুফ', ayahs: '111 (Wisdom & historic lessons)' },
+      { surah: 29, surahNameEn: 'Al-Ankabut', surahNameBn: 'আল-আনকাবূত', ayahs: '20 (Travel through the Earth and observe)' },
+    ],
+    linkedSurahs: [12, 29],
+    topicKeywords: ['preface', 'methodology', 'darussalam', 'shawqi', 'ভূমিকা', 'প্রকাশক', 'পদ্ধতি'],
+  },
+  {
     id: 'ancient_mesopotamia_gulf',
     order: 1,
     category: 'ancient_geography',
@@ -1351,6 +1398,61 @@ export const ATLAS_PROPHETS_ENTRIES: AtlasEntry[] = [
     ],
     linkedSurahs: [2, 3, 4, 5, 6, 9, 19, 23, 33, 42, 43, 57, 61],
     topicKeywords: ['ঈসা', 'মারইয়াম', 'নাসারা', 'ইনজীল', 'হাওয়ারী', 'isa', 'maryam', 'injil'],
+    tables: [
+      {
+        id: 'isa_mentions_25',
+        titleEn: "Concordance Table I: Mention of 'Isa by Name (25 Times in 11 Surahs, p. 139)",
+        titleBn: 'সারণি ১: পবিত্র কুরআনে "ঈসা" নাম ২৫ বার উল্লেখের পূর্ণ তালিকা (পৃ. ১৩৯)',
+        headersEn: ['Surah #', 'Surah Name', 'Count', 'Verses (Ayahs)'],
+        headersBn: ['সূরা নং', 'সূরার নাম', 'সংখ্যা', 'আয়াত নম্বর'],
+        rows: [
+          { cellsEn: ['2', 'Al-Baqarah', '3', '87, 136, 253'], cellsBn: ['২', 'আল-বাকারাহ', '৩ বার', '৮৭, ১৩৬, ২৫৩'], surahJump: { surah: 2, ayah: 87 } },
+          { cellsEn: ['3', 'Aal-e-Imran', '5', '45, 52, 55, 59, 84'], cellsBn: ['৩', 'আলে ইমরান', '৫ বার', '৪৫, ৫২, ৫৫, ৫৯, ৮৪'], surahJump: { surah: 3, ayah: 45 } },
+          { cellsEn: ['4', "An-Nisa'", '3', '157, 163, 171'], cellsBn: ['৪', 'আন-নিসা', '৩ বার', '১৫৭, ১৬৩, ১৭১'], surahJump: { surah: 4, ayah: 157 } },
+          { cellsEn: ['5', "Al-Ma'idah", '6', '46, 78, 110, 112, 114, 116'], cellsBn: ['৫', 'আল-মায়িদাহ', '৬ বার', '৪৬, ৭৮, ১১০, ১১২, ১১৪, ১১৬'], surahJump: { surah: 5, ayah: 110 } },
+          { cellsEn: ['6', "Al-An'am", '1', '85'], cellsBn: ['৬', 'আল-আনআম', '১ বার', '৮৫'], surahJump: { surah: 6, ayah: 85 } },
+          { cellsEn: ['19', 'Maryam', '1', '34'], cellsBn: ['১৯', 'মারইয়াম', '১ বার', '৩৪'], surahJump: { surah: 19, ayah: 34 } },
+          { cellsEn: ['33', 'Al-Ahzab', '1', '7'], cellsBn: ['৩৩', 'আল-আহযাব', '১ বার', '৭'], surahJump: { surah: 33, ayah: 7 } },
+          { cellsEn: ['42', 'Ash-Shura', '1', '13'], cellsBn: ['৪২', 'আশ-শূরা', '১ বার', '১৩'], surahJump: { surah: 42, ayah: 13 } },
+          { cellsEn: ['43', 'Az-Zukhruf', '1', '63'], cellsBn: ['৪৩', 'আয-যুখরুফ', '১ বার', '৬৩'], surahJump: { surah: 43, ayah: 63 } },
+          { cellsEn: ['57', 'Al-Hadid', '1', '27'], cellsBn: ['৫৭', 'আল-হাদীদ', '১ বার', '২৭'], surahJump: { surah: 57, ayah: 27 } },
+          { cellsEn: ['61', 'As-Saff', '2', '6, 14'], cellsBn: ['৬১', 'আস-সাফ', '২ বার', '৬, ১৪'], surahJump: { surah: 61, ayah: 6 } },
+        ],
+      },
+      {
+        id: 'al_masih_mentions_11',
+        titleEn: 'Concordance Table II: Title "Al-Masih" (11 Times in 4 Surahs, p. 139)',
+        titleBn: 'সারণি ২: পবিত্র কুরআনে "আল-মাসীহ" উপাধি ১১ বার উল্লেখের তালিকা (পৃ. ১৩৯)',
+        headersEn: ['Surah #', 'Surah Name', 'Count', 'Verses (Ayahs)'],
+        headersBn: ['সূরা নং', 'সূরার নাম', 'সংখ্যা', 'আয়াত নম্বর'],
+        rows: [
+          { cellsEn: ['3', 'Aal-e-Imran', '1', '45'], cellsBn: ['৩', 'আলে ইমরান', '১ বার', '৪৫'], surahJump: { surah: 3, ayah: 45 } },
+          { cellsEn: ['4', "An-Nisa'", '3', '157, 171, 172'], cellsBn: ['৪', 'আন-নিসা', '৩ বার', '১৫৭, ১৭১, ১৭২'], surahJump: { surah: 4, ayah: 171 } },
+          { cellsEn: ['5', "Al-Ma'idah", '5', '17 (x2), 72 (x2), 75'], cellsBn: ['৫', 'আল-মায়িদাহ', '৫ বার', '১৭ (২ বার), ৭২ (২ বার), ৭৫'], surahJump: { surah: 5, ayah: 72 } },
+          { cellsEn: ['9', 'At-Tawbah', '2', '30, 31'], cellsBn: ['৯', 'আত-তাওবাহ', '২ বার', '৩০, ৩১'], surahJump: { surah: 9, ayah: 30 } },
+        ],
+      },
+      {
+        id: 'ibn_maryam_mentions_23',
+        titleEn: 'Concordance Table III: Epithet "Ibn Maryam" (23 Times in 11 Surahs, p. 140)',
+        titleBn: 'সারণি ৩: পবিত্র কুরআনে "ইবনে মারইয়াম" উপাধি ২৩ বার উল্লেখের তালিকা (পৃ. ১৪০)',
+        headersEn: ['Surah #', 'Surah Name', 'Count', 'Verses (Ayahs)'],
+        headersBn: ['সূরা নং', 'সূরার নাম', 'সংখ্যা', 'আয়াত নম্বর'],
+        rows: [
+          { cellsEn: ['2', 'Al-Baqarah', '2', '87, 253'], cellsBn: ['২', 'আল-বাকারাহ', '২ বার', '৮৭, ২৫৩'], surahJump: { surah: 2, ayah: 87 } },
+          { cellsEn: ['3', 'Aal-e-Imran', '1', '45'], cellsBn: ['৩', 'আলে ইমরান', '১ বার', '৪৫'], surahJump: { surah: 3, ayah: 45 } },
+          { cellsEn: ['4', "An-Nisa'", '2', '157, 171'], cellsBn: ['৪', 'আন-নিসা', '২ বার', '১৫৭, ১৭১'], surahJump: { surah: 4, ayah: 157 } },
+          { cellsEn: ['5', "Al-Ma'idah", '9', '17, 46, 72 (x2), 75, 78, 110, 112, 114, 116 (Atlas p. 140 notes 9–10 mentions across ch. 5)'], cellsBn: ['৫', 'আল-মায়িদাহ', '৯-১০ বার', '১৭, ৪৬, ৭২, ৭৫, ৭৮, ১১০, ১১২, ১১৪, ১১৬'], surahJump: { surah: 5, ayah: 46 } },
+          { cellsEn: ['9', 'At-Tawbah', '1', '31'], cellsBn: ['৯', 'আত-তাওবাহ', '১ বার', '৩১'], surahJump: { surah: 9, ayah: 31 } },
+          { cellsEn: ['19', 'Maryam', '1', '34'], cellsBn: ['১৯', 'মারইয়াম', '১ বার', '৩৪'], surahJump: { surah: 19, ayah: 34 } },
+          { cellsEn: ['23', "Al-Mu'minun", '1', '50'], cellsBn: ['২৩', 'আল-মুমিনূন', '১ বার', '৫০'], surahJump: { surah: 23, ayah: 50 } },
+          { cellsEn: ['33', 'Al-Ahzab', '1', '7'], cellsBn: ['৩৩', 'আল-আহযাব', '১ বার', '৭'], surahJump: { surah: 33, ayah: 7 } },
+          { cellsEn: ['43', 'Az-Zukhruf', '1', '57'], cellsBn: ['৪৩', 'আয-যুখরুফ', '১ বার', '৫৭'], surahJump: { surah: 43, ayah: 57 } },
+          { cellsEn: ['57', 'Al-Hadid', '1', '27'], cellsBn: ['৫৭', 'আল-হাদীদ', '১ বার', '২৭'], surahJump: { surah: 57, ayah: 27 } },
+          { cellsEn: ['61', 'As-Saff', '2', '6, 14'], cellsBn: ['৬১', 'আস-সাফ', '২ বার', '৬, ১৪'], surahJump: { surah: 61, ayah: 14 } },
+        ],
+      },
+    ],
   },
   {
     id: 'luqman',
