@@ -102,6 +102,7 @@ import {
   getLocalizedHadithChapter,
 } from '../utils/quranTopicTranslations';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { QuranAtlasPanel } from './QuranAtlasPanel';
 
 export type WordAnimationType = 'glow' | 'minimal';
 
@@ -3828,6 +3829,24 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           </div>
                         </div>
                       )}
+
+                      {/* Quranic Atlas & Geographical Maps from Atlas of the Qur'an */}
+                      <div className="pt-3">
+                        <QuranAtlasPanel
+                          themeMode={themeMode}
+                          selectedLanguage={selectedLanguage}
+                          soundEnabled={soundEnabled}
+                          activeTopicNameBn={currentTopic.nameBn}
+                          activeTopicNameEn={currentTopic.nameEn}
+                          activeTopicAyahs={currentTopic.ayahs}
+                          onJumpToSurah={(sNum, aNum) => {
+                            setSelectedSurahNumber(sNum);
+                            setActiveTab('all');
+                            loadSurah(sNum, aNum);
+                            if (soundEnabled) soundHaptics.playTap();
+                          }}
+                        />
+                      </div>
 
                       {/* Related Topics Interactive Chips */}
                       {currentTopic.relatedTopics && currentTopic.relatedTopics.length > 0 && (
