@@ -948,7 +948,7 @@ export const IslamicHistoryWarsView: React.FC<IslamicHistoryWarsViewProps> = ({
                   </div>
 
                   {/* Quick Search inside Chronicle Events + Result Counter */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="relative flex-1 max-w-md">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                       <input
@@ -1341,13 +1341,13 @@ export const IslamicHistoryWarsView: React.FC<IslamicHistoryWarsViewProps> = ({
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             {onBackToHub && (
               <button
                 type="button"
                 onClick={onBackToHub}
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                   isDay
                     ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-[#006747]'
                     : 'bg-[#0e1c26] text-emerald-300 border-[#1a3342] hover:border-emerald-500'
@@ -1358,17 +1358,17 @@ export const IslamicHistoryWarsView: React.FC<IslamicHistoryWarsViewProps> = ({
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h2
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none truncate ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
                   {isBn ? 'ইসলামের ইতিহাসের যুদ্ধ' : 'Islamic History Wars'}
                 </h2>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden sm:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -1383,7 +1383,7 @@ export const IslamicHistoryWarsView: React.FC<IslamicHistoryWarsViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1393,7 +1393,7 @@ export const IslamicHistoryWarsView: React.FC<IslamicHistoryWarsViewProps> = ({
                   return !prev;
                 });
               }}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isSearchOpen || searchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'

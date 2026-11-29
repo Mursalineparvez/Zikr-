@@ -1020,13 +1020,13 @@ export const SavedView: React.FC<SavedViewProps> = ({
           isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             {onBackToHub && (
               <button
                 type="button"
                 onClick={onBackToHub}
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer ${
                   isDay
                     ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006747]'
                     : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
@@ -1038,21 +1038,21 @@ export const SavedView: React.FC<SavedViewProps> = ({
               </button>
             )}
             <Bookmark
-              className={`w-5 h-5 shrink-0 hidden xs:block ${
+              className={`w-5 h-5 shrink-0 ${onBackToHub ? 'hidden sm:block' : ''} ${
                 isDay ? 'text-[#006747]' : 'text-emerald-400'
               }`}
             />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h2
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none truncate ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
                   {isBn ? 'সংরক্ষিত লাইব্রেরি' : 'Saved Library'}
                 </h2>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden sm:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -1067,7 +1067,7 @@ export const SavedView: React.FC<SavedViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1077,7 +1077,7 @@ export const SavedView: React.FC<SavedViewProps> = ({
                   return !prev;
                 });
               }}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isSearchOpen || searchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'

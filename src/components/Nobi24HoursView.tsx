@@ -1744,10 +1744,10 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
                 />
 
                 {/* Header with Title and Actions */}
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-200/70 dark:border-[#153c45]">
-                  <div className="flex items-start gap-3.5">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-[#153c45]">
+                  <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
                     <div
-                      className="w-13 h-13 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                      className="w-10 h-10 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center text-xl sm:text-2xl shrink-0"
                       style={{
                         backgroundColor: `${activeSlot.color}1a`,
                         border: `1px solid ${activeSlot.color}44`,
@@ -1755,38 +1755,38 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
                     >
                       {activeSlot.icon}
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap text-xs font-semibold">
-                        <span className="font-mono font-bold tabular-nums" style={{ color: isDay ? activeSlot.color : '#fcd34d' }}>
+                    <div className="space-y-0.5 min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold truncate">
+                        <span className="font-mono font-bold tabular-nums shrink-0" style={{ color: isDay ? activeSlot.color : '#fcd34d' }}>
                           {isBn ? `পর্ব ${toBnDigits(activeSlotIndex + 1)}` : `Phase ${activeSlotIndex + 1}`}
                         </span>
-                        <span aria-hidden="true" className="opacity-35">·</span>
-                        <span className={isDay ? 'text-slate-600' : 'text-teal-200/85'}>
+                        <span aria-hidden="true" className="opacity-35 shrink-0">·</span>
+                        <span className={`truncate ${isDay ? 'text-slate-600' : 'text-teal-200/85'}`}>
                           {locActiveSlot.categoryLabel}
                         </span>
-                        <span aria-hidden="true" className="opacity-35">·</span>
-                        <span className={`font-mono tabular-nums ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                        <span aria-hidden="true" className="opacity-35 hidden sm:inline shrink-0">·</span>
+                        <span className={`font-mono tabular-nums hidden sm:inline shrink-0 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                           {formatDurationLabel(activeSlot.startHour, activeSlot.endHour, isBn)}
                         </span>
                         {activeSlot.id === currentLiveSlot.id && (
                           <>
-                            <span aria-hidden="true" className="opacity-35">·</span>
-                            <span className="font-black text-emerald-600 dark:text-emerald-400">
-                              {isBn ? 'এখন চলছে' : 'LIVE NOW'}
+                            <span aria-hidden="true" className="opacity-35 shrink-0">·</span>
+                            <span className="font-black text-emerald-600 dark:text-emerald-400 shrink-0">
+                              {isBn ? 'চলছে' : 'LIVE'}
                             </span>
                           </>
                         )}
                       </div>
-                      <h3 className={`text-xl sm:text-2xl font-black tracking-tight leading-snug ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                      <h3 className={`text-base sm:text-2xl font-black tracking-tight leading-snug truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                         {locActiveSlot.title}
                       </h3>
-                      <p className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">
+                      <p className="text-[11px] sm:text-sm font-bold text-amber-600 dark:text-amber-400 truncate">
                         {locActiveSlot.timeSpan}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-start sm:justify-end">
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 justify-end">
                     <ShareDownloadButtons
                       variant="compact"
                       selectedLanguage={lang}
@@ -2008,18 +2008,18 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
         <div className="space-y-6">
           {/* Header & Filter Bar */}
           <div className="space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h2 className={`text-xl sm:text-2xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="space-y-0.5 min-w-0 flex-1">
+                <h2 className={`text-base sm:text-2xl font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                   {strings.timeline.title}
                 </h2>
-                <p className={`text-xs sm:text-sm ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                <p className={`text-[11px] sm:text-sm truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                   {strings.timeline.subtitle}
                 </p>
               </div>
 
               {/* Time-of-Day Filter buttons */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+              <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5 scrollbar-none max-w-[48%] sm:max-w-none shrink-0">
                 {[
                   { id: 'all' as const, label: strings.filters.all, icon: null },
                   { id: 'dawn' as const, label: strings.filters.dawnMorning, icon: <Sun className="w-3.5 h-3.5" /> },
@@ -2115,39 +2115,39 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
                     }`}
                   >
                     {/* Top Bar of Card */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                         <div
-                          className="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                          className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-lg sm:text-2xl shrink-0"
                           style={{ backgroundColor: `${slot.color}18`, color: slot.color }}
                         >
                           {slot.icon}
                         </div>
 
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[11px] font-black font-mono text-amber-600 dark:text-amber-400">
+                        <div className="space-y-0.5 min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <span className="text-[10px] sm:text-[11px] font-black font-mono text-amber-600 dark:text-amber-400 truncate">
                               {loc.timeSpan}
                             </span>
                             <span
-                              className="text-[10px] font-bold px-2 py-0.5 rounded-md text-white"
+                              className="text-[10px] font-bold px-2 py-0.5 rounded-md text-white hidden sm:inline shrink-0"
                               style={{ backgroundColor: slot.color }}
                             >
                               {loc.categoryLabel}
                             </span>
                             {isLive && (
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-400 text-slate-950">
-                                LIVE NOW
+                              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-amber-400 text-slate-950 shrink-0">
+                                LIVE
                               </span>
                             )}
                           </div>
-                          <h3 className={`text-base sm:text-lg font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                          <h3 className={`text-sm sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                             {loc.title}
                           </h3>
                         </div>
                       </div>
 
-                      <div className="shrink-0 flex items-center gap-1.5 flex-wrap">
+                      <div className="shrink-0 flex items-center gap-1 sm:gap-1.5">
                         <ShareDownloadButtons
                           variant="compact"
                           selectedLanguage={lang}
@@ -2158,13 +2158,14 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openPhaseDetail(slot.id, true)}
-                          className={`min-h-[36px] px-3 py-1 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
+                          className={`min-h-[34px] px-2 sm:px-3 py-1 rounded-xl border text-[11px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                             isDay
                               ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
                               : 'bg-[#102d34] hover:bg-[#17404a] border-[#1c4d57] text-emerald-300'
                           }`}
                         >
-                          {isBn ? 'বিস্তারিত দেখুন' : 'Inspect'}
+                          <span className="hidden sm:inline">{isBn ? 'বিস্তারিত দেখুন' : 'Inspect'}</span>
+                          <span className="sm:hidden">{isBn ? 'বিস্তারিত' : 'View'}</span>
                         </button>
                         <button
                           type="button"
@@ -2354,21 +2355,21 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
 
           {/* Book Attribution & Reading Progress */}
           <div
-            className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            className={`p-3.5 sm:p-4 rounded-2xl border flex items-center justify-between gap-2 ${
               isDay ? 'bg-amber-50/70 border-amber-200 text-amber-900' : 'bg-amber-950/20 border-amber-800/40 text-amber-200'
             }`}
           >
-            <div className="flex items-center gap-2 text-xs font-semibold">
+            <div className="flex items-center gap-2 text-xs font-semibold min-w-0 flex-1">
               <BookMarked className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>{strings.common.sourceBook}</span>
+              <span className="truncate">{strings.common.sourceBook}</span>
             </div>
-            <div className="flex items-center gap-2.5 shrink-0">
-              <span className="text-xs font-bold font-mono tabular-nums">
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-[11px] sm:text-xs font-bold font-mono tabular-nums whitespace-nowrap">
                 {isBn
-                  ? `পঠিত: ${toBnDigits(readChaptersCount)} / ${toBnDigits(NOBI_24_CHAPTERS.length)}`
-                  : `Read: ${readChaptersCount} / ${NOBI_24_CHAPTERS.length}`}
+                  ? `${toBnDigits(readChaptersCount)}/${toBnDigits(NOBI_24_CHAPTERS.length)}`
+                  : `${readChaptersCount}/${NOBI_24_CHAPTERS.length}`}
               </span>
-              <div className="w-24 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+              <div className="w-16 sm:w-24 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-amber-500 transition-all"
                   style={{ width: `${Math.round((readChaptersCount / Math.max(1, NOBI_24_CHAPTERS.length)) * 100)}%` }}
@@ -2812,14 +2813,14 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
                 : 'bg-gradient-to-br from-[#082025] via-[#0c2a30] to-[#06171b] border-[#15414b]'
             }`}
           >
-            <div className="space-y-3 text-center md:text-left flex-1">
-              <div className="flex items-center justify-center md:justify-between gap-2 flex-wrap">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#006A4E] dark:text-emerald-400">
-                  <Flame className="w-4 h-4 text-amber-500" />
-                  <span>{strings.tracker.title}</span>
+            <div className="space-y-3 text-left flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#006A4E] dark:text-emerald-400 min-w-0 flex-1">
+                  <Flame className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span className="truncate">{strings.tracker.title}</span>
                 </div>
                 <ShareDownloadButtons
-                  variant="card"
+                  variant="compact"
                   selectedLanguage={lang}
                   themeMode={themeMode}
                   onShare={() => openFullRoutineShare('share')}

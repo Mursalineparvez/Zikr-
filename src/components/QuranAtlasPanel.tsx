@@ -195,22 +195,22 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
       }`}
     >
       {/* Editorial Masthead Bar */}
-      <div className={`px-4 sm:px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${headerStripBg}`}>
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#006747] text-white flex items-center justify-center shrink-0">
-            <Compass className="w-5 h-5" />
+      <div className={`px-3.5 sm:px-6 py-3 sm:py-4 border-b flex items-center justify-between gap-2 ${headerStripBg}`}>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#006747] text-white flex items-center justify-center shrink-0">
+            <Compass className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div className="min-w-0">
-            <h3 className="text-base sm:text-lg font-extrabold font-serif text-balance text-[#006747] dark:text-emerald-300">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm sm:text-lg font-extrabold font-serif truncate text-[#006747] dark:text-emerald-300">
               {ui.atlasTitle}
             </h3>
-            <p className="text-xs text-stone-600 dark:text-slate-300 truncate">
+            <p className="text-[11px] sm:text-xs text-stone-600 dark:text-slate-300 truncate">
               {activeTopicNameBn ? `${ui.sidePanelSubtitle}: ${activeTopicNameBn}` : ui.atlasSubtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Index / Frequency Toggle */}
           <div
             className={`inline-flex rounded-lg border p-0.5 ${
@@ -223,16 +223,18 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                 setViewMode('book');
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+              className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 viewMode === 'book'
                   ? 'bg-[#006747] text-white'
                   : isDay
                   ? 'text-stone-700 hover:bg-stone-100'
                   : 'text-slate-300 hover:bg-[#0d2a35]'
               }`}
+              title={ui.allSubPages}
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>{ui.allSubPages}</span>
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{ui.allSubPages}</span>
+              <span className="sm:hidden">{isBn ? 'সূচি' : 'Index'}</span>
             </button>
             <button
               type="button"
@@ -241,16 +243,18 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
                 setSelectedEntryId(null);
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+              className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 viewMode === 'frequency'
                   ? 'bg-[#006747] text-white'
                   : isDay
                   ? 'text-stone-700 hover:bg-stone-100'
                   : 'text-slate-300 hover:bg-[#0d2a35]'
               }`}
+              title={ui.chronologyView}
             >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>{ui.chronologyView}</span>
+              <BarChart3 className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{ui.chronologyView}</span>
+              <span className="sm:hidden">{isBn ? 'সংখ্যা' : 'Freq'}</span>
             </button>
           </div>
 
@@ -335,7 +339,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
         <div className={isModal ? 'overflow-y-auto max-h-[78vh]' : ''}>
           {/* Search & Book Part Filter Strip */}
           <div className={`px-4 sm:px-6 py-3.5 border-b space-y-3 ${headerStripBg}`}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center justify-between gap-2">
               <div className="relative flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <input
@@ -465,21 +469,21 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
         /* VIEW 3: DEDICATED EVENT / CHAPTER READING STAGE WITH BACK BUTTON */
         <div className={`bg-white dark:bg-[#071921] ${isModal ? 'overflow-y-auto max-h-[78vh]' : ''}`}>
           {/* Top Back-to-Index Navigation Ribbon */}
-          <div className={`px-4 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${headerStripBg}`}>
+          <div className={`px-3.5 sm:px-6 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 ${headerStripBg}`}>
             <button
               type="button"
               onClick={handleBackToIndex}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 isDay
                   ? 'bg-white border-stone-300 text-stone-800 hover:bg-stone-100'
                   : 'bg-[#0c2633] border-teal-800 text-emerald-300 hover:bg-[#113546]'
               }`}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span>{ui.backToIndex}</span>
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <span className="hidden sm:inline text-[11px] font-mono tabular-nums text-stone-500 dark:text-slate-400">
                 {ui.bookPartLabels[activeEntry.category]}
               </span>

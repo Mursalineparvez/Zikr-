@@ -134,44 +134,44 @@ export const AllahNamesView: React.FC<AllahNamesViewProps> = ({
           isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className={`flex items-center gap-2 text-xs font-bold ${isDay ? 'text-emerald-700' : 'text-emerald-300'}`}>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span className="font-arabic">أَسْمَاءُ اللَّهِ الْحُسْنَى</span>
-              <span className="opacity-40">•</span>
-              <span>99 Beautiful Names of Allah</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="space-y-0.5 min-w-0 flex-1">
+            <div className={`flex items-center gap-1.5 text-[11px] sm:text-xs font-bold min-w-0 ${isDay ? 'text-emerald-700' : 'text-emerald-300'}`}>
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span className="font-arabic truncate">أَسْمَاءُ اللَّهِ الْحُسْنَى</span>
+              <span className="opacity-40 hidden md:inline">•</span>
+              <span className="hidden md:inline">99 Beautiful Names of Allah</span>
             </div>
-            <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${isDay ? 'text-[#006747]' : 'text-white'}`}>
+            <h2 className={`text-base sm:text-2xl font-black tracking-tight truncate ${isDay ? 'text-[#006747]' : 'text-white'}`}>
               {ALLAH_NAMES_UI.bannerTitle[selectedLanguage]}
             </h2>
-            <p className={`text-xs sm:text-sm max-w-xl ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+            <p className={`text-[11px] sm:text-sm max-w-xl truncate ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
               {ALLAH_NAMES_UI.bannerSub[selectedLanguage]}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             <ShareDownloadButtons
-              variant="card"
+              variant="compact"
               selectedLanguage={selectedLanguage}
               themeMode={themeMode}
               onShare={() => openPageShare('share')}
               onDownload={() => openPageShare('download')}
             />
             <div
-              className={`px-3 py-1.5 rounded-xl border flex items-center gap-2 ${
+              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl border flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 isDay
                   ? 'bg-white text-slate-800 border-slate-200'
                   : 'bg-[#0e1c26] text-amber-300 border-[#1a3342]'
               }`}
             >
-              <Award className="w-4 h-4 text-amber-500" />
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className={`font-bold ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+              <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+              <div className="flex items-center gap-1 text-[11px] sm:text-xs">
+                <span className={`font-bold hidden sm:inline ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                   {ALLAH_NAMES_UI.memorized[selectedLanguage]}:
                 </span>
                 <span className="font-black font-mono text-[#006747] dark:text-amber-300">
-                  {memorizedCount} / 99
+                  {memorizedCount}/99
                 </span>
               </div>
             </div>
@@ -184,7 +184,7 @@ export const AllahNamesView: React.FC<AllahNamesViewProps> = ({
                   return !prev;
                 });
               }}
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isSearchOpen || searchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'

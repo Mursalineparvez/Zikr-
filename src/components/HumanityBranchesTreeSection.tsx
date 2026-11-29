@@ -782,13 +782,13 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
               : 'bg-gradient-to-r from-[#07221d] via-[#071a20] to-[#1a180d] border-teal-900/60'
           }`}
         >
-          <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <Lightbulb className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-300'}`} />
-              <div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-x-2 min-w-0">
                   <h2
-                    className={`text-sm sm:text-base font-black ${
+                    className={`text-sm sm:text-base font-black truncate ${
                       isDay ? 'text-[#006A4E]' : 'text-emerald-300'
                     }`}
                   >
@@ -798,14 +798,14 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
                   </h2>
                   <span
                     dir="rtl"
-                    className={`font-arabic text-sm font-bold ${
+                    className={`font-arabic text-sm font-bold hidden md:inline shrink-0 ${
                       isDay ? 'text-amber-700' : 'text-amber-300'
                     }`}
                   >
                     لَقَدْ كَانَ فِي قَصَصِهِمْ عِبْرَةٌ
                   </span>
                 </div>
-                <p className={`text-[11px] font-medium ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                <p className={`text-[11px] font-medium truncate ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
                   {isBn
                     ? 'আদম (আ.)-এর মাটির রহস্য, প্রথম শিরক, নূহের তান্নূর চুলা, বাবেলের ৭২ ভাষা, ইরাম নগরী, মা‘রিব বাঁধ ধস থেকে বাংলায় ইসলাম ও ডিএনএ-ঐক্য পর্যন্ত ১৬টি প্রামাণ্য ঘটনা'
                     : '16 verified, lesser-known turning points—from Adam’s soil and Nuh’s oven signal to Babel’s tongues, lost Iram, Ma’rib Dam collapse, Bengal maritime Islam & modern genomics'}
@@ -814,13 +814,13 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
             </div>
 
             <span
-              className={`text-xs font-black tabular-nums shrink-0 ${
+              className={`text-[11px] sm:text-xs font-black tabular-nums shrink-0 whitespace-nowrap ${
                 isDay ? 'text-[#006A4E]' : 'text-emerald-300'
               }`}
             >
               {isBn
-                ? `${toBnDigits(filteredAstonishingEvents.length)}টি প্রামাণ্য ঘটনা`
-                : `${filteredAstonishingEvents.length} Verified Events`}
+                ? `${toBnDigits(filteredAstonishingEvents.length)}টি ঘটনা`
+                : `${filteredAstonishingEvents.length} Events`}
             </span>
           </div>
 
@@ -986,13 +986,13 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
               : 'bg-gradient-to-r from-[#1a180d] to-[#071a20] border-amber-900/45'
           }`}
         >
-          <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <BookMarked className={`w-4 h-4 shrink-0 ${isDay ? 'text-amber-700' : 'text-amber-300'}`} />
-              <div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-x-2 min-w-0">
                   <h2
-                    className={`text-sm sm:text-base font-black ${
+                    className={`text-sm sm:text-base font-black truncate ${
                       isDay ? 'text-[#006A4E]' : 'text-emerald-300'
                     }`}
                   >
@@ -1002,14 +1002,14 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
                   </h2>
                   <span
                     dir="rtl"
-                    className={`font-arabic text-sm font-bold ${
+                    className={`font-arabic text-sm font-bold hidden md:inline shrink-0 ${
                       isDay ? 'text-amber-700' : 'text-amber-300'
                     }`}
                   >
                     الرَّحِيقُ الْمَخْتُومُ
                   </span>
                 </div>
-                <p className={`text-[11px] font-medium ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                <p className={`text-[11px] font-medium truncate ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
                   {isBn
                     ? 'আল্লামা সফিউর রহমান মুবারকপুরী (রহ.)-এর প্রামাণ্য সীরাতগ্রন্থ অনুযায়ী আরবের ৩ জাতি, কাহতানী ও আদনানী-কুরাইশ বংশধারা, শাসন ও ধর্মীয় পটভূমি'
                     : 'Three Arab divisions, Qahtani & Adnani-Quraysh genealogies, political governance & religious landscape from The Sealed Nectar'}
@@ -1018,12 +1018,12 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
             </div>
 
             <span
-              className={`text-xs font-black tabular-nums shrink-0 ${
+              className={`text-[11px] sm:text-xs font-black tabular-nums shrink-0 whitespace-nowrap ${
                 isDay ? 'text-amber-700' : 'text-amber-300'
               }`}
             >
               {isBn
-                ? `${toBnDigits(filteredRaheeqSections.length)}টি প্রামাণ্য অধ্যায়`
+                ? `${toBnDigits(filteredRaheeqSections.length)}টি অধ্যায়`
                 : `${filteredRaheeqSections.length} Chapters`}
             </span>
           </div>
@@ -1355,12 +1355,12 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
               : 'bg-[#071a20] border-teal-900/50'
           }`}
         >
-          <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <Users className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
-              <div>
+              <div className="min-w-0 flex-1">
                 <h2
-                  className={`text-sm sm:text-base font-black ${
+                  className={`text-sm sm:text-base font-black truncate ${
                     isDay ? 'text-[#006A4E]' : 'text-emerald-300'
                   }`}
                 >
@@ -1368,7 +1368,7 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
                     ? 'কোন ব্যক্তি থেকে কোন জাতি হয়েছে · কীভাবে ভাগ হলো · এখন কোথায় বসবাস করছে'
                     : 'Which Person Formed Which Nation · How They Divided · Where They Live Today'}
                 </h2>
-                <p className={`text-[11px] font-medium ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                <p className={`text-[11px] font-medium truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                   {isBn
                     ? `আর-রাহীকুল মাখতূম, তারীখে তাবারী, আল-বিদায়া, ইবনে খালদুন ও মুরূজুয যাহাব অবলম্বনে ${totalCountBn}টি জাতিশাখার বিস্তারিত তথ্য`
                     : `${HUMANITY_PERSON_TO_NATION_LIST.length} detailed branches from Ar-Raheeq al-Makhtum, Al-Tabari, Al-Bidayah, Ibn Khaldun & Al-Mas‘udi`}

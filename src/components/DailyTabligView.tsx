@@ -461,24 +461,24 @@ export const DailyTabligView: React.FC<DailyTabligViewProps> = ({
           isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className={`flex items-center gap-2 text-xs font-bold ${isDay ? 'text-emerald-700' : 'text-emerald-300'}`}>
-              <Users className="w-4 h-4 text-amber-500" />
-              <span className="font-arabic">الدَّعْوَةُ وَالتَّبْلِيغُ</span>
-              <span className="opacity-40">•</span>
-              <span>Complete Authentic Tabligh Syllabus &amp; Bayan</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="space-y-0.5 min-w-0 flex-1">
+            <div className={`flex items-center gap-1.5 text-[11px] sm:text-xs font-bold min-w-0 ${isDay ? 'text-emerald-700' : 'text-emerald-300'}`}>
+              <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+              <span className="font-arabic truncate">الدَّعْوَةُ وَالتَّبْلِيغُ</span>
+              <span className="opacity-40 hidden md:inline">•</span>
+              <span className="hidden md:inline">Complete Authentic Tabligh Syllabus &amp; Bayan</span>
             </div>
-            <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${isDay ? 'text-[#006747]' : 'text-white'}`}>
+            <h2 className={`text-base sm:text-2xl font-black tracking-tight truncate ${isDay ? 'text-[#006747]' : 'text-white'}`}>
               {TABLIG_UI.bannerTitle[selectedLanguage]}
             </h2>
-            <p className={`text-xs sm:text-sm max-w-3xl leading-relaxed ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+            <p className={`text-[11px] sm:text-sm max-w-3xl leading-snug truncate ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
               {TABLIG_UI.bannerSub[selectedLanguage]}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             <ShareDownloadButtons
-              variant="card"
+              variant="compact"
               selectedLanguage={selectedLanguage}
               themeMode={themeMode}
               onShare={() => {
@@ -545,7 +545,7 @@ export const DailyTabligView: React.FC<DailyTabligViewProps> = ({
                   return !prev;
                 });
               }}
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isSearchOpen || searchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'

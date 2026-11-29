@@ -473,7 +473,7 @@ export const LiveAnimationStudio: React.FC<LiveAnimationStudioProps> = ({
     <div className="space-y-6 animate-in fade-in duration-300 pb-16 max-w-5xl mx-auto px-2 sm:px-4">
       {/* Studio Top Header Bar with Islamic Geometric Glow */}
       <div
-        className={`p-6 sm:p-8 rounded-3xl border shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden ${
+        className={`p-4 sm:p-8 rounded-3xl border shadow-2xl flex items-center justify-between gap-2.5 sm:gap-5 relative overflow-hidden ${
           isDay
             ? 'bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white border-slate-800'
             : 'bg-gradient-to-r from-[#06181b] via-[#0b292e] to-[#06181b] text-white border-[#123942]'
@@ -481,34 +481,35 @@ export const LiveAnimationStudio: React.FC<LiveAnimationStudioProps> = ({
       >
         <div className="absolute right-0 top-0 w-64 h-64 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="flex items-center gap-4 relative z-10">
+        <div className="flex items-center gap-2.5 sm:gap-4 relative z-10 min-w-0 flex-1">
           <button
             onClick={() => {
               onBack();
               if (soundEnabled) soundHaptics.playTap();
             }}
-            className="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition active:scale-95 cursor-pointer flex items-center gap-2 text-xs sm:text-sm font-bold shadow-lg backdrop-blur-md"
+            className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white transition active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm font-bold shadow-lg backdrop-blur-md shrink-0"
+            title={isBn ? 'গাইডে ফিরে যান' : 'Back'}
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>{isBn ? 'গাইডে ফিরে যান' : 'Back'}</span>
+            <span className="hidden sm:inline">{isBn ? 'গাইডে ফিরে যান' : 'Back'}</span>
           </button>
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black mb-1 backdrop-blur-md">
-              <Sparkles className="w-4 h-4 text-amber-400" />
+          <div className="min-w-0 flex-1">
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-black mb-1 backdrop-blur-md">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span>{isBn ? 'প্রিমিয়াম থ্রিডি সিমুলেশন ও রিয়াল ফটো স্টুডিও' : 'Real Location Photo Studio'}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+            <h2 className="text-sm sm:text-2xl font-black tracking-tight truncate">
               {isBn ? 'পবিত্র কাবা তাওয়াফ, সাঈ ও হজ রুট অরিজিনাল ফটো স্টুডিও' : 'Real Photo Tawaf, Sa\'i & Hajj Route Studio'}
             </h2>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 relative z-10">
+        <div className="flex items-center gap-1.5 sm:gap-3 relative z-10 shrink-0">
           <button
             onClick={() => setAnimSpeed((s) => (s === 1 ? 1.5 : s === 1.5 ? 2.5 : 1))}
-            className="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-mono font-bold text-amber-300 border border-white/20 cursor-pointer shadow-md backdrop-blur-md"
+            className="px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white/10 text-[11px] sm:text-xs font-mono font-bold text-amber-300 border border-white/20 cursor-pointer shadow-md backdrop-blur-md whitespace-nowrap shrink-0"
           >
-            Speed: {animSpeed}x
+            {animSpeed}x
           </button>
 
           <button
@@ -516,10 +517,10 @@ export const LiveAnimationStudio: React.FC<LiveAnimationStudioProps> = ({
               setIsPlaying((p) => !p);
               if (soundEnabled) soundHaptics.playTap();
             }}
-            className="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl transition active:scale-95 flex items-center gap-2 cursor-pointer"
+            className="px-3 sm:px-6 py-2 sm:py-3 rounded-xl sm:rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl transition active:scale-95 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-            <span>{isPlaying ? (isBn ? 'পজ' : 'Pause') : (isBn ? 'প্লে' : 'Play')}</span>
+            {isPlaying ? <Pause className="w-4 h-4 sm:w-5 sm:h-5" /> : <Play className="w-4 h-4 sm:w-5 sm:h-5" />}
+            <span className="hidden sm:inline">{isPlaying ? (isBn ? 'পজ' : 'Pause') : (isBn ? 'প্লে' : 'Play')}</span>
           </button>
         </div>
       </div>
@@ -584,27 +585,27 @@ export const LiveAnimationStudio: React.FC<LiveAnimationStudioProps> = ({
       {/* ======================================================= */}
       {activeScene === 'kaaba_scene' && (
         <div className="p-6 sm:p-8 rounded-3xl border shadow-2xl bg-slate-900 text-white border-slate-800 relative overflow-hidden space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                <span>{isBn ? 'লাইভ তাওয়াফ সিমুলেশন ও বাতি চিহ্নিত রুট' : 'Live Interactive Tawaf Canvas'}</span>
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="min-w-0 flex-1">
+              <span className="text-[10px] sm:text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1.5 truncate">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
+                <span className="truncate">{isBn ? 'লাইভ তাওয়াফ সিমুলেশন ও বাতি চিহ্নিত রুট' : 'Live Interactive Tawaf Canvas'}</span>
               </span>
-              <h3 className="text-lg sm:text-xl font-black text-white mt-1">
+              <h3 className="text-sm sm:text-xl font-black text-white mt-0.5 truncate">
                 {isBn ? 'পবিত্র কাবার চারিপাশে তাওয়াফ (চক্কর ১ হতে ৭)' : 'Real-Time Anti-Clockwise Circuit Simulation'}
               </h3>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="px-4 py-2 rounded-2xl bg-amber-500/20 text-amber-300 font-mono text-sm font-bold border border-amber-500/40">
-                {isBn ? `চক্কর নম্বর: ${tawafCircuit} / ৭` : `Circuit: ${tawafCircuit} / 7`}
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              <span className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-amber-500/20 text-amber-300 font-mono text-xs sm:text-sm font-bold border border-amber-500/40 whitespace-nowrap">
+                {isBn ? `${tawafCircuit}/৭` : `${tawafCircuit}/7`}
               </span>
               <button
                 onClick={() => { tawafAngleRef.current -= Math.PI * 2 / 7; }}
-                className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1"
+                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] sm:text-xs shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1 whitespace-nowrap"
               >
-                <FastForward className="w-4 h-4" />
-                <span>{isBn ? 'পরবর্তী চক্কর' : 'Next Lap'}</span>
+                <FastForward className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">{isBn ? 'পরবর্তী চক্কর' : 'Next Lap'}</span>
               </button>
             </div>
           </div>
@@ -733,16 +734,16 @@ export const LiveAnimationStudio: React.FC<LiveAnimationStudioProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
 
-              <div className="absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div className="space-y-1">
-                  <span className="px-3 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs">
+              <div className="absolute bottom-4 sm:bottom-5 left-4 sm:left-5 right-4 sm:right-5 flex items-end justify-between gap-2.5">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-[11px] sm:text-xs inline-block">
                     {isBn ? activeRouteDetail.nameBn : activeRouteDetail.nameEn}
                   </span>
-                  <h4 className="text-xl sm:text-2xl font-black text-white drop-shadow-md">
+                  <h4 className="text-base sm:text-2xl font-black text-white drop-shadow-md truncate">
                     {isBn ? activeRouteDetail.placeBn : activeRouteDetail.placeEn}
                   </h4>
                 </div>
-                <span className="font-arabic text-amber-300 font-bold text-lg sm:text-xl drop-shadow-md">
+                <span className="font-arabic text-amber-300 font-bold text-sm sm:text-xl drop-shadow-md shrink-0 whitespace-nowrap">
                   {activeRouteDetail.arabicName}
                 </span>
               </div>

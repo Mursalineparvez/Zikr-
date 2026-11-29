@@ -597,27 +597,27 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
         </svg>
 
         {/* Curatorial Archive Masthead */}
-        <div className="relative z-10 space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1.5">
+        <div className="relative z-10 space-y-2.5">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="space-y-1 min-w-0 flex-1">
               <div
-                className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-bold tracking-wide tabular-nums ${
+                className={`flex items-center gap-x-1.5 text-[10px] sm:text-xs font-bold tracking-wide tabular-nums truncate ${
                   isDay ? 'text-emerald-700' : 'text-emerald-300'
                 }`}
               >
-                <span>{isBn ? 'সীরাতুন নবী ﷺ' : 'Seerat-un-Nabi ﷺ'}</span>
-                <span aria-hidden="true" className="opacity-35">
+                <span className="shrink-0">{isBn ? 'সীরাতুন নবী ﷺ' : 'Seerat-un-Nabi ﷺ'}</span>
+                <span aria-hidden="true" className="opacity-35 shrink-0">
                   ·
                 </span>
-                <span>
+                <span className="truncate">
                   {isBn
-                    ? `বিশেষ ঐতিহাসিক আর্কাইভ (${toBnNumber(SEERAT_SPECIAL_COLLECTIONS.length)}টি সংকলন)`
-                    : `Curated Seerah Archive (${SEERAT_SPECIAL_COLLECTIONS.length} Volumes)`}
+                    ? `বিশেষ আর্কাইভ (${toBnNumber(SEERAT_SPECIAL_COLLECTIONS.length)}টি)`
+                    : `Curated Archive (${SEERAT_SPECIAL_COLLECTIONS.length} Vols)`}
                 </span>
-                <span aria-hidden="true" className="opacity-35">
+                <span aria-hidden="true" className="opacity-35 hidden sm:inline shrink-0">
                   ·
                 </span>
-                <span className={isDay ? 'text-amber-700' : 'text-amber-300'}>
+                <span className={`hidden sm:inline shrink-0 ${isDay ? 'text-amber-700' : 'text-amber-300'}`}>
                   {isBn
                     ? `${toBnNumber(
                         SEERAT_SPECIAL_COLLECTIONS.reduce((sum, c) => sum + c.eventsCount, 0)
@@ -631,37 +631,28 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
 
               <h2
                 id="special-seerah-collections-heading"
-                className={`text-xl sm:text-2xl font-black tracking-tight text-balance ${
+                className={`text-base sm:text-2xl font-black tracking-tight truncate ${
                   isDay ? 'text-slate-900' : 'text-white'
                 }`}
               >
                 {isBn ? 'বিশেষ ঐতিহাসিক সংকলন (সূচিপত্র)' : 'Special Historical Collections (Index)'}
               </h2>
-
-              <p
-                className={`text-xs sm:text-[13px] max-w-2xl leading-relaxed ${
-                  isDay ? 'text-slate-600' : 'text-emerald-200/80'
-                }`}
-              >
-                {isBn
-                  ? 'নবীজীবনের গুরুত্বপূর্ণ অধ্যায়সমূহের প্রামাণ্য হাদিস ও সীরাতভিত্তিক পৃথক সংকলন। যেকোনো শিরোনামে ক্লিক করে ভেতরের পূর্ণাঙ্গ সূচিপত্র, বিস্তারিত ঘটনা ও রেফারেন্স পড়ুন।'
-                  : 'Authentic Hadith- and Seerah-based historical volumes. Select any title below to open its full table of contents, detailed narrations, and verified references.'}
-              </p>
             </div>
 
             {/* Calligraphic Arabic Monograph Signature */}
-            <div className="shrink-0 flex flex-col sm:items-end gap-1">
+            <div className="shrink-0 flex flex-col items-end gap-1">
               <span
                 dir="rtl"
-                className={`font-arabic text-lg sm:text-xl leading-none ${
+                className={`font-arabic text-xs sm:text-xl leading-none whitespace-nowrap ${
                   isDay ? 'text-amber-800/90' : 'text-amber-300/90'
                 }`}
               >
-                المختارات التاريخية من السيرة النبوية
+                <span className="hidden sm:inline">المختارات التاريخية من السيرة النبوية</span>
+                <span className="sm:hidden">المختارات النبوية</span>
               </span>
               <span
                 aria-hidden="true"
-                className="h-[1.5px] w-28 rounded-full"
+                className="h-[1.5px] w-16 sm:w-28 rounded-full"
                 style={{
                   background: isDay
                     ? 'linear-gradient(90deg, transparent, #d97706, #059669)'
@@ -670,6 +661,16 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
               />
             </div>
           </div>
+
+          <p
+            className={`text-xs sm:text-[13px] max-w-2xl leading-relaxed ${
+              isDay ? 'text-slate-600' : 'text-emerald-200/80'
+            }`}
+          >
+            {isBn
+              ? 'নবীজীবনের গুরুত্বপূর্ণ অধ্যায়সমূহের প্রামাণ্য হাদিস ও সীরাতভিত্তিক পৃথক সংকলন। যেকোনো শিরোনামে ক্লিক করে ভেতরের পূর্ণাঙ্গ সূচিপত্র, বিস্তারিত ঘটনা ও রেফারেন্স পড়ুন।'
+              : 'Authentic Hadith- and Seerah-based historical volumes. Select any title below to open its full table of contents, detailed narrations, and verified references.'}
+          </p>
 
           {/* Illuminated Ornamental Section Divider */}
           <div className="flex items-center gap-3" aria-hidden="true">

@@ -1084,24 +1084,24 @@ export const HadithView: React.FC<HadithViewProps> = ({
             isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
           }`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <BookOpen
                 className={`w-5 h-5 shrink-0 ${
                   isDay ? 'text-[#006747]' : 'text-emerald-400'
                 }`}
               />
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 min-w-0">
                   <h1
-                    className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                    className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                       isDay ? 'text-[#006747]' : 'text-white'
                     }`}
                   >
                     {isBn ? 'হাদিস গ্রন্থাগার' : 'Al-Hadith Library'}
                   </h1>
                   <span
-                    className={`text-xs font-semibold font-arabic hidden xs:inline ${
+                    className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                       isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                     }`}
                   >
@@ -1109,7 +1109,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                   </span>
                 </div>
                 <p
-                  className={`text-[11px] leading-tight mt-0.5 ${
+                  className={`text-[11px] leading-tight mt-0.5 truncate ${
                     isDay ? 'text-slate-500' : 'text-slate-400'
                   }`}
                 >
@@ -1120,16 +1120,17 @@ export const HadithView: React.FC<HadithViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
               {isOnline && (
                 (() => {
                   const kutubIds = ['bukhari', 'muslim', 'tirmidhi', 'abudawud', 'nasai', 'ibnmajah'];
                   const allKutubSaved = kutubIds.every((id) => offlineStatuses[id]?.completed);
                   if (allKutubSaved) {
                     return (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{isBn ? 'সিহাহ সিত্তাহ অফলাইনে সেভ' : 'All 6 Books Offline'}</span>
+                      <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 whitespace-nowrap shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span className="sm:hidden">{isBn ? 'অফলাইন ✓' : 'Offline ✓'}</span>
+                        <span className="hidden sm:inline">{isBn ? 'সিহাহ সিত্তাহ অফলাইনে সেভ' : 'All 6 Books Offline'}</span>
                       </span>
                     );
                   }
@@ -1138,25 +1139,28 @@ export const HadithView: React.FC<HadithViewProps> = ({
                       type="button"
                       disabled={isDownloadingCorePack || Boolean(downloadingBookId)}
                       onClick={() => void handleDownloadCoreKutubOffline()}
-                      className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-[11px] font-extrabold flex items-center gap-1.5 transition cursor-pointer active:scale-95 disabled:opacity-60 ${
+                      className={`min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg border text-[11px] font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer active:scale-95 disabled:opacity-60 ${
                         isDay
                           ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
                           : 'bg-emerald-950/60 hover:bg-emerald-900/60 border-emerald-700/60 text-emerald-300'
                       }`}
                     >
                       {isDownloadingCorePack ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                       ) : (
-                        <Download className="w-3.5 h-3.5" />
+                        <Download className="w-3.5 h-3.5 shrink-0" />
                       )}
                       <span>
-                        {isDownloadingCorePack && corePackProgress
-                          ? isBn
+                        {isDownloadingCorePack && corePackProgress ? (
+                          isBn
                             ? `${corePackProgress.label} (${formatNum(corePackProgress.current, true)}/${formatNum(corePackProgress.total, true)})`
                             : `${corePackProgress.label} (${corePackProgress.current}/${corePackProgress.total})`
-                          : isBn
-                          ? 'সব কিতাব অফলাইন সেভ'
-                          : 'Save All Offline'}
+                        ) : (
+                          <>
+                            <span className="sm:hidden">{isBn ? 'অফলাইন' : 'Offline'}</span>
+                            <span className="hidden sm:inline">{isBn ? 'সব কিতাব অফলাইন সেভ' : 'Save All Offline'}</span>
+                          </>
+                        )}
                       </span>
                     </button>
                   );
@@ -1176,7 +1180,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                     return !prev;
                   });
                 }}
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                   isGlobalSearchOpen || globalQuery || globalSearchResults !== null
                     ? isDay
                       ? 'bg-[#006A4E] border-[#006A4E] text-white'
@@ -1589,14 +1593,14 @@ export const HadithView: React.FC<HadithViewProps> = ({
       {selectedBookId && selectedBookDef && !selectedChapterId && (
         <div className="max-w-4xl mx-auto space-y-4">
           {/* Compact Top Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => {
                 if (soundEnabled) soundHaptics.playTap();
                 stepBackOr(() => setSelectedBookId(null));
               }}
-              className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[36px] sm:min-h-[40px] px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 isDay
                   ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
                   : 'bg-[#0e1c26] hover:bg-[#132634] border-[#1a3342] text-emerald-200'
@@ -1606,38 +1610,38 @@ export const HadithView: React.FC<HadithViewProps> = ({
               <span>{isBn ? 'সকল কিতাব' : 'All Books'}</span>
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
               {downloadingBookId === selectedBookId ? (
-                <div className="flex items-center gap-2">
-                  <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                <div className="flex items-center gap-1.5">
+                  <div className="text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums whitespace-nowrap">
                     {isBn
-                      ? `ডাউনলোড: ${formatNum(downloadProgress.done, true)}/${formatNum(downloadProgress.total, true)} অধ্যায়`
-                      : `Saving ${downloadProgress.done}/${downloadProgress.total} chapters`}
+                      ? `${formatNum(downloadProgress.done, true)}/${formatNum(downloadProgress.total, true)}`
+                      : `${downloadProgress.done}/${downloadProgress.total}`}
                   </div>
                   <button
                     type="button"
                     onClick={() => downloadAbortRef.current?.abort()}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+                    className="min-h-[34px] sm:min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {isBn ? 'বাতিল' : 'Cancel'}
                   </button>
                 </div>
               ) : offlineStatuses[selectedBookId]?.completed ? (
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                  <CheckCircle2 className="w-4 h-4" />
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span className="hidden sm:inline">{isBn ? 'ডিভাইসে সংরক্ষিত' : 'Saved on Device'}</span>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => void handleDownloadBookOffline(selectedBookId)}
-                  className={`min-h-[40px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                     isDay
                       ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
                       : 'bg-emerald-950/60 hover:bg-emerald-900/60 border-emerald-700/60 text-emerald-300'
                   }`}
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4 shrink-0" />
                   <span className="hidden sm:inline">{isBn ? 'অফলাইন সেভ' : 'Save Offline'}</span>
                 </button>
               )}
@@ -1654,7 +1658,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                     return !prev;
                   });
                 }}
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
                   isBookSearchOpen || bookSearchQuery || chapterFilterQuery
                     ? 'bg-emerald-700 border-emerald-700 text-white'
                     : isDay
@@ -2005,39 +2009,39 @@ export const HadithView: React.FC<HadithViewProps> = ({
       {selectedBookId && selectedBookDef && selectedChapterId && (
         <div className="max-w-4xl mx-auto space-y-4">
           {/* Top Reader Utility Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-1.5">
             <button
               type="button"
               onClick={() => {
                 if (soundEnabled) soundHaptics.playTap();
                 stepBackOr(() => setSelectedChapterId(null));
               }}
-              className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 isDay
                   ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
                   : 'bg-[#0a2329] hover:bg-[#0e3038] border-[#1a4c56] text-emerald-200'
               }`}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>{chapters.length <= 1 ? (isBn ? 'সকল কিতাব' : 'All Books') : (isBn ? 'সূচিপত্র' : 'Contents')}</span>
             </button>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <div
-                className={`flex items-center p-1 rounded-xl border ${
+                className={`flex items-center p-0.5 sm:p-1 rounded-xl border ${
                   isDay ? 'bg-white border-slate-200' : 'bg-[#06181c] border-[#174650]'
                 }`}
               >
                 {[
-                  { id: 'both' as ReaderDisplayMode, bn: 'আরবি + অনুবাদ', en: 'Both' },
-                  { id: 'translation' as ReaderDisplayMode, bn: 'শুধু অনুবাদ', en: 'Text' },
-                  { id: 'arabic' as ReaderDisplayMode, bn: 'আরবি', en: 'Arabic' },
+                  { id: 'both' as ReaderDisplayMode, bnShort: 'উভয়', bn: 'আরবি + অনুবাদ', en: 'Both' },
+                  { id: 'translation' as ReaderDisplayMode, bnShort: 'বাংলা', bn: 'শুধু অনুবাদ', en: 'Text' },
+                  { id: 'arabic' as ReaderDisplayMode, bnShort: 'আরবি', bn: 'আরবি', en: 'Arabic' },
                 ].map((m) => (
                   <button
                     key={m.id}
                     type="button"
                     onClick={() => setDisplayMode(m.id)}
-                    className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`min-h-[30px] sm:min-h-[32px] px-2 sm:px-2.5 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                       displayMode === m.id
                         ? 'bg-emerald-700 text-white shadow-xs'
                         : isDay
@@ -2045,20 +2049,27 @@ export const HadithView: React.FC<HadithViewProps> = ({
                         : 'text-slate-300 hover:text-white'
                     }`}
                   >
-                    {isBn ? m.bn : m.en}
+                    {isBn ? (
+                      <>
+                        <span className="sm:hidden">{m.bnShort}</span>
+                        <span className="hidden sm:inline">{m.bn}</span>
+                      </>
+                    ) : (
+                      m.en
+                    )}
                   </button>
                 ))}
               </div>
 
               <div
-                className={`flex items-center gap-0.5 p-1 rounded-xl border ${
+                className={`flex items-center gap-0.5 p-0.5 sm:p-1 rounded-xl border shrink-0 ${
                   isDay ? 'bg-white border-slate-200' : 'bg-[#06181c] border-[#174650]'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setFontScale((s) => Math.max(0.85, Number((s - 0.1).toFixed(2))))}
-                  className="min-h-[32px] min-w-[32px] px-2 rounded-lg text-xs font-extrabold hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                  className="min-h-[30px] sm:min-h-[32px] min-w-[28px] sm:min-w-[32px] px-1.5 sm:px-2 rounded-lg text-[11px] sm:text-xs font-extrabold hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
                   aria-label="Decrease font size"
                 >
                   A-
@@ -2066,7 +2077,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setFontScale((s) => Math.min(1.45, Number((s + 0.1).toFixed(2))))}
-                  className="min-h-[32px] min-w-[32px] px-2 rounded-lg text-xs font-extrabold hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                  className="min-h-[30px] sm:min-h-[32px] min-w-[28px] sm:min-w-[32px] px-1.5 sm:px-2 rounded-lg text-[11px] sm:text-xs font-extrabold hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
                   aria-label="Increase font size"
                 >
                   A+
@@ -2163,26 +2174,26 @@ export const HadithView: React.FC<HadithViewProps> = ({
             >
               {/* Running Book Page Top Header (কিতাবের উপরের শিরোনাম ও পৃষ্ঠা নং) */}
               <div
-                className={`px-5 sm:px-8 py-3 border-b flex flex-wrap items-center justify-between gap-2 text-xs font-bold ${
+                className={`px-4 sm:px-8 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 text-xs font-bold ${
                   isDay
                     ? 'bg-[#faf4e4]/75 border-[#e6dec8] text-slate-700'
                     : 'bg-[#0b272d] border-[#184650] text-emerald-200'
                 }`}
               >
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
                   <span className="font-extrabold text-emerald-800 dark:text-emerald-300 truncate">
                     {isBn ? selectedBookDef.bnName : selectedBookDef.enName}
                   </span>
-                  <span aria-hidden="true" className="opacity-40">·</span>
+                  <span aria-hidden="true" className="opacity-40 shrink-0">·</span>
                   <span className="tabular-nums truncate">
                     {isBn ? `অধ্যায় ${formatNum(selectedChapterId, true)}` : `Chapter ${selectedChapterId}`}
                   </span>
                 </div>
 
-                <div className="tabular-nums font-extrabold text-emerald-800 dark:text-emerald-300 shrink-0">
+                <div className="tabular-nums font-extrabold text-emerald-800 dark:text-emerald-300 shrink-0 whitespace-nowrap">
                   {isBn
-                    ? `পৃষ্ঠা ${formatNum(chapterPage, true)} / ${formatNum(totalPages, true)}`
-                    : `Page ${chapterPage} of ${totalPages}`}
+                    ? `পৃষ্ঠা ${formatNum(chapterPage, true)}/${formatNum(totalPages, true)}`
+                    : `Page ${chapterPage}/${totalPages}`}
                 </div>
               </div>
 

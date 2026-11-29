@@ -690,24 +690,24 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
           isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <Clock
               className={`w-5 h-5 shrink-0 ${
                 isDay ? 'text-[#006747]' : 'text-emerald-400'
               }`}
             />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h1
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
                   {hijriGregorian.greeting}
                 </h1>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden xs:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -715,7 +715,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                 </span>
               </div>
               <p
-                className={`text-[11px] leading-tight mt-0.5 ${
+                className={`text-[11px] leading-tight mt-0.5 truncate ${
                   isDay ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
@@ -731,10 +731,10 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             soundHaptics.playTap();
             updateWeatherForLocation(selectedCity.lat, selectedCity.lng, selectedCity.name);
           }}
-          className="shrink-0 flex items-center gap-2 p-2 px-3 rounded-2xl bg-white/90 dark:bg-[#0a2822]/90 border border-slate-200/90 dark:border-emerald-800/60 shadow-xs backdrop-blur-md transition hover:border-emerald-500 active:scale-95 cursor-pointer"
+          className="shrink-0 flex items-center gap-1.5 sm:gap-2 p-1.5 px-2.5 sm:p-2 sm:px-3 rounded-2xl bg-white/90 dark:bg-[#0a2822]/90 border border-slate-200/90 dark:border-emerald-800/60 shadow-xs backdrop-blur-md transition hover:border-emerald-500 active:scale-95 cursor-pointer"
           title={`${liveWeather.locationName} Weather • Tap to refresh`}
         >
-          <div className="relative flex items-center justify-center">
+          <div className="relative flex items-center justify-center shrink-0">
             {renderWeatherIcon()}
             <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-pulse border border-white dark:border-[#0a2822]" />
           </div>
@@ -742,7 +742,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             <div className="text-xs font-black text-slate-800 dark:text-white leading-none font-mono">
               {formatLocalizedNumber(liveWeather.temp, lang)}°C
             </div>
-            <div className="text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 leading-none mt-0.5 truncate max-w-[85px]">
+            <div className="text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 leading-none mt-0.5 truncate max-w-[72px] sm:max-w-[85px]">
               {liveWeather.condition}
             </div>
           </div>
@@ -783,7 +783,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
           <div className="relative overflow-hidden rounded-[22px] bg-white/95 dark:bg-[#08221c] border border-emerald-900/10 dark:border-emerald-700/40 shadow-[0_6px_22px_-10px_rgba(4,59,44,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.45)] p-2.5 sm:p-3">
             <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 dark:via-amber-300/35 to-transparent" />
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div className="flex items-center justify-between gap-1.5 sm:gap-2.5">
               {/* Left: Tappable Current Location Selector */}
               <button
                 type="button"
@@ -791,46 +791,46 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                   setShowSettingsDrawer(true);
                   if (soundEnabled) soundHaptics.playTap();
                 }}
-                className="min-h-[44px] flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1.5 py-1 hover:bg-emerald-50/75 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer group"
+                className="min-h-[40px] sm:min-h-[44px] flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1 sm:px-1.5 py-1 hover:bg-emerald-50/75 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer group"
                 title={lang === 'bn' ? 'শহর পরিবর্তন করুন' : 'Change city'}
               >
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/90 dark:from-emerald-900/60 dark:to-emerald-950/90 border border-emerald-200/75 dark:border-emerald-700/45 flex items-center justify-center shrink-0 shadow-2xs">
-                  <MapPin className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/90 dark:from-emerald-900/60 dark:to-emerald-950/90 border border-emerald-200/75 dark:border-emerald-700/45 flex items-center justify-center shrink-0 shadow-2xs">
+                  <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 dark:text-emerald-300" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 dark:text-emerald-300/70 leading-none">
-                    <span>
-                      {lang === 'bn' ? 'বর্তমান অবস্থান' : lang === 'ar' ? 'الموقع الحالي' : 'Current Location'}
+                  <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-emerald-300/70 leading-none truncate">
+                    <span className="truncate">
+                      {lang === 'bn' ? 'অবস্থান' : lang === 'ar' ? 'الموقع' : 'Location'}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-emerald-700 dark:text-amber-300/90">
+                    <span className="text-emerald-700 dark:text-amber-300/90 shrink-0">
                       {lang === 'bn' ? 'পরিবর্তন' : lang === 'ar' ? 'تغيير' : 'Change'}
                     </span>
                   </div>
-                  <div className="text-xs sm:text-[13.5px] font-black text-slate-900 dark:text-emerald-50 truncate mt-1 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-200 transition-colors">
+                  <div className="text-[11px] sm:text-[13.5px] font-black text-slate-900 dark:text-emerald-50 truncate mt-0.5 sm:mt-1 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-200 transition-colors">
                     {selectedCity.name}, {selectedCity.country}
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-400 dark:text-emerald-400/70 shrink-0 sm:hidden" />
               </button>
 
               {/* Right: Auto GPS & Qibla Compass Action Buttons */}
-              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={isLocating}
-                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/90 dark:bg-emerald-900/40 dark:hover:bg-emerald-800/55 border border-emerald-200/80 dark:border-emerald-700/45 text-emerald-800 dark:text-emerald-200 text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+                  className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/90 dark:bg-emerald-900/40 dark:hover:bg-emerald-800/55 border border-emerald-200/80 dark:border-emerald-700/45 text-emerald-800 dark:text-emerald-200 text-[10px] sm:text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 shrink-0"
                   title="Auto detect location via GPS"
                 >
                   <Radio className={`w-3.5 h-3.5 shrink-0 ${isLocating ? 'animate-spin' : ''}`} />
-                  <span>
+                  <span className="hidden sm:inline">
                     {isLocating
                       ? lang === 'bn'
                         ? 'খুঁজছে...'
                         : '...'
                       : (SALAT_TEXTS.qibla.autoGps as any)[lang] || 'GPS'}
                   </span>
+                  <span className="sm:hidden">GPS</span>
                 </button>
 
                 <button
@@ -839,12 +839,12 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                     setShowQiblaModal(true);
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-br from-[#064e3b] via-[#055f47] to-[#047857] hover:brightness-105 text-white border border-amber-400/35 shadow-sm shadow-emerald-950/20 text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 cursor-pointer tabular-nums"
+                  className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-br from-[#064e3b] via-[#055f47] to-[#047857] hover:brightness-105 text-white border border-amber-400/35 shadow-sm shadow-emerald-950/20 text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 cursor-pointer tabular-nums shrink-0"
                   title={(SALAT_TEXTS.qibla.title as any)[lang] || 'Qibla Compass'}
                 >
-                  <Compass className="w-4 h-4 text-amber-300 shrink-0" />
+                  <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
                   <span>{lang === 'bn' ? 'কিবলা' : lang === 'ar' ? 'القبلة' : 'Qibla'}</span>
-                  <span className="font-mono text-[11px] font-black text-amber-200 border-l border-white/20 pl-1.5 leading-none">
+                  <span className="font-mono text-[10px] sm:text-[11px] font-black text-amber-200 border-l border-white/20 pl-1 sm:pl-1.5 leading-none">
                     {formatLocalizedNumber(qiblaDeg, lang)}°
                   </span>
                 </button>

@@ -201,14 +201,14 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div className="flex items-center justify-between gap-2 mb-2">
           <div
-            className={`inline-flex items-center gap-1.5 text-xs font-black ${
+            className={`inline-flex items-center gap-1.5 text-xs font-black min-w-0 flex-1 ${
               isDay ? 'text-amber-700' : 'text-amber-300'
             }`}
           >
-            <Sparkles className="w-4 h-4 text-amber-500" />
-            <span>
+            <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+            <span className="truncate">
               {isBn
                 ? 'প্রামাণিক সচিত্র শাজারা শরীফ • আহলে বাইত ও সাহাবিগণের বংশলতিকা'
                 : 'Authentic Lineage & Genealogy • Ahl al-Bayt & Sahaba'}
@@ -218,7 +218,7 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
           <button
             type="button"
             onClick={handleCopyGenealogySummary}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
               copiedNote
                 ? 'bg-emerald-600 text-white border-emerald-500'
                 : isDay
@@ -226,12 +226,13 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
                 : 'bg-[#0a2328] hover:bg-[#11333a] text-teal-200 border-[#16444e]'
             }`}
           >
-            {copiedNote ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
-            <span>{copiedNote ? (isBn ? 'কপি হয়েছে' : 'Copied') : (isBn ? 'সংক্ষেপ কপি' : 'Copy Summary')}</span>
+            {copiedNote ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+            <span className="hidden sm:inline">{copiedNote ? (isBn ? 'কপি হয়েছে' : 'Copied') : (isBn ? 'সংক্ষেপ কপি' : 'Copy Summary')}</span>
+            <span className="sm:hidden">{copiedNote ? (isBn ? 'কপি ✓' : 'Copied') : (isBn ? 'কপি' : 'Copy')}</span>
           </button>
         </div>
 
-        <h2 className={`text-xl sm:text-2xl font-black leading-snug mb-1 ${isDay ? 'text-[#006A4E]' : 'text-amber-400'}`}>
+        <h2 className={`text-lg sm:text-2xl font-black leading-snug mb-1 ${isDay ? 'text-[#006A4E]' : 'text-amber-400'}`}>
           {isBn
             ? 'আহলে বাইত ও চার খলিফায়ে রাশেদীনের পবিত্র বংশলতিকা ও বন্ধন'
             : 'Sacred Lineage & Bonds of Ahl al-Bayt & Rashidun Caliphs'}
@@ -245,9 +246,9 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
         </p>
 
         {/* View Switcher & Zoom Toolbar */}
-        <div className={`pt-3.5 border-t mt-3.5 flex flex-wrap items-center justify-between gap-3 ${isDay ? 'border-slate-200/80' : 'border-white/10'}`}>
+        <div className={`pt-3.5 border-t mt-3.5 flex items-center justify-between gap-2 ${isDay ? 'border-slate-200/80' : 'border-white/10'}`}>
           {/* View Toggles */}
-          <div className={`flex items-center gap-1.5 p-1 rounded-2xl border flex-wrap ${
+          <div className={`flex items-center gap-1 p-1 rounded-2xl border overflow-x-auto scrollbar-none min-w-0 flex-1 ${
             isDay ? 'bg-slate-100 border-slate-200' : 'bg-[#081c20] border-[#163640]'
           }`}>
             <button

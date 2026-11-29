@@ -331,27 +331,27 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
           isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className={`flex items-center gap-2 text-xs font-bold ${isDay ? 'text-emerald-700' : 'text-emerald-300'}`}>
-              <Compass className={`w-4 h-4 ${isDay ? 'text-amber-600' : 'text-amber-400'}`} />
-              <span className="font-arabic text-sm">الحَجُّ وَالعُمْرَةُ</span>
-              <span className="opacity-40">•</span>
-              <span>All Duas, Ayats &amp; Real Location Photos</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="space-y-0.5 min-w-0 flex-1">
+            <div className={`flex items-center gap-1.5 text-[11px] sm:text-xs font-bold min-w-0 ${isDay ? 'text-emerald-700' : 'text-emerald-300'}`}>
+              <Compass className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${isDay ? 'text-amber-600' : 'text-amber-400'}`} />
+              <span className="font-arabic text-xs sm:text-sm truncate">الحَجُّ وَالعُمْرَةُ</span>
+              <span className="opacity-40 hidden md:inline">•</span>
+              <span className="hidden md:inline">All Duas, Ayats &amp; Real Location Photos</span>
             </div>
 
-            <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${isDay ? 'text-[#006747]' : 'text-white'}`}>
+            <h2 className={`text-base sm:text-2xl font-black tracking-tight truncate ${isDay ? 'text-[#006747]' : 'text-white'}`}>
               {HAJJ_UMRAH_UI.bannerTitle[selectedLanguage]}
             </h2>
 
-            <p className={`text-xs sm:text-sm max-w-2xl leading-relaxed ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+            <p className={`text-[11px] sm:text-sm max-w-2xl leading-snug truncate ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
               {HAJJ_UMRAH_UI.bannerSub[selectedLanguage]}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
             <ShareDownloadButtons
-              variant="card"
+              variant="compact"
               selectedLanguage={selectedLanguage}
               themeMode={themeMode}
               onShare={() => openHajjPageShare('share')}
@@ -363,11 +363,12 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
                   'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ'
                 )
               }
-              className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition active:scale-95 flex items-center gap-2 cursor-pointer shrink-0 border border-amber-300"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] sm:text-xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 border border-amber-300"
               title={isBn ? (voiceGender === 'female' ? 'তালবিয়া অডিও শুনুন (নারী কণ্ঠে)' : 'তালবিয়া অডিও শুনুন (পুরুষ কণ্ঠে)') : (voiceGender === 'female' ? 'Play Talbiyah Audio (Female Voice)' : 'Play Talbiyah Audio (Male Voice)')}
             >
-              <Volume2 className="w-4 h-4 text-slate-950" />
-              <span>{isBn ? 'তালবিয়াহ অডিও শুনুন' : 'Play Talbiyah'}</span>
+              <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950 shrink-0" />
+              <span className="sm:hidden">{isBn ? 'তালবিয়াহ' : 'Talbiyah'}</span>
+              <span className="hidden sm:inline">{isBn ? 'তালবিয়াহ অডিও শুনুন' : 'Play Talbiyah'}</span>
             </button>
           </div>
         </div>
@@ -468,18 +469,18 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
                   isDay ? 'bg-white border-slate-200' : 'bg-[#0a242a] border-[#16444e]'
                 }`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-teal-900/40 pb-4">
-                  <div>
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-teal-900/40 pb-4">
+                  <div className="min-w-0 flex-1">
                     <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
                       {isBn ? step.dayOrStageBn : step.dayOrStageEn}
                     </span>
-                    <h4 className={`text-base sm:text-lg font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                    <h4 className={`text-sm sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                       {isBn ? step.titleBn : step.titleEn}
                     </h4>
                   </div>
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {step.arabicTitle && (
-                      <span className="font-arabic text-base text-amber-600 dark:text-amber-400 font-bold px-3 py-1 rounded-xl bg-amber-500/10">
+                      <span className="hidden md:inline font-arabic text-base text-amber-600 dark:text-amber-400 font-bold px-3 py-1 rounded-xl bg-amber-500/10">
                         {step.arabicTitle}
                       </span>
                     )}
@@ -611,10 +612,10 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
             </div>
 
             {/* Quick banner to open the full pictorial map */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-transparent border border-amber-500/30">
-              <div className="flex items-center gap-2.5">
-                <Compass className="w-5 h-5 text-amber-500 shrink-0" />
-                <div className="text-xs">
+            <div className="flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-transparent border border-amber-500/30">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 shrink-0" />
+                <div className="text-xs truncate min-w-0">
                   <span className="font-bold text-slate-900 dark:text-white">
                     {isBn ? 'ঐতিহ্যবাহী সচিত্র মানচিত্র (Pictorial Map)' : 'Illustrated Cartographic Map'}
                   </span>
@@ -629,9 +630,10 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
                   setActiveTab('arabian_map');
                   if (soundEnabled) soundHaptics.playTap();
                 }}
-                className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition active:scale-95 shadow-sm cursor-pointer whitespace-nowrap self-start sm:self-center"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] sm:text-xs transition active:scale-95 shadow-sm cursor-pointer whitespace-nowrap shrink-0"
               >
-                {isBn ? 'পূর্ণ সচিত্র মানচিত্র খুলুন' : 'Open Pictorial Map'}
+                <span className="hidden sm:inline">{isBn ? 'পূর্ণ সচিত্র মানচিত্র খুলুন' : 'Open Pictorial Map'}</span>
+                <span className="sm:hidden">{isBn ? 'মানচিত্র' : 'Map'}</span>
               </button>
             </div>
 
@@ -676,27 +678,27 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
-                <div className="absolute bottom-4 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-white">
-                  <div>
-                    <span className="px-3 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs">
+                <div className="absolute bottom-3.5 sm:bottom-4 left-3.5 sm:left-4 right-3.5 sm:right-4 flex items-end justify-between gap-2 text-white">
+                  <div className="min-w-0 flex-1">
+                    <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-[11px] sm:text-xs inline-block">
                       {isBn ? activeRouteDetail.nameBn : activeRouteDetail.nameEn}
                     </span>
-                    <h4 className="text-lg sm:text-2xl font-black text-white mt-1 drop-shadow-md">
+                    <h4 className="text-base sm:text-2xl font-black text-white mt-1 drop-shadow-md truncate">
                       {isBn ? activeRouteDetail.placeBn : activeRouteDetail.placeEn}
                     </h4>
                   </div>
-                  <span className="font-arabic text-amber-300 font-bold text-base sm:text-xl drop-shadow-md">
+                  <span className="font-arabic text-amber-300 font-bold text-sm sm:text-xl drop-shadow-md shrink-0 whitespace-nowrap">
                     {activeRouteDetail.arabicName}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-teal-100 leading-relaxed font-medium">
+              <div className="flex items-start justify-between gap-2.5">
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-teal-100 leading-relaxed font-medium min-w-0 flex-1">
                   {isBn ? activeRouteDetail.descBn : activeRouteDetail.descEn}
                 </p>
                 <ShareDownloadButtons
-                  variant="card"
+                  variant="compact"
                   selectedLanguage={selectedLanguage}
                   themeMode={themeMode}
                   className="shrink-0"
@@ -847,18 +849,18 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
                       isDay ? 'bg-white border-slate-200' : 'bg-[#0a242a] border-[#16444e]'
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-teal-900/40 pb-4">
-                      <div>
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-teal-900/40 pb-4">
+                      <div className="min-w-0 flex-1">
                         <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
                           {isBn ? step.phaseBn : step.phaseEn}
                         </span>
-                        <h4 className={`text-base sm:text-lg font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                        <h4 className={`text-sm sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                           {isBn ? step.titleBn : step.titleEn}
                         </h4>
                       </div>
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {step.arabicTitle && (
-                          <span className="font-arabic text-base text-amber-600 dark:text-amber-400 font-bold px-3 py-1 rounded-xl bg-amber-500/10">
+                          <span className="hidden md:inline font-arabic text-base text-amber-600 dark:text-amber-400 font-bold px-3 py-1 rounded-xl bg-amber-500/10">
                             {step.arabicTitle}
                           </span>
                         )}
@@ -999,18 +1001,18 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
                       isDay ? 'bg-white border-slate-200' : 'bg-[#0a242a] border-[#16444e]'
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-teal-900/40 pb-4">
-                      <div>
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-teal-900/40 pb-4">
+                      <div className="min-w-0 flex-1">
                         <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                           {isBn ? step.phaseBn : step.phaseEn}
                         </span>
-                        <h4 className={`text-base sm:text-lg font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                        <h4 className={`text-sm sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                           {isBn ? step.titleBn : step.titleEn}
                         </h4>
                       </div>
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {step.arabicTitle && (
-                          <span className="font-arabic text-base text-emerald-600 dark:text-emerald-400 font-bold px-3 py-1 rounded-xl bg-emerald-500/10">
+                          <span className="hidden md:inline font-arabic text-base text-emerald-600 dark:text-emerald-400 font-bold px-3 py-1 rounded-xl bg-emerald-500/10">
                             {step.arabicTitle}
                           </span>
                         )}

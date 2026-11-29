@@ -341,42 +341,42 @@ export const SolarTrajectoryCard: React.FC<SolarTrajectoryCardProps> = ({
       }`}
     >
       {/* 1. TOP HEADER & CELESTIAL CONTROL STRIP */}
-      <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-teal-900/40 relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-3 sm:p-5 border-b border-slate-100 dark:border-teal-900/40 relative z-10 flex items-center justify-between gap-2">
         {/* Left: Title with Live Pulsing Radar Beacon */}
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="relative flex items-center justify-center">
-              <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping absolute opacity-75" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 relative shadow-sm shadow-emerald-500" />
+        <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="relative flex items-center justify-center shrink-0">
+              <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 animate-ping absolute opacity-75" />
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 relative shadow-sm shadow-emerald-500" />
             </div>
-            <h2 className="text-sm sm:text-base font-black tracking-tight flex items-center gap-2">
+            <h2 className="text-xs sm:text-base font-black tracking-tight truncate">
               <span className={isDay ? 'text-slate-900' : 'text-white'}>
                 {SOLAR_UI.title[selectedLanguage] || 'Solar Path & Next Prayer'}
               </span>
             </h2>
           </div>
-          <p className="text-[11px] font-medium text-slate-500 dark:text-emerald-300/80 flex items-center gap-1.5 pl-5">
+          <p className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-emerald-300/80 flex items-center gap-1.5 pl-4 sm:pl-5 truncate">
             {selectedLanguage === 'ar' && (
               <>
-                <span>مسار الشمس الفلكي ومواقيت الصلاة</span>
-                <span>•</span>
+                <span className="hidden sm:inline shrink-0">مسار الشمس الفلكي ومواقيت الصلاة</span>
+                <span className="hidden sm:inline shrink-0">•</span>
               </>
             )}
-            <span>{skyTheme.label}</span>
+            <span className="truncate">{skyTheme.label}</span>
           </p>
         </div>
 
         {/* Right: Controls & Live / Simulation Mode Toggle */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {/* Status Badge */}
           <div
-            className={`px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${
+            className={`px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 ${
               !solar.isDaytime
                 ? 'bg-indigo-950/40 text-indigo-300 border-indigo-700/50'
                 : 'bg-emerald-950/40 text-emerald-300 border-emerald-700/50'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span>{solar.solarPhaseLabel}</span>
           </div>
 
@@ -388,7 +388,7 @@ export const SolarTrajectoryCard: React.FC<SolarTrajectoryCardProps> = ({
               if (isAutoSimulating) setIsAutoSimulating(false);
               if (soundEnabled) soundHaptics.playTap();
             }}
-            className={`px-3 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            className={`px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border transition flex items-center gap-1 sm:gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
               isScrubbing
                 ? 'bg-emerald-600 text-white border-emerald-500 shadow-md ring-2 ring-emerald-400/40'
                 : isDay
@@ -397,8 +397,9 @@ export const SolarTrajectoryCard: React.FC<SolarTrajectoryCardProps> = ({
             }`}
             title="Interactive Sun Simulation"
           >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>{isScrubbing ? (selectedLanguage === 'bn' ? 'সিমুলেশন চালু' : 'Simulating') : (selectedLanguage === 'bn' ? 'টাইম ট্রাভেল' : 'Simulation')}</span>
+            <Sliders className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <span className="hidden sm:inline">{isScrubbing ? (selectedLanguage === 'bn' ? 'সিমুলেশন চালু' : 'Simulating') : (selectedLanguage === 'bn' ? 'টাইম ট্রাভেল' : 'Simulation')}</span>
+            <span className="sm:hidden">{isScrubbing ? (selectedLanguage === 'bn' ? 'চালু' : 'Live') : (selectedLanguage === 'bn' ? 'সিম' : 'Sim')}</span>
           </button>
         </div>
       </div>

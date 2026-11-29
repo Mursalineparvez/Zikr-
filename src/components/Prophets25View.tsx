@@ -992,17 +992,17 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
               </span>
             </div>
 
-            <div className="mt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div className="space-y-1">
+            <div className="mt-3 flex items-end justify-between gap-2.5">
+              <div className="space-y-1 min-w-0 flex-1">
                 <h1
-                  className={`text-2xl sm:text-3xl font-black tracking-tight text-balance ${
+                  className={`text-xl sm:text-3xl font-black tracking-tight text-balance truncate ${
                     isDay ? 'text-slate-900' : 'text-white'
                   }`}
                 >
                   {prophetName}
                 </h1>
                 <p
-                  className={`text-sm sm:text-base font-medium ${
+                  className={`text-xs sm:text-base font-medium truncate ${
                     isDay ? 'text-[#006A4E]' : 'text-amber-200/95'
                   }`}
                 >
@@ -1011,7 +1011,7 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
               </div>
               <div
                 dir="rtl"
-                className={`font-arabic text-2xl sm:text-3xl font-bold leading-snug shrink-0 ${
+                className={`font-arabic text-xl sm:text-3xl font-bold leading-snug shrink-0 ${
                   isDay ? 'text-[#006A4E]' : 'text-amber-200/95'
                 }`}
               >
@@ -1899,17 +1899,17 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
               </span>
             </div>
 
-            <div className="mt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div className="space-y-1">
+            <div className="mt-3 flex items-end justify-between gap-2.5">
+              <div className="space-y-1 min-w-0 flex-1">
                 <h1
-                  className={`text-2xl sm:text-3xl font-black tracking-tight text-balance ${
+                  className={`text-xl sm:text-3xl font-black tracking-tight text-balance truncate ${
                     isDay ? 'text-slate-900' : 'text-white'
                   }`}
                 >
                   {otherName}
                 </h1>
                 <p
-                  className={`text-sm sm:text-base font-medium ${
+                  className={`text-xs sm:text-base font-medium truncate ${
                     isDay ? 'text-[#006A4E]' : 'text-amber-200/95'
                   }`}
                 >
@@ -1918,7 +1918,7 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
               </div>
               <div
                 dir="rtl"
-                className={`font-arabic text-2xl sm:text-3xl font-bold leading-snug shrink-0 ${
+                className={`font-arabic text-xl sm:text-3xl font-bold leading-snug shrink-0 ${
                   isDay ? 'text-[#006A4E]' : 'text-amber-200/95'
                 }`}
               >
@@ -2345,14 +2345,14 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
             isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
           }`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               {onBackToHub && (
                 <button
                   type="button"
                   onClick={onBackToHub}
                   aria-label={isBn ? 'ফিরে যান' : 'Back'}
-                  className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
+                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                     isDay
                       ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006747]'
                       : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
@@ -2363,15 +2363,15 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
               )}
 
               <Users
-                className={`w-5 h-5 shrink-0 hidden xs:block ${
+                className={`w-5 h-5 shrink-0 ${onBackToHub ? 'hidden sm:block' : ''} ${
                   isDay ? 'text-[#006747]' : 'text-emerald-400'
                 }`}
               />
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 min-w-0">
                   <h1
-                    className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                    className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                       isDay ? 'text-[#006747]' : 'text-white'
                     }`}
                   >
@@ -2382,7 +2382,7 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
                       : 'Prophets & Messengers'}
                   </h1>
                   <span
-                    className={`text-xs font-semibold font-arabic hidden xs:inline ${
+                    className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                       isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                     }`}
                   >
@@ -2401,18 +2401,20 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => openSubPage('tree')}
-                className={`px-2.5 py-1.5 min-h-[36px] rounded-lg border text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer ${
+                title={isBn ? 'বংশলতিকা ট্রি' : 'Family Tree'}
+                className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] sm:min-h-[36px] rounded-lg border text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                   isDay
                     ? 'bg-white border-amber-300/80 text-amber-800 hover:bg-amber-50'
                     : 'bg-[#0e1c26] border-amber-500/30 text-amber-300 hover:bg-[#132634]'
                 }`}
               >
-                <GitBranch className="w-3.5 h-3.5" />
-                <span>{isBn ? 'বংশলতিকা ট্রি' : 'Family Tree'}</span>
+                <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden xs:inline sm:hidden">{isBn ? 'বংশলতিকা' : 'Tree'}</span>
+                <span className="hidden sm:inline">{isBn ? 'বংশলতিকা ট্রি' : 'Family Tree'}</span>
               </button>
 
               <ShareDownloadButtons
@@ -2842,12 +2844,12 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={closeSubPage}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isDay
                   ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006747]'
                   : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
@@ -2858,15 +2860,15 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
             </button>
 
             <BookOpen
-              className={`w-5 h-5 shrink-0 hidden xs:block ${
+              className={`w-5 h-5 shrink-0 hidden sm:block ${
                 isDay ? 'text-[#006747]' : 'text-emerald-400'
               }`}
             />
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h1
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
@@ -2877,7 +2879,7 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
                     : '25 Prophets Biographies'}
                 </h1>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden sm:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -2896,21 +2898,23 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 if (soundEnabled) soundHaptics.playTap();
                 setSubPage('tree');
               }}
-              className={`px-2.5 py-1.5 min-h-[36px] rounded-lg border text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer ${
+              title={isBn ? 'বংশলতিকা' : 'Family Tree'}
+              aria-label={isBn ? 'বংশলতিকা' : 'Family Tree'}
+              className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] sm:min-h-[36px] rounded-lg border text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                 isDay
                   ? 'bg-white border-amber-300/80 text-amber-800 hover:bg-amber-50'
                   : 'bg-[#0e1c26] border-amber-500/30 text-amber-300 hover:bg-[#132634]'
               }`}
             >
-              <GitBranch className="w-3.5 h-3.5" />
-              <span>{isBn ? 'বংশলতিকা' : 'Family Tree'}</span>
+              <GitBranch className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{isBn ? 'বংশলতিকা' : 'Family Tree'}</span>
             </button>
 
             <button
@@ -2922,7 +2926,7 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
                   return !prev;
                 });
               }}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isSearchOpen || searchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'

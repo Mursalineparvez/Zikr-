@@ -779,7 +779,7 @@ export const QuranAtlasInteractiveMap: React.FC<QuranAtlasInteractiveMapProps> =
     >
       {/* Map Mode & Controls Bar */}
       <div
-        className={`px-3 py-2 border-b flex flex-wrap items-center justify-between gap-2 ${
+        className={`px-3 py-2 border-b flex items-center justify-between gap-2 ${
           isDay ? 'bg-[#F3EEE4] border-stone-200' : 'bg-[#09202a] border-[#163a47]'
         }`}
       >

@@ -3061,24 +3061,24 @@ export const QuranView: React.FC<QuranViewProps> = ({
         <div className="space-y-4">
           {/* Simple Flat Header (No heavy card system) */}
           <div className="space-y-2 pb-1">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 <BookOpen
-                  className={`w-5 h-5 shrink-0 ${
+                  className={`w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${
                     isDay ? 'text-[#006747]' : 'text-emerald-400'
                   }`}
                 />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
                     <h2
-                      className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                      className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                         isDay ? 'text-[#006747]' : 'text-white'
                       }`}
                     >
                       {selectedLanguage === 'bn' ? 'আল-কুরআনুল কারীম' : 'The Noble Quran'}
                     </h2>
                     <span
-                      className={`text-xs font-semibold font-arabic hidden xs:inline ${
+                      className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                         isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                       }`}
                     >
@@ -3086,7 +3086,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     </span>
                   </div>
                   <p
-                    className={`text-[11px] leading-tight mt-0.5 ${
+                    className={`text-[11px] leading-tight mt-0.5 truncate ${
                       isDay ? 'text-slate-500' : 'text-slate-400'
                     }`}
                   >
@@ -3096,13 +3096,13 @@ export const QuranView: React.FC<QuranViewProps> = ({
               </div>
 
               {/* Simple Flat Action Buttons */}
-              <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
                 <button
                   onClick={() => {
                     setIsNuraniMode(!isNuraniMode);
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition active:scale-95 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg border text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                     isNuraniMode
                       ? 'bg-amber-400 text-black border-amber-400'
                       : isDay
@@ -3112,7 +3112,10 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   title={selectedLanguage === 'bn' ? 'শুধু আরবি মুসহাফ মোড চালু/বন্ধ' : 'Toggle Pure Arabic Mushaf Mode'}
                 >
                   <span>📖</span>
-                  <span>
+                  <span className="sm:hidden">
+                    {selectedLanguage === 'bn' ? (isNuraniMode ? 'আরবি ✓' : 'আরবি') : (isNuraniMode ? 'Mushaf ✓' : 'Arabic')}
+                  </span>
+                  <span className="hidden sm:inline">
                     {selectedLanguage === 'bn'
                       ? (isNuraniMode ? 'শুধু আরবি চালু ✓' : 'শুধু আরবি')
                       : (isNuraniMode ? 'Mushaf ON ✓' : 'Pure Arabic')}
@@ -3124,14 +3127,15 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     setActiveTab('topics');
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition active:scale-95 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg border text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                     isDay
                       ? 'bg-white border-amber-300/80 text-amber-800 hover:bg-amber-50'
                       : 'bg-[#0e1c26] border-amber-500/30 text-amber-300 hover:bg-[#132634]'
                   }`}
                 >
-                  <Sparkles className="w-3 h-3" />
-                  <span>{selectedLanguage === 'bn' ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
+                  <Sparkles className="w-3 h-3 shrink-0" />
+                  <span className="sm:hidden">{selectedLanguage === 'bn' ? 'বিষয়' : 'Topics'}</span>
+                  <span className="hidden sm:inline">{selectedLanguage === 'bn' ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
                 </button>
 
                 <button
@@ -3143,7 +3147,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                       return !prev;
                     });
                   }}
-                  className={`w-8 h-8 rounded-lg border flex items-center justify-center transition active:scale-95 cursor-pointer ${
+                  className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer ${
                     isSurahIndexSearchOpen || searchQuery
                       ? isDay
                         ? 'bg-[#006A4E] border-[#006A4E] text-white'
@@ -3485,7 +3489,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                       )}
 
                       {/* Top Header Bar: Back button, Continuous Audio, Share & Breadcrumb */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-200/60 dark:border-teal-900/40">
+                      <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-slate-200/60 dark:border-teal-900/40">
                         <button
                           onClick={() => {
                             if (soundEnabled) soundHaptics.playTap();
@@ -3496,17 +3500,18 @@ export const QuranView: React.FC<QuranViewProps> = ({
                               setSelectedTopicId(null);
                             });
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer py-1"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer py-1 whitespace-nowrap shrink-0"
                         >
-                          <ChevronLeft className="w-4 h-4" />
-                          <span>{isTopicBn ? 'সকল বিষয় (তালিকা)' : 'All Topics'}</span>
+                          <ChevronLeft className="w-4 h-4 shrink-0" />
+                          <span className="sm:hidden">{isTopicBn ? 'বিষয়সূচি' : 'Topics'}</span>
+                          <span className="hidden sm:inline">{isTopicBn ? 'সকল বিষয় (তালিকা)' : 'All Topics'}</span>
                         </button>
 
-                        <div className="flex items-center gap-2 ml-auto">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           {/* Continuous Audio Player Button */}
                           <button
                             onClick={() => handlePlayAllTopicAyahs(currentTopic.ayahs)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border shadow-xs ${
+                            className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border shadow-xs whitespace-nowrap shrink-0 ${
                               isTopicAudioPlaying && activeTopicAudioId === 'all'
                                 ? 'bg-emerald-600 text-white border-emerald-500 animate-pulse'
                                 : isDay
@@ -3517,13 +3522,15 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           >
                             {isTopicAudioPlaying && activeTopicAudioId === 'all' ? (
                               <>
-                                <Pause className="w-3.5 h-3.5" />
-                                <span>{isTopicBn ? 'অডিও চলছে' : 'Playing Audio'}</span>
+                                <Pause className="w-3.5 h-3.5 shrink-0" />
+                                <span className="sm:hidden">{isTopicBn ? 'চলছে' : 'Playing'}</span>
+                                <span className="hidden sm:inline">{isTopicBn ? 'অডিও চলছে' : 'Playing Audio'}</span>
                               </>
                             ) : (
                               <>
-                                <Volume2 className="w-3.5 h-3.5" />
-                                <span>{isTopicBn ? 'সকল আয়াত শুনুন' : 'Listen All Verses'}</span>
+                                <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                                <span className="sm:hidden">{isTopicBn ? 'শুনুন' : 'Listen'}</span>
+                                <span className="hidden sm:inline">{isTopicBn ? 'সকল আয়াত শুনুন' : 'Listen All Verses'}</span>
                               </>
                             )}
                           </button>
@@ -3531,18 +3538,18 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           {/* Share Full Topic Summary */}
                           <button
                             onClick={() => handleShareFullTopic(currentTopic)}
-                            className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border ${
+                            className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border shrink-0 ${
                               isDay
                                 ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
                                 : 'bg-[#081e28] hover:bg-[#0e2a36] text-slate-300 border-teal-900/60'
                             }`}
                             title={isTopicBn ? 'সম্পূর্ণ বিষয় সারসংক্ষেপ কপি করুন' : 'Copy complete topic summary'}
                           >
-                            <Copy className="w-3.5 h-3.5" />
+                            <Copy className="w-3.5 h-3.5 shrink-0" />
                             <span className="hidden sm:inline">{isTopicBn ? 'বিষয় কপি' : 'Copy Topic'}</span>
                           </button>
 
-                          <span className="text-[11px] font-mono opacity-60 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-teal-950/40">
+                          <span className="text-[11px] font-mono opacity-60 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-teal-950/40 whitespace-nowrap shrink-0">
                             {topicIndex + 1} / {QURAN_TOPICS_DATABASE.length}
                           </span>
                         </div>
@@ -4308,12 +4315,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
             >
               {/* Tafsir Book & Language Selector Ribbon */}
               <div
-                className={`p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                className={`p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${
                   isDay ? 'bg-[#edf5f4] border-[#d2ece9]' : 'bg-[#07131b] border-[#162c3a]'
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#10b981]">
-                  <BookOpen className="w-4 h-4" />
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#10b981] shrink-0 whitespace-nowrap">
+                  <BookOpen className="w-4 h-4 shrink-0" />
                   <span>{selectedLanguage === 'bn' ? 'তাফসীর গ্রন্থ:' : 'Tafsir Edition:'}</span>
                 </div>
                 <select
@@ -4322,7 +4329,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     setSelectedTafsirId(Number(e.target.value));
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border focus:outline-none cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border focus:outline-none cursor-pointer min-w-0 max-w-[60%] ${
                     isDay ? 'bg-white border-[#c5e3df] text-[#006747]' : 'bg-[#0e1c26] border-[#1a3342] text-[#10b981]'
                   }`}
                 >

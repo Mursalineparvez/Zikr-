@@ -457,27 +457,27 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
       {selectedCategory ? (
         <div className="max-w-4xl mx-auto space-y-4">
           {/* Top Reader Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => {
                 if (soundEnabled) soundHaptics.playTap();
                 stepBackOr(() => setSelectedCategoryId(null));
               }}
-              className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 isDay
                   ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
                   : 'bg-[#0a2329] hover:bg-[#0e3038] border-[#1a4c56] text-emerald-200'
               }`}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>{isBn ? 'সকল সুন্নাহ অধ্যায়' : 'All Sunnah Topics'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => markCategoryAllChecked(selectedCategory)}
-              className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedCategory.items.every((i) => checkedSet.has(i.id))
                   ? 'bg-emerald-700 border-emerald-700 text-white'
                   : isDay
@@ -485,15 +485,16 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   : 'bg-emerald-950/60 hover:bg-emerald-900/60 border-emerald-700/60 text-emerald-300'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
-                {selectedCategory.items.every((i) => checkedSet.has(i.id))
-                  ? isBn
-                    ? 'অধ্যায় সম্পন্ন ✓'
-                    : 'All Checked ✓'
-                  : isBn
-                  ? 'সবগুলো আমল চিহ্নিত করুন'
-                  : 'Mark All Practiced'}
+                {selectedCategory.items.every((i) => checkedSet.has(i.id)) ? (
+                  isBn ? 'অধ্যায় সম্পন্ন ✓' : 'All Checked ✓'
+                ) : (
+                  <>
+                    <span className="sm:hidden">{isBn ? 'সব চিহ্নিত' : 'Mark All'}</span>
+                    <span className="hidden sm:inline">{isBn ? 'সবগুলো আমল চিহ্নিত করুন' : 'Mark All Practiced'}</span>
+                  </>
+                )}
               </span>
             </button>
           </div>
@@ -508,30 +509,30 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
           >
             {/* Running Book Top Rule */}
             <div
-              className={`px-5 sm:px-8 py-3 border-b flex flex-wrap items-center justify-between gap-2 text-xs font-bold ${
+              className={`px-4 sm:px-8 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 text-xs font-bold ${
                 isDay
                   ? 'bg-[#faf4e4]/75 border-[#e6dec8] text-slate-700'
                   : 'bg-[#0b272d] border-[#184650] text-emerald-200'
               }`}
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
                 <span className="font-extrabold text-emerald-800 dark:text-emerald-300 truncate">
                   {isBn ? 'দৈনন্দিন সুন্নাহ' : 'Daily Sunnah'}
                 </span>
                 {selectedCategory.parentGroupBn && (
                   <>
-                    <span aria-hidden="true" className="opacity-40">·</span>
-                    <span>{isBn ? selectedCategory.parentGroupBn : selectedCategory.parentGroupEn}</span>
+                    <span aria-hidden="true" className="opacity-40 shrink-0">·</span>
+                    <span className="truncate">{isBn ? selectedCategory.parentGroupBn : selectedCategory.parentGroupEn}</span>
                   </>
                 )}
               </div>
 
-              <div className="tabular-nums font-extrabold text-emerald-800 dark:text-emerald-300 shrink-0">
+              <div className="tabular-nums font-extrabold text-emerald-800 dark:text-emerald-300 shrink-0 whitespace-nowrap">
                 {isBn
                   ? `সম্পন্ন: ${toBnDigits(
                       selectedCategory.items.filter((i) => checkedSet.has(i.id)).length
-                    )} / ${toBnDigits(selectedCategory.items.length)}`
-                  : `${selectedCategory.items.filter((i) => checkedSet.has(i.id)).length} / ${selectedCategory.items.length} Done`}
+                    )}/${toBnDigits(selectedCategory.items.length)}`
+                  : `${selectedCategory.items.filter((i) => checkedSet.has(i.id)).length}/${selectedCategory.items.length} Done`}
               </div>
             </div>
 
@@ -647,8 +648,8 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               isDay ? 'border-[var(--app-border,#cbe6d8)]' : 'border-[var(--app-dark-border,#184850)]'
             }`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 {onBackToHub && (
                   <button
                     type="button"
@@ -656,21 +657,23 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       if (soundEnabled) soundHaptics.playTap();
                       onBackToHub();
                     }}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap ${
+                    className={`w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 py-1.5 rounded-lg sm:rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap ${
                       isDay
                         ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
                         : 'bg-[#0e1c26] hover:bg-[#132634] border-[#1a3342] text-emerald-200'
                     }`}
+                    title={isBn ? 'আরও' : 'More'}
+                    aria-label={isBn ? 'আরও' : 'More'}
                   >
-                    <ArrowLeft className="w-4 h-4" />
-                    <span>{isBn ? 'আরও' : 'More'}</span>
+                    <ArrowLeft className="w-4 h-4 shrink-0" />
+                    <span className="hidden sm:inline">{isBn ? 'আরও' : 'More'}</span>
                   </button>
                 )}
 
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
                     <h1
-                      className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                      className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                         isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-white'
                       }`}
                     >
@@ -678,14 +681,14 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     </h1>
                     <span
                       dir="rtl"
-                      className={`text-xs sm:text-sm font-semibold font-arabic ${
+                      className={`text-xs sm:text-sm font-semibold font-arabic hidden md:inline shrink-0 ${
                         isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                       }`}
                     >
                       السنة النبوية اليومية
                     </span>
                   </div>
-                  <p className={`text-[11px] mt-0.5 tabular-nums ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                  <p className={`text-[11px] leading-tight mt-0.5 tabular-nums truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                     {isBn
                       ? `${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)} অধ্যায় · ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি সহিহ হাদিসভিত্তিক সুন্নাহ`
                       : `${DAILY_SUNNAH_CATEGORIES.length} Categories · ${TOTAL_DAILY_SUNNAH_COUNT} Authentic Sunnahs`}
@@ -693,21 +696,24 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     if (soundEnabled) soundHaptics.playTap();
                     setActiveTab('saved');
                   }}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold tabular-nums flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[32px] sm:min-h-[38px] px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border text-[11px] sm:text-xs font-bold tabular-nums flex items-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                     isDay
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
                       : 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/60'
                   }`}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">
+                    {toBnDigits(checkedIds.length)}/{toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}
+                  </span>
+                  <span className="hidden sm:inline">
                     {isBn
                       ? `আজকের আমল: ${toBnDigits(checkedIds.length)}/${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}`
                       : `Today: ${checkedIds.length}/${TOTAL_DAILY_SUNNAH_COUNT}`}
@@ -723,7 +729,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       return !prev;
                     });
                   }}
-                  className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer shrink-0 ${
+                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border flex items-center justify-center transition cursor-pointer shrink-0 ${
                     isSearchOpen || searchQuery.trim().length > 0
                       ? 'bg-emerald-700 border-emerald-700 text-white'
                       : isDay
@@ -1259,16 +1265,16 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                         }`}
                       >
                         <div
-                          className={`px-5 sm:px-7 py-3.5 border-b flex flex-wrap items-center justify-between gap-2 ${
+                          className={`px-4 sm:px-7 py-3 sm:py-3.5 border-b flex items-center justify-between gap-2 ${
                             isDay ? 'bg-[#faf4e4]/75 border-[#e6dec8]' : 'bg-[#0b272d] border-[#184650]'
                           }`}
                         >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <h3 className={`text-sm sm:text-base font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <h3 className={`text-sm sm:text-base font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                               {cat.parentGroupBn ? `${cat.parentGroupBn} · ` : ''}
                               {isBn ? cat.titleBn : cat.titleEn}
                             </h3>
-                            <span dir="rtl" className="font-arabic text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                            <span dir="rtl" className="font-arabic text-sm font-bold text-emerald-700 dark:text-emerald-300 hidden md:inline shrink-0">
                               {cat.arabicTitle}
                             </span>
                           </div>
@@ -1281,7 +1287,8 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                             }}
                             className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
                           >
-                            <span>{isBn ? 'পূর্ণ পৃষ্ঠায় পড়ুন' : 'Open Full Page'}</span>
+                            <span className="hidden sm:inline">{isBn ? 'পূর্ণ পৃষ্ঠায় পড়ুন' : 'Open Full Page'}</span>
+                            <span className="sm:hidden">{isBn ? 'পড়ুন' : 'Open'}</span>
                             <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -1306,12 +1313,12 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       isDay ? 'bg-[#fffdf7] border-[#dfd6be]' : 'bg-[#071f24] border-[#194650]'
                     }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h2 className={`text-base sm:text-lg font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <h2 className={`text-base sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                           {isBn ? 'আজকের সুন্নাহ আমলের অগ্রগতি' : "Today's Sunnah Progress"}
                         </h2>
-                        <p className={`text-xs tabular-nums ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                        <p className={`text-xs tabular-nums truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                           {isBn
                             ? `মোট ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি সুন্নাহর মধ্যে আজ ${toBnDigits(checkedIds.length)}টি সম্পন্ন হয়েছে`
                             : `${checkedIds.length} of ${TOTAL_DAILY_SUNNAH_COUNT} Sunnahs practiced today`}

@@ -411,83 +411,90 @@ export const PropheticYearCalendarSection: React.FC<PropheticYearCalendarSection
           className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#006A4E] via-amber-400 to-emerald-500 opacity-80"
         />
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className={`flex flex-wrap items-center gap-2 text-xs font-bold ${isDay ? 'text-emerald-800' : 'text-amber-300'}`}>
-              <span>{isBn ? 'হিজরি ১৪৪৮–১৪৪৯ ক্যালেন্ডার' : 'Hijri 1448–1449 Calendar'}</span>
-              <span aria-hidden="true" className="opacity-35">·</span>
-              <span>{isBn ? '১২ মাসের আমল' : '12-Month Sunnah'}</span>
-              <span aria-hidden="true" className="opacity-35">·</span>
-              <span>{isBn ? 'বর্ণনাকারী ও হাদিস নম্বরসহ' : 'Narrators & Sahih Citations'}</span>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="space-y-0.5 min-w-0 flex-1">
+              <div className={`flex items-center gap-1.5 text-[10px] sm:text-xs font-bold truncate ${isDay ? 'text-emerald-800' : 'text-amber-300'}`}>
+                <span className="shrink-0">{isBn ? 'হিজরি ১৪৪৮–১৪৪৯' : 'Hijri 1448–1449'}</span>
+                <span aria-hidden="true" className="opacity-35 shrink-0">·</span>
+                <span className="truncate">{isBn ? '১২ মাসের আমল' : '12-Month Sunnah'}</span>
+                <span aria-hidden="true" className="opacity-35 hidden md:inline shrink-0">·</span>
+                <span className="hidden md:inline shrink-0">{isBn ? 'বর্ণনাকারী ও হাদিস নম্বরসহ' : 'Narrators & Sahih Citations'}</span>
+              </div>
+
+              <h2 className="text-base sm:text-2xl font-black tracking-tight truncate">
+                {isBn ? 'রাসূলুল্লাহ ﷺ-এর ১২ মাসের আমল ও দলিলভিত্তিক ক্যালেন্ডার' : "Prophet Muhammad's ﷺ 12-Month Referenced Calendar"}
+              </h2>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-balance">
-              {isBn ? 'রাসূলুল্লাহ ﷺ-এর ১২ মাসের আমল ও দলিলভিত্তিক ক্যালেন্ডার' : "Prophet Muhammad's ﷺ 12-Month Referenced Calendar"}
-            </h2>
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPrinciplePanel((v) => !v);
+                  if (soundEnabled) soundHaptics.playTap();
+                }}
+                className={`h-8 sm:h-9 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1 active:scale-95 whitespace-nowrap shrink-0 ${
+                  showPrinciplePanel
+                    ? 'bg-[#006A4E] text-white border-emerald-500'
+                    : isDay
+                    ? 'bg-white border-emerald-200 text-emerald-900 hover:bg-emerald-50'
+                    : 'bg-[#0d3038] border-[#1d5460] text-amber-200 hover:bg-[#133e48]'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span className="hidden sm:inline">
+                  {isBn
+                    ? `নিয়মিত আমল বাছুন (${toBnDigits(chosenCount)}/৩)`
+                    : `Pick 2–3 Deeds (${chosenCount}/3)`}
+                </span>
+                <span className="sm:hidden">
+                  {isBn ? `${toBnDigits(chosenCount)}/৩` : `${chosenCount}/3`}
+                </span>
+              </button>
 
-            <p className={`text-xs sm:text-sm leading-relaxed ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-              {isBn
-                ? 'দিনের কোন সময়, সপ্তাহের কোন দিন, মাসের কোন তারিখে ও বছরের কোন মাসে নবীজি ﷺ কী আমল করতেন — প্রতিটি আমলের সাথে বর্ণনাকারী সাহাবি, হাদিস গ্রন্থ ও নম্বরসহ।'
-                : 'Authentic prophetic practices organized by day, week, lunar milestones, and all 12 Hijri months — with exact Hadith numbers & companions.'}
-            </p>
+              <button
+                type="button"
+                onClick={() => {
+                  ledgerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  if (soundEnabled) soundHaptics.playTap();
+                }}
+                className={`h-8 sm:h-9 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1 active:scale-95 whitespace-nowrap shrink-0 ${
+                  isDay
+                    ? 'bg-white border-amber-200 text-amber-900 hover:bg-amber-50'
+                    : 'bg-[#0d3038] border-[#1d5460] text-amber-300 hover:bg-[#133e48]'
+                }`}
+                title={isBn ? 'হাদিস রেফারেন্স সূচি' : 'Hadith Index'}
+              >
+                <ArrowDownCircle className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden md:inline">{isBn ? 'হাদিস রেফারেন্স সূচি' : 'Hadith Index'}</span>
+                <span className="md:hidden">{isBn ? 'সূচি' : 'Index'}</span>
+              </button>
+
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={lang}
+                themeMode={themeMode}
+                onShare={() => openFull12MonthShare('share')}
+                onDownload={() => openFull12MonthShare('download')}
+              />
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setShowPrinciplePanel((v) => !v);
-                if (soundEnabled) soundHaptics.playTap();
-              }}
-              className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1.5 active:scale-95 whitespace-nowrap shrink-0 ${
-                showPrinciplePanel
-                  ? 'bg-[#006A4E] text-white border-emerald-500'
-                  : isDay
-                  ? 'bg-white border-emerald-200 text-emerald-900 hover:bg-emerald-50'
-                  : 'bg-[#0d3038] border-[#1d5460] text-amber-200 hover:bg-[#133e48]'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>
-                {isBn
-                  ? `নিয়মিত আমল বাছুন (${toBnDigits(chosenCount)}/৩)`
-                  : `Pick 2–3 Deeds (${chosenCount}/3)`}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                ledgerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                if (soundEnabled) soundHaptics.playTap();
-              }}
-              className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1.5 active:scale-95 whitespace-nowrap shrink-0 ${
-                isDay
-                  ? 'bg-white border-amber-200 text-amber-900 hover:bg-amber-50'
-                  : 'bg-[#0d3038] border-[#1d5460] text-amber-300 hover:bg-[#133e48]'
-              }`}
-            >
-              <ArrowDownCircle className="w-3.5 h-3.5" />
-              <span>{isBn ? 'হাদিস রেফারেন্স সূচি' : 'Hadith Index'}</span>
-            </button>
-
-            <ShareDownloadButtons
-              variant="card"
-              selectedLanguage={lang}
-              themeMode={themeMode}
-              onShare={() => openFull12MonthShare('share')}
-              onDownload={() => openFull12MonthShare('download')}
-            />
-          </div>
+          <p className={`text-xs sm:text-sm leading-relaxed max-w-3xl ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+            {isBn
+              ? 'দিনের কোন সময়, সপ্তাহের কোন দিন, মাসের কোন তারিখে ও বছরের কোন মাসে নবীজি ﷺ কী আমল করতেন — প্রতিটি আমলের সাথে বর্ণনাকারী সাহাবি, হাদিস গ্রন্থ ও নম্বরসহ।'
+              : 'Authentic prophetic practices organized by day, week, lunar milestones, and all 12 Hijri months — with exact Hadith numbers & companions.'}
+          </p>
         </div>
 
         {/* Core Principle Strip */}
         <div
-          className={`mt-4 pt-3.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
+          className={`mt-4 pt-3.5 border-t flex items-center justify-between gap-2 text-xs ${
             isDay ? 'border-emerald-200/70 text-emerald-950' : 'border-white/10 text-emerald-100'
           }`}
         >
-          <p className="font-medium leading-relaxed">
+          <p className="font-medium leading-relaxed min-w-0 flex-1">
             <strong className={isDay ? 'text-[#006A4E]' : 'text-amber-300'}>
               {isBn ? `${CORE_PRINCIPLE_PDF.titleBn}: ` : `${CORE_PRINCIPLE_PDF.titleEn}: `}
             </strong>
@@ -495,7 +502,7 @@ export const PropheticYearCalendarSection: React.FC<PropheticYearCalendarSection
               ? '“আল্লাহর কাছে সবচেয়ে প্রিয় আমল সেটাই, যা নিয়মিত করা হয়, যদিও তা অল্প হয়।” একসাথে সব নয়, ২–৩টি আমল বেছে নিয়মিত শুরু করুন।'
               : '“The most beloved deeds to Allah are those done consistently, even if small.” Start with 2–3 deeds regularly.'}
           </p>
-          <span className={`font-mono text-[11px] font-bold shrink-0 ${isDay ? 'text-slate-600' : 'text-teal-200/85'}`}>
+          <span className={`font-mono text-[10px] sm:text-[11px] font-bold shrink-0 hidden sm:inline whitespace-nowrap ${isDay ? 'text-slate-600' : 'text-teal-200/85'}`}>
             {isBn ? `${CORE_PRINCIPLE_PDF.narratorBn} · ` : `${CORE_PRINCIPLE_PDF.narratorEn} · `}
             {CORE_PRINCIPLE_PDF.reference.split('·')[0].trim()}
           </span>
@@ -1152,76 +1159,76 @@ export const PropheticYearCalendarSection: React.FC<PropheticYearCalendarSection
             />
 
             {/* Month Header + Prev/Next Stepper + Share */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-slate-200/70 dark:border-[#153c45]">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                  <span className="font-mono font-bold tabular-nums" style={{ color: isDay ? activeMonth.accentColor : '#fcd34d' }}>
-                    {isBn ? `মাস ${toBnDigits(activeMonth.order)}/১২` : `Month ${activeMonth.order}/12`}
-                  </span>
-                  <span aria-hidden="true" className="opacity-35">·</span>
-                  <span className={isDay ? 'text-slate-600' : 'text-teal-200/80'}>
-                    {isBn ? activeMonth.hijriYearBn : activeMonth.hijriYearEn}
-                  </span>
-                  <span aria-hidden="true" className="opacity-35">·</span>
-                  <span className={`font-bold ${isDay ? 'text-amber-700' : 'text-amber-300'}`}>
-                    {isBn ? activeMonth.approxStartBn : activeMonth.approxStartEn}
-                  </span>
-                  {activeMonth.isSacredMonth && (
-                    <>
-                      <span aria-hidden="true" className="opacity-35">·</span>
-                      <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                        {isBn ? 'আশহুরে হুরুম (৪ সম্মানিত মাসের একটি)' : 'Sacred Month'}
-                      </span>
-                    </>
-                  )}
+            <div className="space-y-1.5 pb-4 border-b border-slate-200/70 dark:border-[#153c45]">
+              <div className="flex items-center justify-between gap-2">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold truncate">
+                    <span className="font-mono font-bold tabular-nums shrink-0" style={{ color: isDay ? activeMonth.accentColor : '#fcd34d' }}>
+                      {isBn ? `মাস ${toBnDigits(activeMonth.order)}/১২` : `Month ${activeMonth.order}/12`}
+                    </span>
+                    <span aria-hidden="true" className="opacity-35 shrink-0">·</span>
+                    <span className={`truncate ${isDay ? 'text-slate-600' : 'text-teal-200/80'}`}>
+                      {isBn ? activeMonth.hijriYearBn : activeMonth.hijriYearEn}
+                    </span>
+                    <span aria-hidden="true" className="opacity-35 hidden sm:inline shrink-0">·</span>
+                    <span className={`font-bold hidden sm:inline shrink-0 ${isDay ? 'text-amber-700' : 'text-amber-300'}`}>
+                      {isBn ? activeMonth.approxStartBn : activeMonth.approxStartEn}
+                    </span>
+                    {activeMonth.isSacredMonth && (
+                      <>
+                        <span aria-hidden="true" className="opacity-35 hidden md:inline shrink-0">·</span>
+                        <span className="font-bold text-emerald-700 dark:text-emerald-300 hidden md:inline shrink-0">
+                          {isBn ? 'আশহুরে হুরুম (৪ সম্মানিত মাসের একটি)' : 'Sacred Month'}
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <h3 className={`text-xl sm:text-3xl font-black tracking-tight truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                      {isBn ? activeMonth.nameBn : activeMonth.nameEn}
+                    </h3>
+                    <span className={`font-arabic text-base sm:text-2xl font-bold hidden sm:inline shrink-0 ${isDay ? 'text-emerald-800/80' : 'text-amber-300/90'}`}>
+                      {activeMonth.nameAr}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-baseline gap-3">
-                  <h3 className={`text-2xl sm:text-3xl font-black tracking-tight ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                    {isBn ? activeMonth.nameBn : activeMonth.nameEn}
-                  </h3>
-                  <span className={`font-arabic text-xl sm:text-2xl font-bold ${isDay ? 'text-emerald-800/80' : 'text-amber-300/90'}`}>
-                    {activeMonth.nameAr}
-                  </span>
+                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <ShareDownloadButtons
+                    variant="compact"
+                    selectedLanguage={lang}
+                    themeMode={themeMode}
+                    onShare={() => onOpenShareModal(buildMonthShareContent(activeMonth), 'share')}
+                    onDownload={() => onOpenShareModal(buildMonthShareContent(activeMonth), 'download')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => stepMonth(-1)}
+                    className={`h-8 sm:h-9 px-2 sm:px-3 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap shrink-0 ${
+                      isDay
+                        ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                        : 'bg-[#07191e] border-[#184550] text-teal-200 hover:bg-[#0e2d35]'
+                    }`}
+                    title={isBn ? 'আগের মাস' : 'Prev'}
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">{isBn ? 'আগের মাস' : 'Prev'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepMonth(1)}
+                    className={`h-8 sm:h-9 px-2 sm:px-3 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap shrink-0 ${
+                      isDay
+                        ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                        : 'bg-[#07191e] border-[#184550] text-teal-200 hover:bg-[#0e2d35]'
+                    }`}
+                    title={isBn ? 'পরের মাস' : 'Next'}
+                  >
+                    <span className="hidden sm:inline">{isBn ? 'পরের মাস' : 'Next'}</span>
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
                 </div>
-
-                <p className={`text-sm font-medium ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-                  {isBn ? activeMonth.headlineBn : activeMonth.headlineEn}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <ShareDownloadButtons
-                  variant="compact"
-                  selectedLanguage={lang}
-                  themeMode={themeMode}
-                  onShare={() => onOpenShareModal(buildMonthShareContent(activeMonth), 'share')}
-                  onDownload={() => onOpenShareModal(buildMonthShareContent(activeMonth), 'download')}
-                />
-                <button
-                  type="button"
-                  onClick={() => stepMonth(-1)}
-                  className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
-                    isDay
-                      ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                      : 'bg-[#07191e] border-[#184550] text-teal-200 hover:bg-[#0e2d35]'
-                  }`}
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>{isBn ? 'আগের মাস' : 'Prev'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepMonth(1)}
-                  className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
-                    isDay
-                      ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                      : 'bg-[#07191e] border-[#184550] text-teal-200 hover:bg-[#0e2d35]'
-                  }`}
-                >
-                  <span>{isBn ? 'পরের মাস' : 'Next'}</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
               </div>
             </div>
 
@@ -1486,17 +1493,17 @@ export const PropheticYearCalendarSection: React.FC<PropheticYearCalendarSection
               isDay ? 'bg-white border-slate-200/90' : 'bg-[#0a2026] border-[#153c45]'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className={`text-base sm:text-lg font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <h3 className={`text-sm sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                   {isBn ? 'এক নজরে ১২ মাসের হিজরি ক্যালেন্ডার ও মূল দলিল (১৪৪৮–১৪৪৯ হিজরি)' : 'Complete 12-Month Hijri Calendar & Primary Citations'}
                 </h3>
-                <p className={`text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                <p className={`text-[11px] sm:text-xs truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                   {isBn ? 'যেকোনো মাসের সারিতে ক্লিক করে বিস্তারিত আমল, বর্ণনাকারী ও হাদিস দেখুন' : 'Click any month row to inspect detailed deeds, narrators & Hadith references'}
                 </p>
               </div>
-              <span className={`text-[11px] font-mono font-bold tabular-nums ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                {isBn ? 'মোট ১২টি মাস' : '12 Lunar Months'}
+              <span className={`text-[11px] font-mono font-bold tabular-nums shrink-0 whitespace-nowrap ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                {isBn ? '১২টি মাস' : '12 Months'}
               </span>
             </div>
 
@@ -1604,27 +1611,29 @@ export const PropheticYearCalendarSection: React.FC<PropheticYearCalendarSection
               isDay ? 'bg-white border-slate-200/90' : 'bg-[#0a2026] border-[#153c45]'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-[#153c45]">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#006A4E] dark:text-amber-300">
-                  <span>{isBn ? 'সাপ্তাহিক আমল' : 'Weekly Sunnah'}</span>
-                  <span aria-hidden="true" className="opacity-35">·</span>
-                  <span>{isBn ? selectedWeekDay.shortTagBn : selectedWeekDay.shortTagEn}</span>
+            <div className="space-y-1.5 pb-4 border-b border-slate-200/70 dark:border-[#153c45]">
+              <div className="flex items-center justify-between gap-2">
+                <div className="space-y-0.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#006A4E] dark:text-amber-300 truncate">
+                    <span className="shrink-0">{isBn ? 'সাপ্তাহিক আমল' : 'Weekly Sunnah'}</span>
+                    <span aria-hidden="true" className="opacity-35 shrink-0">·</span>
+                    <span className="truncate">{isBn ? selectedWeekDay.shortTagBn : selectedWeekDay.shortTagEn}</span>
+                  </div>
+                  <h3 className={`text-xl sm:text-2xl font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                    {isBn ? selectedWeekDay.dayBn : selectedWeekDay.dayEn}{' '}
+                    <span className="font-arabic text-base sm:text-lg opacity-75 ml-1">{selectedWeekDay.dayAr}</span>
+                  </h3>
                 </div>
-                <h3 className={`text-2xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                  {isBn ? selectedWeekDay.dayBn : selectedWeekDay.dayEn}{' '}
-                  <span className="font-arabic text-lg opacity-75 ml-1">{selectedWeekDay.dayAr}</span>
-                </h3>
-                <p className={`text-xs sm:text-sm ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-                  {isBn ? selectedWeekDay.summaryBn : selectedWeekDay.summaryEn}
-                </p>
+                <div className={`text-[11px] sm:text-xs font-semibold shrink-0 max-w-[45%] sm:max-w-xs text-right truncate ${isDay ? 'text-slate-600' : 'text-teal-200/80'}`}>
+                  <span className="opacity-70 hidden sm:inline">{isBn ? 'বর্ণনাকারী সাহাবি: ' : 'Narrators: '}</span>
+                  <span className={isDay ? 'text-slate-900 font-bold' : 'text-white font-bold'}>
+                    {isBn ? selectedWeekDay.narratorsBn : selectedWeekDay.narratorsEn}
+                  </span>
+                </div>
               </div>
-              <div className={`text-xs font-semibold shrink-0 max-w-xs sm:text-right ${isDay ? 'text-slate-600' : 'text-teal-200/80'}`}>
-                <span className="opacity-70">{isBn ? 'বর্ণনাকারী সাহাবি: ' : 'Narrators: '}</span>
-                <span className={isDay ? 'text-slate-900 font-bold' : 'text-white font-bold'}>
-                  {isBn ? selectedWeekDay.narratorsBn : selectedWeekDay.narratorsEn}
-                </span>
-              </div>
+              <p className={`text-xs sm:text-sm ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                {isBn ? selectedWeekDay.summaryBn : selectedWeekDay.summaryEn}
+              </p>
             </div>
 
             <div className="space-y-4">
@@ -2023,17 +2032,18 @@ export const PropheticYearCalendarSection: React.FC<PropheticYearCalendarSection
           isDay ? 'bg-white border-slate-200/90' : 'bg-[#0a2026] border-[#153c45]'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-[#153c45]">
-          <div className="space-y-0.5">
-            <div className={`text-[11px] font-bold ${isDay ? 'text-[#006A4E]' : 'text-amber-300'}`}>
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-[#153c45]">
+          <div className="space-y-0.5 min-w-0 flex-1">
+            <div className={`text-[10px] sm:text-[11px] font-bold truncate ${isDay ? 'text-[#006A4E]' : 'text-amber-300'}`}>
               {isBn ? 'সীরাহ পড়ি · ৬০ স্লাইড ভিত্তিক সম্পূর্ণ দলিল' : 'Complete Citation Audit · 60-Slide Source Ledger'}
             </div>
-            <h3 className={`text-base sm:text-lg font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+            <h3 className={`text-sm sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
               {isBn ? 'হাদিস ও কুরআন রেফারেন্স ইনডেক্স (গ্রন্থ ও নম্বর অনুযায়ী)' : 'Verified Hadith & Quran Reference Vault'}
             </h3>
           </div>
-          <span className={`text-xs font-mono font-bold tabular-nums shrink-0 ${isDay ? 'text-slate-500' : 'text-teal-200/80'}`}>
-            {isBn ? '৫টি মূল উৎস গ্রন্থ ও তাহকীক' : '5 Core Source Collections'}
+          <span className={`text-[11px] sm:text-xs font-mono font-bold tabular-nums shrink-0 whitespace-nowrap ${isDay ? 'text-slate-500' : 'text-teal-200/80'}`}>
+            <span className="hidden sm:inline">{isBn ? '৫টি মূল উৎস গ্রন্থ ও তাহকীক' : '5 Core Source Collections'}</span>
+            <span className="sm:hidden">{isBn ? '৫ উৎস' : '5 Sources'}</span>
           </span>
         </div>
 

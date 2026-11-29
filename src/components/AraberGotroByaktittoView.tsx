@@ -823,8 +823,8 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             {onBack && (
               <button
                 type="button"
@@ -832,7 +832,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                   if (soundEnabled) soundHaptics.playTap();
                   onBack();
                 }}
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                   isDay
                     ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006747]'
                     : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
@@ -843,17 +843,17 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h1
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none truncate ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
                   {t.mainHeaderTitle}
                 </h1>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden sm:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -866,7 +866,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -879,7 +879,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                   return !prev;
                 });
               }}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isSearchOpen || searchQuery || tocSearchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'
@@ -1016,10 +1016,10 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
 
       {/* 3. Expandable Search & Font Size Controls (Triggered by Search Icon) */}
       {(isSearchOpen || searchQuery.trim().length > 0 || tocSearchQuery.trim().length > 0) && (
-        <div className={`p-2.5 sm:p-3 rounded-xl border mb-4 flex flex-col sm:flex-row items-center gap-2.5 justify-between ${
+        <div className={`p-2 sm:p-3 rounded-xl border mb-4 flex items-center gap-2 justify-between ${
           isDay ? 'bg-white border-slate-200 shadow-xs' : 'bg-[#082226] border-[#153e46]'
         }`}>
-          <div className="relative w-full sm:flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
             <input
               type="text"
@@ -1053,12 +1053,12 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
             </button>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end text-xs font-semibold shrink-0">
-            <div className="flex items-center gap-1 border rounded-lg p-0.5 bg-black/5 dark:bg-black/20 border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-1.5 text-xs font-semibold shrink-0">
+            <div className="flex items-center gap-0.5 sm:gap-1 border rounded-lg p-0.5 bg-black/5 dark:bg-black/20 border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setFontSizeLevel('normal')}
-                className={`px-2 py-0.5 rounded text-[11px] transition cursor-pointer ${
+                className={`px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] transition cursor-pointer whitespace-nowrap ${
                   fontSizeLevel === 'normal'
                     ? isDay ? 'bg-white shadow-xs text-teal-800 font-bold' : 'bg-emerald-600 text-white font-bold'
                     : 'opacity-70'
@@ -1069,7 +1069,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
               <button
                 type="button"
                 onClick={() => setFontSizeLevel('large')}
-                className={`px-2 py-0.5 rounded text-[11px] transition cursor-pointer ${
+                className={`px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] transition cursor-pointer whitespace-nowrap ${
                   fontSizeLevel === 'large'
                     ? isDay ? 'bg-white shadow-xs text-teal-800 font-bold' : 'bg-emerald-600 text-white font-bold'
                     : 'opacity-70'
@@ -1093,29 +1093,29 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
           <div className={`p-3.5 sm:p-4 rounded-2xl border shadow-md space-y-4 ${
             isDay ? 'bg-white border-amber-200 text-slate-900' : 'bg-[#0b1f24] border-amber-500/30 text-white'
           }`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-amber-500/20">
-              <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-black text-xs">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-amber-500/20">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-black text-xs shrink-0">
                   📖
                 </span>
-                <div>
-                  <h3 className="text-xs sm:text-sm font-black text-amber-600 dark:text-amber-400">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xs sm:text-sm font-black text-amber-600 dark:text-amber-400 truncate">
                     {t.tocTitle}
                   </h3>
-                  <p className="text-[10px] text-slate-500 dark:text-teal-300">
+                  <p className="text-[10px] text-slate-500 dark:text-teal-300 truncate">
                     {t.tocSubtitle}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 {selectedTocTopicId !== 'all' && (
                   <button
                     onClick={() => {
                       if (soundEnabled) soundHaptics.playTap();
                       setSelectedTocTopicId('all');
                     }}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-800 dark:text-slate-200 transition cursor-pointer"
+                    className="px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-800 dark:text-slate-200 transition cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {t.allTopicsBtn}
                   </button>
@@ -1126,7 +1126,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                     setActiveChartTab('quraysh_roles');
                     setViewMode('charts_gallery');
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-xs hover:bg-emerald-500 transition cursor-pointer flex items-center gap-1"
+                  className="px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-emerald-600 text-white shadow-xs hover:bg-emerald-500 transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                 >
                   <span>{t.allChartsBtn}</span>
                 </button>
@@ -1616,35 +1616,35 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
           <div className={`p-4 sm:p-5 rounded-2xl border shadow-md space-y-4 ${
             isDay ? 'bg-white border-slate-200' : 'bg-[#082226] border-[#153e46]'
           }`}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl bg-amber-500/15 border border-amber-500/30 shadow-xs shrink-0">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-lg sm:text-xl bg-amber-500/15 border border-amber-500/30 shadow-xs shrink-0">
                   {activeClanMeta?.icon || '🛡️'}
                 </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">
+                <div className="space-y-0.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 shrink-0">
                       {isBn ? activeClan.sectionCode : toWesternDigits(activeClan.sectionCode)}
                     </span>
-                    <h2 className="text-lg sm:text-xl font-black tracking-tight">
+                    <h2 className="text-base sm:text-xl font-black tracking-tight truncate">
                       {activeTribeName}
                     </h2>
                     {activeClan.tribeNameAr && (
-                      <span className="text-xs font-arabic text-amber-500 font-bold">
+                      <span className="text-xs font-arabic text-amber-500 font-bold hidden md:inline shrink-0">
                         ({activeClan.tribeNameAr})
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
-                    <MapPin className="w-3 h-3" />
-                    <span>{activeLocation}</span>
+                  <p className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 min-w-0">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{activeLocation}</span>
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 self-end sm:self-center flex-wrap">
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 <ShareDownloadButtons
-                  variant="card"
+                  variant="compact"
                   selectedLanguage={selectedLanguage}
                   themeMode={themeMode}
                   onShare={() => openShareModal(buildClanShareContent(activeClan), 'share')}
@@ -1653,7 +1653,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                 <button
                   disabled={!hasPrevClan}
                   onClick={handlePrevClan}
-                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition ${
+                  className={`px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap shrink-0 ${
                     hasPrevClan ? 'cursor-pointer hover:bg-black/5 dark:hover:bg-white/10' : 'opacity-40 cursor-not-allowed'
                   }`}
                 >
@@ -1663,7 +1663,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                 <button
                   disabled={!hasNextClan}
                   onClick={handleNextClan}
-                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition ${
+                  className={`px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap shrink-0 ${
                     hasNextClan ? 'cursor-pointer hover:bg-black/5 dark:hover:bg-white/10' : 'opacity-40 cursor-not-allowed'
                   }`}
                 >
@@ -2008,11 +2008,11 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
           <div className={`p-5 sm:p-6 rounded-2xl border leading-relaxed space-y-4 ${
             isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#082226] border-[#153e46]'
           }`}>
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-base sm:text-lg font-black text-amber-500 flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  <span>{t.mappingHeaderTitle}</span>
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm sm:text-lg font-black text-amber-500 flex items-center gap-2 truncate">
+                  <Users className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                  <span className="truncate">{t.mappingHeaderTitle}</span>
                 </h3>
                 <p className="text-xs sm:text-sm opacity-80 leading-relaxed mt-1">
                   {t.mappingHeaderDesc}
@@ -2020,7 +2020,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
               </div>
 
               {/* Special Cross-Category Quick Tabs */}
-              <div className="flex items-center gap-1.5 flex-wrap">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 pb-0.5">
                 {[
                   { id: 'all', label: t.specCatAll, icon: '📜' },
                   { id: 'ashara_mubashshara', label: t.specCatAshara, icon: '🌟' },
@@ -2032,7 +2032,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                       if (soundEnabled) soundHaptics.playTap();
                       setSelectedSpecialCategory(specCat.id as any);
                     }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border flex items-center gap-1.5 ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer border flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                       selectedSpecialCategory === specCat.id
                         ? isDay
                           ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm font-black'
@@ -2195,16 +2195,16 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                     }`}
                   >
                     {/* Clan Header */}
-                    <div className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b ${
+                    <div className={`p-3.5 sm:p-5 flex items-center justify-between gap-2 border-b ${
                       isDay ? 'bg-slate-50 border-slate-100' : 'bg-[#041417]/70 border-[#153e46]'
                     }`}>
-                      <div className="flex items-center gap-3">
-                        <span className="text-2xl">{getClanVisualMeta(clan.id)?.icon || '🛡️'}</span>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-base sm:text-lg font-black tracking-tight">{tribeName}</h4>
+                      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                        <span className="text-xl sm:text-2xl shrink-0">{getClanVisualMeta(clan.id)?.icon || '🛡️'}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <h4 className="text-sm sm:text-lg font-black tracking-tight truncate">{tribeName}</h4>
                             {clan.tribeNameAr && (
-                              <div className="flex items-center gap-1">
+                              <div className="hidden md:flex items-center gap-1 shrink-0">
                                 <span className="text-xs font-arabic text-amber-500 font-bold">({clan.tribeNameAr})</span>
                                 <button
                                   onClick={(e) => handlePlayVoice(clan.tribeNameAr!, `clan-${clan.id}`, e)}
@@ -2218,12 +2218,12 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                               </div>
                             )}
                           </div>
-                          <p className="text-xs opacity-75 mt-0.5">{locationText}</p>
+                          <p className="text-[11px] sm:text-xs opacity-75 mt-0.5 truncate">{locationText}</p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2.5 self-end sm:self-center flex-wrap">
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">
+                      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                        <span className="hidden sm:inline text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 whitespace-nowrap">
                           {t.figureCountBadge(clan.personalities.length)}
                         </span>
                         <ShareDownloadButtons
@@ -2235,9 +2235,10 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                         />
                         <button
                           onClick={() => openClanInReader(clan.id)}
-                          className="text-xs font-bold text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                          className="text-[11px] sm:text-xs font-bold text-amber-400 hover:underline flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
                         >
-                          <span>{t.readSeerahBtn}</span>
+                          <span className="hidden sm:inline">{t.readSeerahBtn}</span>
+                          <span className="sm:hidden">{isBn ? 'পড়ুন' : 'Read'}</span>
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -2682,33 +2683,33 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                           : 'bg-gradient-to-br from-[#041417] via-[#082226] to-[#04191d] border-[#153e46] hover:border-emerald-500/70'
                       }`}
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-dashed border-slate-200 dark:border-slate-800">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-500 font-black flex items-center justify-center text-xs shrink-0 shadow-inner">
+                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-slate-200 dark:border-slate-800">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-500 font-black flex items-center justify-center text-xs shrink-0 shadow-inner">
                             {t.generationLevel(node.generationNumber)}
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <h4 className="text-sm sm:text-lg font-black text-emerald-600 dark:text-emerald-400 truncate">
                                 {ancestorName}
                               </h4>
                               <button
                                 onClick={(e) => handlePlayVoice(node.ancestorNameAr, `anc-${nIdx}`, e)}
                                 title={t.voiceTitleAr}
-                                className={`p-1 rounded-md border text-xs transition ${
+                                className={`p-1 rounded-md border text-xs transition shrink-0 ${
                                   playingVoiceId === `anc-${nIdx}` ? 'bg-amber-500 text-white animate-pulse' : 'opacity-60 hover:opacity-100'
                                 }`}
                               >
                                 <Volume2 className="w-3 h-3" />
                               </button>
                             </div>
-                            <span className="text-xs font-arabic text-amber-500 font-semibold" dir="rtl">
+                            <span className="text-xs font-arabic text-amber-500 font-semibold truncate block" dir="rtl">
                               {node.ancestorNameAr}
                             </span>
                           </div>
                         </div>
 
-                        <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 self-start sm:self-center">
+                        <span className="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 whitespace-nowrap">
                           {t.connectedBranchesCount(node.connectedBranches.length)}
                         </span>
                       </div>
@@ -2783,22 +2784,22 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
             <div className={`p-6 sm:p-8 rounded-3xl border shadow-sm space-y-6 ${
               isDay ? 'bg-white border-slate-200' : 'bg-[#082226] border-[#153e46]'
             }`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-5">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-amber-500 uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
+              <div className="flex items-center justify-between gap-2.5 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-amber-500 uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 shrink-0">
                       {t.galleryTabHashimTree}
                     </span>
-                    <span className="text-xs opacity-60">• {t.hashimHeaderTitle}</span>
+                    <span className="text-xs opacity-60 hidden sm:inline truncate">• {t.hashimHeaderTitle}</span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black">{t.hashimHeaderTitle}</h3>
-                  <p className="text-xs sm:text-sm opacity-80">
+                  <h3 className="text-base sm:text-2xl font-black truncate">{t.hashimHeaderTitle}</h3>
+                  <p className="text-[11px] sm:text-sm opacity-80 truncate">
                     {t.hashimHeaderDesc}
                   </p>
                 </div>
 
                 {/* Branch Selector */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none max-w-[48%] sm:max-w-none shrink-0">
                   {[
                     { id: 'all', label: t.hashimBranchAll },
                     { id: 'prophet', label: t.hashimBranchProphet },
@@ -2994,22 +2995,22 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
             <div className={`p-6 sm:p-8 rounded-3xl border shadow-sm space-y-6 ${
               isDay ? 'bg-white border-slate-200' : 'bg-[#082226] border-[#153e46]'
             }`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-5">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-teal-500 uppercase tracking-wider px-2 py-0.5 rounded bg-teal-500/10 border border-teal-500/20">
+              <div className="flex items-center justify-between gap-2.5 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-teal-500 uppercase tracking-wider px-2 py-0.5 rounded bg-teal-500/10 border border-teal-500/20 shrink-0">
                       {t.galleryTabAnsarTree}
                     </span>
-                    <span className="text-xs opacity-60">• {t.ansarHeaderDesc}</span>
+                    <span className="text-xs opacity-60 hidden sm:inline truncate">• {t.ansarHeaderDesc}</span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black">{t.ansarHeaderTitle}</h3>
-                  <p className="text-xs sm:text-sm opacity-80">
+                  <h3 className="text-base sm:text-2xl font-black truncate">{t.ansarHeaderTitle}</h3>
+                  <p className="text-[11px] sm:text-sm opacity-80 truncate">
                     {t.ansarHeaderDesc}
                   </p>
                 </div>
 
                 {/* Sub Tabs */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none max-w-[48%] sm:max-w-none shrink-0">
                   {[
                     { id: 'tree', label: t.ansarSubTabTree },
                     { id: 'comparison', label: t.ansarSubTabComparison },
@@ -3267,24 +3268,24 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                   <div className={`p-6 rounded-3xl border space-y-4 shadow-md ${
                     isDay ? 'bg-gradient-to-r from-amber-50/70 via-white to-teal-50/50 border-amber-300' : 'bg-gradient-to-r from-[#04161a] via-[#082226] to-[#0b2d33] border-emerald-500/40 text-emerald-100'
                   }`}>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">
-                            {isBn ? 'নির্বাচিত অঞ্চল' : 'Selected Region'}
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30 shrink-0">
+                            {isBn ? 'অঞ্চল' : 'Region'}
                           </span>
-                          <h4 className="text-lg sm:text-xl font-black">{regName}</h4>
+                          <h4 className="text-base sm:text-xl font-black truncate">{regName}</h4>
                           <button
                             onClick={(e) => handlePlayVoice(activeReg.nameAr, `geo-voice-${activeReg.id}`, e)}
                             title={t.voiceTitleAr}
-                            className={`p-1 rounded-lg border transition ${
+                            className={`p-1 rounded-lg border transition shrink-0 ${
                               playingVoiceId === `geo-voice-${activeReg.id}` ? 'bg-amber-500 text-white animate-pulse' : 'opacity-60 hover:opacity-100'
                             }`}
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                        <span className="text-xs font-arabic text-amber-500 font-bold block mt-0.5" dir="rtl">
+                        <span className="text-xs font-arabic text-amber-500 font-bold block mt-0.5 truncate" dir="rtl">
                           {activeReg.nameAr} ({activeReg.nameEn})
                         </span>
                       </div>
@@ -3292,9 +3293,10 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                       {activeReg.targetClanId && (
                         <button
                           onClick={() => openClanInReader(activeReg.targetClanId!)}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow cursor-pointer self-start sm:self-center flex items-center gap-1"
+                          className="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
-                          <span>{t.readRegionSeerahBtn}</span>
+                          <span className="hidden sm:inline">{t.readRegionSeerahBtn}</span>
+                          <span className="sm:hidden">{isBn ? 'সীরাত পড়ুন' : 'Read'}</span>
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -3388,20 +3390,20 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
             <div className={`p-6 sm:p-8 rounded-3xl border shadow-sm space-y-6 ${
               isDay ? 'bg-white border-slate-200' : 'bg-[#082226] border-[#153e46]'
             }`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
-                <div className="space-y-1">
-                  <span className="text-xs font-bold text-emerald-500 uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+              <div className="flex items-center justify-between gap-2.5 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <span className="text-[10px] sm:text-xs font-bold text-emerald-500 uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 inline-block">
                     {t.statsBadge}
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-black">{t.statsTitle}</h3>
-                  <p className="text-xs sm:text-sm opacity-80">
+                  <h3 className="text-base sm:text-2xl font-black truncate">{t.statsTitle}</h3>
+                  <p className="text-[11px] sm:text-sm opacity-80 truncate">
                     {t.statsDesc}
                   </p>
                 </div>
 
                 {/* Sort Bar */}
-                <div className="flex items-center gap-2">
-                  <span className="text-xs opacity-60 font-semibold">{t.statsSortLabel}:</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-xs opacity-60 font-semibold hidden sm:inline">{t.statsSortLabel}:</span>
                   <div className="flex items-center gap-1 rounded-xl p-1 border bg-black/5 dark:bg-white/5">
                     {[
                       { id: 'highest', label: t.statsSortHighest },

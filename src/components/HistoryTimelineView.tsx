@@ -938,7 +938,7 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
           }
         >
           {/* ROW 1: Playback Hub, Speed Capsule, Event Title Pill & Historical Span */}
-          <div className="flex items-center justify-between gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
             {/* Play/Pause & Step Buttons & Speed Capsule */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Prev Button */}
@@ -1271,75 +1271,75 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
       
       {/* 1. Simple Flat Epoch Header */}
       <div
-        className={`pb-4 border-b flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 transition-colors ${
+        className={`pb-3.5 border-b space-y-2 transition-colors ${
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="space-y-1 max-w-2xl text-left">
-          <div className="flex items-center gap-2">
-            <span
-              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 ${
-                isDay
-                  ? 'text-amber-800 bg-amber-50 border-amber-200'
-                  : 'text-amber-300 bg-amber-500/15 border-amber-400/30'
-              }`}
-            >
-              <Clock className="w-3 h-3 shrink-0" />
-              <span>
-                {selectedLanguage === 'bn' ? 'অধ্যায়' : 'Chapter'}{' '}
-                {formatDigits(ISLAMIC_HISTORY_ERAS.indexOf(activeEra) + 1, selectedLanguage)} •{' '}
-                {selectedLanguage === 'bn'
-                  ? `${toBengaliDigits(activeEra.from)}-${toBengaliDigits(activeEra.to)} খ্রি.`
-                  : `${activeEra.from}-${activeEra.to} CE`}
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-0.5 text-left">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 shrink-0 ${
+                  isDay
+                    ? 'text-amber-800 bg-amber-50 border-amber-200'
+                    : 'text-amber-300 bg-amber-500/15 border-amber-400/30'
+                }`}
+              >
+                <Clock className="w-3 h-3 shrink-0" />
+                <span>
+                  {selectedLanguage === 'bn' ? 'অধ্যায়' : 'Ch.'}{' '}
+                  {formatDigits(ISLAMIC_HISTORY_ERAS.indexOf(activeEra) + 1, selectedLanguage)} ·{' '}
+                  {selectedLanguage === 'bn'
+                    ? `${toBengaliDigits(activeEra.from)}-${toBengaliDigits(activeEra.to)}`
+                    : `${activeEra.from}-${activeEra.to} CE`}
+                </span>
               </span>
-            </span>
+            </div>
+            <h2 className="text-base sm:text-lg md:text-xl font-black tracking-tight truncate">
+              {getLangText(activeEra.name, selectedLanguage)}
+            </h2>
           </div>
-          <h2 className="text-base sm:text-lg md:text-xl font-black tracking-tight flex items-center gap-2">
-            <span>{getLangText(activeEra.name, selectedLanguage)}</span>
-          </h2>
-          <p
-            className={`text-[11px] sm:text-xs leading-snug font-medium line-clamp-3 md:line-clamp-2 ${
-              isDay ? 'text-slate-600' : 'text-teal-100/80'
-            }`}
-          >
-            {formattedEraSum}
-          </p>
-        </div>
 
-        {/* Segmented Timeline Chapter Jump buttons */}
-        <div
-          className={`flex flex-col items-start md:items-end justify-between w-full md:w-auto gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 ${
-            isDay ? 'border-slate-200/70' : 'border-white/10'
-          }`}
-        >
-          <div className="flex items-center justify-between w-full md:w-auto gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 shrink-0">
             <ShareDownloadButtons
-              variant="card"
+              variant="compact"
               selectedLanguage={selectedLanguage}
               themeMode={themeMode}
               onShare={() => openTimelineOverviewShare('share')}
               onDownload={() => openTimelineOverviewShare('download')}
             />
-            <span
-              className={`text-[10px] font-bold tracking-wide ${
-                isDay ? 'text-[#006A4E]' : 'text-emerald-300/90'
-              }`}
-            >
-              {selectedLanguage === 'bn' ? 'অধ্যায় পরিবর্তন করুন' : 'Jump to Chapter'}
-            </span>
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2.5 pt-0.5">
+          <p
+            className={`text-[11px] sm:text-xs leading-snug font-medium line-clamp-2 min-w-0 flex-1 ${
+              isDay ? 'text-slate-600' : 'text-teal-100/80'
+            }`}
+          >
+            {formattedEraSum}
+          </p>
+
+          {/* Segmented Timeline Chapter Jump buttons */}
           <div
-            className={`flex items-center gap-1 px-1.5 py-1 rounded-full border ${
+            className={`flex items-center gap-0.5 sm:gap-1 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-full border shrink-0 ${
               isDay ? 'bg-white border-[#dcebe8]' : 'bg-[#072027] border-[#16444e]'
             }`}
           >
+            <span
+              className={`text-[10px] font-bold tracking-wide px-1.5 hidden md:inline ${
+                isDay ? 'text-[#006A4E]' : 'text-emerald-300/90'
+              }`}
+            >
+              {selectedLanguage === 'bn' ? 'অধ্যায়:' : 'Ch:'}
+            </span>
             {ISLAMIC_HISTORY_ERAS.map((era, index) => {
               const isSelected = activeEra.id === era.id;
               return (
                 <button
                   key={era.id}
                   onClick={() => handleJumpToEra(era)}
-                  className={`w-6 h-6 sm:w-6.5 sm:h-6.5 rounded-full text-[11px] font-bold transition-all active:scale-95 flex items-center justify-center cursor-pointer relative ${
+                  className={`w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 rounded-full text-[10px] sm:text-[11px] font-bold transition-all active:scale-95 flex items-center justify-center cursor-pointer relative ${
                     isSelected
                       ? 'bg-[#006747] text-white font-extrabold'
                       : isDay
@@ -2051,30 +2051,30 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
                   </div>
 
                   {/* Highlight Header Banner */}
-                  <div className={`p-2.5 sm:p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm ${
+                  <div className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-between gap-2 shadow-sm ${
                     isDay
                       ? 'bg-gradient-to-r from-emerald-100/90 via-teal-50 to-emerald-100/90 border-emerald-300 text-emerald-950'
                       : 'bg-gradient-to-r from-emerald-950/95 via-teal-950/85 to-[#041a1f] border-emerald-500/40 text-emerald-50'
                   }`}>
                     <div className="space-y-0.5 flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <span className="p-1 rounded-lg bg-emerald-600 text-white text-xs shrink-0">
                           <Sparkles className="w-3 h-3 text-amber-300" />
                         </span>
-                        <h3 className="text-[11px] sm:text-xs font-bold tracking-tight">
+                        <h3 className="text-[11px] sm:text-xs font-bold tracking-tight truncate">
                           {selectedLanguage === 'bn' 
                             ? 'কুরআন, হাদিস, ঐতিহাসিক কিতাব ও জীবন দর্শন' 
                             : 'Quran, Hadith, Primary Books & Lessons'}
                         </h3>
                       </div>
-                      <p className={`text-[10px] sm:text-[11px] font-normal leading-relaxed ${isDay ? 'text-emerald-800' : 'text-emerald-300/80'}`}>
+                      <p className={`text-[10px] sm:text-[11px] font-normal leading-relaxed truncate ${isDay ? 'text-emerald-800' : 'text-emerald-300/80'}`}>
                         {selectedLanguage === 'bn'
                           ? 'প্রতিটি ঐতিহাসিক ঘটনার পেছনে থাকা নির্ভরযোগ্য ইসলামী রেফারেন্সের পূর্ণাঙ্গ সংগ্রহ'
                           : 'Authentic Islamic references, classical historiographical sources & timeless wisdom'}
                       </p>
                     </div>
 
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold shrink-0 shadow-sm self-start sm:self-center">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold shrink-0 shadow-sm whitespace-nowrap">
                       {selectedLanguage === 'bn'
                         ? `${toBengaliDigits(religiousDetails.classicalBooks.length + 2)} টি দলিল`
                         : `${religiousDetails.classicalBooks.length + 2} Sources`}

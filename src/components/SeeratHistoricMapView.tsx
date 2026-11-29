@@ -347,26 +347,26 @@ export const SeeratHistoricMapView: React.FC<SeeratHistoricMapViewProps> = ({
     >
       {/* Top Map Control Bar */}
       <div
-        className={`px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 z-10 transition-colors ${
+        className={`px-3 sm:px-4 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 z-10 transition-colors ${
           isDay
             ? 'bg-slate-50/95 border-slate-200 text-slate-900'
             : 'bg-[#092620]/95 border-emerald-800/50 text-emerald-100'
         }`}
       >
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <Compass className="w-4 h-4" />
           </div>
-          <div>
-            <h2 className="text-sm font-extrabold flex items-center gap-1.5">
-              <span>{isBn ? 'সিরাত ঐতিহাসিক মানচিত্র' : 'Seerat Historical Map'}</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 min-w-0">
+              <span className="truncate">{isBn ? 'সিরাত ঐতিহাসিক মানচিত্র' : 'Seerat Historical Map'}</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20 hidden md:inline shrink-0">
                 {isBn
                   ? `${Object.keys(SEERAT_LOCATIONS).length}টি স্থান`
                   : `${Object.keys(SEERAT_LOCATIONS).length} Sites`}
               </span>
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-emerald-300/70 font-medium">
+            <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-emerald-300/70 font-medium truncate">
               {isBn
                 ? 'নবীজির (সা.) জীবনের ৬৩ বছরের ঐতিহাসিক পবিত্র স্থান ও যাত্রাপথ'
                 : 'Sacred geographical spots & expedition routes across 63 years'}
@@ -375,12 +375,12 @@ export const SeeratHistoricMapView: React.FC<SeeratHistoricMapViewProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {/* Map Layer Switcher */}
-          <div className="flex items-center bg-slate-200/80 dark:bg-emerald-950/80 p-0.5 rounded-xl border border-slate-300 dark:border-emerald-700/50 text-xs font-bold">
+          <div className="flex items-center bg-slate-200/80 dark:bg-emerald-950/80 p-0.5 rounded-xl border border-slate-300 dark:border-emerald-700/50 text-[11px] sm:text-xs font-bold">
             <button
               onClick={() => setMapStyle('terrain')}
-              className={`px-2.5 py-1 rounded-lg transition ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
                 mapStyle === 'terrain'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-700 dark:text-emerald-200 hover:text-black dark:hover:text-white'
@@ -390,17 +390,18 @@ export const SeeratHistoricMapView: React.FC<SeeratHistoricMapViewProps> = ({
             </button>
             <button
               onClick={() => setMapStyle('satellite')}
-              className={`px-2.5 py-1 rounded-lg transition ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-lg transition whitespace-nowrap ${
                 mapStyle === 'satellite'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-700 dark:text-emerald-200 hover:text-black dark:hover:text-white'
               }`}
             >
-              {isBn ? 'স্যাটেলাইট' : 'Satellite'}
+              <span className="hidden sm:inline">{isBn ? 'স্যাটেলাইট' : 'Satellite'}</span>
+              <span className="sm:hidden">{isBn ? 'স্যাট' : 'Sat'}</span>
             </button>
             <button
               onClick={() => setMapStyle('osm')}
-              className={`px-2.5 py-1 rounded-lg transition ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-lg transition whitespace-nowrap hidden sm:block ${
                 mapStyle === 'osm'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-700 dark:text-emerald-200 hover:text-black dark:hover:text-white'

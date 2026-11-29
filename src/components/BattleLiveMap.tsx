@@ -883,44 +883,44 @@ export const BattleLiveMap: React.FC<BattleLiveMapProps> = ({
       } ${isFullscreen ? 'fixed inset-2 sm:inset-5 z-50 flex flex-col p-3 sm:p-5' : 'p-3.5 sm:p-5 space-y-4'}`}
     >
       {/* 1. Top Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-emerald-500/20 pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-2xl bg-emerald-600 text-white shadow-md">
-            <MapPin className="w-5 h-5 text-amber-300" />
+      <div className="flex items-center justify-between gap-2 border-b border-emerald-500/20 pb-3">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <div className="p-1.5 sm:p-2 rounded-xl sm:rounded-2xl bg-emerald-600 text-white shadow-md shrink-0">
+            <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
           </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                <span>{getWarTitle(war)}</span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold border border-emerald-500/30">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h3 className="text-xs sm:text-base font-black text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 min-w-0">
+                <span className="truncate">{getWarTitle(war)}</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold border border-emerald-500/30 hidden md:inline shrink-0">
                   {isBn ? 'সরাসরি লাইভ ম্যাপ' : 'Live Map'}
                 </span>
               </h3>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1 mt-0.5">
-              <span className="font-bold text-emerald-800 dark:text-emerald-200">{geoInfo.displayName}</span>
-              <span className="opacity-75 font-medium">({geoInfo.displayRegion}, {geoInfo.displayCountry})</span>
+            <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1 mt-0.5 truncate">
+              <span className="font-bold text-emerald-800 dark:text-emerald-200 truncate">{geoInfo.displayName}</span>
+              <span className="opacity-75 font-medium hidden sm:inline shrink-0">({geoInfo.displayRegion}, {geoInfo.displayCountry})</span>
             </p>
           </div>
         </div>
 
         {/* Layer Mode Switcher & Controls */}
-        <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap">
-          <div className="p-1 rounded-xl bg-slate-200 dark:bg-black/40 border border-slate-300 dark:border-white/10 flex items-center gap-1 text-xs">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="p-0.5 sm:p-1 rounded-xl bg-slate-200 dark:bg-black/40 border border-slate-300 dark:border-white/10 flex items-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs">
             <button
               onClick={() => {
                 setLayerType('satellite');
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                 layerType === 'satellite'
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600'
               }`}
               title={isBn ? 'বাস্তব স্যাটেলাইট ছবি' : 'Satellite Imagery'}
             >
-              <Satellite className="w-3.5 h-3.5" />
-              <span>{isBn ? 'স্যাটেলাইট' : 'Satellite'}</span>
+              <Satellite className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{isBn ? 'স্যাটেলাইট' : 'Satellite'}</span>
             </button>
 
             <button
@@ -928,15 +928,15 @@ export const BattleLiveMap: React.FC<BattleLiveMapProps> = ({
                 setLayerType('streets');
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                 layerType === 'streets'
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600'
               }`}
               title={isBn ? 'রাস্তাঘাট ও স্থান' : 'Streets & Places'}
             >
-              <MapIcon className="w-3.5 h-3.5" />
-              <span>{isBn ? 'স্ট্রিট' : 'Street'}</span>
+              <MapIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{isBn ? 'স্ট্রিট' : 'Street'}</span>
             </button>
 
             <button
@@ -944,15 +944,15 @@ export const BattleLiveMap: React.FC<BattleLiveMapProps> = ({
                 setLayerType('google_embed');
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                 layerType === 'google_embed'
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600'
               }`}
               title={isBn ? 'গুগল ম্যাপস লাইভ ভিউ' : 'Google Maps Live View'}
             >
-              <Globe2 className="w-3.5 h-3.5 text-amber-400" />
-              <span>{isBn ? 'গুগল ম্যাপস' : 'Google Maps'}</span>
+              <Globe2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="hidden sm:inline">{isBn ? 'গুগল ম্যাপস' : 'Google Maps'}</span>
             </button>
           </div>
 

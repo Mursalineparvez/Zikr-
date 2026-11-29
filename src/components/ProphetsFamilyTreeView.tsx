@@ -823,8 +823,8 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => {
@@ -832,7 +832,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                 onBack();
               }}
               aria-label={isBn ? 'ফিরে যান' : 'Back'}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                 isDay
                   ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006747]'
                   : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
@@ -842,15 +842,15 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
             </button>
 
             <GitBranch
-              className={`w-5 h-5 shrink-0 hidden xs:block ${
+              className={`w-5 h-5 shrink-0 hidden sm:block ${
                 isDay ? 'text-[#006747]' : 'text-emerald-400'
               }`}
             />
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h1
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
@@ -861,7 +861,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                     : 'Prophets Family Tree'}
                 </h1>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden sm:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -880,21 +880,23 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 if (soundEnabled) soundHaptics.playTap();
                 onSwitchToBiographies();
               }}
-              className={`px-2.5 py-1.5 min-h-[36px] rounded-lg border text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer ${
+              title={isBn ? '২৫ নবীর জীবনী' : '25 Biographies'}
+              aria-label={isBn ? '২৫ নবীর জীবনী' : '25 Biographies'}
+              className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] sm:min-h-[36px] rounded-lg border text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                 isDay
                   ? 'bg-white border-slate-200 text-[#006747] hover:bg-emerald-50'
                   : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:bg-[#132634]'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>{isBn ? '২৫ নবীর জীবনী' : '25 Biographies'}</span>
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{isBn ? '২৫ নবীর জীবনী' : '25 Biographies'}</span>
             </button>
 
             <button
@@ -906,7 +908,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                   return !prev;
                 });
               }}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition active:scale-95 cursor-pointer ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer ${
                 isSearchOpen || searchQuery
                   ? isDay
                     ? 'bg-[#006A4E] border-[#006A4E] text-white'
@@ -1047,33 +1049,33 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
         <div className="space-y-2 w-full">
           {/* Sleek Toolbar: Legend + Zoom + Side Panel Toggle */}
           <div
-            className={`rounded-2xl border px-3 py-2 flex flex-wrap items-center justify-between gap-2 ${
+            className={`rounded-2xl border px-3 py-2 flex items-center justify-between gap-2 ${
               isDay
                 ? 'bg-white border-emerald-200/80'
                 : 'bg-[#082026] border-teal-900/60'
             }`}
           >
             {/* Legend */}
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] font-bold">
-              <span className="flex items-center gap-1.5">
+            <div className="flex items-center gap-x-2.5 sm:gap-x-3.5 text-[10.5px] sm:text-[11px] font-bold overflow-x-auto scrollbar-none min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <span className="w-4 h-0.5 bg-emerald-500 inline-block rounded-full" />
                 <span className={isDay ? 'text-slate-600' : 'text-slate-300'}>
                   {isBn ? 'সরাসরি প্রজন্ম' : 'Direct'}
                 </span>
               </span>
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <span className="w-4 border-t-2 border-dashed border-sky-500 inline-block" />
                 <span className={isDay ? 'text-slate-600' : 'text-slate-300'}>
                   {isBn ? 'বহু প্রজন্ম' : 'Generations'}
                 </span>
               </span>
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <span className="w-4 border-t-2 border-dotted border-amber-500 inline-block" />
                 <span className={isDay ? 'text-slate-600' : 'text-slate-300'}>
                   {isBn ? 'বৈবাহিক / আত্মীয়তা' : 'Kinship'}
                 </span>
               </span>
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 whitespace-nowrap shrink-0">
                 <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 <span className={isDay ? 'text-slate-600' : 'text-slate-300'}>
                   {isBn ? 'উলুল আযম (৫)' : 'Ulul Azm'}
@@ -1082,7 +1084,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
             </div>
 
             {/* Zoom + Side Panel Toggle Controls */}
-            <div className="flex items-center gap-1 shrink-0 flex-wrap">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => handleZoomChange(zoom - 0.1)}

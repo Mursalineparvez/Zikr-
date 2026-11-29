@@ -36,33 +36,33 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div
-              className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-1 ${
+              className={`flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-1 ${
                 isDay ? 'text-[#006A4E]' : 'text-emerald-300'
               }`}
             >
-              <Sparkles className={`w-3.5 h-3.5 ${isDay ? 'text-amber-500' : 'text-amber-300'}`} />
-              <span>{selectedLanguage === 'bn' ? 'আজকের লাইভ রানিং কাউন্টার' : "Today's Active Live Counter"}</span>
+              <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isDay ? 'text-amber-500' : 'text-amber-300'}`} />
+              <span className="truncate">{selectedLanguage === 'bn' ? 'আজকের লাইভ রানিং কাউন্টার' : "Today's Active Live Counter"}</span>
             </div>
-            <div className="text-3xl font-black tracking-tight flex items-baseline gap-2">
+            <div className="text-2xl sm:text-3xl font-black tracking-tight flex items-baseline gap-2">
               <span>{dailyTotal.toLocaleString()}</span>
-              <span className={`text-xs font-normal ${isDay ? 'text-slate-600' : 'text-emerald-200/80'}`}>
+              <span className={`text-[11px] sm:text-xs font-normal truncate ${isDay ? 'text-slate-600' : 'text-emerald-200/80'}`}>
                 {selectedLanguage === 'bn' ? 'বার আজকের জিকির সম্পন্ন' : 'times today'}
               </span>
             </div>
           </div>
 
           <div
-            className={`sm:text-right border-t sm:border-t-0 sm:border-l pt-3 sm:pt-0 sm:pl-4 ${
+            className={`text-right border-l pl-3 sm:pl-4 shrink-0 ${
               isDay ? 'border-slate-200' : 'border-emerald-500/30'
             }`}
           >
-            <div className={`text-xs font-medium ${isDay ? 'text-slate-500' : 'text-emerald-300'}`}>
-              {selectedLanguage === 'bn' ? 'সর্বমোট গ্র্যান্ড টোটাল (লাইফটাইম)' : 'Lifetime Grand Total'}
+            <div className={`text-[11px] sm:text-xs font-medium ${isDay ? 'text-slate-500' : 'text-emerald-300'}`}>
+              {selectedLanguage === 'bn' ? 'গ্র্যান্ড টোটাল' : 'Grand Total'}
             </div>
-            <div className={`text-xl font-extrabold mt-0.5 ${isDay ? 'text-amber-600' : 'text-amber-300'}`}>
+            <div className={`text-lg sm:text-xl font-extrabold mt-0.5 tabular-nums ${isDay ? 'text-amber-600' : 'text-amber-300'}`}>
               {lifetimeTotalCount.toLocaleString()}
             </div>
           </div>
@@ -94,61 +94,63 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Header Bar */}
       <div
-        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b ${
+        className={`flex items-center justify-between gap-2 pb-4 border-b ${
           isDay ? 'border-[#dcebe8] text-slate-800' : 'border-[#163640] text-white'
         }`}
       >
-        <div>
+        <div className="min-w-0 flex-1">
           <div
-            className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider mb-1 ${
+            className={`inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-0.5 truncate max-w-full ${
               isDay ? 'text-[#006A4E]' : 'text-emerald-300'
             }`}
           >
-            <Clock className="w-3.5 h-3.5" />
-            <span>
+            <Clock className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">
               {selectedLanguage === 'bn'
                 ? 'তাসবীহ ও জিকির সেশন হিস্ট্রি'
                 : 'Session Logs & Records'}
             </span>
           </div>
-          <h2 className={`text-xl font-bold ${isDay ? 'text-slate-900' : 'text-white'}`}>
+          <h2 className={`text-base sm:text-xl font-bold truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
             {selectedLanguage === 'bn'
               ? 'দৈনিক জিকির হিস্ট্রি ও বিস্তারিত সংখ্যা'
               : 'Tasbeeh History Summary'}
           </h2>
-          <p className={`text-xs mt-0.5 ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+          <p className={`text-[11px] sm:text-xs mt-0.5 truncate ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
             {selectedLanguage === 'bn'
               ? 'প্রতিটি সেশনে কোন জিকির কতবার পাঠ করা হয়েছে তা সংরক্ষিত থাকে।'
               : 'Past saved sessions showing individual zikr breakdown and total count.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={onExportPdf}
             disabled={isExportingPdf}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold transition active:scale-95 disabled:opacity-50 cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-semibold transition active:scale-95 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 ${
               isDay
                 ? 'bg-[#006A4E] hover:bg-[#005a3e] text-white border-[#006A4E]'
                 : 'bg-emerald-900/70 hover:bg-emerald-800 border-emerald-600/50 text-emerald-200'
             }`}
           >
-            <FileText className="w-4 h-4 text-amber-300" />
-            <span>{isExportingPdf ? 'Exporting...' : 'Export PDF'}</span>
+            <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
+            <span className="sm:hidden">{isExportingPdf ? '...' : 'PDF'}</span>
+            <span className="hidden sm:inline">{isExportingPdf ? 'Exporting...' : 'Export PDF'}</span>
           </button>
 
           {sessions.length > 0 && (
             <button
               onClick={onClearHistory}
               title="Clear all archived sessions"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold transition active:scale-95 cursor-pointer ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-semibold transition active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 isDay
                   ? 'bg-red-50 hover:bg-red-100 border-red-200 text-red-700'
                   : 'bg-red-950/40 hover:bg-red-900/60 border-red-800/40 text-red-300'
               }`}
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>{selectedLanguage === 'bn' ? 'হিস্ট্রি মুছুন' : 'Clear History'}</span>
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">{selectedLanguage === 'bn' ? 'মুছুন' : 'Clear'}</span>
+              <span className="hidden sm:inline">{selectedLanguage === 'bn' ? 'হিস্ট্রি মুছুন' : 'Clear History'}</span>
             </button>
           )}
         </div>

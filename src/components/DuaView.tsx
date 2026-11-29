@@ -692,17 +692,18 @@ export const DuaView: React.FC<DuaViewProps> = ({
         </div>
       </section>
 
-      <div>
-        {/* Centered Mode Switcher: Topics vs 132 Chapters */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
+      {/* Single-Line Mode Switcher + Summary Counts */}
+      <div className="flex items-center justify-between gap-2 overflow-x-auto scrollbar-none pb-0.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
+            type="button"
             onClick={() => {
               setBrowseMode('topics');
               setSelectedChapter(null);
               setActiveTopicId(null);
               setSelectedCategory('all');
             }}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
               browseMode === 'topics'
                 ? 'bg-[#006747] text-white border-[#006747]'
                 : isDay
@@ -710,17 +711,18 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 : 'bg-[#0e1c26] border-[#1a3342] text-emerald-200 hover:bg-[#132634]'
             }`}
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
+            <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
             <span>{DUA_UI.topicsTab[selectedLanguage]}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setBrowseMode('chapters');
               setActiveTopicId(null);
               setSelectedCategory('all');
             }}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
               browseMode === 'chapters'
                 ? 'bg-[#006747] text-white border-[#006747]'
                 : isDay
@@ -728,9 +730,30 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 : 'bg-[#0e1c26] border-[#1a3342] text-emerald-200 hover:bg-[#132634]'
             }`}
           >
-            <ListOrdered className="w-3.5 h-3.5" />
+            <ListOrdered className="w-3.5 h-3.5 shrink-0" />
             <span>{DUA_UI.chaptersTab[selectedLanguage]}</span>
           </button>
+        </div>
+
+        <div
+          className={`text-[11px] sm:text-xs font-mono tabular-nums font-semibold whitespace-nowrap shrink-0 ${
+            isDay ? 'text-teal-800/80' : 'text-teal-300/80'
+          }`}
+        >
+          {browseMode === 'topics' ? (
+            <>
+              {formatNum(gtafCategories.length, selectedLanguage)}{' '}
+              {selectedLanguage === 'bn' ? 'টি বিষয়' : selectedLanguage === 'ar' ? 'موضوعاً' : 'Topics'}
+            </>
+          ) : (
+            <>
+              {formatNum(filteredChapters.length, selectedLanguage)}{' '}
+              {selectedLanguage === 'bn' ? 'টি অধ্যায়' : selectedLanguage === 'ar' ? 'فصلاً' : 'Chapters'}
+            </>
+          )}
+          <span aria-hidden="true" className="mx-1.5 opacity-50">·</span>
+          {formatNum(AUTHENTIC_DUAS.length, selectedLanguage)}{' '}
+          {selectedLanguage === 'bn' ? 'টি দোয়া' : selectedLanguage === 'ar' ? 'دعاء' : 'Duas'}
         </div>
       </div>
 
@@ -766,31 +789,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
 
       {/* MODE 1: TOPIC CATEGORIES GRID (shown only when no specific topic is opened & not searching) */}
       {browseMode === 'topics' && activeTopicId === null && searchQuery.trim().length === 0 && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
-            <div>
-              <h3 className={`text-base sm:text-lg font-bold tracking-tight flex items-center gap-2 ${isDay ? 'text-[#0f3630]' : 'text-emerald-50'}`}>
-                <LayoutGrid className={`w-4 h-4 ${isDay ? 'text-emerald-700' : 'text-emerald-400'}`} />
-                <span>{DUA_UI.topicsTab[selectedLanguage]}</span>
-              </h3>
-              <p className={`text-xs mt-0.5 ${isDay ? 'text-teal-700/80' : 'text-teal-200/70'}`}>
-                {selectedLanguage === 'bn'
-                  ? 'যেকোনো বিষয়ভিত্তিক কার্ডে ক্লিক করলে সংশ্লিষ্ট মাসনুন দোয়া ও যিকির দেখাবে'
-                  : selectedLanguage === 'ar'
-                  ? 'انقر على أي موضوع لعرض الأدعية والأذكار الخاصة به'
-                  : 'Select any topic card below to read its authentic duas and adhkar'}
-              </p>
-            </div>
-            <div className={`text-xs font-mono tabular-nums font-semibold ${isDay ? 'text-teal-800/80' : 'text-teal-300/80'}`}>
-              {formatNum(gtafCategories.length, selectedLanguage)}{' '}
-              {selectedLanguage === 'bn' ? 'টি বিষয়' : selectedLanguage === 'ar' ? 'موضوعاً' : 'Topics'}
-              <span aria-hidden="true" className="mx-1.5 opacity-50">·</span>
-              {formatNum(AUTHENTIC_DUAS.length, selectedLanguage)}{' '}
-              {selectedLanguage === 'bn' ? 'টি দোয়া' : selectedLanguage === 'ar' ? 'دعاء' : 'Duas'}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {gtafCategories.map((cat) => {
               const IconComp = cat.icon;
               const categoryName = DUA_CATEGORIES[cat.id]?.[selectedLanguage] || cat.id;
@@ -875,7 +874,6 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 </button>
               );
             })}
-          </div>
         </div>
       )}
 
@@ -954,17 +952,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
 
       {/* MODE 2: 132 CHAPTERS DIRECTORY (when in chapters mode & no single chapter selected) */}
       {browseMode === 'chapters' && selectedChapter === null && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h3 className={`text-sm sm:text-base font-bold flex items-center gap-2 ${isDay ? 'text-[#0f3630]' : 'text-emerald-100'}`}>
-              <ListOrdered className="w-4 h-4 text-emerald-500" />
-              <span>
-                {DUA_UI.chaptersTab[selectedLanguage]} ({formatNum(filteredChapters.length, selectedLanguage)})
-              </span>
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {filteredChapters.map((ch) => {
               const title = selectedLanguage === 'bn' ? ch.titleBn : ch.titleEn;
               const duaCount = chapterCounts[ch.chapterNumber] || 0;
@@ -998,7 +986,6 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 </button>
               );
             })}
-          </div>
         </div>
       )}
 

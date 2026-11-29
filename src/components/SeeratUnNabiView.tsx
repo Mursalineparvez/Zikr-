@@ -1209,16 +1209,16 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
 
           {/* Header Metadata Section */}
           <div className="space-y-3 pb-5 border-b border-slate-200 dark:border-emerald-800/40">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="px-3.5 py-1 rounded-full text-xs font-bold tracking-wide border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                <span className="px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 truncate">
                   {phaseName} · {t('ageLabel')} {activeItem.age} {isBn ? 'বছর' : 'Years'}
                 </span>
 
                 {/* Mark as Completed Toggle */}
                 <button
                   onClick={() => toggleCompleted(activeItem.age)}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition active:scale-95 cursor-pointer border ${
+                  className={`flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition active:scale-95 cursor-pointer border whitespace-nowrap shrink-0 ${
                     isCompleted
                       ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
                       : isDay
@@ -1226,20 +1226,21 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
                       : 'bg-[#09221d] border-emerald-700/60 text-emerald-300 hover:bg-[#0c2e27]'
                   }`}
                 >
-                  <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-white' : ''}`} />
-                  <span>{isCompleted ? (isBn ? 'পঠিত সম্পন্ন ✓' : 'Completed ✓') : (isBn ? 'পঠিত চিহ্নিত করুন' : 'Mark as Read')}</span>
+                  <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isCompleted ? 'text-white' : ''}`} />
+                  <span className="hidden sm:inline">{isCompleted ? (isBn ? 'পঠিত সম্পন্ন ✓' : 'Completed ✓') : (isBn ? 'পঠিত চিহ্নিত করুন' : 'Mark as Read')}</span>
+                  <span className="sm:hidden">{isCompleted ? (isBn ? 'পঠিত ✓' : 'Done ✓') : (isBn ? 'পঠিত' : 'Read')}</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-emerald-300/80">
-                <span className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-emerald-300/80 shrink-0">
+                <span className="hidden sm:flex items-center gap-1 whitespace-nowrap">
                   <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>{activeItem.yearCE} CE ({hijriLabel})</span>
                 </span>
-                <span>·</span>
+                <span className="hidden sm:inline">·</span>
                 <button
                   onClick={() => handleOpenLocationOnMap(locGeo.id)}
-                  className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
                   title="View on Map"
                 >
                   <MapPin className="w-3.5 h-3.5" />
@@ -1387,11 +1388,11 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
                             : 'bg-[#061b17]/90 border-emerald-800/60'
                         }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="text-xs sm:text-sm font-black text-emerald-900 dark:text-amber-300">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-xs sm:text-sm font-black text-emerald-900 dark:text-amber-300 min-w-0 flex-1 truncate">
                             {isBn ? ev.titleBn : ev.titleEn}
                           </h4>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 shrink-0 whitespace-nowrap">
                             {isBn ? ev.partLabelBn : ev.partLabelEn}
                           </span>
                         </div>
@@ -1769,13 +1770,13 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             {onBackToHub && (
               <button
                 type="button"
                 onClick={onBackToHub}
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                   isDay
                     ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-[#006747]'
                     : 'bg-[#0e1c26] text-emerald-300 border-[#1a3342] hover:border-emerald-500'
@@ -1786,17 +1787,17 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h1
-                  className={`text-lg sm:text-xl font-black tracking-tight leading-none truncate ${
+                  className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                     isDay ? 'text-[#006747]' : 'text-white'
                   }`}
                 >
                   {t('mainTitle')}
                 </h1>
                 <span
-                  className={`text-xs font-semibold font-arabic hidden sm:inline ${
+                  className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                     isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                   }`}
                 >
@@ -1811,7 +1812,7 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
             {viewMode !== 'map' && (
               <button
                 type="button"
@@ -1822,7 +1823,7 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
                     return !prev;
                   });
                 }}
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                   isSearchOpen || searchQuery
                     ? isDay
                       ? 'bg-[#006A4E] border-[#006A4E] text-white'
@@ -1883,10 +1884,10 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
       </div>
 
       {/* Main Mode Switcher: TOC / Timeline / Map / Cards */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         {/* View Mode Tabs */}
         <div
-          className={`p-1 rounded-2xl border flex items-center gap-1 overflow-x-auto scrollbar-none text-xs font-bold ${
+          className={`p-1 rounded-2xl border flex items-center gap-1 overflow-x-auto scrollbar-none text-xs font-bold min-w-0 flex-1 sm:flex-initial ${
             isDay ? 'bg-slate-100 border-slate-300' : 'bg-[#061b17] border-emerald-800/60'
           }`}
         >

@@ -138,20 +138,20 @@ export const NamajView: React.FC<NamajViewProps> = ({
           isDay ? 'border-[#dcebe8] text-slate-900' : 'border-[#163640] text-white'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <div className="space-y-0.5 min-w-0 flex-1">
             <div
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold truncate max-w-full ${
                 isDay ? 'text-[#006A4E]' : 'text-emerald-300'
               }`}
             >
-              <span>{NAMAJ_UI.guideBadge[lang] || NAMAJ_UI.guideBadge.en}</span>
+              <span className="truncate">{NAMAJ_UI.guideBadge[lang] || NAMAJ_UI.guideBadge.en}</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
-              <span>{NAMAJ_UI.bannerTitle[lang] || NAMAJ_UI.bannerTitle.en}</span>
+            <h1 className="text-base sm:text-2xl font-black tracking-tight truncate">
+              {NAMAJ_UI.bannerTitle[lang] || NAMAJ_UI.bannerTitle.en}
             </h1>
             <p
-              className={`text-xs sm:text-sm leading-relaxed max-w-xl ${
+              className={`text-[11px] sm:text-sm leading-snug max-w-xl truncate ${
                 isDay ? 'text-slate-600' : 'text-emerald-100/80'
               }`}
             >
@@ -159,9 +159,9 @@ export const NamajView: React.FC<NamajViewProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
             <ShareDownloadButtons
-              variant="card"
+              variant="compact"
               selectedLanguage={lang}
               themeMode={themeMode}
               onShare={() => openNamajPageShare('share')}
@@ -173,14 +173,15 @@ export const NamajView: React.FC<NamajViewProps> = ({
                   if (soundEnabled) soundHaptics.playTap();
                   onNavigateToSalatTime();
                 }}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm active:scale-95 transition cursor-pointer shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold text-[11px] sm:text-sm active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0 ${
                   isDay
                     ? 'bg-[#006A4E] hover:bg-[#005a3e] text-white'
                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
                 }`}
               >
-                <Clock className="w-4 h-4" />
-                <span>{NAMAJ_UI.viewSalatTimes[lang] || NAMAJ_UI.viewSalatTimes.en}</span>
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="sm:hidden">{lang === 'bn' ? 'সময়সূচি' : 'Times'}</span>
+                <span className="hidden sm:inline">{NAMAJ_UI.viewSalatTimes[lang] || NAMAJ_UI.viewSalatTimes.en}</span>
               </button>
             )}
           </div>

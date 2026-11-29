@@ -322,34 +322,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div
-          className={`p-4 sm:p-5 rounded-3xl border shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 ${
+          className={`p-3.5 sm:p-5 rounded-3xl border shadow-sm flex items-center justify-between gap-2.5 sm:gap-4 ${
             isDay
               ? 'bg-[var(--app-surface-soft,#e9f6ef)] border-[var(--app-border,#cbe6d8)] text-slate-900'
               : 'bg-[var(--app-dark-canvas,#03171b)] border-[var(--app-dark-border,#184850)] text-white'
           }`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center shrink-0 border ${
                 isDay
                   ? 'bg-[var(--app-surface,#fafdfb)] text-[var(--app-primary,#006A4E)] border-[var(--app-border,#cbe6d8)]'
                   : 'bg-[var(--app-dark-surface-soft,#0c3138)] text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
               }`}
             >
-              <Volume2 className="w-5 h-5" />
+              <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h3 className={`text-sm font-bold ${isDay ? 'text-slate-900' : 'text-white'}`}>
+            <div className="min-w-0 flex-1">
+              <h3 className={`text-xs sm:text-sm font-bold truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                 {selectedLanguage === 'bn' ? 'অডিও তেলাওয়াত কণ্ঠ নির্বাচন' : 'Voice Recitation Gender'}
               </h3>
-              <p className={`text-xs ${isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-[var(--app-primary-light,#6ee7b7)]'}`}>
+              <p className={`text-[11px] sm:text-xs truncate ${isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-[var(--app-primary-light,#6ee7b7)]'}`}>
                 {selectedLanguage === 'bn' ? 'পুরুষ কণ্ঠ (গভীর) বা নারী কণ্ঠ (সুমধুর) তেলাওয়াত নির্বাচন করুন' : 'Choose Male baritone or Female melodious voice'}
               </p>
             </div>
           </div>
 
           <div
-            className={`flex items-center gap-2 p-1.5 rounded-2xl border shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-2 p-1 sm:p-1.5 rounded-2xl border shrink-0 ${
               isDay
                 ? 'bg-[var(--app-surface,#fafdfb)] border-[var(--app-border,#cbe6d8)]'
                 : 'bg-[var(--app-dark-surface,#062024)] border-[var(--app-dark-border,#184850)]'
@@ -361,7 +361,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onUpdateSettings({ voiceGender: 'male' });
                 if (settings.soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                 (settings?.voiceGender || 'male') === 'male'
                   ? 'bg-[var(--app-primary,#006A4E)] text-white shadow'
                   : isDay
@@ -370,7 +370,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               }`}
             >
               <span>👨</span>
-              <span>{selectedLanguage === 'bn' ? 'পুরুষ কণ্ঠ' : 'Male'}</span>
+              <span className="hidden sm:inline">{selectedLanguage === 'bn' ? 'পুরুষ কণ্ঠ' : 'Male'}</span>
+              <span className="sm:hidden">{selectedLanguage === 'bn' ? 'পুরুষ' : 'M'}</span>
             </button>
             <button
               type="button"
@@ -378,7 +379,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onUpdateSettings({ voiceGender: 'female' });
                 if (settings.soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                 settings?.voiceGender === 'female'
                   ? 'bg-[var(--app-primary,#006A4E)] text-white shadow'
                   : isDay
@@ -387,24 +388,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               }`}
             >
               <span>👩</span>
-              <span>{selectedLanguage === 'bn' ? 'নারী কণ্ঠ' : 'Female'}</span>
+              <span className="hidden sm:inline">{selectedLanguage === 'bn' ? 'নারী কণ্ঠ' : 'Female'}</span>
+              <span className="sm:hidden">{selectedLanguage === 'bn' ? 'নারী' : 'F'}</span>
             </button>
           </div>
         </div>
 
         {/* Audio Test Sample Button */}
         <div
-          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 p-3.5 rounded-2xl border ${
+          className={`flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${
             isDay
               ? 'bg-[var(--app-canvas,#f3faf6)] border-[var(--app-border,#cbe6d8)]'
               : 'bg-[var(--app-dark-canvas,#03171b)] border-[var(--app-dark-border,#184850)]'
           }`}
         >
-          <div>
-            <div className={`text-xs font-bold ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
+          <div className="min-w-0 flex-1">
+            <div className={`text-xs font-bold truncate ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
               {selectedLanguage === 'bn' ? 'কণ্ঠের নমুনা অডিও পরীক্ষা করুন' : 'Listen to Voice Sample'}
             </div>
-            <div className={`text-[11px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+            <div className={`text-[11px] truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
               {selectedLanguage === 'bn' ? 'দোআ ও আজকার তেলাওয়াতের অডিও উচ্চারণ যাচাই করুন' : 'Preview how the selected voice sounds during recitation'}
             </div>
           </div>
@@ -412,7 +414,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={handlePlayVoiceSample}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-md ${
+            className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-md whitespace-nowrap shrink-0 ${
               isPlayingSample
                 ? 'bg-amber-600 text-white animate-pulse'
                 : 'bg-[var(--app-primary,#006A4E)] hover:bg-[var(--app-primary-dark,#00523c)] text-white'

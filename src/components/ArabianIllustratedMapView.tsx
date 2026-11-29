@@ -461,39 +461,39 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
     >
       {/* 1. TOP HEADER & INTERACTIVE TOOLBAR */}
       <div
-        className={`px-4 sm:px-6 py-3.5 border-b backdrop-blur-md flex flex-wrap items-center justify-between gap-3 z-30 relative ${
+        className={`px-3 sm:px-6 py-3 border-b backdrop-blur-md flex items-center justify-between gap-2 z-30 relative ${
           mapStyleMode === 'parchment'
             ? 'bg-[#efe7d3]/95 border-[#dfd5bc]/80 text-[#3b2b15]'
             : 'bg-[#0a1e2b]/95 border-[#1a3848] text-white'
         }`}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <div
-            className={`w-9 h-9 rounded-2xl flex items-center justify-center shadow-sm border ${
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm border shrink-0 ${
               mapStyleMode === 'parchment'
                 ? 'bg-amber-100 text-amber-900 border-amber-300'
                 : 'bg-emerald-950/80 text-emerald-400 border-emerald-500/40'
             }`}
           >
-            <Compass className="w-5 h-5 animate-[spin_12s_linear_infinite]" />
+            <Compass className="w-4 h-4 sm:w-5 sm:h-5 animate-[spin_12s_linear_infinite]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base font-black tracking-tight flex items-center gap-1.5">
-                <span>{isBn ? 'পবিত্র ভূমি ও মধ্যপ্রাচ্যের সচিত্র মানচিত্র' : 'Pictorial Map of Saudi Arabia & Holy Lands'}</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="text-sm sm:text-base font-black tracking-tight truncate">
+                {isBn ? 'পবিত্র ভূমি ও মধ্যপ্রাচ্যের সচিত্র মানচিত্র' : 'Pictorial Map of Saudi Arabia & Holy Lands'}
               </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30">
+              <span className="hidden md:inline-flex shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30">
                 Cartographic Edition
               </span>
             </div>
-            <p className="text-[11px] opacity-75 font-arabic">
+            <p className="text-[11px] opacity-75 font-arabic truncate">
               خَرِيطَةُ المَمْلَكَةِ العَرَبِيَّةِ السُّعُودِيَّةِ وَالأَمَاكِنِ المُقَدَّسَةِ
             </p>
           </div>
         </div>
 
         {/* Toolbar Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {/* Style Switcher: Vintage Parchment vs Nocturnal Arabian Night */}
           <button
             type="button"
@@ -565,14 +565,14 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
 
       {/* 2. CATEGORY FILTERS & ROUTE SELECTORS */}
       <div
-        className={`px-4 sm:px-6 py-2.5 border-b flex items-center justify-between gap-3 flex-wrap text-xs font-bold ${
+        className={`px-3 sm:px-6 py-2 border-b flex items-center justify-between gap-2 text-xs font-bold ${
           mapStyleMode === 'parchment'
             ? 'bg-[#f3ebe0] border-[#e2d8c3] text-[#4b3920]'
             : 'bg-[#0c2230] border-[#18394a] text-cyan-200'
         }`}
       >
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 min-w-0 flex-1">
           {[
             { id: 'all', labelBn: 'সকল স্থান', labelEn: 'All Sites' },
             { id: 'holy', labelBn: '🕋 মক্কা ও মদিনা', labelEn: 'Holy Sanctuaries' },
@@ -587,7 +587,7 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
                 setActiveCategory(cat.id as any);
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`px-2.5 py-1 rounded-xl transition cursor-pointer whitespace-nowrap text-xs ${
+              className={`px-2.5 py-1 rounded-xl transition cursor-pointer whitespace-nowrap text-xs shrink-0 ${
                 activeCategory === cat.id
                   ? 'bg-amber-600 text-white font-black shadow-xs ring-1 ring-amber-400'
                   : mapStyleMode === 'parchment'
@@ -601,8 +601,8 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
         </div>
 
         {/* Route Selectors */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] opacity-70 font-semibold">{isBn ? 'রুট প্রদর্শন:' : 'Route:'}</span>
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="text-[11px] opacity-70 font-semibold hidden md:inline">{isBn ? 'রুট প্রদর্শন:' : 'Route:'}</span>
           {[
             { id: 'hajj', labelBn: 'হজ রুট', labelEn: 'Hajj Route' },
             { id: 'hijrah', labelBn: 'হিজরত রুট', labelEn: 'Hijrah' },

@@ -65,24 +65,24 @@ export const KitabView: React.FC<KitabViewProps> = ({
             isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
           }`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <BookMarked
                 className={`w-5 h-5 shrink-0 ${
                   isDay ? 'text-[#006747]' : 'text-emerald-400'
                 }`}
               />
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 min-w-0">
                   <h1
-                    className={`text-lg sm:text-xl font-black tracking-tight leading-none ${
+                    className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
                       isDay ? 'text-[#006747]' : 'text-white'
                     }`}
                   >
                     {KITAB_UI.bannerTitle[selectedLanguage]}
                   </h1>
                   <span
-                    className={`text-xs font-semibold font-arabic hidden xs:inline ${
+                    className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
                       isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
                     }`}
                   >
@@ -90,7 +90,7 @@ export const KitabView: React.FC<KitabViewProps> = ({
                   </span>
                 </div>
                 <p
-                  className={`text-[11px] leading-tight mt-0.5 ${
+                  className={`text-[11px] leading-tight mt-0.5 truncate ${
                     isDay ? 'text-slate-500' : 'text-slate-400'
                   }`}
                 >
@@ -99,7 +99,7 @@ export const KitabView: React.FC<KitabViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <div className="flex items-center justify-end gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -108,7 +108,7 @@ export const KitabView: React.FC<KitabViewProps> = ({
                     return !prev;
                   });
                 }}
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
                   isSearchOpen || searchQuery
                     ? isDay
                       ? 'bg-[#006A4E] border-[#006A4E] text-white'
@@ -132,7 +132,7 @@ export const KitabView: React.FC<KitabViewProps> = ({
         <div className="space-y-5">
           {/* Flat Navigation bar */}
           <div
-            className={`flex items-center justify-between flex-wrap gap-2 pb-3 border-b ${
+            className={`flex items-center justify-between gap-2 pb-3 border-b ${
               isDay
                 ? 'border-[#dcebe8] text-[#103e42]'
                 : 'border-[#163640] text-white'
@@ -140,17 +140,17 @@ export const KitabView: React.FC<KitabViewProps> = ({
           >
             <button
               onClick={() => stepBackOr(() => setSelectedChapter(null))}
-              className="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#006747] hover:bg-[#154f53] text-white transition active:scale-95 cursor-pointer shadow-sm"
+              className="flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#006747] hover:bg-[#154f53] text-white transition active:scale-95 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>{KITAB_UI.backToChapters[selectedLanguage]}</span>
             </button>
 
-            <span className={`text-xs font-medium ${isDay ? 'text-[#507579]' : 'text-emerald-300'}`}>
+            <span className={`hidden md:inline text-xs font-medium truncate min-w-0 ${isDay ? 'text-[#507579]' : 'text-emerald-300'}`}>
               {selectedKitab.title}
             </span>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
               <HighlightMarkerButton
                 itemKey={`kitab:${selectedKitab.id}:${selectedChapter.id}`}
                 text={`${selectedChapter.title}\n\n${selectedChapter.content.slice(0, 320)}`}
@@ -162,7 +162,7 @@ export const KitabView: React.FC<KitabViewProps> = ({
               />
               <button
                 onClick={() => handleCopyChapter(selectedChapter)}
-                className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer ${
+                className={`flex items-center gap-1.5 text-xs px-2.5 sm:px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                   isDay
                     ? 'bg-[#f0f7f6] hover:bg-[#e4f2f0] text-[#006747] border-[#d2ece9]'
                     : 'bg-[#0a262c] text-emerald-300 border-[#184850]'
@@ -170,12 +170,12 @@ export const KitabView: React.FC<KitabViewProps> = ({
               >
                 {copiedId === selectedChapter.id ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-teal-600" />
+                    <Check className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                     <span className="text-teal-600">{KITAB_UI.copied[selectedLanguage]}</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-teal-600" />
+                    <Copy className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                     <span>{KITAB_UI.copyText[selectedLanguage]}</span>
                   </>
                 )}
@@ -261,7 +261,7 @@ export const KitabView: React.FC<KitabViewProps> = ({
         /* View: Chapters List for Selected Kitab */
         <div className="space-y-5">
           <div
-            className={`flex items-center justify-between pb-3 border-b ${
+            className={`flex items-center justify-between gap-2 pb-3 border-b ${
               isDay
                 ? 'border-[#dcebe8] text-[#103e42]'
                 : 'border-[#163640] text-white'
@@ -269,15 +269,15 @@ export const KitabView: React.FC<KitabViewProps> = ({
           >
             <button
               onClick={() => stepBackOr(() => setSelectedKitab(null))}
-              className="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#006747] hover:bg-[#154f53] text-white transition active:scale-95 cursor-pointer shadow-sm"
+              className="flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#006747] hover:bg-[#154f53] text-white transition active:scale-95 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>{KITAB_UI.backToKitabs[selectedLanguage]}</span>
             </button>
 
-            <div className="text-right">
-              <h3 className="text-sm font-bold">{selectedKitab.title}</h3>
-              <p className={`text-[11px] ${isDay ? 'text-[#507579]' : 'text-emerald-300'}`}>
+            <div className="text-right min-w-0 flex-1">
+              <h3 className="text-sm font-bold truncate">{selectedKitab.title}</h3>
+              <p className={`text-[11px] truncate ${isDay ? 'text-[#507579]' : 'text-emerald-300'}`}>
                 {selectedKitab.author}
               </p>
             </div>
