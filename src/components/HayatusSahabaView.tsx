@@ -77,6 +77,7 @@ import {
   Last10EventChronicleItem,
   getLast10DetailedEvent,
 } from './Last10EventChronicleItem';
+import { resolveSahabaRichSections } from '../data/sahabaDetailedEnrichment';
 import { SahabaFamilyTreeSection } from './SahabaFamilyTreeSection';
 
 interface HayatusSahabaViewProps {
@@ -688,6 +689,23 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
     const hasCompleteFamilyChronicle = (familyChronicle.members?.length || 0) >= 2;
 
     const sahabaLast10Events = getLast10DaysEventsForSahaba(activeSahaba.id);
+    const richSections = resolveSahabaRichSections({
+      sahaba: activeSahaba,
+      activeName,
+      activeTitle,
+      activeSummary,
+      activeIslamAcceptance,
+      activeBiography: activeBiography || '',
+      activeVirtues,
+      activeDeath,
+      activeReferences,
+      activeQuranRefs,
+      activeHadithPraises,
+      familyChronicle,
+      propheticProfile,
+      isBn,
+      localizeRefToEn,
+    });
     const isCompleted = completedSahaba.includes(activeSahaba.id);
     const isBookmarked = bookmarkedSahaba.includes(activeSahaba.id);
 
@@ -913,88 +931,116 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                   </div>
                 </div>
 
-                {isBn ? (
-                  <div className="space-y-2 text-xs sm:text-sm leading-relaxed opacity-95">
-                    <p>
-                      <strong className="text-amber-700 dark:text-amber-300">উপাধি লাভের প্রেক্ষাপট ও কারণ:</strong> {propheticProfile.reasonBn}
-                    </p>
-                    <div className={`p-3 rounded-xl border space-y-1.5 ${
-                      isDay ? 'bg-white/90 border-amber-200 shadow-xs' : 'bg-black/40 border-amber-500/30'
-                    }`}>
-                      <p className="text-xs italic opacity-95">
+                <div className="space-y-3 text-xs sm:text-sm leading-relaxed opacity-95">
+                  <div className="space-y-2">
+                    <strong className="text-amber-700 dark:text-amber-300 block">
+                      {isBn ? 'উপাধি লাভের বিস্তারিত প্রেক্ষাপট ও ঐতিহাসিক ঘটনা:' : 'Detailed Historical Context & Background:'}
+                    </strong>
+                    {richSections.propheticTitleParagraphs.map((para, pIdx) => (
+                      <p key={pIdx}>{para}</p>
+                    ))}
+                  </div>
+
+                  <div className={`p-3 sm:p-3.5 rounded-xl border space-y-2 ${
+                    isDay ? 'bg-white/95 border-amber-200 shadow-xs' : 'bg-black/40 border-amber-500/30'
+                  }`}>
+                    {propheticProfile.hadithAr && (
+                      <p
+                        dir="rtl"
+                        className={`font-arabic text-right text-base sm:text-lg font-bold leading-loose ${
+                          isDay ? 'text-amber-900' : 'text-amber-200'
+                        }`}
+                      >
+                        {propheticProfile.hadithAr}
+                      </p>
+                    )}
+                    {!isAr && (
+                      <p className="text-xs sm:text-[13px] italic leading-relaxed opacity-95">
                         "{propheticProfile.hadithBn}"
                       </p>
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-amber-300/30 text-[11px]">
-                        <span className="font-bold text-amber-700 dark:text-amber-400">
-                          📖 প্রামাণ্য হাদিস সূত্র: {propheticProfile.sourcesBn.join(' • ')}
+                    )}
+
+                    <div className="flex flex-wrap items-start justify-between gap-2 pt-2 border-t border-amber-300/30 text-[11px]">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <span className="font-bold text-amber-700 dark:text-amber-300 block">
+                          📖 {isBn ? 'প্রামাণ্য হাদিস ও সীরাত সূত্র (রেফারেন্স):' : 'Verified Hadith & Seerah References:'}
                         </span>
-                        <button
-                          onClick={() => {
-                            const quote = `👑 রাসূলুল্লাহ (সা.)-এর দেয়া উপাধি:\n"${propheticProfile.titleBn}"\n\n📖 হাদিস: "${propheticProfile.hadithBn}"\nসূত্র: ${propheticProfile.sourcesBn.join(', ')}`;
-                            void copyToClipboard(quote);
-                            showToast('উপাধি ও হাদিস কপি করা হয়েছে');
-                            if (soundEnabled) soundHaptics.playTap();
-                          }}
-                          className="px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-800 dark:text-amber-200 font-bold text-[10px] flex items-center gap-1 transition cursor-pointer"
-                        >
-                          <Copy className="w-3 h-3" />
-                          <span>কপি</span>
-                        </button>
+                        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold opacity-90">
+                          {richSections.propheticTitleRefs.map((ref, rIdx) => (
+                            <li key={rIdx} className="flex items-center gap-1">
+                              <span className="text-amber-500">•</span>
+                              <span>{ref}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
+                      <button
+                        onClick={() => {
+                          const quote = isBn
+                            ? `👑 রাসূলুল্লাহ (সা.)-এর দেয়া উপাধি:\n"${propheticProfile.titleBn}"\n\n${richSections.propheticTitleParagraphs.join('\n\n')}\n\n📖 হাদিস: ${propheticProfile.hadithAr ? `${propheticProfile.hadithAr}\n` : ''}"${propheticProfile.hadithBn}"\nসূত্র: ${richSections.propheticTitleRefs.join(' | ')}`
+                            : `👑 Prophetic Title:\n"${propheticProfile.titleEn}"\n\n${richSections.propheticTitleParagraphs.join('\n\n')}\n\nSources: ${richSections.propheticTitleRefs.join(' | ')}`;
+                          void copyToClipboard(quote);
+                          showToast(isBn ? 'বিস্তারিত উপাধি ও হাদিস কপি করা হয়েছে' : 'Title & Hadith Copied');
+                          if (soundEnabled) soundHaptics.playTap();
+                        }}
+                        className="px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-800 dark:text-amber-200 font-bold text-[10.5px] flex items-center gap-1 transition cursor-pointer shrink-0"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>{isBn ? 'কপি' : 'Copy'}</span>
+                      </button>
                     </div>
                   </div>
-                ) : isAr && propheticProfile.hadithAr ? (
-                  <div className={`p-3 rounded-xl border space-y-1.5 ${
-                    isDay ? 'bg-white/90 border-amber-200 shadow-xs' : 'bg-black/40 border-amber-500/30'
-                  }`}>
-                    <p className="font-arabic text-right text-sm font-bold text-amber-600 dark:text-amber-300 leading-relaxed">
-                      "{propheticProfile.hadithAr}"
-                    </p>
-                  </div>
-                ) : (
-                  <div className="text-xs leading-relaxed opacity-90 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-amber-700 dark:text-amber-400">
-                      📖 Sources: {propheticProfile.sourcesBn.map(localizeRefToEn).join(' • ')}
-                    </span>
-                    <button
-                      onClick={() => {
-                        const quote = `👑 Prophetic Title:\n"${propheticProfile.titleEn}"\n\nSources: ${propheticProfile.sourcesBn.map(localizeRefToEn).join(', ')}`;
-                        void copyToClipboard(quote);
-                        showToast('Title Copied');
-                        if (soundEnabled) soundHaptics.playTap();
-                      }}
-                      className="px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-800 dark:text-amber-200 font-bold text-[10px] flex items-center gap-1 transition cursor-pointer"
-                    >
-                      <Copy className="w-3 h-3" />
-                      <span>Copy</span>
-                    </button>
-                  </div>
-                )}
+                </div>
               </div>
             )}
 
-            <p className={`text-sm sm:text-base leading-relaxed font-medium pt-1 ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
-              {activeSummary}
-            </p>
+            {/* Expanded Summary & Rank Overview with Citations */}
+            <div className={`space-y-2.5 pt-1 ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
+              {richSections.summaryParagraphs.map((para, sIdx) => (
+                <p
+                  key={sIdx}
+                  className={
+                    sIdx === 0
+                      ? 'text-sm sm:text-[15.5px] leading-relaxed font-semibold'
+                      : 'text-xs sm:text-sm leading-relaxed opacity-95'
+                  }
+                >
+                  {para}
+                </p>
+              ))}
+              {richSections.summaryRefs.length > 0 && (
+                <div
+                  className={`pt-2 border-t text-[11px] flex flex-wrap items-center gap-x-2 gap-y-1 ${
+                    isDay
+                      ? 'border-emerald-200/70 text-emerald-800'
+                      : 'border-emerald-800/40 text-emerald-300/90'
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5 shrink-0 text-amber-500" />
+                  <span className="font-bold">{isBn ? 'তথ্যসূত্র:' : 'References:'}</span>
+                  <span className="opacity-90">{richSections.summaryRefs.join(' · ')}</span>
+                </div>
+              )}
+            </div>
           </div>
 
 
           {/* ========================================================================= */}
-          {/* SECTION 1: JOURNEY OF EMBRACING ISLAM (DETAILED)                          */}
+          {/* SECTION 1: JOURNEY OF EMBRACING ISLAM (DETAILED WITH REFERENCES)          */}
           {/* ========================================================================= */}
-          {activeIslamAcceptance && (
-            <div className={`p-5 rounded-2xl border space-y-3 shadow-xs ${isDay ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950' : 'bg-[#081a20] border-emerald-500/30 text-emerald-100'}`}>
-              <h3 className="font-black text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-500" />
-                <span>{isBn ? 'ইসলাম গ্রহণের ঐতিহাসিক প্রেক্ষাপট ও যাত্রা' : 'The Sacred Journey of Embracing Islam'}</span>
+          {richSections.islamAcceptanceParagraphs.length > 0 && (
+            <div className={`p-4 sm:p-5 rounded-2xl border space-y-3.5 shadow-xs ${isDay ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950' : 'bg-[#081a20] border-emerald-500/30 text-emerald-100'}`}>
+              <h3 className="font-black text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>{isBn ? 'ইসলাম গ্রহণের ঐতিহাসিক প্রেক্ষাপট ও বিস্তারিত যাত্রা' : 'The Sacred Journey of Embracing Islam (Detailed History)'}</span>
               </h3>
-              <div className="space-y-3 text-xs sm:text-sm leading-relaxed opacity-95">
-                {activeIslamAcceptance.split('\n\n').map((paragraph, pIdx) => (
+              <div className="space-y-3 text-xs sm:text-sm leading-[1.75] opacity-95">
+                {richSections.islamAcceptanceParagraphs.map((paragraph, pIdx) => (
                   <p
                     key={pIdx}
                     className={
                       pIdx === 0
-                        ? 'first-letter:float-left first-letter:text-3xl first-letter:font-black first-letter:text-emerald-500 first-letter:mr-2.5 first-letter:leading-none'
+                        ? 'first-letter:float-left first-letter:text-3xl first-letter:font-black first-letter:text-emerald-600 dark:first-letter:text-emerald-400 first-letter:mr-2.5 first-letter:leading-none'
                         : ''
                     }
                   >
@@ -1002,6 +1048,23 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                   </p>
                 ))}
               </div>
+              {richSections.islamAcceptanceRefs.length > 0 && (
+                <div
+                  className={`pt-2.5 border-t space-y-1 text-[11px] ${
+                    isDay
+                      ? 'border-emerald-200/80 text-emerald-900'
+                      : 'border-emerald-700/40 text-emerald-200/90'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 font-extrabold text-emerald-700 dark:text-amber-300">
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isBn ? 'প্রামাণ্য হাদিস ও সীরাত সূত্রাবলি (রেফারেন্স):' : 'Verified Hadith & Seerah References:'}</span>
+                  </div>
+                  <p className="leading-relaxed opacity-90 pl-5">
+                    {richSections.islamAcceptanceRefs.join(' • ')}
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -1128,14 +1191,14 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
           {/* ========================================================================= */}
           {/* SECTION 4: COMPREHENSIVE DETAILED BIOGRAPHY NARRATIVE                     */}
           {/* ========================================================================= */}
-          {activeBiography && (
-            <div className={`p-5 rounded-2xl border space-y-3 ${isDay ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-[#081a20] border-teal-900/40 text-slate-100'}`}>
+          {richSections.biographyParagraphs.length > 0 && (
+            <div className={`p-4 sm:p-5 rounded-2xl border space-y-3 ${isDay ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-[#081a20] border-teal-900/40 text-slate-100'}`}>
               <h3 className="font-black text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-emerald-500" />
                 <span>{isBn ? 'পূর্ণাঙ্গ বিস্তারিত জীবনচরিত ও ইতিহাস' : 'Comprehensive Life Biography & Historical Chronicles'}</span>
               </h3>
-              <div className="space-y-3 text-xs sm:text-sm leading-relaxed opacity-95">
-                {activeBiography.split('\n\n').map((paragraph, bIdx) => (
+              <div className="space-y-3 text-xs sm:text-sm leading-[1.75] opacity-95">
+                {richSections.biographyParagraphs.map((paragraph, bIdx) => (
                   <p
                     key={bIdx}
                     className={
@@ -1148,6 +1211,23 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                   </p>
                 ))}
               </div>
+              {richSections.biographyRefs.length > 0 && (
+                <div
+                  className={`pt-2.5 border-t space-y-1 text-[11px] ${
+                    isDay
+                      ? 'border-slate-200 text-slate-700'
+                      : 'border-teal-900/50 text-emerald-200/85'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 font-extrabold text-emerald-700 dark:text-amber-300">
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isBn ? 'জীবনচরিতের প্রামাণ্য গ্রন্থসূত্র (রেফারেন্স):' : 'Biographical References:'}</span>
+                  </div>
+                  <p className="leading-relaxed opacity-90 pl-5">
+                    {richSections.biographyRefs.join(' • ')}
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
