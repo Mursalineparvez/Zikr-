@@ -4,8 +4,10 @@
  */
 
 import React, { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ThemeMode, ZikrLanguage } from '../types';
 import {
+  ArrowLeft,
   BookMarked,
   BookOpen,
   ChevronRight,
@@ -27,6 +29,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
+import { useBackLayer } from '../utils/backNavigation';
+import { resolveHumanityNodeRichDetails } from '../data/humanityBranchRichDetails';
 import {
   AR_RAHEEQ_GENEALOGY_TRACKS,
   AR_RAHEEQ_HISTORY_SECTIONS,
@@ -219,6 +223,8 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
   });
   const [directoryMode, setDirectoryMode] = useState<DirectoryDisplayMode>('cards');
   const [selectedNode, setSelectedNode] = useState<HumanityTreeNode | null>(null);
+  useBackLayer(selectedNode !== null, () => setSelectedNode(null), 'humanity-branch-node-inspector');
+
   const [zoom, setZoom] = useState<number>(() => {
     if (typeof window !== 'undefined') {
       if (window.innerWidth < 640) return 0.42;
@@ -1925,179 +1931,419 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
         </div>
       </div>
 
-      {/* Node Inspector Modal */}
-      {selectedNode && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-3 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setSelectedNode(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full sm:max-w-2xl rounded-2xl border shadow-2xl overflow-hidden max-h-[90vh] flex flex-col ${
-              isDay
-                ? 'bg-white border-emerald-200 text-slate-900'
-                : 'bg-[#082026] border-teal-800/80 text-white'
-            }`}
-          >
-            <div
-              className={`px-3.5 sm:px-4 py-2.5 sm:py-3 border-b flex items-start justify-between gap-2.5 ${
-                isDay
-                  ? 'bg-[#f4faf7] border-emerald-200/80'
-                  : 'bg-[#071a20] border-teal-900/60'
-              }`}
-            >
-              <div className="min-w-0 space-y-1">
-                <div
-                  className={`text-[11px] font-extrabold ${
-                    isDay ? 'text-[#006A4E]' : 'text-emerald-300'
-                  }`}
-                >
-                  {isBn ? selectedNode.stepBadgeBn : selectedNode.stepBadgeEn}
-                </div>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h3 className="text-base sm:text-lg font-black leading-tight">
-                    {isBn ? selectedNode.titleBn : selectedNode.titleEn}
-                  </h3>
-                  <span
-                    dir="rtl"
-                    className={`font-arabic text-sm sm:text-base font-bold ${
-                      isDay ? 'text-[#006A4E]' : 'text-amber-300'
-                    }`}
-                  >
-                    {selectedNode.titleAr}
-                  </span>
-                </div>
-              </div>
+      {/* Full-Viewport Edge-to-Edge Humanity Branch Detail Reader (Zero Outer Margin) */}
+      {selectedNode &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          (() => {
+            const rich = resolveHumanityNodeRichDetails(selectedNode, isBn);
+            const currentIdx = HUMANITY_TREE_NODES.findIndex((n) => n.id === selectedNode.id);
+            const prevNode = currentIdx > 0 ? HUMANITY_TREE_NODES[currentIdx - 1] : null;
+            const nextNode =
+              currentIdx >= 0 && currentIdx < HUMANITY_TREE_NODES.length - 1
+                ? HUMANITY_TREE_NODES[currentIdx + 1]
+                : null;
 
-              <button
-                type="button"
-                onClick={() => setSelectedNode(null)}
-                aria-label="Close"
-                className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer ${
-                  isDay
-                    ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
-                    : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
-                }`}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-3 sm:p-4 space-y-2.5 overflow-y-auto">
+            return (
               <div
-                className={`rounded-xl border p-2.5 space-y-1 ${
-                  isDay
-                    ? 'bg-[#f8fcfa] border-emerald-200/75 text-slate-800'
-                    : 'bg-[#06181d] border-teal-900/60 text-slate-200'
+                className={`fixed inset-0 z-50 flex flex-col w-full h-[100dvh] animate-in fade-in duration-150 ${
+                  isDay ? 'bg-white text-slate-900' : 'bg-[#06181e] text-white'
                 }`}
               >
+                {/* Sticky Edge-to-Edge Top Bar */}
                 <div
-                  className={`text-[11px] font-black ${
-                    isDay ? 'text-[#006A4E]' : 'text-emerald-300'
-                  }`}
-                >
-                  {isBn ? 'কীভাবে বিভক্ত হলো' : 'How This Branch Divided'}
-                </div>
-                <p className="text-xs sm:text-sm font-medium leading-relaxed">
-                  {isBn ? selectedNode.howSplitBn : selectedNode.howSplitEn}
-                </p>
-              </div>
-
-              <div
-                className={`rounded-xl border p-2.5 space-y-1 ${
-                  isDay
-                    ? 'bg-amber-50/55 border-amber-200/75 text-slate-800'
-                    : 'bg-amber-950/20 border-amber-800/40 text-amber-100'
-                }`}
-              >
-                <div
-                  className={`text-[11px] font-black flex items-center gap-1 ${
-                    isDay ? 'text-amber-800' : 'text-amber-300'
-                  }`}
-                >
-                  <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  <span>{isBn ? 'এখন কোথায় বসবাস করছে' : 'Where They Live Today'}</span>
-                </div>
-                <p className="text-xs sm:text-sm font-bold leading-relaxed">
-                  {isBn ? selectedNode.modernLocationBn : selectedNode.modernLocationEn}
-                </p>
-              </div>
-
-              <div
-                className={`rounded-xl border p-2.5 space-y-1 ${
-                  isDay
-                    ? 'bg-slate-50 border-slate-200/80 text-slate-800'
-                    : 'bg-[#071d23] border-teal-900/50 text-slate-200'
-                }`}
-              >
-                <div className="text-[11px] font-black opacity-75">
-                  {isBn ? 'সৃষ্ট মূল শাখা ও জাতিগোষ্ঠী' : 'Key Lineages & Peoples'}
-                </div>
-                <p className="text-xs sm:text-sm font-semibold leading-relaxed">
-                  {isBn ? selectedNode.keyBranchesBn : selectedNode.keyBranchesEn}
-                </p>
-              </div>
-
-              <p
-                className={`text-sm leading-relaxed ${
-                  isDay ? 'text-slate-700' : 'text-slate-200'
-                }`}
-              >
-                {isBn ? selectedNode.detailBn : selectedNode.detailEn}
-              </p>
-
-              {(selectedNode.astonishingFactBn || selectedNode.astonishingFactEn) && (
-                <div
-                  className={`rounded-xl border p-2.5 space-y-1 ${
+                  className={`shrink-0 border-b ${
                     isDay
-                      ? 'bg-emerald-50/65 border-emerald-200/85 text-slate-800'
-                      : 'bg-emerald-950/25 border-emerald-800/45 text-emerald-100'
+                      ? 'bg-[#f4faf7] border-emerald-200/80'
+                      : 'bg-[#071a20] border-teal-900/60'
                   }`}
                 >
-                  <div
-                    className={`text-[11px] font-black flex items-center gap-1 ${
-                      isDay ? 'text-[#006A4E]' : 'text-emerald-300'
-                    }`}
-                  >
-                    <Lightbulb className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isBn ? 'চমকপ্রদ ও জরুরি ঐতিহাসিক তথ্য' : 'Astonishing & Essential Historical Fact'}</span>
+                  <div className="max-w-4xl mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedNode(null)}
+                        aria-label={isBn ? 'ফিরে যান' : 'Back'}
+                        className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition active:scale-95 ${
+                          isDay
+                            ? 'bg-white border-slate-200 text-slate-700 hover:border-[#006A4E]'
+                            : 'bg-[#0c262d] border-teal-800/70 text-emerald-300 hover:border-emerald-400'
+                        }`}
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                      </button>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <h3 className="text-sm sm:text-base font-black truncate">
+                          {isBn ? selectedNode.titleBn : selectedNode.titleEn}
+                        </h3>
+                        <span
+                          dir="rtl"
+                          className={`font-arabic text-sm sm:text-base font-bold shrink-0 ${
+                            isDay ? 'text-[#006A4E]' : 'text-amber-300'
+                          }`}
+                        >
+                          {selectedNode.titleAr}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedNode(null)}
+                      aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
+                      className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition ${
+                        isDay
+                          ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
+                          : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
-                  <p className="text-xs sm:text-sm font-medium leading-relaxed">
-                    {isBn ? selectedNode.astonishingFactBn : selectedNode.astonishingFactEn}
-                  </p>
                 </div>
-              )}
 
-              <div
-                className={`pt-2 border-t text-xs font-bold flex items-center gap-1.5 ${
-                  isDay
-                    ? 'border-slate-200/80 text-amber-700'
-                    : 'border-teal-900/50 text-amber-300'
-                }`}
-              >
-                <ScrollText className="w-3.5 h-3.5 shrink-0" />
-                <span>{isBn ? selectedNode.referenceBn : selectedNode.referenceEn}</span>
+                {/* Full-Viewport Scrollable Editorial Body */}
+                <div className="flex-1 overflow-y-auto">
+                  <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+                    {/* Identity & Subtitle Header */}
+                    <div
+                      className={`pb-5 border-b space-y-2.5 ${
+                        isDay ? 'border-slate-200/90' : 'border-teal-900/60'
+                      }`}
+                    >
+                      <div
+                        className={`text-xs font-extrabold ${
+                          isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                        }`}
+                      >
+                        {isBn ? selectedNode.stepBadgeBn : selectedNode.stepBadgeEn}
+                        {' · '}
+                        {isBn
+                          ? `মানবশাখা ধাপ ${toBnDigits(currentIdx + 1)} / ${toBnDigits(
+                              HUMANITY_TREE_NODES.length
+                            )}`
+                          : `Stage ${currentIdx + 1} / ${HUMANITY_TREE_NODES.length}`}
+                      </div>
+
+                      <div className="flex items-baseline gap-3 flex-wrap">
+                        <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                          {isBn ? selectedNode.titleBn : selectedNode.titleEn}
+                        </h2>
+                        <span
+                          dir="rtl"
+                          className={`font-arabic text-2xl sm:text-3xl font-bold ${
+                            isDay ? 'text-[#006A4E]' : 'text-amber-300'
+                          }`}
+                        >
+                          {selectedNode.titleAr}
+                        </span>
+                      </div>
+
+                      <p
+                        className={`text-sm font-semibold ${
+                          isDay ? 'text-slate-700' : 'text-slate-200'
+                        }`}
+                      >
+                        {isBn ? selectedNode.subtitleBn : selectedNode.subtitleEn}
+                      </p>
+                    </div>
+
+                    {/* Archival Lineage Division & Modern Regions Strip */}
+                    <section
+                      className={`rounded-xl border divide-y text-xs sm:text-sm ${
+                        isDay
+                          ? 'bg-[#f8fcfa] border-emerald-200/80 divide-emerald-200/60'
+                          : 'bg-[#071a20] border-teal-900/60 divide-teal-900/50'
+                      }`}
+                    >
+                      <div className="p-3.5 space-y-1">
+                        <div
+                          className={`text-[11px] font-black ${
+                            isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                          }`}
+                        >
+                          {isBn ? 'কীভাবে বিভক্ত হলো' : 'How This Branch Divided'}
+                        </div>
+                        <p className="leading-relaxed font-medium">
+                          {isBn ? selectedNode.howSplitBn : selectedNode.howSplitEn}
+                        </p>
+                      </div>
+
+                      <div className="p-3.5 space-y-1">
+                        <div
+                          className={`text-[11px] font-black flex items-center gap-1.5 ${
+                            isDay ? 'text-amber-800' : 'text-amber-300'
+                          }`}
+                        >
+                          <MapPin className="w-3.5 h-3.5 shrink-0" />
+                          <span>{isBn ? 'এখন কোথায় বসবাস করছে' : 'Where They Live Today'}</span>
+                        </div>
+                        <p className="leading-relaxed font-bold">
+                          {isBn ? selectedNode.modernLocationBn : selectedNode.modernLocationEn}
+                        </p>
+                      </div>
+
+                      <div className="p-3.5 space-y-1">
+                        <div
+                          className={`text-[11px] font-black ${
+                            isDay ? 'text-slate-600' : 'text-slate-300'
+                          }`}
+                        >
+                          {isBn ? 'সৃষ্ট মূল শাখা ও জাতিগোষ্ঠী' : 'Key Lineages & Peoples'}
+                        </div>
+                        <p className="leading-relaxed font-semibold">
+                          {isBn ? selectedNode.keyBranchesBn : selectedNode.keyBranchesEn}
+                        </p>
+                      </div>
+                    </section>
+
+                    {/* Detailed Historical Events & Narrative */}
+                    <section className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <ScrollText
+                          className={`w-4 h-4 shrink-0 ${
+                            isDay ? 'text-[#006A4E]' : 'text-emerald-400'
+                          }`}
+                        />
+                        <h4 className="text-sm sm:text-base font-black">
+                          {isBn
+                            ? 'বিস্তারিত ঘটনা ও ঐতিহাসিক বিবরণ'
+                            : 'Detailed Events & Historical Narrative'}
+                        </h4>
+                      </div>
+
+                      <div className="space-y-3">
+                        {rich.historyParagraphs.map((para, pIdx) => (
+                          <p
+                            key={pIdx}
+                            className={`text-sm sm:text-[15px] leading-[1.8] ${
+                              isDay ? 'text-slate-700' : 'text-slate-200'
+                            }`}
+                          >
+                            {para}
+                          </p>
+                        ))}
+                      </div>
+                    </section>
+
+                    {/* Key Chronological Stages & Events */}
+                    {rich.events.length > 0 && (
+                      <section className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <Compass
+                            className={`w-4 h-4 shrink-0 ${
+                              isDay ? 'text-amber-700' : 'text-amber-300'
+                            }`}
+                          />
+                          <h4 className="text-sm sm:text-base font-black">
+                            {isBn
+                              ? 'প্রধান ঐতিহাসিক ঘটনাপ্রবাহ ও ধাপসমূহ'
+                              : 'Key Historical Milestones & Developments'}
+                          </h4>
+                        </div>
+
+                        <div
+                          className={`rounded-xl border divide-y ${
+                            isDay
+                              ? 'bg-white border-slate-200/85 divide-slate-200/75'
+                              : 'bg-[#071a20] border-teal-900/60 divide-teal-900/50'
+                          }`}
+                        >
+                          {rich.events.map((evItem, idx) => (
+                            <div key={idx} className="p-3.5 sm:p-4 space-y-1.5">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span
+                                  className={`text-[10.5px] font-black px-2 py-0.5 rounded-md ${
+                                    isDay
+                                      ? 'bg-emerald-50 text-[#006A4E]'
+                                      : 'bg-emerald-950/80 text-emerald-300'
+                                  }`}
+                                >
+                                  {isBn ? evItem.phaseBn : evItem.phaseEn}
+                                </span>
+                                <h5 className="text-xs sm:text-sm font-black">
+                                  {isBn ? evItem.titleBn : evItem.titleEn}
+                                </h5>
+                              </div>
+                              <p
+                                className={`text-xs sm:text-sm leading-relaxed ${
+                                  isDay ? 'text-slate-600' : 'text-slate-300'
+                                }`}
+                              >
+                                {isBn ? evItem.detailBn : evItem.detailEn}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {/* Astonishing Fact / Scholarly Clarification */}
+                    {rich.scholarlyNote && (
+                      <section
+                        className={`rounded-xl border p-4 space-y-1.5 ${
+                          isDay
+                            ? 'bg-emerald-50/65 border-emerald-200/85 text-slate-800'
+                            : 'bg-emerald-950/25 border-emerald-800/45 text-emerald-100'
+                        }`}
+                      >
+                        <div
+                          className={`text-xs font-black flex items-center gap-1.5 ${
+                            isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                          }`}
+                        >
+                          <Lightbulb className="w-4 h-4 shrink-0" />
+                          <span>
+                            {isBn
+                              ? 'চমকপ্রদ ঐতিহাসিক ও ইসলামি তাহকীক্ব তথ্য'
+                              : 'Essential Historical & Scholarly Verification'}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm leading-relaxed font-medium">
+                          {rich.scholarlyNote}
+                        </p>
+                      </section>
+                    )}
+
+                    {/* Verified Quran, Hadith & Historical References */}
+                    <section
+                      className={`rounded-xl border overflow-hidden ${
+                        isDay
+                          ? 'bg-white border-slate-200/90'
+                          : 'bg-[#071a20] border-teal-900/60'
+                      }`}
+                    >
+                      <div
+                        className={`px-4 py-2.5 border-b flex items-center justify-between gap-2 ${
+                          isDay
+                            ? 'bg-amber-50/60 border-amber-200/70'
+                            : 'bg-[#051317] border-teal-900/60'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <BookOpen
+                            className={`w-4 h-4 shrink-0 ${
+                              isDay ? 'text-amber-700' : 'text-amber-300'
+                            }`}
+                          />
+                          <h4
+                            className={`text-xs font-black ${
+                              isDay ? 'text-amber-900' : 'text-amber-300'
+                            }`}
+                          >
+                            {isBn
+                              ? 'প্রামাণ্য কুরআন, হাদিস ও ইতিহাস সূত্রাবলি (রেফারেন্স)'
+                              : 'Verified Quran, Hadith & Historical References'}
+                          </h4>
+                        </div>
+                        <span
+                          className={`text-[11px] font-bold tabular-nums ${
+                            isDay ? 'text-amber-800/80' : 'text-amber-200/80'
+                          }`}
+                        >
+                          {isBn
+                            ? `${toBnDigits(rich.references.length)}টি সূত্র`
+                            : `${rich.references.length} Refs`}
+                        </span>
+                      </div>
+                      <div
+                        className={`divide-y ${
+                          isDay ? 'divide-slate-100' : 'divide-teal-900/45'
+                        }`}
+                      >
+                        {rich.references.map((ref, rIdx) => (
+                          <div key={rIdx} className="px-4 py-2.5 space-y-0.5">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <span className="text-xs sm:text-sm font-extrabold">
+                                {isBn ? ref.bookBn : ref.bookEn}
+                              </span>
+                              <span
+                                className={`text-[11px] font-bold ${
+                                  isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                                }`}
+                              >
+                                {isBn ? ref.citationBn : ref.citationEn}
+                              </span>
+                            </div>
+                            <p
+                              className={`text-[11.5px] leading-snug ${
+                                isDay ? 'text-slate-600' : 'text-slate-300'
+                              }`}
+                            >
+                              {isBn ? ref.noteBn : ref.noteEn}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  </div>
+                </div>
+
+                {/* Sticky Bottom Previous / Next Navigation Bar */}
+                <div
+                  className={`shrink-0 border-t ${
+                    isDay
+                      ? 'bg-[#f4faf7] border-emerald-200/80'
+                      : 'bg-[#071a20] border-teal-900/60'
+                  }`}
+                >
+                  <div className="max-w-4xl mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={!prevNode}
+                      onClick={() => {
+                        if (prevNode) {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setSelectedNode(prevNode);
+                        }
+                      }}
+                      className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        isDay
+                          ? 'bg-white border-slate-200 text-slate-800 hover:border-[#006A4E]'
+                          : 'bg-[#0c262d] border-teal-800/70 text-slate-200 hover:border-emerald-400'
+                      }`}
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate max-w-[110px] sm:max-w-[180px]">
+                        {prevNode ? (isBn ? prevNode.titleBn : prevNode.titleEn) : isBn ? 'শুরু' : 'Start'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedNode(null)}
+                      className="px-4 py-2 rounded-xl bg-[#006A4E] hover:bg-[#00553e] text-white text-xs font-black transition cursor-pointer active:scale-95 shrink-0"
+                    >
+                      {isBn ? 'বন্ধ করুন' : 'Close'}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={!nextNode}
+                      onClick={() => {
+                        if (nextNode) {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setSelectedNode(nextNode);
+                        }
+                      }}
+                      className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        isDay
+                          ? 'bg-white border-slate-200 text-slate-800 hover:border-[#006A4E]'
+                          : 'bg-[#0c262d] border-teal-800/70 text-slate-200 hover:border-emerald-400'
+                      }`}
+                    >
+                      <span className="truncate max-w-[110px] sm:max-w-[180px]">
+                        {nextNode ? (isBn ? nextNode.titleBn : nextNode.titleEn) : isBn ? 'শেষ' : 'End'}
+                      </span>
+                      <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-
-            <div
-              className={`px-3.5 sm:px-4 py-2.5 border-t flex items-center justify-end ${
-                isDay
-                  ? 'bg-slate-50 border-slate-200/80'
-                  : 'bg-[#071a20] border-teal-900/60'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedNode(null)}
-                className="min-h-[40px] px-4 rounded-xl bg-[#006A4E] hover:bg-[#00553e] text-white text-xs sm:text-sm font-black transition cursor-pointer active:scale-95"
-              >
-                {isBn ? 'বন্ধ করুন' : 'Close'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            );
+          })(),
+          document.body
+        )}
     </div>
   );
 };
