@@ -1492,7 +1492,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
           </div>
 
           {/* Responsive Book Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {visibleBooks.map((book: HadisBookDefinition) => {
               const title = isBn ? book.bnName : book.titles[selectedLanguage] || book.enName;
               const compiler = isBn ? book.compilerBn : book.compilerEn;
@@ -1508,77 +1508,52 @@ export const HadithView: React.FC<HadithViewProps> = ({
                     setSelectedBookId(book.id);
                     setSelectedChapterId(null);
                   }}
-                  className={`w-full text-left p-4 sm:p-5 rounded-3xl border transition-all cursor-pointer group flex items-start gap-3.5 ${
+                  className={`w-full text-left p-4 rounded-3xl border transition-all cursor-pointer group flex flex-col justify-between ${
                     isDay
-                      ? 'bg-white hover:bg-emerald-50/40 border-slate-200 hover:border-[#006A4E]'
-                      : 'bg-[#0a2329] hover:bg-[#0e2f36] border-[#16444e] hover:border-emerald-400/60'
+                      ? 'bg-white hover:bg-emerald-50/40 border-slate-200/90 hover:border-[#006A4E] shadow-sm hover:shadow-md'
+                      : 'bg-[#0a2329] hover:bg-[#0e2f36] border-[#16444e] hover:border-emerald-400/60 shadow-sm'
                   }`}
                 >
-                  {/* Calligraphic Arabic Book Spine Monogram */}
-                  <div
-                    className={`w-12 h-14 rounded-2xl bg-gradient-to-br ${book.accentGradient} text-white shrink-0 flex flex-col items-center justify-center shadow-sm border border-white/15`}
-                  >
-                    <span dir="rtl" className="font-arabic text-xl font-bold leading-none">
-                      {book.monogram}
-                    </span>
-                  </div>
-
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className={`text-sm sm:text-base font-extrabold leading-snug ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                        {title}
-                      </h2>
-                      <span
-                        dir="rtl"
-                        className={`font-arabic text-sm sm:text-base font-bold shrink-0 ${
-                          isDay ? 'text-[#006A4E]' : 'text-emerald-300'
-                        }`}
-                      >
+                  <div className="space-y-3.5">
+                    {/* Top Book Cover / Spine Showcase Box */}
+                    <div
+                      className={`w-full h-36 rounded-2xl bg-gradient-to-br ${book.accentGradient} text-white flex flex-col items-center justify-center p-4 relative overflow-hidden shadow-inner border border-white/20 group-hover:scale-[1.02] transition-transform`}
+                    >
+                      <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+                      <span dir="rtl" className="font-arabic text-4xl font-bold tracking-wider relative z-10 drop-shadow-md">
+                        {book.monogram}
+                      </span>
+                      <span className="text-[10px] font-extrabold tracking-widest uppercase text-white/80 mt-2 relative z-10">
                         {book.arabicName}
                       </span>
-                    </div>
-
-                    <p className={`text-xs truncate ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-                      {compiler}
-                    </p>
-
-                    <p className={`text-[11px] line-clamp-2 leading-relaxed ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                      {desc}
-                    </p>
-
-                    {/* Unboxed Clean Metadata Strip */}
-                    <div className="pt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold tabular-nums">
-                      <span className={isDay ? 'text-[#006A4E]' : 'text-emerald-300'}>
-                        {isBn
-                          ? `${formatNum(book.chaptersCount, true)} অধ্যায়`
-                          : `${book.chaptersCount} Chapters`}
-                      </span>
-                      <span aria-hidden="true" className="opacity-40">·</span>
-                      <span className={isDay ? 'text-slate-700' : 'text-slate-200'}>
-                        {isBn
-                          ? `${formatNum(book.hadithCount.toLocaleString('en-US'), true)} হাদিস`
-                          : `${book.hadithCount.toLocaleString()} Hadiths`}
-                      </span>
-                      <span aria-hidden="true" className="opacity-40">·</span>
-                      <span className={book.hasNativeBangla ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}>
-                        {book.hasNativeBangla
-                          ? isBn
-                            ? 'আরবি ও পূর্ণ বাংলা'
-                            : 'Arabic & Multilingual'
-                          : isBn
-                          ? 'আরবি, ইংরেজি + বাংলা অনুবাদ'
-                          : 'Arabic & English'}
-                      </span>
                       {isOfflineReady && (
-                        <>
-                          <span aria-hidden="true" className="opacity-40">·</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
-                            <Check className="w-3 h-3" />
-                            <span>{isBn ? 'অফলাইনে সংরক্ষিত' : 'Offline Ready'}</span>
-                          </span>
-                        </>
+                        <div className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                          <Check className="w-3.5 h-3.5" />
+                        </div>
                       )}
                     </div>
+
+                    {/* Title & Author */}
+                    <div className="space-y-1 text-center sm:text-left">
+                      <h2 className={`text-base font-extrabold leading-snug line-clamp-1 ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                        {title}
+                      </h2>
+                      <p className={`text-xs font-semibold truncate ${isDay ? 'text-slate-600' : 'text-emerald-300'}`}>
+                        {compiler}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Metadata Footer */}
+                  <div className={`pt-3 mt-3 border-t flex items-center justify-between text-[11px] font-bold tabular-nums ${
+                    isDay ? 'border-slate-100 text-slate-500' : 'border-[#153d45] text-slate-400'
+                  }`}>
+                    <span className={isDay ? 'text-[#006A4E]' : 'text-emerald-300'}>
+                      {isBn ? `${formatNum(book.chaptersCount, true)} অধ্যায়` : `${book.chaptersCount} Chapters`}
+                    </span>
+                    <span className={isDay ? 'text-slate-700' : 'text-slate-200'}>
+                      {isBn ? `${formatNum(book.hadithCount.toLocaleString('en-US'), true)} হাদিস` : `${book.hadithCount.toLocaleString()} Hadiths`}
+                    </span>
                   </div>
                 </button>
               );
