@@ -28,6 +28,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
+import { useBackLayer } from '../utils/backNavigation';
 import {
   OTHER_QURANIC_FIGURES,
   PROPHET_TREE_EDGES,
@@ -41,6 +42,12 @@ import {
   TREE_CANVAS_WIDTH,
   TreeLineageGroup,
 } from '../data/prophetsFamilyTreeData';
+import { PROPHETS_25_DATABASE, Prophet25Item } from '../data/prophets25Data';
+import {
+  OTHER_PROPHETS_HISTORY_LIST,
+  OtherProphetHistoryItem,
+} from '../data/otherProphetsHistoryData';
+import { TREE_ANCESTOR_NODE_DETAILS } from '../data/prophetTreeNodeDetailsData';
 import { HumanityBranchesTreeSection } from './HumanityBranchesTreeSection';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
@@ -288,6 +295,10 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('share');
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
+  useBackLayer(selectedNodeId !== null, () => setSelectedNodeId(null), 'prophets-tree-node-inspector');
+  useBackLayer(selectedSideProphet !== null, () => setSelectedSideProphet(null), 'prophets-tree-side-inspector');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'prophets-tree-share');
+
   const openShare = useCallback(
     (content: ShareableContent, focus: 'share' | 'download') => {
       if (soundEnabled) soundHaptics.playTap();
@@ -302,6 +313,120 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
     PROPHET_TREE_NODES.forEach((n) => map.set(n.id, n));
     return map;
   }, []);
+
+  const prophet25Map = useMemo(() => {
+    const map = new Map<string, Prophet25Item>();
+    PROPHETS_25_DATABASE.forEach((p) => map.set(p.id, p));
+    return map;
+  }, []);
+
+  const otherHistoryMap = useMemo(() => {
+    const map = new Map<string, OtherProphetHistoryItem>();
+    OTHER_PROPHETS_HISTORY_LIST.forEach((item) => {
+      map.set(item.id, item);
+      if (item.treeOrSideId) map.set(item.treeOrSideId, item);
+    });
+    return map;
+  }, []);
+
+  const resolveNodeRichDetails = useCallback(
+    (node: ProphetTreeNode) => {
+      const p25 = node.prophetId ? prophet25Map.get(node.prophetId) : undefined;
+      if (p25) {
+        return {
+          summary: isBn ? p25.summaryBn : p25.summaryEn,
+          history: isBn ? p25.biographyBn : p25.biographyEn,
+          events: p25.timelineEvents.map((ev) => ({
+            title: isBn ? ev.titleBn : ev.titleEn,
+            detail: isBn ? ev.detailBn : ev.detailEn,
+          })),
+          scholarlyNote: isBn ? p25.trialsAndPatienceBn : p25.trialsAndPatienceEn,
+          miraclesOrLessons: isBn ? p25.miraclesBn : p25.miraclesEn,
+          miraclesLabel: isBn ? 'মু‘জিযা ও বিশেষ নিদর্শন' : 'Miracles & Signs',
+          references: isBn ? p25.referencesBn : p25.referencesEn,
+          otherHistoryId: undefined as string | undefined,
+        };
+      }
+
+      const otherItem =
+        (node.otherProphetId ? otherHistoryMap.get(node.otherProphetId) : undefined) ||
+        otherHistoryMap.get(node.id);
+      if (otherItem) {
+        return {
+          summary: isBn ? otherItem.summaryBn : otherItem.summaryEn,
+          history: isBn ? otherItem.historyBn : otherItem.historyEn,
+          events: otherItem.timelineEvents.map((ev) => ({
+            title: isBn ? ev.titleBn : ev.titleEn,
+            detail: isBn ? ev.detailBn : ev.detailEn,
+          })),
+          scholarlyNote: isBn ? otherItem.scholarlyNoteBn : otherItem.scholarlyNoteEn,
+          miraclesOrLessons: isBn ? otherItem.lessonsBn : otherItem.lessonsEn,
+          miraclesLabel: isBn ? 'গুরুত্বপূর্ণ শিক্ষা' : 'Key Lessons',
+          references: isBn ? otherItem.referencesBn : otherItem.referencesEn,
+          otherHistoryId: otherItem.id,
+        };
+      }
+
+      const ancestorDetail = TREE_ANCESTOR_NODE_DETAILS[node.id];
+      if (ancestorDetail) {
+        return {
+          summary: isBn ? node.noteBn : node.noteEn,
+          history: isBn ? ancestorDetail.historyBn : ancestorDetail.historyEn,
+          events: ancestorDetail.events.map((ev) => ({
+            title: isBn ? ev.titleBn : ev.titleEn,
+            detail: isBn ? ev.detailBn : ev.detailEn,
+          })),
+          scholarlyNote: isBn ? ancestorDetail.scholarlyNoteBn : ancestorDetail.scholarlyNoteEn,
+          miraclesOrLessons: [] as string[],
+          miraclesLabel: '',
+          references: isBn ? ancestorDetail.referencesBn : ancestorDetail.referencesEn,
+          otherHistoryId: undefined as string | undefined,
+        };
+      }
+
+      return {
+        summary: isBn ? node.noteBn : node.noteEn,
+        history: isBn ? node.noteBn : node.noteEn,
+        events: [] as Array<{ title: string; detail: string }>,
+        scholarlyNote: undefined as string | undefined,
+        miraclesOrLessons: [] as string[],
+        miraclesLabel: '',
+        references: isBn
+          ? ['আল-কুরআনুল কারীম · আল-বিদায়াহ ওয়ান-নিহায়াহ · আর-রাহীকুল মাখতূম']
+          : ['The Holy Quran · Al-Bidayah wan-Nihayah · Ar-Raheeq al-Makhtum'],
+        otherHistoryId: undefined as string | undefined,
+      };
+    },
+    [isBn, prophet25Map, otherHistoryMap]
+  );
+
+  const resolveSideRichDetails = useCallback(
+    (sp: SidePanelProphet) => {
+      const otherItem = otherHistoryMap.get(sp.id);
+      if (otherItem) {
+        return {
+          summary: isBn ? otherItem.summaryBn : otherItem.summaryEn,
+          history: isBn ? otherItem.historyBn : otherItem.historyEn,
+          events: otherItem.timelineEvents.map((ev) => ({
+            title: isBn ? ev.titleBn : ev.titleEn,
+            detail: isBn ? ev.detailBn : ev.detailEn,
+          })),
+          scholarlyNote: isBn ? otherItem.scholarlyNoteBn : otherItem.scholarlyNoteEn,
+          lessons: isBn ? otherItem.lessonsBn : otherItem.lessonsEn,
+          references: isBn ? otherItem.referencesBn : otherItem.referencesEn,
+        };
+      }
+      return {
+        summary: isBn ? sp.summaryBn : sp.summaryEn,
+        history: isBn ? sp.summaryBn : sp.summaryEn,
+        events: [] as Array<{ title: string; detail: string }>,
+        scholarlyNote: undefined as string | undefined,
+        lessons: [] as string[],
+        references: [isBn ? sp.refBn : sp.refEn],
+      };
+    },
+    [isBn, otherHistoryMap]
+  );
 
   const nodeMatchesFilterAndQuery = useCallback(
     (node: ProphetTreeNode): boolean => {
@@ -566,7 +691,16 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
       const name = isBn ? node.nameBn : node.nameEn;
       const role = isBn ? node.roleBn : node.roleEn;
       const region = isBn ? node.eraOrRegionBn : node.eraOrRegionEn;
-      const note = isBn ? node.noteBn : node.noteEn;
+      const details = resolveNodeRichDetails(node);
+      const eventsBlock =
+        details.events.length > 0
+          ? [
+              isBn ? '═══ ঘটনাপ্রবাহ ═══' : '═══ KEY EVENTS ═══',
+              ...details.events.map((ev, idx) => `${formatNum(idx + 1, isBn)}. ${ev.title}\n   ${ev.detail}`),
+            ].join('\n')
+          : '';
+      const refText = details.references.join(' · ');
+
       return {
         id: `prophet-tree-node-${node.id}`,
         badge: node.rank
@@ -577,7 +711,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
         title: name,
         subtitle: `${role} (${node.nameAr})`,
         arabic: node.nameAr,
-        body: note,
+        body: details.summary,
         meta: [
           { label: isBn ? 'বংশধারা' : 'Lineage', value: getLineageLabel(node.lineage, isBn, isAr) },
           { label: isBn ? 'সময়কাল ও অঞ্চল' : 'Era & Region', value: region },
@@ -593,39 +727,59 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
             ? [{ label: isBn ? 'আসমানি কিতাব' : 'Scripture', value: isBn ? node.scriptureBn : node.scriptureEn || '' }]
             : []),
         ],
-        reference: isBn
-          ? 'আল-কুরআনুল কারীম · আর-রাহীকুল মাখতূম · আল-বিদায়া ওয়ান নিহায়া'
-          : 'The Holy Quran · Ar-Raheeq Al-Makhtum · Al-Bidayah wan-Nihayah',
+        fullDocumentText: [
+          details.history,
+          eventsBlock,
+          details.scholarlyNote ? `${isBn ? 'তাহক্বীক্ব' : 'Scholarly Note'}: ${details.scholarlyNote}` : '',
+          `${isBn ? 'তথ্যসূত্র' : 'References'}: ${refText}`,
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+        reference: refText,
         fileNamePrefix: `ZikrPlus-Prophet-Tree-${node.id}`,
       };
     },
-    [isBn, isAr]
+    [isBn, isAr, resolveNodeRichDetails]
   );
 
   const buildSideProphetShareContent = useCallback(
-    (sp: SidePanelProphet): ShareableContent => ({
-      id: `side-prophet-${sp.id}`,
-      badge: getSideTierLabel(sp.evidenceTier, isBn, isAr),
-      title: isBn ? sp.nameBn : sp.nameEn,
-      subtitle: `${isBn ? sp.statusBn : sp.statusEn} (${sp.nameAr})`,
-      arabic: sp.nameAr,
-      body: isBn ? sp.summaryBn : sp.summaryEn,
-      meta: [
-        { label: isBn ? 'শরয়ী প্রমাণ' : 'Evidence Tier', value: getSideTierLabel(sp.evidenceTier, isBn, isAr) },
-        { label: isBn ? 'সময়কাল ও অঞ্চল' : 'Era & Region', value: isBn ? sp.eraOrRegionBn : sp.eraOrRegionEn },
-      ],
-      highlights: [isBn ? sp.reasonNotInTreeBn : sp.reasonNotInTreeEn],
-      reference: isBn ? sp.refBn : sp.refEn,
-      fullDocumentText: [
-        `${isBn ? 'মূল বংশ-ট্রি-তে অবস্থান' : 'Placement Note'}: ${isBn ? sp.reasonNotInTreeBn : sp.reasonNotInTreeEn}`,
-        '',
-        isBn ? sp.summaryBn : sp.summaryEn,
-        '',
-        `${isBn ? 'সূত্র' : 'Ref'}: ${isBn ? sp.refBn : sp.refEn}`,
-      ].join('\n'),
-      fileNamePrefix: `ZikrPlus-Prophet-${sp.id}`,
-    }),
-    [isBn, isAr]
+    (sp: SidePanelProphet): ShareableContent => {
+      const details = resolveSideRichDetails(sp);
+      const eventsBlock =
+        details.events.length > 0
+          ? [
+              isBn ? '═══ ঘটনাপ্রবাহ ═══' : '═══ KEY EVENTS ═══',
+              ...details.events.map((ev, idx) => `${formatNum(idx + 1, isBn)}. ${ev.title}\n   ${ev.detail}`),
+            ].join('\n')
+          : '';
+      const refText = details.references.join(' · ');
+
+      return {
+        id: `side-prophet-${sp.id}`,
+        badge: getSideTierLabel(sp.evidenceTier, isBn, isAr),
+        title: isBn ? sp.nameBn : sp.nameEn,
+        subtitle: `${isBn ? sp.statusBn : sp.statusEn} (${sp.nameAr})`,
+        arabic: sp.nameAr,
+        body: details.summary,
+        meta: [
+          { label: isBn ? 'শরয়ী প্রমাণ' : 'Evidence Tier', value: getSideTierLabel(sp.evidenceTier, isBn, isAr) },
+          { label: isBn ? 'সময়কাল ও অঞ্চল' : 'Era & Region', value: isBn ? sp.eraOrRegionBn : sp.eraOrRegionEn },
+        ],
+        highlights: [isBn ? sp.reasonNotInTreeBn : sp.reasonNotInTreeEn],
+        reference: refText,
+        fullDocumentText: [
+          `${isBn ? 'মূল বংশ-ট্রি-তে অবস্থান' : 'Placement Note'}: ${isBn ? sp.reasonNotInTreeBn : sp.reasonNotInTreeEn}`,
+          details.history,
+          eventsBlock,
+          details.scholarlyNote ? `${isBn ? 'তাহক্বীক্ব' : 'Scholarly Note'}: ${details.scholarlyNote}` : '',
+          `${isBn ? 'সূত্র' : 'Ref'}: ${refText}`,
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+        fileNamePrefix: `ZikrPlus-Prophet-${sp.id}`,
+      };
+    },
+    [isBn, isAr, resolveSideRichDetails]
   );
 
   const buildBranchGroupShareContent = useCallback(
@@ -2223,268 +2377,778 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
       )}
 
       {/* =================================================================== */}
-      {/* NODE INSPECTOR MODAL / SHEET                                        */}
+      {/* NODE FULL-VIEWPORT DETAIL READER (ZERO OUTER MARGIN)                */}
       {/* =================================================================== */}
-      {selectedNode && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-3 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setSelectedNodeId(null)}
-        >
+      {selectedNode && (() => {
+        const nodeDetails = resolveNodeRichDetails(selectedNode);
+        const historyParagraphs = nodeDetails.history.split('\n\n').filter(Boolean);
+        return (
           <div
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full sm:max-w-2xl rounded-2xl border shadow-2xl overflow-hidden max-h-[90vh] flex flex-col ${
-              isDay
-                ? 'bg-white border-emerald-200 text-slate-900'
-                : 'bg-[#082026] border-teal-800/80 text-white'
+            className={`fixed inset-0 z-50 flex flex-col w-full h-full animate-in fade-in duration-150 ${
+              isDay ? 'bg-white text-slate-900' : 'bg-[#06181e] text-white'
             }`}
           >
-            {/* Header */}
+            {/* Single-Line Sticky Top Bar */}
             <div
-              className={`px-3.5 sm:px-4 py-2.5 sm:py-3 border-b flex items-start justify-between gap-2.5 ${
+              className={`shrink-0 border-b ${
                 isDay
                   ? 'bg-[#f4faf7] border-emerald-200/80'
                   : 'bg-[#071a20] border-teal-900/60'
               }`}
             >
-              <div className="min-w-0 space-y-1">
-                <div
-                  className={`text-[11px] font-extrabold ${
-                    isDay ? 'text-[#006A4E]' : 'text-emerald-300'
-                  }`}
-                >
-                  {selectedNode.rank
-                    ? isBn
-                      ? `ক্রমিক ${padRank(selectedNode.rank, true)} / ২৫`
-                      : `Prophet #${selectedNode.rank} of 25`
-                    : selectedNode.isHadithProphet
-                    ? isBn
-                      ? 'হাদীস ও তাফসীরে প্রমাণিত নবী'
-                      : 'Confirmed Prophet (Hadith & Tafsir)'
-                    : isBn
-                    ? 'বংশলতিকা ও ঐতিহাসিক সংযোগ'
-                    : 'Genealogical Link'}
-                  {'  ·  '}
-                  {getLineageLabel(selectedNode.lineage, isBn, isAr)}
-                </div>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h3 className="text-lg sm:text-xl font-black leading-tight">
-                    {isBn ? selectedNode.nameBn : selectedNode.nameEn}
-                  </h3>
-                  <span
-                    dir="rtl"
-                    className={`font-arabic text-lg font-bold ${
-                      isDay ? 'text-[#006A4E]' : 'text-amber-300'
+              <div className="max-w-4xl mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNodeId(null)}
+                    aria-label={isBn ? 'ফিরে যান' : 'Back'}
+                    className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition active:scale-95 ${
+                      isDay
+                        ? 'bg-white border-slate-200 text-slate-700 hover:border-[#006A4E]'
+                        : 'bg-[#0c262d] border-teal-800/70 text-emerald-300 hover:border-emerald-400'
                     }`}
                   >
-                    {selectedNode.nameAr}
-                  </span>
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h3 className="text-sm sm:text-base font-black truncate">
+                      {isBn ? selectedNode.nameBn : selectedNode.nameEn}
+                    </h3>
+                    <span
+                      dir="rtl"
+                      className={`font-arabic text-sm sm:text-base font-bold shrink-0 ${
+                        isDay ? 'text-[#006A4E]' : 'text-amber-300'
+                      }`}
+                    >
+                      {selectedNode.nameAr}
+                    </span>
+                  </div>
                 </div>
-                <p
-                  className={`text-xs font-semibold ${
-                    isDay ? 'text-slate-600' : 'text-slate-300'
-                  }`}
-                >
-                  {isBn ? selectedNode.roleBn : selectedNode.roleEn}
-                </p>
-              </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <ShareDownloadButtons
-                  variant="compact"
-                  selectedLanguage={selectedLanguage}
-                  themeMode={themeMode}
-                  onShare={() => openShare(buildNodeShareContent(selectedNode), 'share')}
-                  onDownload={() => openShare(buildNodeShareContent(selectedNode), 'download')}
-                />
-                <button
-                  type="button"
-                  onClick={() => setSelectedNodeId(null)}
-                  aria-label="Close"
-                  className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer ${
-                    isDay
-                      ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
-                      : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <ShareDownloadButtons
+                    variant="compact"
+                    selectedLanguage={selectedLanguage}
+                    themeMode={themeMode}
+                    onShare={() => openShare(buildNodeShareContent(selectedNode), 'share')}
+                    onDownload={() => openShare(buildNodeShareContent(selectedNode), 'download')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNodeId(null)}
+                    aria-label="Close"
+                    className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer ${
+                      isDay
+                        ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
+                        : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Body */}
-            <div className="p-3 sm:p-4 space-y-2.5 overflow-y-auto">
-              <div
-                className={`text-xs font-bold flex flex-wrap gap-x-4 gap-y-1 ${
-                  isDay ? 'text-slate-600' : 'text-slate-300'
-                }`}
-              >
-                <span>
-                  📍 {isBn ? selectedNode.eraOrRegionBn : selectedNode.eraOrRegionEn}
-                </span>
-                {selectedNode.quranMentions && (
-                  <span>
-                    📖{' '}
-                    {isBn
-                      ? `কুরআনে ${toBnDigits(selectedNode.quranMentions)} বার`
-                      : `${selectedNode.quranMentions}x in Quran`}
-                  </span>
-                )}
-                {selectedNode.scriptureBn && (
-                  <span className={isDay ? 'text-amber-700' : 'text-amber-300'}>
-                    📜 {isBn ? selectedNode.scriptureBn : selectedNode.scriptureEn}
-                  </span>
-                )}
-              </div>
-
-              <p
-                className={`text-sm leading-relaxed ${
-                  isDay ? 'text-slate-700' : 'text-slate-200'
-                }`}
-              >
-                {isBn ? selectedNode.noteBn : selectedNode.noteEn}
-              </p>
-
-              {/* Connected Lineage Links */}
-              {(connectedContext.parents.length > 0 ||
-                connectedContext.children.length > 0 ||
-                connectedContext.kin.length > 0) && (
+            {/* Full-Viewport Scrollable Body */}
+            <div className="flex-1 overflow-y-auto">
+              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+                {/* Identity & Metadata Header */}
                 <div
-                  className={`rounded-2xl border p-3.5 space-y-3 ${
-                    isDay
-                      ? 'bg-[#f8fcfa] border-slate-200/80'
-                      : 'bg-[#06181d] border-teal-900/50'
+                  className={`pb-5 border-b space-y-2.5 ${
+                    isDay ? 'border-slate-200/90' : 'border-teal-900/60'
                   }`}
                 >
-                  {connectedContext.parents.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div
-                        className={`text-[11px] font-black ${
-                          isDay ? 'text-slate-500' : 'text-emerald-300/75'
-                        }`}
-                      >
-                        {isBn ? 'পূর্বসূরি / পিতা-বংশ:' : 'Predecessor / Ancestor:'}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {connectedContext.parents.map((rel) => (
-                          <button
-                            key={rel.id}
-                            type="button"
-                            onClick={() => handleSelectNode(rel.id)}
-                            className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
-                              isDay
-                                ? 'bg-white border-slate-200 text-[#006A4E] hover:border-[#006A4E]'
-                                : 'bg-[#0d2830] border-teal-800/70 text-emerald-300 hover:border-emerald-400'
-                            }`}
-                          >
-                            ↑ {isBn ? rel.nameBn : rel.nameEn}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <div
+                    className={`text-xs font-extrabold ${
+                      isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                    }`}
+                  >
+                    {selectedNode.rank
+                      ? isBn
+                        ? `ক্রমিক ${padRank(selectedNode.rank, true)} / ২৫`
+                        : `Prophet #${selectedNode.rank} of 25`
+                      : selectedNode.isHadithProphet
+                      ? isBn
+                        ? 'হাদীস ও তাফসীরে প্রমাণিত নবী'
+                        : 'Confirmed Prophet (Hadith & Tafsir)'
+                      : isBn
+                      ? 'বংশলতিকা ও ঐতিহাসিক সংযোগ'
+                      : 'Genealogical Link'}
+                    {' · '}
+                    {getLineageLabel(selectedNode.lineage, isBn, isAr)}
+                  </div>
 
-                  {connectedContext.children.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div
-                        className={`text-[11px] font-black ${
-                          isDay ? 'text-slate-500' : 'text-emerald-300/75'
-                        }`}
-                      >
-                        {isBn ? 'বংশধর / পরবর্তী ধারা:' : 'Descendants / Next Lineage:'}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {connectedContext.children.map((rel) => (
-                          <button
-                            key={rel.id}
-                            type="button"
-                            onClick={() => handleSelectNode(rel.id)}
-                            className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
-                              isDay
-                                ? 'bg-white border-slate-200 text-[#006A4E] hover:border-[#006A4E]'
-                                : 'bg-[#0d2830] border-teal-800/70 text-emerald-300 hover:border-emerald-400'
-                            }`}
-                          >
-                            ↓ {isBn ? rel.nameBn : rel.nameEn}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <div className="flex items-baseline gap-3 flex-wrap">
+                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                      {isBn ? selectedNode.nameBn : selectedNode.nameEn}
+                    </h2>
+                    <span
+                      dir="rtl"
+                      className={`font-arabic text-2xl sm:text-3xl font-bold ${
+                        isDay ? 'text-[#006A4E]' : 'text-amber-300'
+                      }`}
+                    >
+                      {selectedNode.nameAr}
+                    </span>
+                  </div>
 
-                  {connectedContext.kin.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div
-                        className={`text-[11px] font-black ${
-                          isDay ? 'text-slate-500' : 'text-emerald-300/75'
-                        }`}
-                      >
-                        {isBn ? 'পারিবারিক / সমসাময়িক সম্পর্ক:' : 'Family / Kinship Link:'}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {connectedContext.kin.map((rel) => (
-                          <button
-                            key={rel.id}
-                            type="button"
-                            onClick={() => handleSelectNode(rel.id)}
-                            className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
-                              isDay
-                                ? 'bg-white border-slate-200 text-amber-700 hover:border-amber-500'
-                                : 'bg-[#0d2830] border-teal-800/70 text-amber-300 hover:border-amber-400'
-                            }`}
-                          >
-                            ↔ {isBn ? rel.nameBn : rel.nameEn}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <p className={`text-sm font-semibold ${isDay ? 'text-slate-700' : 'text-slate-200'}`}>
+                    {isBn ? selectedNode.roleBn : selectedNode.roleEn}
+                  </p>
+
+                  <div
+                    className={`text-xs font-bold flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 ${
+                      isDay ? 'text-slate-600' : 'text-slate-300'
+                    }`}
+                  >
+                    <span>📍 {isBn ? selectedNode.eraOrRegionBn : selectedNode.eraOrRegionEn}</span>
+                    {selectedNode.quranMentions && (
+                      <>
+                        <span aria-hidden="true" className="opacity-40">·</span>
+                        <span>
+                          📖{' '}
+                          {isBn
+                            ? `কুরআনে ${toBnDigits(selectedNode.quranMentions)} বার`
+                            : `${selectedNode.quranMentions}x in Quran`}
+                        </span>
+                      </>
+                    )}
+                    {selectedNode.scriptureBn && (
+                      <>
+                        <span aria-hidden="true" className="opacity-40">·</span>
+                        <span className={isDay ? 'text-amber-700' : 'text-amber-300'}>
+                          📜 {isBn ? selectedNode.scriptureBn : selectedNode.scriptureEn}
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
-              )}
+
+                {/* Detailed Historical Narrative */}
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <ScrollText className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
+                    <h4 className="text-sm sm:text-base font-black">
+                      {isBn ? 'বিস্তারিত ঘটনা ও ঐতিহাসিক বিবরণ' : 'Detailed Events & Historical Narrative'}
+                    </h4>
+                  </div>
+
+                  {nodeDetails.summary && nodeDetails.summary !== historyParagraphs[0] && (
+                    <p
+                      className={`text-sm sm:text-[15px] font-semibold leading-relaxed ${
+                        isDay ? 'text-slate-800' : 'text-emerald-100/90'
+                      }`}
+                    >
+                      {nodeDetails.summary}
+                    </p>
+                  )}
+
+                  <div className="space-y-3">
+                    {historyParagraphs.map((para, idx) => (
+                      <p
+                        key={idx}
+                        className={`text-sm sm:text-[15px] leading-relaxed ${
+                          isDay ? 'text-slate-700' : 'text-slate-200'
+                        }`}
+                      >
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Key Chronological Events */}
+                {nodeDetails.events.length > 0 && (
+                  <section
+                    className={`pt-5 border-t space-y-3.5 ${
+                      isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <ListChecks className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
+                      <h4 className="text-sm sm:text-base font-black">
+                        {isBn ? 'উল্লেখযোগ্য ঘটনাপ্রবাহ' : 'Key Historical Milestones'}
+                      </h4>
+                    </div>
+
+                    <div className="space-y-3">
+                      {nodeDetails.events.map((ev, idx) => (
+                        <div key={idx} className="flex items-start gap-3">
+                          <span
+                            className={`w-6 h-6 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 ${
+                              isDay
+                                ? 'bg-emerald-100 text-[#006A4E]'
+                                : 'bg-emerald-900/60 text-emerald-300'
+                            }`}
+                          >
+                            {formatNum(idx + 1, isBn)}
+                          </span>
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="text-sm font-extrabold leading-snug">{ev.title}</div>
+                            <p
+                              className={`text-xs sm:text-sm leading-relaxed ${
+                                isDay ? 'text-slate-600' : 'text-slate-300'
+                              }`}
+                            >
+                              {ev.detail}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Miracles / Lessons */}
+                {nodeDetails.miraclesOrLessons.length > 0 && (
+                  <section
+                    className={`pt-5 border-t space-y-2.5 ${
+                      isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <h4 className="text-sm sm:text-base font-black">{nodeDetails.miraclesLabel}</h4>
+                    <ul className="space-y-1.5">
+                      {nodeDetails.miraclesOrLessons.map((item, idx) => (
+                        <li
+                          key={idx}
+                          className={`text-xs sm:text-sm leading-relaxed flex items-start gap-2 ${
+                            isDay ? 'text-slate-700' : 'text-slate-200'
+                          }`}
+                        >
+                          <span className={isDay ? 'text-[#006A4E] font-bold' : 'text-emerald-400 font-bold'}>•</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {/* Scholarly Context / Trials Note */}
+                {nodeDetails.scholarlyNote && (
+                  <section
+                    className={`rounded-xl p-3.5 sm:p-4 space-y-1.5 ${
+                      isDay
+                        ? 'bg-[#f4faf7] text-slate-800'
+                        : 'bg-[#09222a] text-slate-200'
+                    }`}
+                  >
+                    <div
+                      className={`text-xs font-black ${
+                        isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                      }`}
+                    >
+                      {isBn ? 'তাহক্বীক্ব ও ঐতিহাসিক গুরুত্ব' : 'Scholarly & Historical Context'}
+                    </div>
+                    <p className="text-xs sm:text-sm leading-relaxed">{nodeDetails.scholarlyNote}</p>
+                  </section>
+                )}
+
+                {/* Connected Lineage Links (Unboxed Hairline Section) */}
+                {(connectedContext.parents.length > 0 ||
+                  connectedContext.children.length > 0 ||
+                  connectedContext.kin.length > 0) && (
+                  <section
+                    className={`pt-5 border-t space-y-3.5 ${
+                      isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <GitBranch className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
+                      <h4 className="text-sm sm:text-base font-black">
+                        {isBn ? 'বংশলতিকা ও পারিবারিক সম্পর্ক' : 'Genealogical & Family Links'}
+                      </h4>
+                    </div>
+
+                    {connectedContext.parents.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div
+                          className={`text-[11px] font-black ${
+                            isDay ? 'text-slate-500' : 'text-emerald-300/75'
+                          }`}
+                        >
+                          {isBn ? 'পূর্বসূরি / পিতা-বংশ:' : 'Predecessor / Ancestor:'}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {connectedContext.parents.map((rel) => (
+                            <button
+                              key={rel.id}
+                              type="button"
+                              onClick={() => handleSelectNode(rel.id)}
+                              className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
+                                isDay
+                                  ? 'bg-[#f8fcfa] border-slate-200 text-[#006A4E] hover:border-[#006A4E]'
+                                  : 'bg-[#0b232b] border-teal-800/70 text-emerald-300 hover:border-emerald-400'
+                              }`}
+                            >
+                              ↑ {isBn ? rel.nameBn : rel.nameEn}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {connectedContext.children.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div
+                          className={`text-[11px] font-black ${
+                            isDay ? 'text-slate-500' : 'text-emerald-300/75'
+                          }`}
+                        >
+                          {isBn ? 'বংশধর / পরবর্তী ধারা:' : 'Descendants / Next Lineage:'}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {connectedContext.children.map((rel) => (
+                            <button
+                              key={rel.id}
+                              type="button"
+                              onClick={() => handleSelectNode(rel.id)}
+                              className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
+                                isDay
+                                  ? 'bg-[#f8fcfa] border-slate-200 text-[#006A4E] hover:border-[#006A4E]'
+                                  : 'bg-[#0b232b] border-teal-800/70 text-emerald-300 hover:border-emerald-400'
+                              }`}
+                            >
+                              ↓ {isBn ? rel.nameBn : rel.nameEn}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {connectedContext.kin.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div
+                          className={`text-[11px] font-black ${
+                            isDay ? 'text-slate-500' : 'text-emerald-300/75'
+                          }`}
+                        >
+                          {isBn ? 'পারিবারিক / সমসাময়িক সম্পর্ক:' : 'Family / Kinship Link:'}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {connectedContext.kin.map((rel) => (
+                            <button
+                              key={rel.id}
+                              type="button"
+                              onClick={() => handleSelectNode(rel.id)}
+                              className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
+                                isDay
+                                  ? 'bg-[#fffaf0] border-amber-200 text-amber-800 hover:border-amber-500'
+                                  : 'bg-[#0b232b] border-teal-800/70 text-amber-300 hover:border-amber-400'
+                              }`}
+                            >
+                              ↔ {isBn ? rel.nameBn : rel.nameEn}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* Authentic References */}
+                {nodeDetails.references.length > 0 && (
+                  <section
+                    className={`pt-5 border-t space-y-2.5 ${
+                      isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <BookOpen className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
+                      <h4 className="text-sm sm:text-base font-black">
+                        {isBn ? 'প্রামাণ্য তথ্যসূত্র ও দলিল' : 'Authentic References & Sources'}
+                      </h4>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {nodeDetails.references.map((ref, idx) => (
+                        <li
+                          key={idx}
+                          className={`text-xs sm:text-sm font-semibold leading-relaxed flex items-start gap-2 ${
+                            isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-1 opacity-80" />
+                          <span>{ref}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
             </div>
 
             {/* Footer CTA */}
             <div
-              className={`px-3.5 sm:px-4 py-2.5 border-t flex items-center justify-end gap-2 ${
+              className={`shrink-0 border-t ${
                 isDay
                   ? 'bg-slate-50 border-slate-200/80'
                   : 'bg-[#071a20] border-teal-900/60'
               }`}
             >
-              <button
-                type="button"
-                onClick={() => setSelectedNodeId(null)}
-                className={`min-h-[42px] px-4 rounded-xl border text-xs font-bold cursor-pointer ${
-                  isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
-                    : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:bg-teal-950'
-                }`}
-              >
-                {isBn ? 'বন্ধ করুন' : 'Close'}
-              </button>
-
-              {selectedNode.prophetId && (
+              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    const targetId = selectedNode.prophetId!;
-                    setSelectedNodeId(null);
-                    onOpenProphetDetail(targetId);
-                  }}
-                  className="min-h-[42px] px-4 rounded-xl bg-[#006A4E] hover:bg-[#00553e] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 transition cursor-pointer active:scale-95"
+                  onClick={() => setSelectedNodeId(null)}
+                  className={`min-h-[42px] px-4 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                    isDay
+                      ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                      : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:bg-teal-950'
+                  }`}
                 >
-                  <ScrollText className="w-4 h-4" />
-                  <span>{isBn ? 'পূর্ণাঙ্গ জীবনী ও দোয়া পড়ুন' : 'Read Full Biography'}</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>{isBn ? 'ফিরে যান' : 'Back to Tree'}</span>
                 </button>
-              )}
-              {!selectedNode.prophetId &&
-                (selectedNode.isHadithProphet || selectedNode.otherProphetId) &&
-                onOpenOtherProphetDetail && (
+
+                {selectedNode.prophetId && (
                   <button
                     type="button"
                     onClick={() => {
-                      const targetId = selectedNode.otherProphetId || selectedNode.id;
+                      const targetId = selectedNode.prophetId!;
                       setSelectedNodeId(null);
+                      onOpenProphetDetail(targetId);
+                    }}
+                    className="min-h-[42px] px-4 rounded-xl bg-[#006A4E] hover:bg-[#00553e] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 transition cursor-pointer active:scale-95"
+                  >
+                    <ScrollText className="w-4 h-4" />
+                    <span>{isBn ? 'পূর্ণাঙ্গ জীবনী ও দোয়া পড়ুন' : 'Read Full Biography'}</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                )}
+                {!selectedNode.prophetId &&
+                  (selectedNode.isHadithProphet || selectedNode.otherProphetId || nodeDetails.otherHistoryId) &&
+                  onOpenOtherProphetDetail && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetId = nodeDetails.otherHistoryId || selectedNode.otherProphetId || selectedNode.id;
+                        setSelectedNodeId(null);
+                        onOpenOtherProphetDetail(targetId);
+                      }}
+                      className="min-h-[42px] px-4 rounded-xl bg-[#006A4E] hover:bg-[#00553e] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 transition cursor-pointer active:scale-95"
+                    >
+                      <ScrollText className="w-4 h-4" />
+                      <span>{isBn ? 'পূর্ণাঙ্গ ইতিহাস পড়ুন' : 'Read Full History'}</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* =================================================================== */}
+      {/* SIDE PROPHET FULL-VIEWPORT READER (ZERO OUTER MARGIN)               */}
+      {/* =================================================================== */}
+      {selectedSideProphet && (() => {
+        const sideDetails = resolveSideRichDetails(selectedSideProphet);
+        const historyParagraphs = sideDetails.history.split('\n\n').filter(Boolean);
+        return (
+          <div
+            className={`fixed inset-0 z-50 flex flex-col w-full h-full animate-in fade-in duration-150 ${
+              isDay ? 'bg-white text-slate-900' : 'bg-[#06181e] text-white'
+            }`}
+          >
+            {/* Single-Line Sticky Header */}
+            <div
+              className={`shrink-0 border-b ${
+                isDay
+                  ? 'bg-[#f4faf7] border-emerald-200/80'
+                  : 'bg-[#071a20] border-teal-900/60'
+              }`}
+            >
+              <div className="max-w-4xl mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSideProphet(null)}
+                    aria-label={isBn ? 'ফিরে যান' : 'Back'}
+                    className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition active:scale-95 ${
+                      isDay
+                        ? 'bg-white border-slate-200 text-slate-700 hover:border-[#006A4E]'
+                        : 'bg-[#0c262d] border-teal-800/70 text-emerald-300 hover:border-emerald-400'
+                    }`}
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h3 className="text-sm sm:text-base font-black truncate">
+                      {isBn ? selectedSideProphet.nameBn : selectedSideProphet.nameEn}
+                    </h3>
+                    <span
+                      dir="rtl"
+                      className={`font-arabic text-sm sm:text-base font-bold shrink-0 ${
+                        isDay ? 'text-[#006A4E]' : 'text-amber-300'
+                      }`}
+                    >
+                      {selectedSideProphet.nameAr}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <ShareDownloadButtons
+                    variant="compact"
+                    selectedLanguage={selectedLanguage}
+                    themeMode={themeMode}
+                    onShare={() => openShare(buildSideProphetShareContent(selectedSideProphet), 'share')}
+                    onDownload={() => openShare(buildSideProphetShareContent(selectedSideProphet), 'download')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSideProphet(null)}
+                    aria-label="Close"
+                    className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer ${
+                      isDay
+                        ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
+                        : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto">
+              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+                <div
+                  className={`pb-5 border-b space-y-2.5 ${
+                    isDay ? 'border-slate-200/90' : 'border-teal-900/60'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 flex-wrap text-xs font-extrabold">
+                    <span className={getSideTierAccentClass(selectedSideProphet.evidenceTier, isDay)}>
+                      {getSideTierLabel(selectedSideProphet.evidenceTier, isBn, isAr)}
+                    </span>
+                    <span aria-hidden="true" className="opacity-40">·</span>
+                    <span className={isDay ? 'text-slate-600' : 'text-slate-300'}>
+                      {isBn ? selectedSideProphet.eraOrRegionBn : selectedSideProphet.eraOrRegionEn}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline gap-3 flex-wrap">
+                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                      {isBn ? selectedSideProphet.nameBn : selectedSideProphet.nameEn}
+                    </h2>
+                    <span
+                      dir="rtl"
+                      className={`font-arabic text-2xl sm:text-3xl font-bold ${
+                        isDay ? 'text-[#006A4E]' : 'text-amber-300'
+                      }`}
+                    >
+                      {selectedSideProphet.nameAr}
+                    </span>
+                  </div>
+
+                  <p className={`text-sm font-semibold ${isDay ? 'text-slate-700' : 'text-slate-200'}`}>
+                    {isBn ? selectedSideProphet.statusBn : selectedSideProphet.statusEn}
+                  </p>
+                </div>
+
+                {/* Reason Not in Tree */}
+                <div
+                  className={`rounded-xl p-3.5 sm:p-4 space-y-1 ${
+                    isDay
+                      ? 'bg-amber-50/75 text-slate-800'
+                      : 'bg-amber-950/25 text-amber-100'
+                  }`}
+                >
+                  <div
+                    className={`text-xs font-black ${
+                      isDay ? 'text-amber-800' : 'text-amber-300'
+                    }`}
+                  >
+                    {isBn
+                      ? 'মূল বংশ-ট্রি-তে না থাকার কারণ'
+                      : 'Why Placed Beside the Main Lineage Tree'}
+                  </div>
+                  <p className="text-xs sm:text-sm leading-relaxed">
+                    {isBn
+                      ? selectedSideProphet.reasonNotInTreeBn
+                      : selectedSideProphet.reasonNotInTreeEn}
+                  </p>
+                </div>
+
+                {/* Full History Narrative */}
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <ScrollText className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
+                    <h4 className="text-sm sm:text-base font-black">
+                      {isBn ? 'বিস্তারিত ঘটনা ও ঐতিহাসিক বিবরণ' : 'Detailed Events & Historical Narrative'}
+                    </h4>
+                  </div>
+
+                  {sideDetails.summary && sideDetails.summary !== historyParagraphs[0] && (
+                    <p
+                      className={`text-sm sm:text-[15px] font-semibold leading-relaxed ${
+                        isDay ? 'text-slate-800' : 'text-emerald-100/90'
+                      }`}
+                    >
+                      {sideDetails.summary}
+                    </p>
+                  )}
+
+                  <div className="space-y-3">
+                    {historyParagraphs.map((para, idx) => (
+                      <p
+                        key={idx}
+                        className={`text-sm sm:text-[15px] leading-relaxed ${
+                          isDay ? 'text-slate-700' : 'text-slate-200'
+                        }`}
+                      >
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Timeline Events */}
+                {sideDetails.events.length > 0 && (
+                  <section
+                    className={`pt-5 border-t space-y-3.5 ${
+                      isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <ListChecks className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
+                      <h4 className="text-sm sm:text-base font-black">
+                        {isBn ? 'উল্লেখযোগ্য ঘটনাপ্রবাহ' : 'Key Historical Milestones'}
+                      </h4>
+                    </div>
+
+                    <div className="space-y-3">
+                      {sideDetails.events.map((ev, idx) => (
+                        <div key={idx} className="flex items-start gap-3">
+                          <span
+                            className={`w-6 h-6 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 ${
+                              isDay
+                                ? 'bg-emerald-100 text-[#006A4E]'
+                                : 'bg-emerald-900/60 text-emerald-300'
+                            }`}
+                          >
+                            {formatNum(idx + 1, isBn)}
+                          </span>
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="text-sm font-extrabold leading-snug">{ev.title}</div>
+                            <p
+                              className={`text-xs sm:text-sm leading-relaxed ${
+                                isDay ? 'text-slate-600' : 'text-slate-300'
+                              }`}
+                            >
+                              {ev.detail}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Lessons */}
+                {sideDetails.lessons.length > 0 && (
+                  <section
+                    className={`pt-5 border-t space-y-2.5 ${
+                      isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <h4 className="text-sm sm:text-base font-black">
+                      {isBn ? 'গুরুত্বপূর্ণ শিক্ষা' : 'Key Lessons'}
+                    </h4>
+                    <ul className="space-y-1.5">
+                      {sideDetails.lessons.map((item, idx) => (
+                        <li
+                          key={idx}
+                          className={`text-xs sm:text-sm leading-relaxed flex items-start gap-2 ${
+                            isDay ? 'text-slate-700' : 'text-slate-200'
+                          }`}
+                        >
+                          <span className={isDay ? 'text-[#006A4E] font-bold' : 'text-emerald-400 font-bold'}>•</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {/* Scholarly Note */}
+                {sideDetails.scholarlyNote && (
+                  <section
+                    className={`rounded-xl p-3.5 sm:p-4 space-y-1.5 ${
+                      isDay
+                        ? 'bg-[#f4faf7] text-slate-800'
+                        : 'bg-[#09222a] text-slate-200'
+                    }`}
+                  >
+                    <div
+                      className={`text-xs font-black ${
+                        isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                      }`}
+                    >
+                      {isBn ? 'তাহক্বীক্ব ও আলেমদের মতামত' : 'Scholarly Analysis'}
+                    </div>
+                    <p className="text-xs sm:text-sm leading-relaxed">{sideDetails.scholarlyNote}</p>
+                  </section>
+                )}
+
+                {/* References */}
+                {sideDetails.references.length > 0 && (
+                  <section
+                    className={`pt-5 border-t space-y-2.5 ${
+                      isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <BookOpen className={`w-4 h-4 shrink-0 ${isDay ? 'text-[#006A4E]' : 'text-emerald-400'}`} />
+                      <h4 className="text-sm sm:text-base font-black">
+                        {isBn ? 'প্রামাণ্য তথ্যসূত্র ও দলিল' : 'Authentic References & Sources'}
+                      </h4>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {sideDetails.references.map((ref, idx) => (
+                        <li
+                          key={idx}
+                          className={`text-xs sm:text-sm font-semibold leading-relaxed flex items-start gap-2 ${
+                            isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-1 opacity-80" />
+                          <span>{ref}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div
+              className={`shrink-0 border-t ${
+                isDay
+                  ? 'bg-slate-50 border-slate-200/80'
+                  : 'bg-[#071a20] border-teal-900/60'
+              }`}
+            >
+              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSideProphet(null)}
+                  className={`min-h-[42px] px-4 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                    isDay
+                      ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                      : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:bg-teal-950'
+                  }`}
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>{isBn ? 'ফিরে যান' : 'Back to Tree'}</span>
+                </button>
+                {onOpenOtherProphetDetail && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = selectedSideProphet.id;
+                      setSelectedSideProphet(null);
                       onOpenOtherProphetDetail(targetId);
                     }}
                     className="min-h-[42px] px-4 rounded-xl bg-[#006A4E] hover:bg-[#00553e] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 transition cursor-pointer active:scale-95"
@@ -2494,175 +3158,11 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* SIDE PROPHET INSPECTOR MODAL                                        */}
-      {/* =================================================================== */}
-      {selectedSideProphet && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-3 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setSelectedSideProphet(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full sm:max-w-2xl rounded-2xl border shadow-2xl overflow-hidden max-h-[90vh] flex flex-col ${
-              isDay
-                ? 'bg-white border-emerald-200 text-slate-900'
-                : 'bg-[#082026] border-teal-800/80 text-white'
-            }`}
-          >
-            {/* Header */}
-            <div
-              className={`px-3.5 sm:px-4 py-2.5 sm:py-3 border-b flex items-start justify-between gap-2.5 ${
-                isDay
-                  ? 'bg-[#f4faf7] border-emerald-200/80'
-                  : 'bg-[#071a20] border-teal-900/60'
-              }`}
-            >
-              <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-extrabold">
-                  <span className={getSideTierAccentClass(selectedSideProphet.evidenceTier, isDay)}>
-                    {getSideTierLabel(selectedSideProphet.evidenceTier, isBn, isAr)}
-                  </span>
-                  <span aria-hidden="true" className="opacity-40">
-                    ·
-                  </span>
-                  <span className={isDay ? 'text-slate-600' : 'text-slate-300'}>
-                    {isBn ? selectedSideProphet.eraOrRegionBn : selectedSideProphet.eraOrRegionEn}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h3 className="text-lg sm:text-xl font-black leading-tight">
-                    {isBn ? selectedSideProphet.nameBn : selectedSideProphet.nameEn}
-                  </h3>
-                  <span
-                    dir="rtl"
-                    className={`font-arabic text-lg font-bold ${
-                      isDay ? 'text-[#006A4E]' : 'text-amber-300'
-                    }`}
-                  >
-                    {selectedSideProphet.nameAr}
-                  </span>
-                </div>
-                <p
-                  className={`text-xs font-semibold ${
-                    isDay ? 'text-slate-600' : 'text-slate-300'
-                  }`}
-                >
-                  {isBn ? selectedSideProphet.statusBn : selectedSideProphet.statusEn}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <ShareDownloadButtons
-                  variant="compact"
-                  selectedLanguage={selectedLanguage}
-                  themeMode={themeMode}
-                  onShare={() => openShare(buildSideProphetShareContent(selectedSideProphet), 'share')}
-                  onDownload={() => openShare(buildSideProphetShareContent(selectedSideProphet), 'download')}
-                />
-                <button
-                  type="button"
-                  onClick={() => setSelectedSideProphet(null)}
-                  aria-label="Close"
-                  className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer ${
-                    isDay
-                      ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
-                      : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Body */}
-            <div className="p-3 sm:p-4 space-y-2.5 overflow-y-auto">
-              <div
-                className={`rounded-xl border p-2.5 space-y-1 ${
-                  isDay
-                    ? 'bg-amber-50/60 border-amber-200/80 text-slate-800'
-                    : 'bg-amber-950/20 border-amber-700/40 text-amber-100'
-                }`}
-              >
-                <div
-                  className={`text-[11px] font-black ${
-                    isDay ? 'text-amber-800' : 'text-amber-300'
-                  }`}
-                >
-                  {isBn
-                    ? 'মূল বংশ-ট্রি-তে না থাকার কারণ'
-                    : 'Why Placed Beside the Main Lineage Tree'}
-                </div>
-                <p className="text-xs sm:text-sm leading-relaxed">
-                  {isBn
-                    ? selectedSideProphet.reasonNotInTreeBn
-                    : selectedSideProphet.reasonNotInTreeEn}
-                </p>
-              </div>
-
-              <p
-                className={`text-sm leading-relaxed ${
-                  isDay ? 'text-slate-700' : 'text-slate-200'
-                }`}
-              >
-                {isBn ? selectedSideProphet.summaryBn : selectedSideProphet.summaryEn}
-              </p>
-
-              <div
-                className={`pt-2 border-t text-xs font-bold ${
-                  isDay
-                    ? 'border-slate-200/80 text-[#006A4E]'
-                    : 'border-teal-900/50 text-emerald-300'
-                }`}
-              >
-                {isBn ? 'সূত্র ও দলীল: ' : 'References: '}
-                {isBn ? selectedSideProphet.refBn : selectedSideProphet.refEn}
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div
-              className={`px-3.5 sm:px-4 py-2.5 border-t flex items-center justify-end gap-2 ${
-                isDay
-                  ? 'bg-slate-50 border-slate-200/80'
-                  : 'bg-[#071a20] border-teal-900/60'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedSideProphet(null)}
-                className={`min-h-[42px] px-4 rounded-xl border text-xs font-bold cursor-pointer ${
-                  isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
-                    : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:bg-teal-950'
-                }`}
-              >
-                {isBn ? 'বন্ধ করুন' : 'Close'}
-              </button>
-              {onOpenOtherProphetDetail && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const targetId = selectedSideProphet.id;
-                    setSelectedSideProphet(null);
-                    onOpenOtherProphetDetail(targetId);
-                  }}
-                  className="min-h-[42px] px-4 rounded-xl bg-[#006A4E] hover:bg-[#00553e] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 transition cursor-pointer active:scale-95"
-                >
-                  <ScrollText className="w-4 h-4" />
-                  <span>{isBn ? 'পূর্ণাঙ্গ ইতিহাস পড়ুন' : 'Read Full History'}</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       <ContentShareModal
         content={shareModalContent}
