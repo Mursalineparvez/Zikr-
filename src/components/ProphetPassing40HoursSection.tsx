@@ -1264,22 +1264,20 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                   )}
 
                   {onOpenShareModal && (
-                    <div className="hidden sm:block">
-                      <ShareDownloadButtons
-                        selectedLanguage={selectedLanguage}
-                        themeMode="night"
-                        variant="hero"
-                        onShare={() =>
-                          onOpenShareModal(buildFullChronicleShare(activeCollectionMeta), 'share')
-                        }
-                        onDownload={() =>
-                          onOpenShareModal(
-                            buildFullChronicleShare(activeCollectionMeta),
-                            'download'
-                          )
-                        }
-                      />
-                    </div>
+                    <ShareDownloadButtons
+                      selectedLanguage={selectedLanguage}
+                      themeMode="night"
+                      variant="hero"
+                      onShare={() =>
+                        onOpenShareModal(buildFullChronicleShare(activeCollectionMeta), 'share')
+                      }
+                      onDownload={() =>
+                        onOpenShareModal(
+                          buildFullChronicleShare(activeCollectionMeta),
+                          'download'
+                        )
+                      }
+                    />
                   )}
 
                   <button
@@ -1656,9 +1654,11 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                         </button>
 
                         {onOpenShareModal && (
-                          <button
-                            type="button"
-                            onClick={() =>
+                          <ShareDownloadButtons
+                            variant="compact"
+                            selectedLanguage={selectedLanguage}
+                            themeMode={themeMode}
+                            onShare={() =>
                               onOpenShareModal(
                                 buildSingleEventShare(
                                   activeCollectionMeta,
@@ -1668,15 +1668,17 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                                 'share'
                               )
                             }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap cursor-pointer ${
-                              isDay
-                                ? 'bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-200'
-                                : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/30'
-                            }`}
-                          >
-                            <Share2 className="w-3.5 h-3.5" />
-                            <span>{isBn ? 'শেয়ার' : 'Share'}</span>
-                          </button>
+                            onDownload={() =>
+                              onOpenShareModal(
+                                buildSingleEventShare(
+                                  activeCollectionMeta,
+                                  currentEvent,
+                                  currentPartMeta
+                                ),
+                                'download'
+                              )
+                            }
+                          />
                         )}
                       </div>
                     </div>

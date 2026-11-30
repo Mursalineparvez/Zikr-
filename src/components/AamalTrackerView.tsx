@@ -53,6 +53,9 @@ import { HistoryChartsDashboard } from './HistoryChartsDashboard';
 import { compileAggregatedReport, HistoryPeriodRange } from '../utils/exportPdf';
 import { AAMAL_ITEM_TRANSLATIONS, AAMAL_UI, PRAYER_NAMES } from '../utils/appTranslations';
 import { getZikrLeaderboard, LeaderboardUserEntry } from '../services/firebase';
+import { useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 interface AamalTrackerViewProps {
   soundEnabled: boolean;
@@ -185,6 +188,9 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
 
   // Report Modal state
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'aamal-daily-share');
 
   // When selected date changes, load that date's log
   useEffect(() => {
@@ -505,17 +511,84 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={() => {
-              setIsExportModalOpen(true);
-              if (soundEnabled) soundHaptics.playTap();
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#006747] hover:bg-[#00553a] text-white text-xs font-bold transition active:scale-95 cursor-pointer shrink-0"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{AAMAL_UI.downloadReport[selectedLanguage]}</span>
-            <span className="sm:hidden">{AAMAL_UI.reportShort[selectedLanguage]}</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ShareDownloadButtons
+              variant="compact"
+              selectedLanguage={selectedLanguage}
+              themeMode={themeMode}
+              onShare={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                const isBn = selectedLanguage === 'bn';
+                const completedList = dayLog.items.filter((i) => i.completed).map((i, idx) => `${idx + 1}. ✓ ${i.translations?.[selectedLanguage]?.label || i.label}`);
+                const pendingList = dayLog.items.filter((i) => !i.completed).map((i, idx) => `${idx + 1}. ○ ${i.translations?.[selectedLanguage]?.label || i.label}`);
+                setShareModalFocus('share');
+                setShareModalContent({
+                  id: `aamal-day-${selectedDateKey}`,
+                  badge: AAMAL_UI.bannerTitle[selectedLanguage],
+                  title: isBn ? `দৈনিক আমল ও মুহাসাবাহ (${selectedDateFormatted})` : `Daily Aamal & Muhasabah (${selectedDateFormatted})`,
+                  subtitle: `${AAMAL_UI.prayersBadge[selectedLanguage]}: ${fardhCompletedCount}/5 · ${AAMAL_UI.aamalBadge[selectedLanguage]}: ${completedAmalCount}/${totalAmalCount}`,
+                  arabic: 'حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا',
+                  body: completedList.length > 0
+                    ? completedList.slice(0, 6).join('\n')
+                    : (isBn ? 'আজকের আমলের তালিকা ও ফরজ সালাতের হিসাব।' : 'Daily deeds and prayer checklist snapshot.'),
+                  meta: [
+                    { label: isBn ? 'ফরজ সালাত' : 'Prayers', value: `${fardhCompletedCount}/5` },
+                    { label: isBn ? 'সম্পন্ন আমল' : 'Completed', value: `${completedAmalCount}/${totalAmalCount}` },
+                  ],
+                  fullDocumentText: [
+                    `❖ ${isBn ? 'সম্পন্ন আমলসমূহ' : 'Completed Deeds'} (${completedList.length})`,
+                    ...(completedList.length ? completedList : [isBn ? 'কোনোটি এখনও চিহ্নিত হয়নি' : 'None checked yet']),
+                    '',
+                    `❖ ${isBn ? 'বাকি আমলসমূহ' : 'Pending Deeds'} (${pendingList.length})`,
+                    ...pendingList,
+                  ].join('\n'),
+                  reference: isBn ? 'দৈনিক আমল ট্র্যাকার — যিকর+' : 'Daily Aamal Tracker — Zikr+',
+                  fileNamePrefix: `ZikrPlus-Aamal-${selectedDateKey}`,
+                });
+              }}
+              onDownload={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                const isBn = selectedLanguage === 'bn';
+                const completedList = dayLog.items.filter((i) => i.completed).map((i, idx) => `${idx + 1}. ✓ ${i.translations?.[selectedLanguage]?.label || i.label}`);
+                const pendingList = dayLog.items.filter((i) => !i.completed).map((i, idx) => `${idx + 1}. ○ ${i.translations?.[selectedLanguage]?.label || i.label}`);
+                setShareModalFocus('download');
+                setShareModalContent({
+                  id: `aamal-day-${selectedDateKey}`,
+                  badge: AAMAL_UI.bannerTitle[selectedLanguage],
+                  title: isBn ? `দৈনিক আমল ও মুহাসাবাহ (${selectedDateFormatted})` : `Daily Aamal & Muhasabah (${selectedDateFormatted})`,
+                  subtitle: `${AAMAL_UI.prayersBadge[selectedLanguage]}: ${fardhCompletedCount}/5 · ${AAMAL_UI.aamalBadge[selectedLanguage]}: ${completedAmalCount}/${totalAmalCount}`,
+                  arabic: 'حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا',
+                  body: completedList.length > 0
+                    ? completedList.slice(0, 6).join('\n')
+                    : (isBn ? 'আজকের আমলের তালিকা ও ফরজ সালাতের হিসাব।' : 'Daily deeds and prayer checklist snapshot.'),
+                  meta: [
+                    { label: isBn ? 'ফরজ সালাত' : 'Prayers', value: `${fardhCompletedCount}/5` },
+                    { label: isBn ? 'সম্পন্ন আমল' : 'Completed', value: `${completedAmalCount}/${totalAmalCount}` },
+                  ],
+                  fullDocumentText: [
+                    `❖ ${isBn ? 'সম্পন্ন আমলসমূহ' : 'Completed Deeds'} (${completedList.length})`,
+                    ...(completedList.length ? completedList : [isBn ? 'কোনোটি এখনও চিহ্নিত হয়নি' : 'None checked yet']),
+                    '',
+                    `❖ ${isBn ? 'বাকি আমলসমূহ' : 'Pending Deeds'} (${pendingList.length})`,
+                    ...pendingList,
+                  ].join('\n'),
+                  reference: isBn ? 'দৈনিক আমল ট্র্যাকার — যিকর+' : 'Daily Aamal Tracker — Zikr+',
+                  fileNamePrefix: `ZikrPlus-Aamal-${selectedDateKey}`,
+                });
+              }}
+            />
+            <button
+              onClick={() => {
+                setIsExportModalOpen(true);
+                if (soundEnabled) soundHaptics.playTap();
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#006747] hover:bg-[#00553a] text-white text-xs font-bold transition active:scale-95 cursor-pointer shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{AAMAL_UI.downloadReport[selectedLanguage]}</span>
+              <span className="sm:hidden">{AAMAL_UI.reportShort[selectedLanguage]}</span>
+            </button>
+          </div>
         </div>
 
         {/* Simple Date Selector + Inline Counters Row */}
@@ -2460,6 +2533,14 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
         liveZikrs={liveZikrs}
         historySessions={historySessions}
         masterTotal={masterTotal}
+      />
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
       />
     </div>
   );

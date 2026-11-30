@@ -24,6 +24,9 @@ import {
   Share2,
 } from 'lucide-react';
 import { soundHaptics, playArabicVoice } from '../utils/audioHaptics';
+import { useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 export interface HolyPlaceHotspot {
   id: string;
@@ -388,6 +391,65 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
   const [measuredTarget, setMeasuredTarget] = useState<HolyPlaceHotspot | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const mapVisualRef = useRef<HTMLDivElement>(null);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'arabian-map-share');
+
+  const openFullMapShare = (focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const lines = HOLY_LAND_HOTSPOTS.map((spot, idx) => [
+      `${idx + 1}. ${isBn ? spot.nameBn : spot.nameEn} (${spot.nameAr}) [${isBn ? spot.badgeBn : spot.badgeEn}]`,
+      `${isBn ? 'কাবা থেকে দূরত্ব' : 'Distance to Kaaba'}: ${spot.distanceToKaabaKm ?? 0} km | ${isBn ? 'উচ্চতা' : 'Elevation'}: ${spot.elevationMeters ?? 0}m`,
+      isBn ? spot.descriptionBn : spot.descriptionEn,
+      `${isBn ? 'ঐতিহাসিক তাৎপর্য' : 'Historical Significance'}: ${isBn ? spot.historicalSignificanceBn : spot.historicalSignificanceEn}`,
+      ...(spot.quranHadithReference ? [`${isBn ? 'সূত্র' : 'Reference'}: ${isBn ? spot.quranHadithReference : spot.quranHadithReferenceEn || spot.quranHadithReference}`] : []),
+      ...(spot.talbiyahOrDua ? [`${isBn ? 'দোয়া/তালবিয়াহ' : 'Dua'}: ${spot.talbiyahOrDua}`] : []),
+    ].join('\n'));
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: 'arabian-holy-land-map',
+      badge: isBn ? 'পবিত্র ভূমির সচিত্র মানচিত্র' : 'Holy Lands Cartographic Map',
+      title: isBn
+        ? 'পবিত্র মক্কা, মদিনা ও ৫ মিকাতের সচিত্র মানচিত্র'
+        : 'Pictorial Map of Makkah, Madinah & the 5 Miqats',
+      subtitle: 'خَرِيطَةُ المَمْلَكَةِ العَرَبِيَّةِ السُّعُودِيَّةِ وَالأَمَاكِنِ المُقَدَّسَةِ',
+      arabic: 'إِنَّ أَوَّلَ بَيْتٍ وُضِعَ لِلنَّاسِ لَلَّذِي بِبَكَّةَ مُبَارَكًا',
+      body: isBn
+        ? `মক্কা, মদিনা, জেদ্দা, রিয়াদ, তায়েফ, ৫টি পবিত্র মিকাত ও ঐতিহাসিক প্রান্তরসহ মোট ${HOLY_LAND_HOTSPOTS.length}টি পবিত্র স্থানের মানচিত্র ও প্রামাণ্য বিবরণ।`
+        : `Illustrated map & historical guide covering Makkah, Madinah, 5 Miqats, and ${HOLY_LAND_HOTSPOTS.length} key Islamic sanctuaries.`,
+      fullDocumentText: lines.join('\n\n────────────────────────\n\n'),
+      reference: isBn ? 'আল-কুরআন · সহীহ বুখারী ও মুসলিম · হজ ও সীরাত মানচিত্র' : 'Quran · Sahih Bukhari & Muslim · Hajj & Sirah Atlas',
+      fileNamePrefix: 'ZikrPlus-Holy-Lands-Map',
+    });
+  };
+
+  const openSpotShare = (spot: HolyPlaceHotspot, focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const parts = [
+      isBn ? spot.descriptionBn : spot.descriptionEn,
+      '',
+      `❖ ${isBn ? 'ঐতিহাসিক ও ধর্মীয় তাৎপর্য' : 'Historical Significance'}`,
+      isBn ? spot.historicalSignificanceBn : spot.historicalSignificanceEn,
+      ...(spot.talbiyahOrDua
+        ? ['', `❖ ${isBn ? 'দোয়া / তালবিয়াহ' : 'Supplication'}`, spot.talbiyahOrDua, isBn ? spot.talbiyahOrDuaMeaningBn || '' : spot.talbiyahOrDuaMeaningEn || '']
+        : []),
+    ].filter(Boolean);
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `arabian-map-spot-${spot.id}`,
+      badge: isBn ? spot.badgeBn : spot.badgeEn,
+      title: isBn ? spot.nameBn : spot.nameEn,
+      subtitle: `${spot.distanceToKaabaKm ?? 0} km to Kaaba · ${spot.elevationMeters ?? 0}m`,
+      arabic: spot.nameAr,
+      body: isBn ? spot.descriptionBn : spot.descriptionEn,
+      fullDocumentText: parts.join('\n'),
+      reference: isBn ? spot.quranHadithReference || 'হজ ও সীরাত তথ্যকোষ' : spot.quranHadithReferenceEn || spot.quranHadithReference || 'Hajj & Sirah Atlas',
+      fileNamePrefix: `ZikrPlus-Place-${spot.id}`,
+    });
+  };
 
   // Filter hotspots
   const filteredHotspots = useMemo(() => {
@@ -549,6 +611,15 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
             </button>
           </div>
 
+          {/* Map Download & Share */}
+          <ShareDownloadButtons
+            variant="compact"
+            selectedLanguage={selectedLanguage}
+            themeMode={mapStyleMode === 'parchment' ? 'day' : 'night'}
+            onShare={() => openFullMapShare('share')}
+            onDownload={() => openFullMapShare('download')}
+          />
+
           {/* Close button if shown in modal */}
           {isStandaloneModal && onClose && (
             <button
@@ -632,6 +703,7 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
       {/* 3. MAIN INTERACTIVE SVG CARTOGRAPHIC CANVAS */}
       <div className="relative w-full h-[480px] sm:h-[620px] overflow-hidden bg-gradient-to-b cursor-grab active:cursor-grabbing">
         <div
+          ref={mapVisualRef}
           className="absolute inset-0 transition-transform duration-300 ease-out origin-center"
           style={{
             transform: `scale(${zoomLevel}) translate(${panOffset.x}px, ${panOffset.y}px)`,
@@ -1309,6 +1381,13 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
 
             {/* Audio Playback & Action Buttons */}
             <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={mapStyleMode === 'parchment' ? 'day' : 'night'}
+                onShare={() => openSpotShare(selectedHotspot, 'share')}
+                onDownload={() => openSpotShare(selectedHotspot, 'download')}
+              />
               {selectedHotspot.talbiyahOrDua && (
                 <button
                   type="button"
@@ -1390,6 +1469,22 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
           </div>
         </div>
       )}
+
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
+        treeTargetRef={shareModalContent?.id === 'arabian-holy-land-map' ? mapVisualRef : undefined}
+        treeMeta={{
+          titleAr: 'خَرِيطَةُ الأَمَاكِنِ المُقَدَّسَةِ',
+          isDay: mapStyleMode === 'parchment',
+          diagramLabelBn: 'পবিত্র মক্কা, মদিনা ও ৫ মিকাতের সচিত্র মানচিত্র',
+          diagramLabelEn: 'Illustrated Map of Makkah, Madinah & 5 Miqats',
+        }}
+      />
     </div>
   );
 };

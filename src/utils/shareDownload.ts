@@ -195,15 +195,14 @@ export interface PdfDownloadResult {
 }
 
 /**
- * Generates a real, print-ready, multi-page A4 PDF Blob + per-page A4 preview images
- * using semantic block pagination + html2canvas (for crisp Bengali ligatures & Arabic RTL)
- * + jsPDF, with live page-by-page progress reporting.
+ * Renders ShareableContent into paginated A4 portrait page data URLs (crisp Bengali & Arabic RTL)
+ * so both standard PDFs and combined Tree+Chronicle PDFs share the exact same layout engine.
  */
-export async function generatePdfPreviewBundle(
+export async function renderShareableContentPageImages(
   item: ShareableContent,
   lang: ZikrLanguage,
   onProgress?: (currentPage: number, totalPages: number) => void
-): Promise<PdfPreviewBundle> {
+): Promise<string[]> {
   if (typeof document === 'undefined') {
     throw new Error('Document is unavailable');
   }
@@ -211,8 +210,6 @@ export async function generatePdfPreviewBundle(
   const isBn = lang === 'bn';
   const isAr = lang === 'ar';
   const fullText = (item.fullDocumentText || item.body || '').trim();
-  const prefix = item.fileNamePrefix ? `${item.fileNamePrefix}-` : '';
-  const fileName = `${sanitizeFileName(prefix + item.title)}-ZikrPlus.pdf`;
 
   // Ensure web fonts (Bengali / Arabic) are loaded before measuring & rendering
   try {
@@ -237,7 +234,6 @@ export async function generatePdfPreviewBundle(
     ? "'Amiri', 'Noto Naskh Arabic', 'Segoe UI', system-ui, sans-serif"
     : "'Noto Sans Bengali', 'Hind Siliguri', 'Segoe UI', system-ui, sans-serif";
 
-  // Build semantic DOM blocks
   const blocks: HTMLElement[] = [];
 
   const createEl = (tag: string, cssText: string, html?: string): HTMLElement => {
@@ -247,8 +243,11 @@ export async function generatePdfPreviewBundle(
     return el;
   };
 
-  // 1. Header Block
+  // 1. Header Block with refined Bismillah flourish
   const headerHtml = `
+    <div style="text-align:center;font-family:'Amiri',serif;font-size:16px;color:#065f46;margin-bottom:8px;opacity:0.85;">
+      بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+    </div>
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;">
       <div style="flex:1;min-width:0;">
         ${
@@ -349,6 +348,7 @@ export async function generatePdfPreviewBundle(
       const isDecoratedHeading =
         (/^[-=─━═]{2,}.+[-=─━═]{2,}$/.test(line)) ||
         (/^【.+】$/.test(line)) ||
+        (/^❖\s+.+$/.test(line)) ||
         (/^\[.+\]$/.test(line) && line.length < 90);
 
       if (isDecoratedHeading) {
@@ -464,13 +464,6 @@ export async function generatePdfPreviewBundle(
     pages.push([]);
   }
 
-  const pdf = new jsPDF({
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'a4',
-    compress: true,
-  });
-
   const totalPages = pages.length;
   const pageImages: string[] = [];
 
@@ -552,18 +545,45 @@ export async function generatePdfPreviewBundle(
         },
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.92);
-      pageImages.push(imgData);
-      if (pIdx > 0) {
-        pdf.addPage('a4', 'portrait');
-      }
-      pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      pageImages.push(canvas.toDataURL('image/jpeg', 0.92));
     } finally {
       if (pageEl.parentNode) {
         pageEl.parentNode.removeChild(pageEl);
       }
     }
   }
+
+  return pageImages;
+}
+
+/**
+ * Generates a real, print-ready, multi-page A4 PDF Blob + per-page A4 preview images
+ * using semantic block pagination + html2canvas (for crisp Bengali ligatures & Arabic RTL)
+ * + jsPDF, with live page-by-page progress reporting.
+ */
+export async function generatePdfPreviewBundle(
+  item: ShareableContent,
+  lang: ZikrLanguage,
+  onProgress?: (currentPage: number, totalPages: number) => void
+): Promise<PdfPreviewBundle> {
+  const prefix = item.fileNamePrefix ? `${item.fileNamePrefix}-` : '';
+  const fileName = `${sanitizeFileName(prefix + item.title)}-ZikrPlus.pdf`;
+
+  const pageImages = await renderShareableContentPageImages(item, lang, onProgress);
+
+  const pdf = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+    compress: true,
+  });
+
+  pageImages.forEach((imgData, pIdx) => {
+    if (pIdx > 0) {
+      pdf.addPage('a4', 'portrait');
+    }
+    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+  });
 
   const blob = pdf.output('blob');
   const blobUrl = URL.createObjectURL(blob);
@@ -574,7 +594,7 @@ export async function generatePdfPreviewBundle(
     blobUrl,
     fileName,
     fileSizeKb,
-    pageCount: totalPages,
+    pageCount: pageImages.length,
     pageImages,
   };
 }

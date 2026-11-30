@@ -294,6 +294,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('share');
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const treeCanvasRef = useRef<HTMLDivElement | null>(null);
 
   useBackLayer(selectedNodeId !== null, () => setSelectedNodeId(null), 'prophets-tree-node-inspector');
   useBackLayer(selectedSideProphet !== null, () => setSelectedSideProphet(null), 'prophets-tree-side-inspector');
@@ -1364,6 +1365,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                 >
                   {/* Unscaled Coordinate Canvas */}
                   <div
+                    ref={treeCanvasRef}
                     style={{
                       width: `${TREE_CANVAS_WIDTH}px`,
                       height: `${TREE_CANVAS_HEIGHT}px`,
@@ -3171,6 +3173,17 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
         selectedLanguage={selectedLanguage}
         soundEnabled={soundEnabled}
         initialFocus={shareModalFocus}
+        treeTargetRef={
+          viewMode === 'tree' && shareModalContent?.id === 'prophets-family-tree-complete'
+            ? treeCanvasRef
+            : undefined
+        }
+        treeMeta={{
+          titleAr: 'شَجَرَةُ الْأَنْبِيَاءِ وَالرُّسُلِ',
+          isDay,
+          diagramLabelBn: 'নবী ও রাসূলগণের পূর্ণাঙ্গ বংশলতিকা বৃক্ষচিত্র',
+          diagramLabelEn: 'Complete Prophets Lineage Tree Diagram',
+        }}
       />
     </div>
   );

@@ -27,6 +27,8 @@ import { ThemeMode, ZikrLanguage } from '../types';
 import { FAMILY_EVENTS, FAMILY_PARTS, FamilyEvent } from '../data/prophetFamily47Data';
 import { copyToClipboard } from '../utils/clipboard';
 import { useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 interface ProphetFamilyTreeViewProps {
   themeMode: ThemeMode;
@@ -260,6 +262,7 @@ const PROPHET_LINEAGE_OVERVIEW: FamilyEvent = {
 export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
   themeMode,
   selectedLanguage,
+  soundEnabled = true,
   visitedEvents,
   onSelectMemberForReader,
   onMarkVisited,
@@ -277,6 +280,8 @@ export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
   const [showAllWives, setShowAllWives] = useState<boolean>(true);
   const [copiedMemberNo, setCopiedMemberNo] = useState<number | null>(null);
   const [showMemberContextRefs, setShowMemberContextRefs] = useState<boolean>(false);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
   // Reset metadata, reflection & references section to hidden whenever switching member
   useEffect(() => {
@@ -289,12 +294,102 @@ export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
     () => setSelectedMemberNo(null),
     'family-tree-member-sheet'
   );
+  useBackLayer(
+    Boolean(shareModalContent),
+    () => setShareModalContent(null),
+    'family-tree-share-modal'
+  );
 
+  const treeCanvasRef = useRef<HTMLDivElement | null>(null);
   const drawerScrollRef = useRef<HTMLDivElement | null>(null);
   const gen1Ref = useRef<HTMLDivElement | null>(null);
   const gen2Ref = useRef<HTMLDivElement | null>(null);
   const gen3Ref = useRef<HTMLDivElement | null>(null);
   const gen4Ref = useRef<HTMLDivElement | null>(null);
+
+  const openFullTreeShare = (focus: 'share' | 'download') => {
+    if (onPlayTap) onPlayTap();
+    const allLines = FAMILY_EVENTS.map((ev) => {
+      const refs = ev.references
+        .map((r) => `${isBn ? r.bookBn : r.bookEn} (${isBn ? r.citationBn : r.citationEn})`)
+        .join(' · ');
+      return [
+        `${isBn ? ev.titleBn : ev.titleEn}`,
+        `${isBn ? 'সময়কাল' : 'Timeframe'}: ${isBn ? ev.timeContextBn : ev.timeContextEn} | ${isBn ? ev.locationBn : ev.locationEn}`,
+        ...(isBn ? ev.pointsBn : ev.pointsEn).map((p) => `• ${p}`),
+        isBn ? ev.detailedNarrativeBn : ev.detailedNarrativeEn,
+        `${isBn ? 'সূত্র' : 'Ref'}: ${refs}`,
+      ].join('\n');
+    });
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: 'prophet-family-47-tree',
+      badge: isBn ? 'পবিত্র নসবনামা ও আহলে বাইত' : 'Prophetic Lineage & Ahl al-Bayt',
+      title: isBn
+        ? 'মহানবী হযরত মুহাম্মদ (ﷺ)-এর পবিত্র বংশলতিকা ও পরিবার (৪৭ ব্যক্তিত্ব)'
+        : 'Sacred Family & Lineage Tree of Prophet Muhammad ﷺ (47 Members)',
+      subtitle: 'شجرة النسب النبوي الشريف ﷺ',
+      arabic: 'بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ',
+      body: isBn
+        ? 'দাদা-দাদি, পিতা-মাতা, ১১ জন উম্মুল মুমিনীন, ৭ সন্তান, নাতি-নাতনি ও ১১ জন চাচা-ফুফুসহ মোট ৪৭ জন পবিত্র পারিবারিক ব্যক্তিত্বের সচিত্র বংশবৃক্ষ ও পূর্ণাঙ্গ সীরাত-তথ্য।'
+        : 'Complete 5-generation visual lineage tree covering grandparents, parents, 11 Mothers of the Believers, 7 children, grandchildren, and uncles/aunts (47 personalities).',
+      meta: [
+        { label: isBn ? 'ব্যক্তিত্ব' : 'Members', value: isBn ? '৪৭ জন' : '47' },
+        { label: isBn ? 'পর্ব' : 'Parts', value: isBn ? '৭টি' : '7' },
+      ],
+      fullDocumentText: allLines.join('\n\n────────────────────────\n\n'),
+      reference: isBn
+        ? 'সহীহ আল-বুখারী · সহীহ মুসলিম · সীরাতে ইবনে হিশাম · আর-রাহীকুল মাখতূম'
+        : 'Sahih al-Bukhari · Sahih Muslim · Sirah Ibn Hisham · Ar-Raheeq',
+      fileNamePrefix: 'ZikrPlus-Prophet-Family-Tree',
+    });
+  };
+
+  const openMemberShare = (ev: FamilyEvent, focus: 'share' | 'download') => {
+    if (onPlayTap) onPlayTap();
+    const refsText = ev.references
+      .map(
+        (r, i) =>
+          `${i + 1}. ${isBn ? r.bookBn : r.bookEn} — ${isBn ? r.chapterBn : r.chapterEn} (${isBn ? r.citationBn : r.citationEn}) [${isBn ? r.gradeBn : r.gradeEn}]`
+      )
+      .join('\n');
+    const fullDoc = [
+      `❖ ${isBn ? 'মূল তথ্যাবলি' : 'Key Facts'}`,
+      ...(isBn ? ev.pointsBn : ev.pointsEn).map((p) => `• ${p}`),
+      '',
+      `❖ ${isBn ? 'বিস্তারিত ঘটনা ও জীবনী' : 'Detailed Narrative'}`,
+      isBn ? ev.detailedNarrativeBn : ev.detailedNarrativeEn,
+      ...(ev.extendedContextBn || ev.extendedContextEn
+        ? ['', isBn ? ev.extendedContextBn : ev.extendedContextEn]
+        : []),
+      ...(ev.reflectionBn || ev.reflectionEn
+        ? ['', `❖ ${isBn ? 'শিক্ষা ও আত্মিক অনুভূতি' : 'Reflection'}`, isBn ? ev.reflectionBn : ev.reflectionEn]
+        : []),
+      '',
+      `❖ ${isBn ? 'প্রামাণ্য হাদিস ও সীরাত সূত্রাবলি' : 'Authentic References'}`,
+      refsText,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `prophet-family-member-${ev.no}`,
+      badge: isBn ? 'নবীজীর (ﷺ) পবিত্র পরিবার' : 'Prophet’s Sacred Family',
+      title: cleanName(isBn ? ev.titleBn : ev.titleEn),
+      subtitle: `${isBn ? ev.timeContextBn : ev.timeContextEn} · ${isBn ? ev.locationBn : ev.locationEn}`,
+      arabic: 'شجرة النسب النبوي الشريف ﷺ',
+      body: isBn ? ev.detailedNarrativeBn : ev.detailedNarrativeEn,
+      meta: [
+        { label: isBn ? 'সময়কাল' : 'Era', value: isBn ? ev.timeContextBn : ev.timeContextEn },
+        { label: isBn ? 'স্থান' : 'Place', value: isBn ? ev.locationBn : ev.locationEn },
+      ],
+      fullDocumentText: fullDoc,
+      reference: ev.references.map((r) => `${isBn ? r.bookBn : r.bookEn} (${isBn ? r.citationBn : r.citationEn})`).join(' · '),
+      fileNamePrefix: `ZikrPlus-Prophet-Family-${ev.no}`,
+    });
+  };
 
   const memberMap = useMemo(() => {
     const map = new Map<number, FamilyEvent>();
@@ -712,30 +807,39 @@ export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
                 })}
               </div>
 
-              {/* Compact Search Icon Toggle */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (onPlayTap) onPlayTap();
-                  setIsSearchOpen((prev) => {
-                    if (prev && searchQuery) setSearchQuery('');
-                    return !prev;
-                  });
-                }}
-                className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
-                  isSearchOpen || searchQuery
-                    ? isDay
-                      ? 'bg-[#006A4E] border-[#006A4E] text-white'
-                      : 'bg-emerald-600 border-emerald-500 text-white'
-                    : isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006A4E]'
-                    : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
-                }`}
-                title={isBn ? 'বংশতালিকায় খুঁজুন' : 'Search member in tree'}
-                aria-label={isBn ? 'বংশতালিকায় খুঁজুন' : 'Search member in tree'}
-              >
-                {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
-              </button>
+              {/* Compact Search Icon Toggle + Tree Download */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => openFullTreeShare('share')}
+                  onDownload={() => openFullTreeShare('download')}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onPlayTap) onPlayTap();
+                    setIsSearchOpen((prev) => {
+                      if (prev && searchQuery) setSearchQuery('');
+                      return !prev;
+                    });
+                  }}
+                  className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer active:scale-95 ${
+                    isSearchOpen || searchQuery
+                      ? isDay
+                        ? 'bg-[#006A4E] border-[#006A4E] text-white'
+                        : 'bg-emerald-600 border-emerald-500 text-white'
+                      : isDay
+                      ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006A4E]'
+                      : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
+                  }`}
+                  title={isBn ? 'বংশতালিকায় খুঁজুন' : 'Search member in tree'}
+                  aria-label={isBn ? 'বংশতালিকায় খুঁজুন' : 'Search member in tree'}
+                >
+                  {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {/* Expandable Instant Tree Spotlight Search */}
@@ -836,7 +940,7 @@ export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
           {/* ==============================================================
               GENEALOGY TREE DIAGRAM — 5 AUTHENTIC GENERATIONS (MOBILE-FIRST)
               ============================================================== */}
-          <div className="flex flex-col items-center">
+          <div ref={treeCanvasRef} className="flex flex-col items-center p-2 rounded-2xl">
             {/* GENERATION 1: GRANDPARENTS (দাদা-দাদি) */}
             {showAncestors && (
               <>
@@ -1547,6 +1651,13 @@ export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
+                  <ShareDownloadButtons
+                    variant="compact"
+                    selectedLanguage={selectedLanguage}
+                    themeMode={themeMode}
+                    onShare={() => openMemberShare(selectedMember, 'share')}
+                    onDownload={() => openMemberShare(selectedMember, 'download')}
+                  />
                   <button
                     type="button"
                     onClick={() => handleCopyBiography(selectedMember)}
@@ -1959,6 +2070,22 @@ export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
           </aside>
         </>
       )}
+
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
+        treeTargetRef={shareModalContent?.id === 'prophet-family-47-tree' ? treeCanvasRef : undefined}
+        treeMeta={{
+          titleAr: 'شجرة النسب النبوي الشريف ﷺ',
+          isDay,
+          diagramLabelBn: 'মহানবী হযরত মুহাম্মদ ﷺ-এর পবিত্র পরিবার ও বংশলতিকা',
+          diagramLabelEn: 'Sacred Family & Lineage Tree of Prophet Muhammad ﷺ',
+        }}
+      />
     </div>
   );
 };

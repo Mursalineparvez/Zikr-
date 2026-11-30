@@ -7,6 +7,8 @@ import { KITAB_UI } from '../utils/appTranslations';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { HighlightableText } from './HighlightableText';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 interface KitabViewProps {
   themeMode?: ThemeMode;
@@ -39,6 +41,9 @@ export const KitabView: React.FC<KitabViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'kitab-share-modal');
 
   // Filter kitabs
   const filteredKitabs = ISLAMIC_KITABS.filter(
@@ -54,6 +59,75 @@ export const KitabView: React.FC<KitabViewProps> = ({
     void copyToClipboard(text);
     setCopiedId(chapter.id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const openLibraryShare = (focus: 'share' | 'download') => {
+    const isBn = selectedLanguage === 'bn';
+    const kitabSections = ISLAMIC_KITABS.map((k, idx) => {
+      const chLines = k.chapters
+        .map((c) => `   ${c.chapterNumber}. ${c.title}\n      ${c.content.slice(0, 260)}...`)
+        .join('\n');
+      return `${idx + 1}. ${k.title} — ${k.author}\n   ${k.description}\n${chLines}`;
+    });
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: 'kitab-library-index',
+      badge: KITAB_UI.bannerTitle[selectedLanguage],
+      title: KITAB_UI.bannerTitle[selectedLanguage],
+      subtitle: KITAB_UI.bannerSub[selectedLanguage],
+      arabic: 'المكتبة الإسلامية',
+      body: isBn
+        ? `মোট ${ISLAMIC_KITABS.length}টি ক্লাসিক্যাল ইসলামী কিতাব ও গুরুত্বপূর্ণ অধ্যায়ের পূর্ণাঙ্গ তালিকা।`
+        : `Directory of ${ISLAMIC_KITABS.length} classical Islamic Kitabs and chapters.`,
+      fullDocumentText: kitabSections.join('\n\n────────────────────────\n\n'),
+      reference: isBn ? 'ইসলামিক কিতাব লাইব্রেরি — যিকর+' : 'Islamic Kitabs Archive — Zikr+',
+      fileNamePrefix: 'ZikrPlus-Islamic-Kitabs',
+    });
+  };
+
+  const openKitabShare = (kitab: KitabItem, focus: 'share' | 'download') => {
+    const fullChapters = kitab.chapters.map((ch) => [
+      `❖ ${KITAB_UI.chapter[selectedLanguage]} ${ch.chapterNumber}: ${ch.title}${ch.arabicTitle ? ` (${ch.arabicTitle})` : ''}`,
+      ch.content,
+      ...(ch.keyTakeaways.length > 0
+        ? [`\n${KITAB_UI.spiritualTakeaways[selectedLanguage]}:`, ...ch.keyTakeaways.map((t) => `• ${t}`)]
+        : []),
+    ].join('\n\n'));
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `kitab-book-${kitab.id}`,
+      badge: kitab.category,
+      title: kitab.title,
+      subtitle: kitab.author,
+      arabic: 'المكتبة الإسلامية',
+      body: kitab.description,
+      fullDocumentText: fullChapters.join('\n\n────────────────────────\n\n'),
+      reference: `${kitab.title} — ${kitab.author}`,
+      fileNamePrefix: `ZikrPlus-Kitab-${kitab.id}`,
+    });
+  };
+
+  const openChapterShare = (kitab: KitabItem, chapter: KitabChapter, focus: 'share' | 'download') => {
+    const fullDoc = [
+      chapter.content,
+      ...(chapter.keyTakeaways.length > 0
+        ? ['', `❖ ${KITAB_UI.spiritualTakeaways[selectedLanguage]}`, ...chapter.keyTakeaways.map((t) => `• ${t}`)]
+        : []),
+    ].join('\n\n');
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `kitab-chapter-${kitab.id}-${chapter.id}`,
+      badge: `${kitab.title} · ${KITAB_UI.chapter[selectedLanguage]} ${chapter.chapterNumber}`,
+      title: chapter.title,
+      subtitle: kitab.author,
+      arabic: chapter.arabicTitle || 'المكتبة الإسلامية',
+      body: chapter.content,
+      fullDocumentText: fullDoc,
+      reference: `${kitab.title} (${kitab.author})`,
+      fileNamePrefix: `ZikrPlus-Kitab-${kitab.id}-Ch${chapter.chapterNumber}`,
+    });
   };
 
   return (
@@ -100,6 +174,13 @@ export const KitabView: React.FC<KitabViewProps> = ({
             </div>
 
             <div className="flex items-center justify-end gap-1.5 shrink-0">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => openLibraryShare('share')}
+                onDownload={() => openLibraryShare('download')}
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -114,7 +195,7 @@ export const KitabView: React.FC<KitabViewProps> = ({
                       ? 'bg-[#006A4E] border-[#006A4E] text-white'
                       : 'bg-emerald-600 border-emerald-500 text-white'
                     : isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006A4E]'
+                    ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006747]'
                     : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
                 }`}
                 title={selectedLanguage === 'bn' ? 'কিতাব খুঁজুন' : 'Search Kitab'}
@@ -151,6 +232,13 @@ export const KitabView: React.FC<KitabViewProps> = ({
             </span>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => openChapterShare(selectedKitab, selectedChapter, 'share')}
+                onDownload={() => openChapterShare(selectedKitab, selectedChapter, 'download')}
+              />
               <HighlightMarkerButton
                 itemKey={`kitab:${selectedKitab.id}:${selectedChapter.id}`}
                 text={`${selectedChapter.title}\n\n${selectedChapter.content.slice(0, 320)}`}
@@ -281,6 +369,13 @@ export const KitabView: React.FC<KitabViewProps> = ({
                 {selectedKitab.author}
               </p>
             </div>
+            <ShareDownloadButtons
+              variant="compact"
+              selectedLanguage={selectedLanguage}
+              themeMode={themeMode}
+              onShare={() => openKitabShare(selectedKitab, 'share')}
+              onDownload={() => openKitabShare(selectedKitab, 'download')}
+            />
           </div>
 
           <div className="space-y-3">
@@ -416,6 +511,13 @@ export const KitabView: React.FC<KitabViewProps> = ({
           </div>
         </div>
       )}
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        initialFocus={shareModalFocus}
+      />
     </div>
   );
 };

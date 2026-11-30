@@ -37,6 +37,8 @@ import { soundHaptics } from '../utils/audioHaptics';
 import { copyToClipboard } from '../utils/clipboard';
 import { HighlightableText } from './HighlightableText';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 interface DailySunnahViewProps {
   themeMode?: ThemeMode;
@@ -168,7 +170,11 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
 
   const currentSpotlight = spotlightPool[spotlightIdx % Math.max(1, spotlightPool.length)];
 
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+
   useBackLayer(selectedCategoryId !== null, () => setSelectedCategoryId(null), 'daily-sunnah-cat');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'daily-sunnah-share');
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -224,6 +230,69 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     if (soundEnabled) soundHaptics.playTap();
     setCopiedItemId(item.id);
     setTimeout(() => setCopiedItemId((cur) => (cur === item.id ? null : cur)), 2000);
+  };
+
+  const openSunnahFullShare = (focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const allChapters = DAILY_SUNNAH_CATEGORIES.map((cat, idx) => {
+      const entries = cat.items
+        .map((it, j) => `${idx + 1}.${j + 1} ${it.textBn}${it.refBn ? ` [${it.refBn}]` : ''}`)
+        .join('\n');
+      return `❖ ${toBnDigits(idx + 1)}. ${isBn ? cat.titleBn : cat.titleEn} (${cat.arabicTitle})\n${entries}`;
+    });
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: 'daily-sunnah-compendium',
+      badge: isBn ? 'দৈনন্দিন সুন্নাহ সংকলন' : 'Daily Sunnah Compendium',
+      title: isBn
+        ? `দৈনন্দিন জীবনের ${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)} অধ্যায়ে ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি প্রামাণিক সুন্নাহ`
+        : `${TOTAL_DAILY_SUNNAH_COUNT} Authentic Daily Sunnahs (${DAILY_SUNNAH_CATEGORIES.length} Topics)`,
+      subtitle: 'السنة النبوية اليومية',
+      arabic: 'لَّقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ',
+      body: isBn
+        ? 'ভোর থেকে ঘুমানো পর্যন্ত প্রিয় নবী (ﷺ)-এর পবিত্র সুন্নাহসমূহ—ওযু, নামাজ, খাবার, পোশাক, সফর ও সামাজিক আদবসহ পূর্ণাঙ্গ হাদিস রেফারেন্স সংকলন।'
+        : 'Complete authentic Prophetic Sunnah guide from waking up until sleeping, with verified Hadith references across 38 chapters.',
+      fullDocumentText: allChapters.join('\n\n────────────────────────\n\n'),
+      reference: isBn ? 'সহীহ বুখারী · সহীহ মুসলিম · তিরমিযী · আবূ দাউদ · হিসনুল মুসলিম' : 'Sahih Bukhari · Muslim · Tirmidhi · Abu Dawud',
+      fileNamePrefix: 'ZikrPlus-Daily-Sunnah-Compendium',
+    });
+  };
+
+  const openCategoryShare = (cat: DailySunnahCategory, focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const rows = cat.items.map(
+      (it, i) => `${isBn ? toBnDigits(i + 1) : i + 1}. ${it.textBn}${it.refBn ? `\n   ${isBn ? 'সূত্র' : 'Ref'}: ${it.refBn}` : ''}`
+    );
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `daily-sunnah-cat-${cat.id}`,
+      badge: isBn ? cat.parentGroupBn || 'দৈনন্দিন সুন্নাহ' : cat.parentGroupEn || 'Daily Sunnah',
+      title: isBn ? cat.titleBn : cat.titleEn,
+      subtitle: `${isBn ? cat.timeContextBn : cat.timeContextEn} · ${isBn ? `${toBnDigits(cat.items.length)}টি সুন্নাহ` : `${cat.items.length} Sunnahs`}`,
+      arabic: cat.arabicTitle,
+      body: rows.slice(0, 4).join('\n\n'),
+      fullDocumentText: rows.join('\n\n'),
+      reference: isBn ? 'সহীহ হাদিস ও মাসনুন সুন্নাহ সংকলন' : 'Authentic Hadith & Sunnah Collection',
+      fileNamePrefix: `ZikrPlus-Sunnah-${cat.id}`,
+    });
+  };
+
+  const openItemShare = (cat: DailySunnahCategory, item: DailySunnahItem, focus: 'share' | 'download', e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (soundEnabled) soundHaptics.playTap();
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `daily-sunnah-item-${item.id}`,
+      badge: isBn ? cat.titleBn : cat.titleEn,
+      title: isBn ? `${cat.titleBn} — সুন্নাহ` : `${cat.titleEn} — Sunnah`,
+      subtitle: isBn ? cat.timeContextBn : cat.timeContextEn,
+      arabic: cat.arabicTitle,
+      body: item.textBn,
+      fullDocumentText: `${item.textBn}${item.refBn ? `\n\n${isBn ? 'হাদিস সূত্র' : 'Hadith Ref'}: ${item.refBn}` : ''}`,
+      reference: item.refBn || (isBn ? 'মাসনুন সুন্নাহ ও আদব' : 'Prophetic Sunnah'),
+      fileNamePrefix: `ZikrPlus-Sunnah-${item.id}`,
+    });
   };
 
   const markCategoryAllChecked = (cat: DailySunnahCategory) => {
@@ -409,6 +478,15 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 )}
               </div>
 
+              <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => openItemShare(cat, item, 'share')}
+                  onDownload={() => openItemShare(cat, item, 'download')}
+                />
+              </div>
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
@@ -474,29 +552,38 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               <span>{isBn ? 'সকল সুন্নাহ অধ্যায়' : 'All Sunnah Topics'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => markCategoryAllChecked(selectedCategory)}
-              className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
-                selectedCategory.items.every((i) => checkedSet.has(i.id))
-                  ? 'bg-emerald-700 border-emerald-700 text-white'
-                  : isDay
-                  ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
-                  : 'bg-emerald-950/60 hover:bg-emerald-900/60 border-emerald-700/60 text-emerald-300'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>
-                {selectedCategory.items.every((i) => checkedSet.has(i.id)) ? (
-                  isBn ? 'অধ্যায় সম্পন্ন ✓' : 'All Checked ✓'
-                ) : (
-                  <>
-                    <span className="sm:hidden">{isBn ? 'সব চিহ্নিত' : 'Mark All'}</span>
-                    <span className="hidden sm:inline">{isBn ? 'সবগুলো আমল চিহ্নিত করুন' : 'Mark All Practiced'}</span>
-                  </>
-                )}
-              </span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => openCategoryShare(selectedCategory, 'share')}
+                onDownload={() => openCategoryShare(selectedCategory, 'download')}
+              />
+              <button
+                type="button"
+                onClick={() => markCategoryAllChecked(selectedCategory)}
+                className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  selectedCategory.items.every((i) => checkedSet.has(i.id))
+                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                    : isDay
+                    ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
+                    : 'bg-emerald-950/60 hover:bg-emerald-900/60 border-emerald-700/60 text-emerald-300'
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>
+                  {selectedCategory.items.every((i) => checkedSet.has(i.id)) ? (
+                    isBn ? 'অধ্যায় সম্পন্ন ✓' : 'All Checked ✓'
+                  ) : (
+                    <>
+                      <span className="sm:hidden">{isBn ? 'সব চিহ্নিত' : 'Mark All'}</span>
+                      <span className="hidden sm:inline">{isBn ? 'সবগুলো আমল চিহ্নিত করুন' : 'Mark All Practiced'}</span>
+                    </>
+                  )}
+                </span>
+              </button>
+            </div>
           </div>
 
           {/* Physical Kitab Page Sheet */}
@@ -719,6 +806,14 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       : `Today: ${checkedIds.length}/${TOTAL_DAILY_SUNNAH_COUNT}`}
                   </span>
                 </button>
+
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => openSunnahFullShare('share')}
+                  onDownload={() => openSunnahFullShare('download')}
+                />
 
                 <button
                   type="button"
@@ -1424,6 +1519,14 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
           )}
         </>
       )}
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
+      />
     </div>
   );
 };

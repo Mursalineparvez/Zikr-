@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { copyToClipboard } from '../utils/clipboard';
 import {
   GENEALOGY_BRANCHES,
@@ -28,6 +28,8 @@ import {
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
 import { useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 interface GenealogyChartViewProps {
   themeMode?: ThemeMode;
@@ -48,7 +50,11 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
   const [activeViewMode, setActiveViewMode] = useState<'chart' | 'tree' | 'marriages'>('chart');
   const [chartScale, setChartScale] = useState<number>(1);
   const [selectedPersonModal, setSelectedPersonModal] = useState<GenealogyPerson | null>(null);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  const chartCanvasRef = useRef<HTMLDivElement | null>(null);
   useBackLayer(Boolean(selectedPersonModal), () => setSelectedPersonModal(null), 'genealogy-person');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'genealogy-share-modal');
   const [copiedNote, setCopiedNote] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -95,6 +101,91 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
     setCopiedNote(true);
     if (soundEnabled) soundHaptics.playTargetChime();
     setTimeout(() => setCopiedNote(false), 2000);
+  };
+
+  const openGenealogyShare = (focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const branchSections = GENEALOGY_BRANCHES.map((branch, idx) => {
+      const lines: string[] = [
+        `${idx + 1}. ${isBn ? branch.titleBn : branch.titleEn}`,
+        `   ${isBn ? branch.descriptionBn : branch.descriptionEn}`,
+      ];
+      const walk = (p: GenealogyPerson, depth = 0) => {
+        const indent = '   '.repeat(depth + 1);
+        const roleTag = p.role === 'ahl_al_bayt' ? (isBn ? 'আহলে বাইত' : 'Ahl al-Bayt') : p.role === 'sahabi' ? (isBn ? 'সাহাবি' : 'Sahabi') : (isBn ? 'তাবেয়ী' : 'Tabi\'i');
+        lines.push(`${indent}• ${isBn ? p.nameBn : p.nameEn} (${p.nameAr}) [${roleTag}]`);
+        if (p.spouseBn || p.spouseEn) {
+          lines.push(`${indent}  ${isBn ? 'বিবাহ' : 'Spouse'}: ${isBn ? p.spouseBn : p.spouseEn}`);
+        }
+        if (p.relationNoteBn || p.relationNoteEn) {
+          lines.push(`${indent}  ${isBn ? p.relationNoteBn : p.relationNoteEn}`);
+        }
+        if (p.detailsBn || p.detailsEn) {
+          lines.push(`${indent}  ${isBn ? p.detailsBn : p.detailsEn}`);
+        }
+        if (p.children) p.children.forEach((c) => walk(c, depth + 1));
+      };
+      walk(branch.headPerson, 0);
+      return lines.join('\n');
+    });
+
+    const marriageLines = INTERMARRIAGE_HIGHLIGHTS.map(
+      (m, i) => `${i + 1}. ${isBn ? m.titleBn : m.titleEn}\n   ${isBn ? m.descBn : m.descEn}`
+    );
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: 'ahl-al-bayt-sahaba-genealogy-chart',
+      badge: isBn ? 'প্রামাণিক শাজারা শরীফ' : 'Sacred Genealogy Chart',
+      title: isBn
+        ? 'আহলে বাইত ও চার খলিফায়ে রাশেদীনের পবিত্র বংশলতিকা ও বন্ধন'
+        : 'Sacred Lineage & Bonds of Ahl al-Bayt & Rashidun Caliphs',
+      subtitle: 'أنساب أهل البيت والخلفاء الراشدين رضوان الله عليهم',
+      arabic: 'قُل لَّا أَسْأَلُكُمْ عَلَيْهِ أَجْرًا إِلَّا الْمَوَدَّةَ فِي الْقُرْبَىٰ',
+      body: isBn
+        ? 'পবিত্র সিরাত ও রিজাল গ্রন্থাবলি অনুযায়ী নাবী করীম (ﷺ), হযরত আবু বকর, হযরত উমর, হযরত উসমান এবং হযরত আলী (রা.)-এর পবিত্র পরিবারগুলোর বংশলতিকা ও ঐতিহাসিক ৪টি আন্তঃবিবাহ বন্ধন।'
+        : 'Authenticated genealogical chart showing the bonds, lineage, and 4 major intermarriages between Prophet Muhammad ﷺ, Abu Bakr, Umar, Uthman, and Ali (RA).',
+      fullDocumentText: [
+        ...branchSections,
+        '',
+        `❖ ${isBn ? 'সাহাবি ও আহলে বাইতের ঐতিহাসিক ৪টি বিবাহ বন্ধন' : '4 Major Intermarriages'}`,
+        ...marriageLines,
+      ].join('\n\n'),
+      reference: isBn
+        ? 'সহীহ আল-বুখারী · সহীহ মুসলিম · সীরাতে ইবনে হিশাম · হায়াতুস সাহাবাহ · আল-বিদায়া ওয়ান নিহায়া'
+        : 'Sahih Bukhari · Sahih Muslim · Sirah Ibn Hisham · Hayatus Sahaba',
+      fileNamePrefix: 'ZikrPlus-AhlAlBayt-Sahaba-Genealogy',
+    });
+  };
+
+  const openPersonShare = (person: GenealogyPerson, focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const roleLabel =
+      person.role === 'ahl_al_bayt'
+        ? isBn ? 'আহলে বাইত' : 'Ahl al-Bayt'
+        : person.role === 'sahabi'
+        ? isBn ? 'সাহাবি (রা.)' : 'Sahabi (RA)'
+        : isBn ? 'তাবেয়ী (রহ.)' : "Tabi'i (RH)";
+
+    const parts = [
+      `${isBn ? 'মর্যাদা' : 'Rank'}: ${roleLabel}`,
+      ...(person.relationNoteBn || person.relationNoteEn ? [`${isBn ? 'পরিচয়' : 'Relation'}: ${isBn ? person.relationNoteBn : person.relationNoteEn}`] : []),
+      ...(person.spouseBn || person.spouseEn ? [`${isBn ? 'বিবাহ' : 'Married'}: ${isBn ? person.spouseBn : person.spouseEn}`] : []),
+      ...(person.detailsBn || person.detailsEn ? ['', isBn ? person.detailsBn : person.detailsEn] : []),
+    ];
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `genealogy-person-${person.id}`,
+      badge: roleLabel,
+      title: isBn ? person.nameBn : person.nameEn,
+      subtitle: person.nameAr,
+      arabic: person.nameAr,
+      body: (isBn ? person.detailsBn : person.detailsEn) || (isBn ? person.relationNoteBn : person.relationNoteEn) || '',
+      fullDocumentText: parts.join('\n'),
+      reference: isBn ? 'সহীহ হাদিস, সীরাতে ইবনে হিশাম ও হায়াতুস সাহাবাহ' : 'Sahih Hadith, Sirah Ibn Hisham & Hayatus Sahaba',
+      fileNamePrefix: `ZikrPlus-Lineage-${person.id}`,
+    });
   };
 
   // Helper function for pill style matching the chart legend
@@ -215,21 +306,30 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopyGenealogySummary}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
-              copiedNote
-                ? 'bg-emerald-600 text-white border-emerald-500'
-                : isDay
-                ? 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
-                : 'bg-[#0a2328] hover:bg-[#11333a] text-teal-200 border-[#16444e]'
-            }`}
-          >
-            {copiedNote ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
-            <span className="hidden sm:inline">{copiedNote ? (isBn ? 'কপি হয়েছে' : 'Copied') : (isBn ? 'সংক্ষেপ কপি' : 'Copy Summary')}</span>
-            <span className="sm:hidden">{copiedNote ? (isBn ? 'কপি ✓' : 'Copied') : (isBn ? 'কপি' : 'Copy')}</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ShareDownloadButtons
+              variant="compact"
+              selectedLanguage={selectedLanguage}
+              themeMode={themeMode}
+              onShare={() => openGenealogyShare('share')}
+              onDownload={() => openGenealogyShare('download')}
+            />
+            <button
+              type="button"
+              onClick={handleCopyGenealogySummary}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+                copiedNote
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : isDay
+                  ? 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                  : 'bg-[#0a2328] hover:bg-[#11333a] text-teal-200 border-[#16444e]'
+              }`}
+            >
+              {copiedNote ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+              <span className="hidden sm:inline">{copiedNote ? (isBn ? 'কপি হয়েছে' : 'Copied') : (isBn ? 'সংক্ষেপ কপি' : 'Copy Summary')}</span>
+              <span className="sm:hidden">{copiedNote ? (isBn ? 'কপি ✓' : 'Copied') : (isBn ? 'কপি' : 'Copy')}</span>
+            </button>
+          </div>
         </div>
 
         <h2 className={`text-lg sm:text-2xl font-black leading-snug mb-1 ${isDay ? 'text-[#006A4E]' : 'text-amber-400'}`}>
@@ -386,6 +486,7 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
           }`}>
             
             <div
+              ref={chartCanvasRef}
               className="min-w-[800px] sm:min-w-[980px] space-y-8 transition-transform duration-200 origin-top-left"
               style={{ transform: `scale(${chartScale})` }}
             >
@@ -973,16 +1074,25 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
                 {selectedPersonModal.nameAr}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedPersonModal(null)}
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition ${
-                isDay ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' : 'bg-[#0c2930] border-[#194a55] text-emerald-300 hover:bg-[#123840]'
-              }`}
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => openPersonShare(selectedPersonModal, 'share')}
+                onDownload={() => openPersonShare(selectedPersonModal, 'download')}
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedPersonModal(null)}
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer transition ${
+                  isDay ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' : 'bg-[#0c2930] border-[#194a55] text-emerald-300 hover:bg-[#123840]'
+                }`}
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs sm:text-sm font-medium">
@@ -1031,6 +1141,25 @@ export const GenealogyChartView: React.FC<GenealogyChartViewProps> = ({
         </div>
       )}
 
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
+        treeTargetRef={
+          activeViewMode === 'chart' && shareModalContent?.id === 'ahl-al-bayt-sahaba-genealogy-chart'
+            ? chartCanvasRef
+            : undefined
+        }
+        treeMeta={{
+          titleAr: 'أنساب أهل البيت والخلفاء الراشدين',
+          isDay,
+          diagramLabelBn: 'আহলে বাইত ও সাহাবিগণের সচিত্র শাজারা শরীফ',
+          diagramLabelEn: 'Sacred Lineage Chart of Ahl al-Bayt & Sahaba',
+        }}
+      />
     </div>
   );
 };

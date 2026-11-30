@@ -52,6 +52,8 @@ import {
   getLocalizedHijriAndGregorian,
   SALAT_TEXTS,
 } from '../utils/salatTranslations';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
+import { ShareableContent } from '../utils/shareDownload';
 
 // Atmospheric Serene Top Backdrop Wash (the detailed Mosque Skyline now lives inside the Hero Arc Card)
 export const MosqueSkylineBackdrop: React.FC = () => (
@@ -189,6 +191,8 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
   const [showSettingsDrawer, setShowSettingsDrawer] = useState<boolean>(false);
   const [selectedQuickPrayer, setSelectedQuickPrayer] = useState<any | null>(null);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
   // Register Salat overlays for step-by-step reverse back navigation
   useBackLayer(showQiblaModal, () => setShowQiblaModal(false), 'salat-qibla');
@@ -660,6 +664,44 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     return code;
   }, [prayerData.qiblaCardinal, lang]);
 
+  const buildSalatScheduleShare = (): ShareableContent => {
+    const isBn = lang === 'bn';
+    const prayerLines = fiveDailyPrayers.map(
+      (p) =>
+        `• ${p.name}: ${formatLocalizedNumber(p.time, lang)} (${p.rakatsSummary})\n  ${p.virtue}`
+    );
+    const fullDoc = [
+      `❖ ${isBn ? 'আজকের ৫ ওয়াক্ত সালাতের সময়সূচি' : "Today's 5 Daily Prayer Times"} (${selectedCity.name})`,
+      `${hijriGregorian.hijri} · ${hijriGregorian.gregorian}`,
+      `${isBn ? 'কিবলা দিক' : 'Qibla Direction'}: ${formatLocalizedNumber(qiblaDeg, lang)}° (${localizedQiblaCardinal})`,
+      `${isBn ? 'সাহরি শেষ (ফজর)' : 'Sehri Ends (Fajr)'}: ${formatLocalizedNumber(prayerData.fajr, lang)} · ${isBn ? 'ইফতার (মাগরিব)' : 'Iftar (Maghrib)'}: ${formatLocalizedNumber(prayerData.maghrib, lang)}`,
+      `${isBn ? 'সূর্যোদয়' : 'Sunrise'}: ${formatLocalizedNumber(prayerData.sunrise, lang)} · ${isBn ? 'সূর্যাস্ত' : 'Sunset'}: ${formatLocalizedNumber(prayerData.solar?.sunsetTime || prayerData.maghrib, lang)}`,
+      '',
+      ...prayerLines,
+    ].join('\n\n');
+
+    return {
+      id: `salat-schedule-${selectedCity.name}-${currentDate.toISOString().slice(0, 10)}`,
+      badge: isBn ? 'দৈনিক সালাতের সময়সূচি ও ফযিলত' : 'Daily Salat Schedule & Virtues',
+      title: isBn ? `${selectedCity.name} — সালাতের সময়সূচি` : `${selectedCity.name} — Prayer Times`,
+      subtitle: `${hijriGregorian.hijri} · ${hijriGregorian.gregorian}`,
+      arabic: 'إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
+      body: fiveDailyPrayers
+        .map((p) => `${p.name}: ${formatLocalizedNumber(p.time, lang)} (${p.rakatsSummary})`)
+        .join('\n'),
+      meta: [
+        { label: isBn ? 'বর্তমান ওয়াক্ত' : 'Current', value: activePrayerNameLocalized },
+        { label: isBn ? 'সাহরি' : 'Sehri', value: formatLocalizedNumber(prayerData.fajr, lang) },
+        { label: isBn ? 'কিবলা' : 'Qibla', value: `${formatLocalizedNumber(qiblaDeg, lang)}°` },
+      ],
+      fullDocumentText: fullDoc,
+      reference: isBn
+        ? 'হিসাব: বিশ্বস্ত জ্যোতির্বৈজ্ঞানিক পদ্ধতি ও সহিহ হাদিসের রাকআত ফযিলত — যিকর+'
+        : 'Astronomical Prayer Calculation & Sahih Hadith Virtues — Zikr+',
+      fileNamePrefix: `ZikrPlus-Salat-${selectedCity.name.replace(/\s+/g, '-')}`,
+    };
+  };
+
   return (
     <div className="relative space-y-4 animate-in fade-in duration-300 max-w-xl mx-auto pb-24 px-2 select-none sm:select-auto">
       {/* 0. Serene Mosque Skyline Backdrop Silhouette */}
@@ -724,29 +766,46 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             </div>
           </div>
 
-        {/* Live Weather Widget */}
-        <button
-          type="button"
-          onClick={() => {
-            soundHaptics.playTap();
-            updateWeatherForLocation(selectedCity.lat, selectedCity.lng, selectedCity.name);
-          }}
-          className="shrink-0 flex items-center gap-1.5 sm:gap-2 p-1.5 px-2.5 sm:p-2 sm:px-3 rounded-2xl bg-white/90 dark:bg-[#0a2822]/90 border border-slate-200/90 dark:border-emerald-800/60 shadow-xs backdrop-blur-md transition hover:border-emerald-500 active:scale-95 cursor-pointer"
-          title={`${liveWeather.locationName} Weather • Tap to refresh`}
-        >
-          <div className="relative flex items-center justify-center shrink-0">
-            {renderWeatherIcon()}
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-pulse border border-white dark:border-[#0a2822]" />
-          </div>
-          <div className="text-right">
-            <div className="text-xs font-black text-slate-800 dark:text-white leading-none font-mono">
-              {formatLocalizedNumber(liveWeather.temp, lang)}°C
+        {/* Share/Download + Live Weather Widget */}
+        <div className="shrink-0 flex items-center gap-1.5">
+          <ShareDownloadButtons
+            variant="compact"
+            selectedLanguage={lang}
+            themeMode={themeMode}
+            onShare={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setShareModalFocus('share');
+              setShareModalContent(buildSalatScheduleShare());
+            }}
+            onDownload={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setShareModalFocus('download');
+              setShareModalContent(buildSalatScheduleShare());
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              soundHaptics.playTap();
+              updateWeatherForLocation(selectedCity.lat, selectedCity.lng, selectedCity.name);
+            }}
+            className="shrink-0 flex items-center gap-1.5 sm:gap-2 p-1.5 px-2.5 sm:p-2 sm:px-3 rounded-2xl bg-white/90 dark:bg-[#0a2822]/90 border border-slate-200/90 dark:border-emerald-800/60 shadow-xs backdrop-blur-md transition hover:border-emerald-500 active:scale-95 cursor-pointer"
+            title={`${liveWeather.locationName} Weather • Tap to refresh`}
+          >
+            <div className="relative flex items-center justify-center shrink-0">
+              {renderWeatherIcon()}
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-pulse border border-white dark:border-[#0a2822]" />
             </div>
-            <div className="text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 leading-none mt-0.5 truncate max-w-[72px] sm:max-w-[85px]">
-              {liveWeather.condition}
+            <div className="text-right">
+              <div className="text-xs font-black text-slate-800 dark:text-white leading-none font-mono">
+                {formatLocalizedNumber(liveWeather.temp, lang)}°C
+              </div>
+              <div className="text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 leading-none mt-0.5 truncate max-w-[72px] sm:max-w-[85px]">
+                {liveWeather.condition}
+              </div>
             </div>
-          </div>
-        </button>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1388,6 +1447,13 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
           </div>
         </div>
       )}
+      <ContentShareModal
+        isOpen={shareModalContent !== null}
+        onClose={() => setShareModalContent(null)}
+        content={shareModalContent}
+        initialFocus={shareModalFocus}
+        selectedLanguage={lang}
+      />
     </div>
   );
 };

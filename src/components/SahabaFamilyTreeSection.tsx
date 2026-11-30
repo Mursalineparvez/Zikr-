@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -26,6 +26,8 @@ import {
 import { soundHaptics } from '../utils/audioHaptics';
 import { copyToClipboard } from '../utils/clipboard';
 import { useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 interface SahabaFamilyTreeSectionProps {
   sahaba: SahabaItem;
@@ -115,8 +117,12 @@ export const SahabaFamilyTreeSection: React.FC<SahabaFamilyTreeSectionProps> = (
   const [selectedNode, setSelectedNode] = useState<TreeNodePayload | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeCardFilter, setActiveCardFilter] = useState<'all' | 'spouses' | 'children' | 'lineage'>('all');
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  const treeCanvasRef = useRef<HTMLDivElement | null>(null);
 
   useBackLayer(Boolean(selectedNode), () => setSelectedNode(null), 'sahaba-tree-node-modal');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'sahaba-tree-share-modal');
 
   const formatNum = (val: string | number) =>
     isBn ? String(val).replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d) : String(val);
@@ -576,6 +582,84 @@ export const SahabaFamilyTreeSection: React.FC<SahabaFamilyTreeSectionProps> = (
     setTimeout(() => setCopiedId(null), 1800);
   };
 
+  const openSahabaTreeShare = (focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const sections = [
+      `❖ ${isBn ? 'পারিবারিক সারসংক্ষেপ' : 'Family Summary'}`,
+      isBn ? chronicle.summaryHeadlineBn : chronicle.summaryHeadlineEn || chronicle.summaryHeadlineBn,
+      `${isBn ? 'পিতা' : 'Father'}: ${fatherName || '—'}`,
+      `${isBn ? 'মাতা' : 'Mother'}: ${motherName || '—'}`,
+      `${isBn ? 'গোত্র / বংশ' : 'Tribe / Clan'}: ${tribeName || '—'}`,
+      ...(spouses.length > 0 ? [`${isBn ? (isFemaleCompanion ? 'স্বামী' : 'স্ত্রীগণ') : 'Spouses'}: ${spouses.join(', ')}`] : []),
+      ...(sons.length > 0 ? [`${isBn ? 'পুত্রগণ' : 'Sons'}: ${sons.join(', ')}`] : []),
+      ...(daughters.length > 0 ? [`${isBn ? 'কন্যাগণ' : 'Daughters'}: ${daughters.join(', ')}`] : []),
+      '',
+      ...chronicle.members.map((m, idx) => {
+        const pts = isBn ? m.pointsBn : (m.pointsEn && m.pointsEn.length > 0 ? m.pointsEn : m.pointsBn);
+        const src = isBn ? m.sourceBn : m.sourceEn || m.sourceBn;
+        return [
+          `${isBn ? toBn(idx + 1) : idx + 1}. ${isBn ? m.nameBn : m.nameEn || m.nameBn} [${isBn ? m.roleBadgeBn : m.roleBadgeEn || m.roleBadgeBn}]`,
+          ...pts.map((p) => `   • ${p}`),
+          `   ${isBn ? 'সূত্র' : 'Ref'}: ${src}`,
+        ].join('\n');
+      }),
+    ];
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `sahaba-family-tree-${sahaba.id}`,
+      badge: isBn ? 'সাহাবি পারিবারিক বংশবৃক্ষ' : 'Sahaba Family Tree',
+      title: isBn ? `${activeName}-এর পারিবারিক বংশবৃক্ষ` : `Family Tree of ${activeName}`,
+      subtitle: isBn ? chronicle.summaryHeadlineBn : chronicle.summaryHeadlineEn || chronicle.summaryHeadlineBn,
+      arabic: sahaba.nameAr,
+      body: chronicle.overviewPointsBn.slice(0, 3).join('\n') || (isBn ? chronicle.summaryHeadlineBn : chronicle.summaryHeadlineEn || ''),
+      meta: [
+        { label: isBn ? 'গোত্র' : 'Tribe', value: tribeName || '—' },
+        { label: isBn ? 'সদস্য কার্ড' : 'Cards', value: formatNum(chronicle.members.length || 1) },
+      ],
+      fullDocumentText: sections.join('\n\n'),
+      reference: isBn ? defaultSourceBn : defaultSourceEn,
+      fileNamePrefix: `ZikrPlus-${sahaba.id}-Family-Tree`,
+    });
+  };
+
+  const openSahabaNodeShare = (node: TreeNodePayload, focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const pts = isBn ? node.pointsBn : node.pointsEn;
+    const bioBlock = node.linkedBio
+      ? [
+          '',
+          `❖ ${isBn ? 'সংযুক্ত জীবনচরিত' : 'Extended Biography'}`,
+          isBn ? node.linkedBio.biographyBn : node.linkedBio.biographyEn || node.linkedBio.biographyBn,
+          ...(node.linkedBio.keyContributionsBn?.length
+            ? (isBn ? node.linkedBio.keyContributionsBn : node.linkedBio.keyContributionsEn || node.linkedBio.keyContributionsBn).map((k) => `• ${k}`)
+            : []),
+        ]
+      : [];
+
+    const fullDoc = [
+      `❖ ${isBn ? node.roleBn : node.roleEn}`,
+      ...pts.map((p) => `• ${p}`),
+      ...bioBlock,
+      '',
+      `❖ ${isBn ? 'প্রামাণ্য সূত্র' : 'Verified Source'}`,
+      isBn ? node.sourceBn : node.sourceEn,
+    ].join('\n');
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `sahaba-family-node-${node.id}`,
+      badge: isBn ? node.roleBn : node.roleEn,
+      title: isBn ? node.nameBn : node.nameEn,
+      subtitle: `${activeName} · ${isBn ? node.roleBn : node.roleEn}`,
+      arabic: sahaba.nameAr,
+      body: pts.join('\n\n'),
+      fullDocumentText: fullDoc,
+      reference: isBn ? node.sourceBn : node.sourceEn,
+      fileNamePrefix: `ZikrPlus-Sahaba-Family-${node.id}`,
+    });
+  };
+
   // Compact Node Card matching ProphetFamilyTreeView design language
   const renderNodeCard = (
     node: TreeNodePayload,
@@ -812,44 +896,53 @@ export const SahabaFamilyTreeSection: React.FC<SahabaFamilyTreeSectionProps> = (
           </div>
         </div>
 
-        {/* Segmented Mode Switcher: Genealogy Tree | Detailed PDF Cards */}
-        <div className="flex items-center gap-1 p-0.5 rounded-xl bg-black/25 border border-white/15 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setDisplayMode('tree');
-            }}
-            className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer flex items-center gap-1 ${
-              displayMode === 'tree'
-                ? 'bg-amber-400 text-slate-950 shadow-xs'
-                : 'text-emerald-100 hover:bg-white/10'
-            }`}
-          >
-            <GitBranch className="w-3 h-3" />
-            <span>{isBn ? 'বংশবৃক্ষ' : 'Tree'}</span>
-          </button>
-          {chronicle.members.length > 0 && (
+        <div className="flex items-center gap-1.5 shrink-0">
+          <ShareDownloadButtons
+            variant="compact"
+            selectedLanguage={selectedLanguage}
+            themeMode={themeMode}
+            onShare={() => openSahabaTreeShare('share')}
+            onDownload={() => openSahabaTreeShare('download')}
+          />
+          {/* Segmented Mode Switcher: Genealogy Tree | Detailed PDF Cards */}
+          <div className="flex items-center gap-1 p-0.5 rounded-xl bg-black/25 border border-white/15 shrink-0">
             <button
               type="button"
               onClick={() => {
                 if (soundEnabled) soundHaptics.playTap();
-                setDisplayMode('cards');
+                setDisplayMode('tree');
               }}
               className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer flex items-center gap-1 ${
-                displayMode === 'cards'
+                displayMode === 'tree'
                   ? 'bg-amber-400 text-slate-950 shadow-xs'
                   : 'text-emerald-100 hover:bg-white/10'
               }`}
             >
-              <Layers className="w-3 h-3" />
-              <span>
-                {isBn
-                  ? `কার্ড (${formatNum(chronicle.members.length)})`
-                  : `Cards (${chronicle.members.length})`}
-              </span>
+              <GitBranch className="w-3 h-3" />
+              <span>{isBn ? 'বংশবৃক্ষ' : 'Tree'}</span>
             </button>
-          )}
+            {chronicle.members.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setDisplayMode('cards');
+                }}
+                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                  displayMode === 'cards'
+                    ? 'bg-amber-400 text-slate-950 shadow-xs'
+                    : 'text-emerald-100 hover:bg-white/10'
+                }`}
+              >
+                <Layers className="w-3 h-3" />
+                <span>
+                  {isBn
+                    ? `কার্ড (${formatNum(chronicle.members.length)})`
+                    : `Cards (${chronicle.members.length})`}
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -857,7 +950,7 @@ export const SahabaFamilyTreeSection: React.FC<SahabaFamilyTreeSectionProps> = (
       {/* MODE 1: VISUAL GENEALOGY TREE (MATCHING PROPHET FAMILY TREE STYLE) */}
       {/* ================================================================= */}
       {displayMode === 'tree' ? (
-        <div className="p-3 sm:p-4 space-y-2.5">
+        <div ref={treeCanvasRef} className="p-3 sm:p-4 space-y-2.5">
           {/* Instruction Note + Source */}
           <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px]">
             <span className={`font-semibold ${isDay ? 'text-emerald-800' : 'text-emerald-300/85'}`}>
@@ -1349,6 +1442,13 @@ export const SahabaFamilyTreeSection: React.FC<SahabaFamilyTreeSectionProps> = (
                 </h4>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => openSahabaNodeShare(selectedNode, 'share')}
+                  onDownload={() => openSahabaNodeShare(selectedNode, 'download')}
+                />
                 <button
                   type="button"
                   onClick={() => handleCopyNode(selectedNode)}
@@ -1432,6 +1532,26 @@ export const SahabaFamilyTreeSection: React.FC<SahabaFamilyTreeSectionProps> = (
           </div>
         </div>
       )}
+
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
+        treeTargetRef={
+          displayMode === 'tree' && shareModalContent?.id === `sahaba-family-tree-${sahaba.id}`
+            ? treeCanvasRef
+            : undefined
+        }
+        treeMeta={{
+          titleAr: sahaba.nameAr,
+          isDay,
+          diagramLabelBn: `${activeName}-এর পারিবারিক বংশবৃক্ষ`,
+          diagramLabelEn: `Family Tree of ${activeName}`,
+        }}
+      />
     </div>
   );
 };

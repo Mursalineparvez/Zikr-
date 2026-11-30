@@ -104,6 +104,8 @@ import {
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { QuranAtlasPanel } from './QuranAtlasPanel';
 import { getAtlasUI } from '../utils/atlasTranslations';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
+import { ShareableContent } from '../utils/shareDownload';
 
 export type WordAnimationType = 'glow' | 'minimal';
 
@@ -403,6 +405,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [activeAyahActionMenu, setActiveAyahActionMenu] = useState<number | null>(null);
   const [cardModalAyah, setCardModalAyah] = useState<QuranAyah | null>(null);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
   // Register Quran sub-views, Tafsir, pickers & modals for step-by-step reverse back navigation
   useBackLayer(selectedTopicId !== null, () => {
@@ -1550,6 +1554,206 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const prevSurahNumber = selectedSurahNumber !== null && selectedSurahNumber > 1 ? selectedSurahNumber - 1 : null;
   const nextSurahNumber = selectedSurahNumber !== null && selectedSurahNumber < 114 ? selectedSurahNumber + 1 : null;
 
+  // --- Universal Share & Download Builders ---
+  const buildSurahShareContent = (): ShareableContent | null => {
+    if (!surahDetail) return null;
+    const isBn = selectedLanguage === 'bn';
+    const sName = getLocalizedSurahName(surahDetail.number, selectedLanguage);
+    const sMeaning = getLocalizedSurahMeaning(surahDetail.number, selectedLanguage) || surahDetail.englishNameTranslation;
+    const insight = getSurahInsight(
+      surahDetail.number,
+      getLocalizedSurahName(surahDetail.number, 'bn'),
+      surahDetail.englishName
+    );
+
+    const ayahLines = surahDetail.ayahs.map((a) => {
+      const tr =
+        a.translations && a.translations.length > 0
+          ? a.translations.map((t) => `[${t.translator}] ${t.text}`).join('\n')
+          : a.translation;
+      const pron = a.transliteration ? `\n(${a.transliteration})` : '';
+      return `(${surahDetail.number}:${a.number}) ${a.arabic}${pron}\n${tr}`;
+    });
+
+    const introParts = [
+      `${sName} (${surahDetail.name}) — ${sMeaning}`,
+      `${getLocalizedRevelationType(surahDetail.revelationType, selectedLanguage)} · ${surahDetail.numberOfAyahs} ${QURAN_UI.ayahs[selectedLanguage]}`,
+      insight?.coreMessageBn || insight?.coreMessageEn
+        ? `${isBn ? 'মূল বিষয়বস্তু' : 'Central Theme'}: ${isBn ? insight.coreMessageBn : insight.coreMessageEn || insight.coreMessageBn}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    return {
+      id: `quran-surah-${surahDetail.number}`,
+      badge: isBn ? `সূরা ${surahDetail.number} · আল-কুরআনুল কারীম` : `Surah ${surahDetail.number} · Al-Quran`,
+      title: `${sName} (${sMeaning})`,
+      subtitle: `${surahDetail.name} · ${surahDetail.numberOfAyahs} ${QURAN_UI.ayahs[selectedLanguage]} · ${getLocalizedRevelationType(surahDetail.revelationType, selectedLanguage)}`,
+      arabic: surahDetail.ayahs[0]?.arabic || surahDetail.name,
+      body: ayahLines.slice(0, 3).join('\n\n'),
+      meta: [
+        { label: isBn ? 'সূরা নং' : 'Surah', value: String(surahDetail.number) },
+        { label: isBn ? 'আয়াত' : 'Ayahs', value: String(surahDetail.numberOfAyahs) },
+      ],
+      fullDocumentText: [introParts, '', ...ayahLines].join('\n\n────────────────────────\n\n'),
+      reference: isBn
+        ? `পবিত্র কুরআন · সূরা ${sName} (${surahDetail.number}) — যিকর+`
+        : `The Noble Quran · Surah ${sName} (${surahDetail.number}) — Zikr+`,
+      fileNamePrefix: `ZikrPlus-Quran-Surah-${surahDetail.number}`,
+    };
+  };
+
+  const buildDirectoryShareContent = (): ShareableContent => {
+    const isBn = selectedLanguage === 'bn';
+    if (activeTab === 'bookmarks') {
+      const bmRows = bookmarks.map(
+        (b, idx) =>
+          `${idx + 1}. ${getLocalizedSurahName(b.surahNumber, selectedLanguage)} (${b.surahNumber}:${b.ayahNumber})\n   ${b.arabicSnippet}\n   "${b.translationSnippet}"`
+      );
+      return {
+        id: 'quran-bookmarks-list',
+        badge: isBn ? 'সংরক্ষিত কুরআনের আয়াত' : 'Quran Bookmarks',
+        title: isBn ? `সংরক্ষিত আয়াতসমূহ (${bookmarks.length}টি)` : `Saved Quran Bookmarks (${bookmarks.length})`,
+        arabic: 'وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا',
+        body: bmRows.length ? bmRows.slice(0, 4).join('\n\n') : isBn ? 'এখনো কোনো আয়াত বুকমার্ক করা হয়নি।' : 'No bookmarks saved yet.',
+        fullDocumentText: bmRows.join('\n\n────────────────────────\n\n'),
+        reference: isBn ? 'আল-কুরআনুল কারীম — যিকর+' : 'The Noble Quran — Zikr+',
+        fileNamePrefix: 'ZikrPlus-Quran-Bookmarks',
+      };
+    }
+
+    const surahRows = filteredSurahs.map(
+      (s) =>
+        `${s.number}. ${getLocalizedSurahName(s.number, selectedLanguage)} (${s.name}) — ${getLocalizedSurahMeaning(s.number, selectedLanguage) || s.englishNameTranslation} | ${s.numberOfAyahs} ${QURAN_UI.ayahs[selectedLanguage]} · ${getLocalizedRevelationType(s.revelationType, selectedLanguage)} · Juz ${s.startJuz}`
+    );
+    return {
+      id: `quran-directory-${activeTab}-${selectedJuz}`,
+      badge: isBn ? 'আল-কুরআনুল কারীম · সূরা সূচি' : 'The Noble Quran · Surah Index',
+      title: isBn
+        ? `পবিত্র কুরআনের সূরাসমূহ (${filteredSurahs.length}টি)`
+        : `Surah Directory (${filteredSurahs.length} Surahs)`,
+      subtitle: isBn ? '১১৪টি সূরা · মাক্কী ৮৬ · মাদানী ২৮' : '114 Surahs · 86 Meccan · 28 Medinan',
+      arabic: 'الْقُرْآنُ الْكَرِيمُ',
+      body: surahRows.slice(0, 6).join('\n'),
+      meta: [
+        { label: isBn ? 'মোট সূরা' : 'Surahs', value: String(filteredSurahs.length) },
+        { label: isBn ? 'পাড়া/জুয' : 'Juz', value: selectedJuz === 'all' ? '1–30' : String(selectedJuz) },
+      ],
+      fullDocumentText: surahRows.join('\n'),
+      reference: isBn ? 'আল-কুরআনুল কারীম — যিকর+' : 'The Noble Quran — Zikr+',
+      fileNamePrefix: 'ZikrPlus-Quran-Surah-Directory',
+    };
+  };
+
+  const buildTopicsDirectoryShareContent = (): ShareableContent => {
+    const isBn = selectedLanguage === 'bn';
+    const lines = QURAN_TOPICS_DATABASE.map((t, idx) => {
+      const name = getLocalizedTopicName(t.nameBn, t.nameEn, selectedLanguage);
+      const cat = getLocalizedTopicCategory(t.categoryBn || '', selectedLanguage);
+      return `${idx + 1}. ${name} (${t.nameAr}) — [${cat}] (${t.ayahs.length} Ayahs, ${t.hadiths.length} Hadiths)`;
+    });
+    return {
+      id: 'quran-topics-directory',
+      badge: isBn ? 'বিষয়ভিত্তিক কুরআন ও হাদিস' : 'Topic-Wise Quran & Hadith',
+      title: isBn
+        ? `বিষয়ভিত্তিক আয়াত-হাদীস সূচিপত্র (${QURAN_TOPICS_DATABASE.length}টি)`
+        : `Subject-Wise Quran & Hadith Index (${QURAN_TOPICS_DATABASE.length})`,
+      arabic: 'هَذَا بَيَانٌ لِّلنَّاسِ وَهُدًى وَمَوْعِظَةٌ لِّلْمُتَّقِينَ',
+      body: lines.slice(0, 6).join('\n'),
+      fullDocumentText: lines.join('\n'),
+      reference: isBn ? 'পবিত্র কুরআন ও সহীহ হাদীস সংকলন — যিকর+' : 'Quran & Sahih Hadith Directory — Zikr+',
+      fileNamePrefix: 'ZikrPlus-Quran-Topics-Index',
+    };
+  };
+
+  const buildTopicDetailShareContent = (topic: QuranTopicItem): ShareableContent => {
+    const isBn = selectedLanguage === 'bn';
+    const tName = getLocalizedTopicName(topic.nameBn, topic.nameEn, selectedLanguage);
+    const tDesc = getLocalizedTopicDesc(topic.descriptionBn, topic.descriptionEn, topic.nameBn, topic.nameEn, selectedLanguage);
+    const ayahsText = topic.ayahs
+      .map((a, idx) => {
+        const sName = isBn ? a.surahNameBn : getLocalizedSurahName(a.surahNumber, selectedLanguage);
+        const trans = isBn ? a.translationBn : a.translationEn;
+        const takeaway = isBn ? a.themeNoteBn : (a.themeNoteEn || getLocalizedTakeaway(a.themeNoteBn, selectedLanguage));
+        return `${idx + 1}. ${sName} (${a.surahNumber}:${a.ayahNumber})\n${a.arabic}\n${trans}${takeaway ? `\n❖ ${isBn ? 'শিক্ষা' : 'Key Lesson'}: ${takeaway}` : ''}`;
+      })
+      .join('\n\n');
+    const hadithsText = topic.hadiths
+      .map((h, idx) => {
+        const nar = isBn ? h.narratorBn : h.narratorEn || h.narratorBn;
+        const tr = isBn ? h.translationBn : h.translationEn || h.translationBn;
+        const ref = getLocalizedHadithRef(h.referenceBn, selectedLanguage);
+        const gr = h.gradeBn ? getLocalizedHadithGrade(h.gradeBn, selectedLanguage) : '';
+        return `${idx + 1}. ${nar}${h.arabic ? `\n${h.arabic}` : ''}\n"${tr}"\n— ${ref}${gr ? ` (${gr})` : ''}`;
+      })
+      .join('\n\n');
+
+    const fullDoc = [
+      `${tName} (${topic.nameAr})`,
+      tDesc,
+      '',
+      `❖ ${isBn ? 'পবিত্র কুরআনের আয়াতসমূহ' : 'Quranic Verses'} (${topic.ayahs.length})`,
+      ayahsText,
+      topic.hadiths.length ? `\n❖ ${isBn ? 'সংশ্লিষ্ট সহীহ হাদীস শরীফ' : 'Related Sahih Hadith'} (${topic.hadiths.length})\n${hadithsText}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    return {
+      id: `quran-topic-${topic.id}`,
+      badge: getLocalizedTopicCategory(topic.categoryBn || '', selectedLanguage) || (isBn ? 'বিষয়ভিত্তিক আয়াত' : 'Topic Verses'),
+      title: tName,
+      subtitle: `${topic.ayahs.length} ${isBn ? 'আয়াত' : 'Verses'} · ${topic.hadiths.length} ${isBn ? 'সহীহ হাদীস' : 'Hadiths'}`,
+      arabic: topic.ayahs[0]?.arabic || topic.nameAr,
+      body: tDesc ? `${tDesc}\n\n${ayahsText.split('\n\n')[0] || ''}` : ayahsText.split('\n\n')[0] || '',
+      meta: [
+        { label: isBn ? 'আয়াত' : 'Ayahs', value: String(topic.ayahs.length) },
+        { label: isBn ? 'হাদীস' : 'Hadiths', value: String(topic.hadiths.length) },
+      ],
+      fullDocumentText: fullDoc,
+      reference: isBn ? 'বিষয়ভিত্তিক কুরআন ও সহীহ হাদীস — যিকর+' : 'Subject-Wise Quran & Hadith — Zikr+',
+      fileNamePrefix: `ZikrPlus-Topic-${topic.id}`,
+    };
+  };
+
+  const buildTafsirShareContent = (): ShareableContent | null => {
+    if (!surahDetail || !activeTafsirAyah) return null;
+    const isBn = selectedLanguage === 'bn';
+    const sLabel = getLocalizedSurahName(surahDetail.number, selectedLanguage);
+    const author = tafsirContent?.author || (isBn ? 'তাফসীর ইবনে কাছীর' : 'Tafsir Ibn Kathir');
+    const translation =
+      surahDetail.ayahs.find((a) => a.number === activeTafsirAyah.number)?.translation ||
+      activeTafsirAyah.translation;
+    const bodyText = tafsirContent?.text || translation;
+    return {
+      id: `quran-tafsir-${surahDetail.number}-${activeTafsirAyah.number}-${selectedTafsirId}`,
+      badge: author,
+      title: isBn
+        ? `${sLabel} — আয়াত ${activeTafsirAyah.number}-এর তাফসীর`
+        : `${sLabel} — Tafsir of Ayah ${activeTafsirAyah.number}`,
+      subtitle: `${surahDetail.name} (${surahDetail.number}:${activeTafsirAyah.number})`,
+      arabic: activeTafsirAyah.arabic,
+      body: `"${translation}"\n\n${bodyText}`,
+      meta: [
+        { label: isBn ? 'সূরা ও আয়াত' : 'Ref', value: `${surahDetail.number}:${activeTafsirAyah.number}` },
+        { label: isBn ? 'তাফসীর' : 'Edition', value: author },
+      ],
+      fullDocumentText: [
+        `${author}`,
+        `${sLabel} (${surahDetail.name}) — ${isBn ? 'আয়াত' : 'Ayah'} ${activeTafsirAyah.number}`,
+        '',
+        activeTafsirAyah.arabic,
+        `"${translation}"`,
+        '',
+        `❖ ${isBn ? 'বিস্তারিত তাফসীর ও ব্যাখ্যা' : 'Detailed Tafsir & Commentary'}:`,
+        bodyText,
+      ].join('\n\n'),
+      reference: `${author} · ${sLabel} (${surahDetail.number}:${activeTafsirAyah.number})`,
+      fileNamePrefix: `ZikrPlus-Tafsir-${surahDetail.number}-${activeTafsirAyah.number}`,
+    };
+  };
+
   const surahSwipe = useHorizontalSwipe({
     enabled: selectedSurahNumber !== null && !showTafsirModal && !showDetailsModal && !cardModalAyah,
     canSwipeLeft: nextSurahNumber !== null,
@@ -1715,6 +1919,28 @@ export const QuranView: React.FC<QuranViewProps> = ({
               >
                 <Search className="w-4 h-4" />
               </button>
+
+              {surahDetail && (
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => {
+                    const data = buildSurahShareContent();
+                    if (!data) return;
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('share');
+                    setShareModalContent(data);
+                  }}
+                  onDownload={() => {
+                    const data = buildSurahShareContent();
+                    if (!data) return;
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('download');
+                    setShareModalContent(data);
+                  }}
+                />
+              )}
             </div>
           </div>
 
@@ -3138,6 +3364,22 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   <span className="hidden sm:inline">{selectedLanguage === 'bn' ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
                 </button>
 
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('share');
+                    setShareModalContent(buildDirectoryShareContent());
+                  }}
+                  onDownload={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('download');
+                    setShareModalContent(buildDirectoryShareContent());
+                  }}
+                />
+
                 <button
                   type="button"
                   onClick={() => {
@@ -3325,29 +3567,46 @@ export const QuranView: React.FC<QuranViewProps> = ({
                             : `${QURAN_TOPICS_DATABASE.length} comprehensive topics with Quranic ayahs and hadiths`}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (soundEnabled) soundHaptics.playTap();
-                          setIsTopicSearchOpen((prev) => {
-                            if (prev && topicSearchQuery) setTopicSearchQuery('');
-                            return !prev;
-                          });
-                        }}
-                        className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 ${
-                          isTopicSearchOpen || topicSearchQuery
-                            ? isDay
-                              ? 'bg-[#006A4E] border-[#006A4E] text-white'
-                              : 'bg-emerald-600 border-emerald-500 text-white'
-                            : isDay
-                            ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006A4E]'
-                            : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
-                        }`}
-                        title={selectedLanguage === 'bn' ? 'বিষয় খুঁজুন' : 'Search topics'}
-                        aria-label={selectedLanguage === 'bn' ? 'বিষয় খুঁজুন' : 'Search topics'}
-                      >
-                        {isTopicSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
-                      </button>
+                      <div className="flex items-center justify-end gap-1.5 shrink-0">
+                        <ShareDownloadButtons
+                          variant="compact"
+                          selectedLanguage={selectedLanguage}
+                          themeMode={themeMode}
+                          onShare={() => {
+                            if (soundEnabled) soundHaptics.playTap();
+                            setShareModalFocus('share');
+                            setShareModalContent(buildTopicsDirectoryShareContent());
+                          }}
+                          onDownload={() => {
+                            if (soundEnabled) soundHaptics.playTap();
+                            setShareModalFocus('download');
+                            setShareModalContent(buildTopicsDirectoryShareContent());
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (soundEnabled) soundHaptics.playTap();
+                            setIsTopicSearchOpen((prev) => {
+                              if (prev && topicSearchQuery) setTopicSearchQuery('');
+                              return !prev;
+                            });
+                          }}
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                            isTopicSearchOpen || topicSearchQuery
+                              ? isDay
+                                ? 'bg-[#006A4E] border-[#006A4E] text-white'
+                                : 'bg-emerald-600 border-emerald-500 text-white'
+                              : isDay
+                              ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-[#006A4E]'
+                              : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
+                          }`}
+                          title={selectedLanguage === 'bn' ? 'বিষয় খুঁজুন' : 'Search topics'}
+                          aria-label={selectedLanguage === 'bn' ? 'বিষয় খুঁজুন' : 'Search topics'}
+                        >
+                          {isTopicSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+                        </button>
+                      </div>
                     </div>
 
                     {(isTopicSearchOpen || topicSearchQuery.trim().length > 0) && (
@@ -3535,19 +3794,22 @@ export const QuranView: React.FC<QuranViewProps> = ({
                             )}
                           </button>
 
-                          {/* Share Full Topic Summary */}
-                          <button
-                            onClick={() => handleShareFullTopic(currentTopic)}
-                            className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border shrink-0 ${
-                              isDay
-                                ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
-                                : 'bg-[#081e28] hover:bg-[#0e2a36] text-slate-300 border-teal-900/60'
-                            }`}
-                            title={isTopicBn ? 'সম্পূর্ণ বিষয় সারসংক্ষেপ কপি করুন' : 'Copy complete topic summary'}
-                          >
-                            <Copy className="w-3.5 h-3.5 shrink-0" />
-                            <span className="hidden sm:inline">{isTopicBn ? 'বিষয় কপি' : 'Copy Topic'}</span>
-                          </button>
+                          {/* Share & Download Full Topic */}
+                          <ShareDownloadButtons
+                            variant="compact"
+                            selectedLanguage={selectedLanguage}
+                            themeMode={themeMode}
+                            onShare={() => {
+                              if (soundEnabled) soundHaptics.playTap();
+                              setShareModalFocus('share');
+                              setShareModalContent(buildTopicDetailShareContent(currentTopic));
+                            }}
+                            onDownload={() => {
+                              if (soundEnabled) soundHaptics.playTap();
+                              setShareModalFocus('download');
+                              setShareModalContent(buildTopicDetailShareContent(currentTopic));
+                            }}
+                          />
 
                           <span className="text-[11px] font-mono opacity-60 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-teal-950/40 whitespace-nowrap shrink-0">
                             {topicIndex + 1} / {QURAN_TOPICS_DATABASE.length}
@@ -4465,15 +4727,25 @@ export const QuranView: React.FC<QuranViewProps> = ({
                       variant="pill"
                     />
 
-                    <button
-                      onClick={() => handleShareAyah(activeTafsirAyah)}
-                      className={`p-1.5 rounded-lg border cursor-pointer active:scale-95 ${
-                        isDay ? 'bg-slate-100 border-slate-200 text-slate-500' : 'bg-[#07131b] border-[#162c3a] text-slate-400'
-                      }`}
-                      title="Share"
-                    >
-                      <Share2 className="w-3.5 h-3.5" />
-                    </button>
+                    <ShareDownloadButtons
+                      variant="compact"
+                      selectedLanguage={selectedLanguage}
+                      themeMode={themeMode}
+                      onShare={() => {
+                        const data = buildTafsirShareContent();
+                        if (!data) return;
+                        if (soundEnabled) soundHaptics.playTap();
+                        setShareModalFocus('share');
+                        setShareModalContent(data);
+                      }}
+                      onDownload={() => {
+                        const data = buildTafsirShareContent();
+                        if (!data) return;
+                        if (soundEnabled) soundHaptics.playTap();
+                        setShareModalFocus('download');
+                        setShareModalContent(data);
+                      }}
+                    />
                   </div>
                 </div>
 
@@ -5287,6 +5559,14 @@ export const QuranView: React.FC<QuranViewProps> = ({
         surahEnglishName={surahDetail?.englishName || ''}
         selectedLanguage={selectedLanguage}
         soundEnabled={soundEnabled}
+      />
+
+      <ContentShareModal
+        isOpen={shareModalContent !== null}
+        onClose={() => setShareModalContent(null)}
+        content={shareModalContent}
+        initialFocus={shareModalFocus}
+        selectedLanguage={selectedLanguage}
       />
     </div>
   );

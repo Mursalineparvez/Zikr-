@@ -7,6 +7,9 @@ import { Plus, FileText, CheckCircle2, Target, RotateCcw, RotateCw, Clock, Spark
 import { ZIKIR_UI } from '../utils/zikirTranslations';
 import { PrayerSegmentDetails } from '../utils/prayerTimes';
 import { soundHaptics } from '../utils/audioHaptics';
+import { useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 const ZikrFocusMode = React.lazy(() =>
   import('./ZikrFocusMode').then((m) => ({ default: m.ZikrFocusMode }))
@@ -71,6 +74,9 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
   const [filterMode, setFilterMode] = useState<'all' | 'targets' | 'completed'>('all');
   const [showFloatingCounter, setShowFloatingCounter] = useState(false);
   const [showFocusMode, setShowFocusMode] = useState<number | null>(null);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'zikir-counter-share');
   const [isRefreshSystemExpanded, setIsRefreshSystemExpanded] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('zikrmate_refresh_expanded');
@@ -534,6 +540,63 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
               </span>
             </button>
 
+            {/* Share & Download Active Zikr List */}
+            <ShareDownloadButtons
+              variant="compact"
+              selectedLanguage={selectedLanguage}
+              themeMode={themeMode}
+              onShare={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                const isBn = selectedLanguage === 'bn';
+                const rows = zikrs.map(
+                  (z, idx) =>
+                    `${idx + 1}. ${z.name}${z.arabic ? ` (${z.arabic})` : ''}\n   ${isBn ? 'সংখ্যা' : 'Count'}: ${z.count} / ${z.target || '∞'}${z.meaningBn || z.meaning ? `\n   ${z.meaningBn || z.meaning}` : ''}`
+                );
+                setShareModalFocus('share');
+                setShareModalContent({
+                  id: 'zikir-active-tasbeeh-list',
+                  badge: isBn ? 'তাসবীহ ও জিকির আমল' : 'Daily Tasbeeh & Dhikr',
+                  title: isBn ? `আজকের তাসবীহ ও জিকির তালিকা (${zikrs.length}টি)` : `Active Tasbeeh & Zikr List (${zikrs.length})`,
+                  subtitle: isBn ? `আজকের মোট: ${dailyTotal ?? masterTotal} · সর্বমোট: ${masterTotal}` : `Today: ${dailyTotal ?? masterTotal} · Lifetime: ${masterTotal}`,
+                  arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ',
+                  body: rows.slice(0, 5).join('\n\n'),
+                  meta: [
+                    { label: isBn ? 'তাসবীহ' : 'Zikrs', value: String(zikrs.length) },
+                    { label: isBn ? 'লক্ষ্য পূর্ণ' : 'Goals', value: String(completedGoals) },
+                    { label: isBn ? 'সর্বমোট' : 'Total', value: String(masterTotal) },
+                  ],
+                  fullDocumentText: rows.join('\n\n'),
+                  reference: isBn ? 'দৈনিক জিকির ও মাসনুন তাসবীহ — যিকর+' : 'Daily Tasbeeh & Adhkar — Zikr+',
+                  fileNamePrefix: 'ZikrPlus-Tasbeeh-Report',
+                });
+              }}
+              onDownload={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                const isBn = selectedLanguage === 'bn';
+                const rows = zikrs.map(
+                  (z, idx) =>
+                    `${idx + 1}. ${z.name}${z.arabic ? ` (${z.arabic})` : ''}\n   ${isBn ? 'সংখ্যা' : 'Count'}: ${z.count} / ${z.target || '∞'}${z.meaningBn || z.meaning ? `\n   ${z.meaningBn || z.meaning}` : ''}`
+                );
+                setShareModalFocus('download');
+                setShareModalContent({
+                  id: 'zikir-active-tasbeeh-list',
+                  badge: isBn ? 'তাসবীহ ও জিকির আমল' : 'Daily Tasbeeh & Dhikr',
+                  title: isBn ? `আজকের তাসবীহ ও জিকির তালিকা (${zikrs.length}টি)` : `Active Tasbeeh & Zikr List (${zikrs.length})`,
+                  subtitle: isBn ? `আজকের মোট: ${dailyTotal ?? masterTotal} · সর্বমোট: ${masterTotal}` : `Today: ${dailyTotal ?? masterTotal} · Lifetime: ${masterTotal}`,
+                  arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ',
+                  body: rows.slice(0, 5).join('\n\n'),
+                  meta: [
+                    { label: isBn ? 'তাসবীহ' : 'Zikrs', value: String(zikrs.length) },
+                    { label: isBn ? 'লক্ষ্য পূর্ণ' : 'Goals', value: String(completedGoals) },
+                    { label: isBn ? 'সর্বমোট' : 'Total', value: String(masterTotal) },
+                  ],
+                  fullDocumentText: rows.join('\n\n'),
+                  reference: isBn ? 'দৈনিক জিকির ও মাসনুন তাসবীহ — যিকর+' : 'Daily Tasbeeh & Adhkar — Zikr+',
+                  fileNamePrefix: 'ZikrPlus-Tasbeeh-Report',
+                });
+              }}
+            />
+
             {/* Focus Mode Button */}
             <button
               onClick={() => setShowFocusMode(0)}
@@ -667,6 +730,14 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
         themeMode={themeMode}
         selectedLanguage={selectedLanguage}
         onScrollToTop={scrollToTopDial}
+      />
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
       />
     </div>
   );

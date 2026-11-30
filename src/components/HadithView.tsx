@@ -51,6 +51,8 @@ import { HIGHLIGHT_COLOR_STYLES } from '../utils/savedItems';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { HighlightableText, useSavedHighlightsStore } from './HighlightableText';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
+import { ShareableContent } from '../utils/shareDownload';
 
 interface HadithViewProps {
   soundEnabled: boolean;
@@ -175,6 +177,8 @@ export const HadithView: React.FC<HadithViewProps> = ({
   // Copy feedback & Curated Search
   const [copiedUid, setCopiedUid] = useState<string | null>(null);
   const [curatedSearchQuery, setCuratedSearchQuery] = useState('');
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
   // Bookmarks / Favorites (both legacy curated IDs + full dynamic entries)
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
@@ -657,6 +661,223 @@ export const HadithView: React.FC<HadithViewProps> = ({
       ? chapters[currentChapterIdx + 1]
       : null;
 
+  // --- Share & Download Builders ---
+  const buildLibraryRootShare = (): ShareableContent => {
+    if (activeTab === 'topics') {
+      const topicName =
+        selectedTopic === 'all'
+          ? isBn
+            ? 'বিষয়ভিত্তিক বাছাইকৃত সহীহ হাদিস সংকলন'
+            : 'Topic-Wise Curated Authentic Hadiths'
+          : HADITH_TOPICS[selectedTopic]?.[selectedLanguage] || selectedTopic;
+      const lines = filteredCuratedHadiths.map((h, i) => {
+        const tr = HADITH_TRANSLATIONS[h.id]?.[selectedLanguage]?.translation || h.englishTranslation;
+        const rf = HADITH_TRANSLATIONS[h.id]?.[selectedLanguage]?.reflection || h.reflection;
+        return `${i + 1}. [${h.book} #${h.hadithNumber} · ${h.grade}]\n${h.arabicText}\n\n"${tr}"\n— ${HADITH_UI.narrator[selectedLanguage]}: ${h.narrator}${rf ? `\n${HADITH_UI.reflection[selectedLanguage]}: ${rf}` : ''}`;
+      });
+      return {
+        id: `hadith-topics-${selectedTopic}`,
+        badge: isBn ? 'বিষয়ভিত্তিক হাদিস সংকলন' : 'Topic-Wise Hadith Collection',
+        title: topicName,
+        subtitle: isBn
+          ? `মোট ${formatNum(filteredCuratedHadiths.length, true)}টি প্রামাণ্য হাদিস`
+          : `${filteredCuratedHadiths.length} Authentic Hadiths`,
+        arabic: filteredCuratedHadiths[0]?.arabicText || dailyHadith.arabicText,
+        body: lines.slice(0, 2).join('\n\n'),
+        meta: [
+          { label: isBn ? 'বিষয়' : 'Topic', value: topicName },
+          { label: isBn ? 'হাদিস সংখ্যা' : 'Count', value: String(filteredCuratedHadiths.length) },
+        ],
+        fullDocumentText: lines.join('\n\n────────────────────────\n\n'),
+        reference: isBn ? 'আল-হাদিস গ্রন্থাগার — যিকর+' : 'Al-Hadith Library — Zikr+',
+        fileNamePrefix: `ZikrPlus-Hadith-Topics-${selectedTopic}`,
+      };
+    }
+
+    if (activeTab === 'saved' || activeTab === 'recent') {
+      const listFull = activeTab === 'saved' ? savedFullHadiths : recentFullHadiths;
+      const listCuratedIds = activeTab === 'saved' ? favoriteIds : recentCuratedIds;
+      const listCurated = AUTHENTIC_HADITHS.filter((h) => listCuratedIds.includes(h.id));
+      const fullLines = listFull.map((e, i) => {
+        const bDef = HADIS_LIBRARY_BOOKS.find((b) => b.id === e.bookId);
+        const bTitle = bDef ? (isBn ? bDef.bnName : bDef.enName) : e.bookId;
+        const tr = bnOverrides[e.uid] || e.translationText;
+        return `${i + 1}. ${bTitle} #${e.hadithNumber} (${e.gradeLabel})\n${e.arabicText ? `${e.arabicText}\n\n` : ''}${tr}`;
+      });
+      const curatedLines = listCurated.map((h, i) => {
+        const tr = HADITH_TRANSLATIONS[h.id]?.[selectedLanguage]?.translation || h.englishTranslation;
+        return `${fullLines.length + i + 1}. ${h.book} #${h.hadithNumber} (${h.grade})\n${h.arabicText}\n\n"${tr}"\n— ${h.narrator}`;
+      });
+      const allLines = [...fullLines, ...curatedLines];
+      return {
+        id: `hadith-${activeTab}-list`,
+        badge: activeTab === 'saved' ? (isBn ? 'সংরক্ষিত হাদিস' : 'Saved Hadiths') : (isBn ? 'সর্বশেষ পঠিত হাদিস' : 'Recent Hadiths'),
+        title:
+          activeTab === 'saved'
+            ? isBn
+              ? `সংরক্ষিত হাদিস সংকলন (${formatNum(allLines.length, true)}টি)`
+              : `Saved Hadiths (${allLines.length})`
+            : isBn
+            ? `সর্বশেষ পঠিত হাদিস (${formatNum(allLines.length, true)}টি)`
+            : `Recently Read Hadiths (${allLines.length})`,
+        arabic: 'بَلِّغُوا عَنِّي وَلَوْ آيَةً',
+        body:
+          allLines.length > 0
+            ? allLines.slice(0, 2).join('\n\n')
+            : isBn
+            ? 'এখনো কোনো হাদিস সংরক্ষিত বা পঠিত হয়নি।'
+            : 'No hadiths recorded yet.',
+        fullDocumentText: allLines.join('\n\n────────────────────────\n\n'),
+        reference: isBn ? 'আল-হাদিস গ্রন্থাগার — যিকর+' : 'Al-Hadith Library — Zikr+',
+        fileNamePrefix: `ZikrPlus-Hadith-${activeTab}`,
+      };
+    }
+
+    // Default: All 17 Books Catalog overview
+    const bookRows = visibleBooks.map((b, idx) => {
+      const title = isBn ? b.bnName : b.titles[selectedLanguage] || b.enName;
+      const compiler = isBn ? b.compilerBn : b.compilerEn;
+      const desc = isBn ? b.shortDescBn : b.shortDescEn;
+      return `${idx + 1}. ${title} (${b.arabicName})\n   ${isBn ? 'সংকলক' : 'Compiler'}: ${compiler}\n   ${isBn ? `${formatNum(b.chaptersCount, true)} অধ্যায় · ${formatNum(b.hadithCount, true)} হাদিস` : `${b.chaptersCount} Chapters · ${b.hadithCount} Hadiths`}${desc ? `\n   ${desc}` : ''}`;
+    });
+    return {
+      id: `hadith-library-books-${categoryFilter}`,
+      badge: isBn ? 'আল-হাদিস গ্রন্থাগার' : 'Al-Hadith Library',
+      title: isBn
+        ? `প্রামাণ্য হাদিস গ্রন্থসমূহ (${formatNum(visibleBooks.length, true)} কিতাব)`
+        : `Canonical Hadith Collections (${visibleBooks.length} Books)`,
+      subtitle: isBn
+        ? 'সিহাহ সিত্তাহ ও প্রসিদ্ধ হাদিস সংকলনের পূর্ণ তালিকা'
+        : 'Kutub al-Sittah & Classical Hadith Compendiums',
+      arabic: 'الْحَدِيثُ الشَّرِيفُ · خَيْرُ الْهَدْيِ هَدْيُ مُحَمَّدٍ ﷺ',
+      body: bookRows.slice(0, 5).join('\n\n'),
+      meta: [
+        { label: isBn ? 'মোট কিতাব' : 'Books', value: String(visibleBooks.length) },
+        { label: isBn ? 'হাদিস' : 'Total Hadiths', value: '53,000+' },
+      ],
+      fullDocumentText: bookRows.join('\n\n────────────────────────\n\n'),
+      reference: isBn ? '১৭টি প্রামাণ্য হাদিস গ্রন্থ — যিকর+' : '17 Canonical Hadith Compendiums — Zikr+',
+      fileNamePrefix: 'ZikrPlus-Hadith-Books-Index',
+    };
+  };
+
+  const buildBookIndexShare = (): ShareableContent | null => {
+    if (!selectedBookDef) return null;
+    const title = isBn ? selectedBookDef.bnName : selectedBookDef.titles[selectedLanguage] || selectedBookDef.enName;
+    const compiler = isBn ? selectedBookDef.compilerBn : selectedBookDef.compilerEn;
+    const chLines = filteredChapters.map((ch) =>
+      `${formatNum(ch.chapterId, isBn)}. ${isBn ? ch.titleBn : ch.titleEn}${ch.titleAr ? ` (${ch.titleAr})` : ''} — ${isBn ? `হাদিস ${formatNum(ch.hadithFirst, true)}–${formatNum(ch.hadithLast, true)} (${formatNum(ch.count, true)}টি)` : `#${ch.hadithFirst}–${ch.hadithLast} (${ch.count})`}`
+    );
+    return {
+      id: `hadith-book-index-${selectedBookDef.id}`,
+      badge: isBn ? 'কিতাবের পূর্ণ সূচিপত্র' : 'Book Table of Contents',
+      title,
+      subtitle: `${compiler} · ${selectedBookDef.arabicName}`,
+      arabic: selectedBookDef.arabicName,
+      body: chLines.slice(0, 6).join('\n'),
+      meta: [
+        { label: isBn ? 'অধ্যায়' : 'Chapters', value: String(filteredChapters.length) },
+        { label: isBn ? 'হাদিস' : 'Hadiths', value: String(selectedBookDef.hadithCount) },
+      ],
+      fullDocumentText: [
+        `${title} (${selectedBookDef.arabicName})`,
+        `${isBn ? 'সংকলক' : 'Compiler'}: ${compiler}`,
+        isBn ? selectedBookDef.shortDescBn : selectedBookDef.shortDescEn,
+        '',
+        `❖ ${isBn ? 'অধ্যায়ভিত্তিক পূর্ণ সূচিপত্র' : 'Complete Chapter Index'} (${filteredChapters.length})`,
+        ...chLines,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      reference: `${title} — Zikr+`,
+      fileNamePrefix: `ZikrPlus-${selectedBookDef.id}-Index`,
+    };
+  };
+
+  const buildChapterReaderShare = (): ShareableContent | null => {
+    if (!selectedBookDef || !selectedChapterId || !chapterData) return null;
+    const bookTitle = isBn ? selectedBookDef.bnName : selectedBookDef.titles[selectedLanguage] || selectedBookDef.enName;
+    const chTitle = isBn ? chapterData.titleBn : chapterData.titleEn;
+    const entriesText = chapterHadiths.map((entry) => {
+      const tr = bnOverrides[entry.uid] || entry.translationText;
+      const gradeMeta =
+        entry.grades && entry.grades.length > 0
+          ? ` | ${entry.grades.map((g) => `${g.name}: ${g.grade}`).join(', ')}`
+          : '';
+      return `❖ ${isBn ? `হাদিস নং ${formatNum(entry.hadithNumber, true)}` : `Hadith #${entry.hadithNumber}`} [${entry.gradeLabel}${gradeMeta}]\n${entry.arabicText ? `${entry.arabicText}\n\n` : ''}${tr}`;
+    });
+    return {
+      id: `hadith-chapter-${selectedBookDef.id}-${selectedChapterId}`,
+      badge: bookTitle,
+      title: chTitle,
+      subtitle: `${isBn ? `অধ্যায় ${formatNum(selectedChapterId, true)}` : `Chapter ${selectedChapterId}`} · ${isBn ? `মোট ${formatNum(chapterHadiths.length, true)}টি হাদিস` : `${chapterHadiths.length} Hadiths`}`,
+      arabic: chapterData.titleAr || chapterHadiths[0]?.arabicText || selectedBookDef.arabicName,
+      body: entriesText.slice(0, 2).join('\n\n'),
+      meta: [
+        { label: isBn ? 'কিতাব' : 'Book', value: bookTitle },
+        { label: isBn ? 'হাদিস সংখ্যা' : 'Hadiths', value: String(chapterHadiths.length) },
+      ],
+      fullDocumentText: [
+        `${bookTitle} — ${chTitle}${chapterData.titleAr ? ` (${chapterData.titleAr})` : ''}`,
+        '',
+        ...entriesText,
+      ].join('\n\n────────────────────────\n\n'),
+      reference: `${bookTitle} · ${isBn ? `অধ্যায় ${formatNum(selectedChapterId, true)}` : `Chapter ${selectedChapterId}`}`,
+      fileNamePrefix: `ZikrPlus-${selectedBookDef.id}-Ch${selectedChapterId}`,
+    };
+  };
+
+  const buildSingleFullHadithShare = (entry: FullHadithEntry): ShareableContent => {
+    const bookDef = HADIS_LIBRARY_BOOKS.find((b) => b.id === entry.bookId);
+    const bookTitle = bookDef
+      ? isBn
+        ? bookDef.bnName
+        : bookDef.titles[selectedLanguage] || bookDef.enName
+      : entry.bookId;
+    const translatedBody = bnOverrides[entry.uid] || entry.translationText;
+    const gradesText =
+      entry.grades && entry.grades.length > 0
+        ? `\n\n❖ ${isBn ? 'তাহকীক ও সনদের মান' : 'Scholar Grading'}:\n${entry.grades.map((g) => `• ${g.name}: ${g.grade}`).join('\n')}`
+        : '';
+    return {
+      id: `hadith-single-${entry.uid}`,
+      badge: `${bookTitle} · #${formatNum(entry.hadithNumber, isBn)}`,
+      title: isBn ? `${bookTitle} — হাদিস নং ${formatNum(entry.hadithNumber, true)}` : `${bookTitle} — Hadith #${entry.hadithNumber}`,
+      subtitle: `${isBn ? 'হাদিসের মান' : 'Grade'}: ${entry.gradeLabel}${entry.arabicNumber && String(entry.arabicNumber) !== String(entry.hadithNumber) ? ` · Intl #${entry.arabicNumber}` : ''}`,
+      arabic: entry.arabicText,
+      body: translatedBody,
+      meta: [
+        { label: isBn ? 'মান' : 'Grade', value: entry.gradeLabel },
+        { label: isBn ? 'নম্বর' : 'No.', value: `#${formatNum(entry.hadithNumber, isBn)}` },
+      ],
+      fullDocumentText: `${entry.arabicText ? `${entry.arabicText}\n\n` : ''}${translatedBody}${gradesText}\n\n[সূত্র: ${bookTitle} · হাদিস #${entry.hadithNumber} · ${entry.gradeLabel}]`,
+      reference: `${bookTitle} · #${formatNum(entry.hadithNumber, isBn)} (${entry.gradeLabel})`,
+      fileNamePrefix: `ZikrPlus-${entry.bookId}-${entry.hadithNumber}`,
+    };
+  };
+
+  const buildSingleCuratedHadithShare = (hadith: HadithItem): ShareableContent => {
+    const t = HADITH_TRANSLATIONS[hadith.id]?.[selectedLanguage];
+    const translation = t?.translation || hadith.englishTranslation;
+    const reflection = t?.reflection || hadith.reflection;
+    const topicLabel = HADITH_TOPICS[hadith.topic]?.[selectedLanguage] || hadith.topic;
+    return {
+      id: `hadith-curated-${hadith.id}`,
+      badge: `${hadith.book} #${hadith.hadithNumber}`,
+      title: `${hadith.book} #${hadith.hadithNumber}`,
+      subtitle: `${topicLabel} · ${hadith.grade}`,
+      arabic: hadith.arabicText,
+      body: `"${translation}"${reflection ? `\n\n${HADITH_UI.reflection[selectedLanguage]}: ${reflection}` : ''}`,
+      meta: [
+        { label: HADITH_UI.narrator[selectedLanguage], value: hadith.narrator },
+        { label: isBn ? 'মান' : 'Grade', value: hadith.grade },
+      ],
+      fullDocumentText: `${hadith.arabicText}\n\n"${translation}"${reflection ? `\n\n❖ ${HADITH_UI.reflection[selectedLanguage]}:\n${reflection}` : ''}\n\n${HADITH_UI.narrator[selectedLanguage]}: ${hadith.narrator}\n[সূত্র: ${hadith.book} #${hadith.hadithNumber} · ${hadith.grade}]`,
+      reference: `${hadith.book} #${hadith.hadithNumber} · ${hadith.narrator}`,
+      fileNamePrefix: `ZikrPlus-Hadith-${hadith.id}`,
+    };
+  };
+
   // Render helper for Full Canonical Hadith (supports both standalone 'card' and 'book-page' folio layout)
   const renderFullHadithCard = (
     entry: FullHadithEntry,
@@ -803,19 +1024,25 @@ export const HadithView: React.FC<HadithViewProps> = ({
             >
               {isCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
             </button>
-            <button
-              type="button"
-              onClick={(e) => void handleShareFullHadith(entry, e)}
-              className={`min-h-[40px] min-w-[40px] p-2 rounded-xl transition active:scale-95 cursor-pointer flex items-center justify-center ${
-                isDay
-                  ? 'text-slate-500 hover:text-[#006A4E] hover:bg-slate-100'
-                  : 'text-emerald-300 hover:bg-white/5'
-              }`}
-              aria-label={isBn ? 'শেয়ার করুন' : 'Share'}
-              title={isBn ? 'শেয়ার করুন' : 'Share'}
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
+            <div onClick={(e) => e.stopPropagation()} className="flex items-center">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => {
+                  addFullHadithToRecent(entry);
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('share');
+                  setShareModalContent(buildSingleFullHadithShare(entry));
+                }}
+                onDownload={() => {
+                  addFullHadithToRecent(entry);
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('download');
+                  setShareModalContent(buildSingleFullHadithShare(entry));
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -1027,6 +1254,25 @@ export const HadithView: React.FC<HadithViewProps> = ({
             >
               {isCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
             </button>
+            <div onClick={(e) => e.stopPropagation()} className="flex items-center">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => {
+                  addCuratedToRecent(hadith.id);
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('share');
+                  setShareModalContent(buildSingleCuratedHadithShare(hadith));
+                }}
+                onDownload={() => {
+                  addCuratedToRecent(hadith.id);
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('download');
+                  setShareModalContent(buildSingleCuratedHadithShare(hadith));
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -1166,6 +1412,22 @@ export const HadithView: React.FC<HadithViewProps> = ({
                   );
                 })()
               )}
+
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('share');
+                  setShareModalContent(buildLibraryRootShare());
+                }}
+                onDownload={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('download');
+                  setShareModalContent(buildLibraryRootShare());
+                }}
+              />
 
               <button
                 type="button"
@@ -1610,6 +1872,26 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 </button>
               )}
 
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => {
+                  const data = buildBookIndexShare();
+                  if (!data) return;
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('share');
+                  setShareModalContent(data);
+                }}
+                onDownload={() => {
+                  const data = buildBookIndexShare();
+                  if (!data) return;
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShareModalFocus('download');
+                  setShareModalContent(data);
+                }}
+              />
+
               <button
                 type="button"
                 onClick={() => {
@@ -1989,6 +2271,28 @@ export const HadithView: React.FC<HadithViewProps> = ({
                   A+
                 </button>
               </div>
+
+              {chapterData && chapterHadiths.length > 0 && (
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => {
+                    const data = buildChapterReaderShare();
+                    if (!data) return;
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('share');
+                    setShareModalContent(data);
+                  }}
+                  onDownload={() => {
+                    const data = buildChapterReaderShare();
+                    if (!data) return;
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('download');
+                    setShareModalContent(data);
+                  }}
+                />
+              )}
             </div>
           </div>
 
@@ -2411,6 +2715,13 @@ export const HadithView: React.FC<HadithViewProps> = ({
           )}
         </div>
       )}
+      <ContentShareModal
+        isOpen={shareModalContent !== null}
+        onClose={() => setShareModalContent(null)}
+        content={shareModalContent}
+        initialFocus={shareModalFocus}
+        selectedLanguage={selectedLanguage}
+      />
     </div>
   );
 };

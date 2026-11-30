@@ -31,6 +31,8 @@ import {
 import { soundHaptics } from '../utils/audioHaptics';
 import { useBackLayer } from '../utils/backNavigation';
 import { resolveHumanityNodeRichDetails } from '../data/humanityBranchRichDetails';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import {
   AR_RAHEEQ_GENEALOGY_TRACKS,
   AR_RAHEEQ_HISTORY_SECTIONS,
@@ -234,6 +236,103 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
     return 0.85;
   });
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const treeCanvasRef = useRef<HTMLDivElement | null>(null);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'humanity-branches-share');
+
+  const openFullHumanityShare = (focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const eraLines = HUMANITY_TREE_NODES.map((n, idx) => {
+      const rich = resolveHumanityNodeRichDetails(n, isBn);
+      const refStr = rich.references
+        .map((r) => `${isBn ? r.bookBn : r.bookEn} (${isBn ? r.citationBn : r.citationEn})`)
+        .join(' · ');
+      return [
+        `${isBn ? toBnDigits(idx + 1) : idx + 1}. ${isBn ? n.titleBn : n.titleEn} (${n.titleAr})`,
+        `${isBn ? n.subtitleBn : n.subtitleEn}`,
+        `${isBn ? 'কীভাবে বিভক্ত' : 'How Split'}: ${isBn ? n.howSplitBn : n.howSplitEn}`,
+        `${isBn ? 'বর্তমান অবস্থান' : 'Today'}: ${isBn ? n.modernLocationBn : n.modernLocationEn}`,
+        ...rich.historyParagraphs,
+        ...(rich.scholarlyNote ? [`${isBn ? 'তাহকীক্ব' : 'Note'}: ${rich.scholarlyNote}`] : []),
+        `${isBn ? 'সূত্র' : 'References'}: ${refStr}`,
+      ].join('\n');
+    });
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: 'humanity-tree-full',
+      badge: isBn ? 'মানবজাতির মূল শাখা-ট্রি' : 'Humanity Lineage Tree',
+      title: isBn
+        ? 'আদম (আ.) ও নূহ (আ.) থেকে বিশ্ব-মানবজাতির মূল শাখা-ট্রি'
+        : 'Master Humanity Tree: From Adam & Nuh (AS) to Modern Nations',
+      subtitle: 'وَجَعَلْنَا ذُرِّيَّتَهُ هُمُ الْبَاقِينَ',
+      arabic: 'يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُم مِّن ذَكَرٍ وَأُنثَىٰ وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ',
+      body: isBn
+        ? `হযরত আদম ও হাওয়া (আ.) এবং মহাপ্লাবন-পরবর্তী হযরত নূহ (আ.)-এর তিন পুত্র সাম, হাম ও ইয়াফিস থেকে মানবজাতি কীভাবে ${toBnDigits(HUMANITY_TREE_NODES.length)}টি প্রামাণিক ধাপে আজকের ১৯৫+ দেশে বিভক্ত হয়েছে তার সম্পূর্ণ সচিত্র ট্রি ও ঐতিহাসিক সংকলন।`
+        : `Complete genealogical & historical map tracing humanity from Adam (AS) and the three sons of Nuh (AS) — Sam, Ham, and Yafith — across ${HUMANITY_TREE_NODES.length} documented stages to 195+ modern nations.`,
+      meta: [
+        { label: isBn ? 'শাখা ধাপ' : 'Stages', value: isBn ? toBnDigits(HUMANITY_TREE_NODES.length) : String(HUMANITY_TREE_NODES.length) },
+        { label: isBn ? 'মূল শাখা' : 'Core Roots', value: isBn ? '৩ (সাম·হাম·ইয়াফিস)' : '3 (Sam·Ham·Yafith)' },
+      ],
+      fullDocumentText: eraLines.join('\n\n────────────────────────\n\n'),
+      reference: isBn
+        ? 'সূরা হুজুরাত ৪৯:১৩ · আল-বিদায়া ওয়ান নিহায়া · আর-রাহীকুল মাখতূম · তারীখে ইবনে খালদুন'
+        : 'Quran 49:13 · Al-Bidayah · Ar-Raheeq Al-Makhtum · Ibn Khaldun',
+      fileNamePrefix: 'ZikrPlus-Humanity-Tree',
+    });
+  };
+
+  const openNodeShare = (node: HumanityTreeNode, focus: 'share' | 'download') => {
+    if (soundEnabled) soundHaptics.playTap();
+    const rich = resolveHumanityNodeRichDetails(node, isBn);
+    const fullSections = [
+      `❖ ${isBn ? 'পরিচিতি ও বিভাজন' : 'Lineage Overview & Split'}`,
+      isBn ? node.subtitleBn : node.subtitleEn,
+      `${isBn ? 'কীভাবে বিভক্ত হলো' : 'How Divided'}: ${isBn ? node.howSplitBn : node.howSplitEn}`,
+      `${isBn ? 'এখন কোথায় বসবাস করছে' : 'Modern Nations'}: ${isBn ? node.modernLocationBn : node.modernLocationEn}`,
+      `${isBn ? 'সৃষ্ট মূল শাখা' : 'Key Branches'}: ${isBn ? node.keyBranchesBn : node.keyBranchesEn}`,
+      '',
+      `❖ ${isBn ? 'বিস্তারিত ঘটনা ও ঐতিহাসিক বিবরণ' : 'Detailed Events & Narrative'}`,
+      ...rich.historyParagraphs,
+      ...(rich.events.length > 0
+        ? [
+            '',
+            `❖ ${isBn ? 'প্রধান ঐতিহাসিক ঘটনাপ্রবাহ' : 'Key Historical Milestones'}`,
+            ...rich.events.map(
+              (ev, i) =>
+                `${isBn ? toBnDigits(i + 1) : i + 1}. [${isBn ? ev.phaseBn : ev.phaseEn}] ${isBn ? ev.titleBn : ev.titleEn}\n${isBn ? ev.detailBn : ev.detailEn}`
+            ),
+          ]
+        : []),
+      ...(rich.scholarlyNote
+        ? ['', `❖ ${isBn ? 'তাহকীক্ব ও চমকপ্রদ তথ্য' : 'Scholarly Verification'}`, rich.scholarlyNote]
+        : []),
+      '',
+      `❖ ${isBn ? 'প্রামাণ্য সূত্রাবলি' : 'Authentic References'}`,
+      ...rich.references.map(
+        (r) => `• ${isBn ? r.bookBn : r.bookEn} — ${isBn ? r.citationBn : r.citationEn}: ${isBn ? r.noteBn : r.noteEn}`
+      ),
+    ];
+
+    setShareModalFocus(focus);
+    setShareModalContent({
+      id: `humanity-node-${node.id}`,
+      badge: isBn ? node.stepBadgeBn : node.stepBadgeEn,
+      title: isBn ? node.titleBn : node.titleEn,
+      subtitle: isBn ? node.subtitleBn : node.subtitleEn,
+      arabic: node.titleAr,
+      body: rich.historyParagraphs[0] || (isBn ? node.detailBn : node.detailEn),
+      meta: [
+        { label: isBn ? 'বর্তমান অঞ্চল' : 'Regions', value: isBn ? node.modernLocationBn : node.modernLocationEn },
+      ],
+      fullDocumentText: fullSections.join('\n\n'),
+      reference: rich.references
+        .map((r) => `${isBn ? r.bookBn : r.bookEn} (${isBn ? r.citationBn : r.citationEn})`)
+        .join(' · '),
+      fileNamePrefix: `ZikrPlus-Humanity-${node.id}`,
+    });
+  };
 
   const nodeMap = useMemo(() => {
     const map = new Map<string, HumanityTreeNode>();
@@ -566,6 +665,14 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
+
+          <ShareDownloadButtons
+            variant="compact"
+            selectedLanguage={selectedLanguage}
+            themeMode={themeMode}
+            onShare={() => openFullHumanityShare('share')}
+            onDownload={() => openFullHumanityShare('download')}
+          />
         </div>
       </div>
 
@@ -590,6 +697,7 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
           }}
         >
           <div
+            ref={treeCanvasRef}
             style={{
               width: `${HUMANITY_CANVAS_WIDTH}px`,
               height: `${HUMANITY_CANVAS_HEIGHT}px`,
@@ -1987,18 +2095,27 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setSelectedNode(null)}
-                      aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
-                      className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition ${
-                        isDay
-                          ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
-                          : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <ShareDownloadButtons
+                        variant="compact"
+                        selectedLanguage={selectedLanguage}
+                        themeMode={themeMode}
+                        onShare={() => openNodeShare(selectedNode, 'share')}
+                        onDownload={() => openNodeShare(selectedNode, 'download')}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setSelectedNode(null)}
+                        aria-label={isBn ? 'বন্ধ করুন' : 'Close'}
+                        className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition ${
+                          isDay
+                            ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
+                            : 'bg-[#0c262d] border-teal-800/70 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -2344,6 +2461,22 @@ export const HumanityBranchesTreeSection: React.FC<HumanityBranchesTreeSectionPr
           })(),
           document.body
         )}
+
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
+        treeTargetRef={shareModalContent?.id === 'humanity-tree-full' ? treeCanvasRef : undefined}
+        treeMeta={{
+          titleAr: 'وَجَعَلْنَا ذُرِّيَّتَهُ هُمُ الْبَاقِينَ',
+          isDay,
+          diagramLabelBn: 'মানবজাতির মূল শাখা-ট্রি ও বিশ্ব-বংশচিত্র',
+          diagramLabelEn: 'Master Humanity Branches Visual Tree',
+        }}
+      />
     </div>
   );
 };

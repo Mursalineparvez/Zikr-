@@ -17,6 +17,8 @@ import { prefetchView } from '../utils/viewPreloader';
 import { getSavedLibrarySummary, SavedLibrarySummary } from '../utils/savedItems';
 import type { CloudZikrState } from '../services/firebase';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { ShareableContent } from '../utils/shareDownload';
+import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
 // Code-split sub-views to keep initial app bundle small and startup instantaneous
 const SavedView = React.lazy(() => import('./SavedView').then((m) => ({ default: m.SavedView })));
@@ -173,6 +175,9 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
   const isDay = themeMode === 'day';
   const [activeSub, setActiveSub] = useState<OtherSubSection>(initialSubSection);
   const [accountTab, setAccountTab] = useState<'profile' | 'settings'>(initialAccountTab);
+  const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
+  const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
+  useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'other-hub-share');
 
   // Sync activeSub state with initialSubSection prop changes
   useEffect(() => {
@@ -485,24 +490,69 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
               isDay ? 'border-[var(--app-border,#cbe6d8)]' : 'border-[var(--app-dark-border,#184850)]'
             }`}
           >
-            <div className={`flex items-center gap-2 text-xs font-bold mb-1 ${isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-[var(--app-primary-light,#6ee7b7)]'}`}>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>
-                {selectedLanguage === 'bn'
-                  ? 'ইসলামিক জ্ঞান ও আমলের পূর্ণাঙ্গ সমাহার'
-                  : selectedLanguage === 'ar'
-                  ? 'المكتبة والمعرفة الإسلامية'
-                  : selectedLanguage === 'ur'
-                  ? 'اسلامی کتب خانہ اور علم کا خزانہ'
-                  : 'Comprehensive Islamic Suite'}
-              </span>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className={`flex items-center gap-2 text-xs font-bold mb-1 ${isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-[var(--app-primary-light,#6ee7b7)]'}`}>
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span>
+                    {selectedLanguage === 'bn'
+                      ? 'ইসলামিক জ্ঞান ও আমলের পূর্ণাঙ্গ সমাহার'
+                      : selectedLanguage === 'ar'
+                      ? 'المكتبة والمعرفة الإسلامية'
+                      : selectedLanguage === 'ur'
+                      ? 'اسلامی کتب خانہ اور علم کا خزانہ'
+                      : 'Comprehensive Islamic Suite'}
+                  </span>
+                </div>
+                <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-white'}`}>
+                  {OTHER_HUB_UI.bannerTitle[selectedLanguage] || OTHER_HUB_UI.bannerTitle.en}
+                </h2>
+                <p className={`text-xs sm:text-sm mt-1 max-w-xl ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                  {OTHER_HUB_UI.bannerSub[selectedLanguage] || OTHER_HUB_UI.bannerSub.en}
+                </p>
+              </div>
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => {
+                  const isBn = selectedLanguage === 'bn';
+                  const lines = hubItems.map((it, idx) => `${idx + 1}. ${it.title} (${it.arabic})\n   ${it.desc}`);
+                  setShareModalFocus('share');
+                  setShareModalContent({
+                    id: 'other-islamic-hub-index',
+                    badge: OTHER_HUB_UI.bannerTitle[selectedLanguage] || 'Islamic Knowledge Hub',
+                    title: OTHER_HUB_UI.bannerTitle[selectedLanguage] || 'Islamic Library & Knowledge Hub',
+                    subtitle: OTHER_HUB_UI.bannerSub[selectedLanguage] || OTHER_HUB_UI.bannerSub.en,
+                    arabic: 'المكتبة والمعرفة الإسلامية',
+                    body: isBn
+                      ? `মোট ${toBnDigits(hubItems.length)}টি প্রামাণিক ইসলামী জ্ঞান ও আমল বিভাগের সম্পূর্ণ সূচিপত্র।`
+                      : `Complete index of ${hubItems.length} Islamic knowledge & worship modules.`,
+                    fullDocumentText: lines.join('\n\n'),
+                    reference: isBn ? 'যিকর+ ইসলামী জ্ঞানকোষ' : 'Zikr+ Islamic Encyclopedia',
+                    fileNamePrefix: 'ZikrPlus-Knowledge-Hub-Index',
+                  });
+                }}
+                onDownload={() => {
+                  const isBn = selectedLanguage === 'bn';
+                  const lines = hubItems.map((it, idx) => `${idx + 1}. ${it.title} (${it.arabic})\n   ${it.desc}`);
+                  setShareModalFocus('download');
+                  setShareModalContent({
+                    id: 'other-islamic-hub-index',
+                    badge: OTHER_HUB_UI.bannerTitle[selectedLanguage] || 'Islamic Knowledge Hub',
+                    title: OTHER_HUB_UI.bannerTitle[selectedLanguage] || 'Islamic Library & Knowledge Hub',
+                    subtitle: OTHER_HUB_UI.bannerSub[selectedLanguage] || OTHER_HUB_UI.bannerSub.en,
+                    arabic: 'المكتبة والمعرفة الإسلامية',
+                    body: isBn
+                      ? `মোট ${toBnDigits(hubItems.length)}টি প্রামাণিক ইসলামী জ্ঞান ও আমল বিভাগের সম্পূর্ণ সূচিপত্র।`
+                      : `Complete index of ${hubItems.length} Islamic knowledge & worship modules.`,
+                    fullDocumentText: lines.join('\n\n'),
+                    reference: isBn ? 'যিকর+ ইসলামী জ্ঞানকোষ' : 'Zikr+ Islamic Encyclopedia',
+                    fileNamePrefix: 'ZikrPlus-Knowledge-Hub-Index',
+                  });
+                }}
+              />
             </div>
-            <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-white'}`}>
-              {OTHER_HUB_UI.bannerTitle[selectedLanguage] || OTHER_HUB_UI.bannerTitle.en}
-            </h2>
-            <p className={`text-xs sm:text-sm mt-1 max-w-xl ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-              {OTHER_HUB_UI.bannerSub[selectedLanguage] || OTHER_HUB_UI.bannerSub.en}
-            </p>
           </div>
 
           {/* Feature Cards Grid matching user uploaded reference image */}
@@ -862,6 +912,15 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
           />
         )}
       </React.Suspense>
+
+      <ContentShareModal
+        content={shareModalContent}
+        isOpen={Boolean(shareModalContent)}
+        onClose={() => setShareModalContent(null)}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        initialFocus={shareModalFocus}
+      />
     </div>
   );
 };
