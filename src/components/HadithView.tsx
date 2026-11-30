@@ -1545,21 +1545,34 @@ export const HadithView: React.FC<HadithViewProps> = ({
         <div className="max-w-4xl mx-auto space-y-4">
           {/* Compact Top Action Bar */}
           <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                stepBackOr(() => setSelectedBookId(null));
-              }}
-              className={`min-h-[36px] sm:min-h-[40px] px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
-                isDay
-                  ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
-                  : 'bg-[#0e1c26] hover:bg-[#132634] border-[#1a3342] text-emerald-200'
-              }`}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>{isBn ? 'সকল কিতাব' : 'All Books'}</span>
-            </button>
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  stepBackOr(() => setSelectedBookId(null));
+                }}
+                className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  isDay
+                    ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
+                    : 'bg-[#0e1c26] hover:bg-[#132634] border-[#1a3342] text-emerald-200'
+                }`}
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">{isBn ? 'সকল কিতাব' : 'All Books'}</span>
+              </button>
+
+              <div className="min-w-0 flex-1">
+                <h2 className={`text-sm sm:text-base font-black tracking-tight truncate ${isDay ? 'text-[#006747]' : 'text-white'}`}>
+                  {isBn ? selectedBookDef.bnName : selectedBookDef.titles[selectedLanguage] || selectedBookDef.enName}
+                </h2>
+                <p className={`text-[10px] sm:text-[11px] font-semibold truncate tabular-nums ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                  {isBn
+                    ? `${formatNum(selectedBookDef.chaptersCount, true)} অধ্যায় · ${formatNum(selectedBookDef.hadithCount.toLocaleString('en-US'), true)} হাদিস`
+                    : `${selectedBookDef.chaptersCount} Chapters · ${selectedBookDef.hadithCount.toLocaleString()} Hadiths`}
+                </p>
+              </div>
+            </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
               {downloadingBookId === selectedBookId ? (
@@ -1624,61 +1637,6 @@ export const HadithView: React.FC<HadithViewProps> = ({
             </div>
           </div>
 
-          {/* Kitab Inner Title Cover Page (মলাট / গ্রন্থ পরিচিতি পৃষ্ঠা) */}
-          <section
-            className={`rounded-3xl border shadow-sm p-3 sm:p-4 ${
-              isDay
-                ? 'bg-[#fffdf7] border-[#dfd6be]'
-                : 'bg-[#071f24] border-[#194650]'
-            }`}
-          >
-            <div
-              className={`rounded-2xl border px-4 py-6 sm:px-8 sm:py-7 text-center space-y-2.5 ${
-                isDay ? 'border-[#ebe4d0]' : 'border-[#143a42]'
-              }`}
-            >
-              <div className="flex justify-center">
-                <div
-                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${selectedBookDef.accentGradient} text-white flex items-center justify-center shadow-sm border border-white/20`}
-                >
-                  <span dir="rtl" className="font-arabic text-2xl font-bold leading-none">
-                    {selectedBookDef.monogram}
-                  </span>
-                </div>
-              </div>
-
-              <div dir="rtl" className="font-arabic text-2xl sm:text-3xl font-bold text-emerald-800 dark:text-emerald-300 leading-snug pt-0.5">
-                {selectedBookDef.arabicName}
-              </div>
-
-              <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                {isBn ? selectedBookDef.bnName : selectedBookDef.titles[selectedLanguage] || selectedBookDef.enName}
-              </h2>
-
-              <p className={`text-xs sm:text-sm font-semibold ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-                {isBn ? `সংকলক: ${selectedBookDef.compilerBn}` : `Compiled by ${selectedBookDef.compilerEn}`}
-              </p>
-
-              <div
-                className={`flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs font-bold tabular-nums pt-1 ${
-                  isDay ? 'text-emerald-800' : 'text-emerald-300'
-                }`}
-              >
-                <span>
-                  {isBn ? `${formatNum(selectedBookDef.chaptersCount, true)}টি অধ্যায়` : `${selectedBookDef.chaptersCount} Chapters`}
-                </span>
-                <span aria-hidden="true" className="opacity-40">·</span>
-                <span>
-                  {isBn
-                    ? `${formatNum(selectedBookDef.hadithCount.toLocaleString('en-US'), true)}টি হাদিস`
-                    : `${selectedBookDef.hadithCount.toLocaleString()} Hadiths`}
-                </span>
-                <span aria-hidden="true" className="opacity-40">·</span>
-                <span>{isBn ? 'স্থায়ী সংরক্ষিত কিতাব' : 'Permanently Archived'}</span>
-              </div>
-
-            </div>
-          </section>
 
           {/* Expandable Book-Wide Search & Chapter Filter Controls */}
           {(isBookSearchOpen || bookSearchQuery.trim().length > 0 || chapterFilterQuery.trim().length > 0) && (
