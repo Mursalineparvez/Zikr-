@@ -1346,22 +1346,20 @@ export const HadithView: React.FC<HadithViewProps> = ({
               setSelectedBookId(lastRead.bookId);
               setSelectedChapterId(lastRead.chapterId);
             }}
-            className={`w-full text-left p-4 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${
+            className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${
               isDay
                 ? 'bg-emerald-50/70 hover:bg-emerald-100/70 border-emerald-200 text-slate-900'
                 : 'bg-[#08252b] hover:bg-[#0d333b] border-emerald-700/50 text-white'
             }`}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[#006A4E] text-white flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#006A4E] text-white flex items-center justify-center shrink-0">
                 <BookmarkCheck className="w-5 h-5" />
               </div>
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-[#006A4E] dark:text-emerald-300">
-                  {isBn ? 'যেখান থেকে পড়া শেষ করেছিলেন' : 'Continue Reading'}
-                </div>
-                <div className="text-sm font-extrabold truncate">
-                  {isBn ? b.bnName : b.enName} · {isBn ? lastRead.chapterTitleBn : lastRead.chapterTitleEn}
+              <div className="min-w-0 flex-1">
+                <div className="text-xs sm:text-sm font-extrabold truncate">
+                  <span className="text-[#006A4E] dark:text-emerald-300 font-bold mr-1.5">{isBn ? 'যেখান থেকে পড়া শেষ করেছিলেন:' : 'Continue:'}</span>
+                  <span>{isBn ? b.bnName : b.enName} · {isBn ? lastRead.chapterTitleBn : lastRead.chapterTitleEn}</span>
                 </div>
               </div>
             </div>
@@ -1373,10 +1371,10 @@ export const HadithView: React.FC<HadithViewProps> = ({
         );
       })()}
 
-      {/* TOP PRIMARY TABS (Visible at Library Root) */}
+      {/* TOP PRIMARY TABS (Visible at Library Root: Books, Topics, Recent) */}
       {!selectedBookId && (
         <div
-          className={`p-1.5 rounded-2xl border flex items-center gap-1.5 overflow-x-auto scrollbar-none ${
+          className={`p-1.5 rounded-2xl border grid grid-cols-3 gap-1.5 ${
             isDay ? 'bg-white border-slate-200' : 'bg-[#082228] border-[#16444e]'
           }`}
         >
@@ -1386,7 +1384,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
               setActiveTab('books');
               if (soundEnabled) soundHaptics.playTap();
             }}
-            className={`min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition cursor-pointer ${
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
               activeTab === 'books'
                 ? 'bg-[#006A4E] text-white shadow-xs'
                 : isDay
@@ -1394,8 +1392,8 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 : 'text-emerald-200 hover:bg-white/5'
             }`}
           >
-            <Library className="w-4 h-4" />
-            <span>{isBn ? `হাদিস গ্রন্থসমূহ (${formatNum(HADIS_LIBRARY_BOOKS.length, true)})` : `Hadith Books (${HADIS_LIBRARY_BOOKS.length})`}</span>
+            <Library className="w-4 h-4 shrink-0" />
+            <span className="truncate">{isBn ? `হাদিস গ্রন্থ (${formatNum(HADIS_LIBRARY_BOOKS.length, true)})` : `Books (${HADIS_LIBRARY_BOOKS.length})`}</span>
           </button>
 
           <button
@@ -1404,7 +1402,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
               setActiveTab('topics');
               if (soundEnabled) soundHaptics.playTap();
             }}
-            className={`min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition cursor-pointer ${
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
               activeTab === 'topics'
                 ? 'bg-[#006A4E] text-white shadow-xs'
                 : isDay
@@ -1412,30 +1410,8 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 : 'text-emerald-200 hover:bg-white/5'
             }`}
           >
-            <Layers className="w-4 h-4" />
-            <span>{isBn ? 'বিষয়ভিত্তিক বাছাই' : 'Curated Topics'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('saved');
-              if (soundEnabled) soundHaptics.playTap();
-            }}
-            className={`min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition cursor-pointer ${
-              activeTab === 'saved'
-                ? 'bg-[#006A4E] text-white shadow-xs'
-                : isDay
-                ? 'text-slate-600 hover:bg-slate-100'
-                : 'text-emerald-200 hover:bg-white/5'
-            }`}
-          >
-            <Heart className="w-4 h-4 text-rose-400" />
-            <span>
-              {isBn
-                ? `সংরক্ষিত (${formatNum(savedFullHadiths.length + favoriteIds.length, true)})`
-                : `Saved (${savedFullHadiths.length + favoriteIds.length})`}
-            </span>
+            <Layers className="w-4 h-4 shrink-0" />
+            <span className="truncate">{isBn ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
           </button>
 
           <button
@@ -1444,7 +1420,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
               setActiveTab('recent');
               if (soundEnabled) soundHaptics.playTap();
             }}
-            className={`min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition cursor-pointer ${
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
               activeTab === 'recent'
                 ? 'bg-[#006A4E] text-white shadow-xs'
                 : isDay
@@ -1452,8 +1428,8 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 : 'text-emerald-200 hover:bg-white/5'
             }`}
           >
-            <History className="w-4 h-4" />
-            <span>{isBn ? 'সর্বশেষ পঠিত' : 'Recently Read'}</span>
+            <History className="w-4 h-4 shrink-0" />
+            <span className="truncate">{isBn ? 'সর্বশেষ পঠিত' : 'Recent'}</span>
           </button>
         </div>
       )}
