@@ -1491,8 +1491,8 @@ export const HadithView: React.FC<HadithViewProps> = ({
             ))}
           </div>
 
-          {/* Responsive Book Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {/* Responsive Book Cards Grid: 4 per line on Web, 3 on Tablet/App */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {visibleBooks.map((book: HadisBookDefinition) => {
               const title = isBn ? book.bnName : book.titles[selectedLanguage] || book.enName;
               const compiler = isBn ? book.compilerBn : book.compilerEn;
