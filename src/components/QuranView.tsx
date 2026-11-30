@@ -620,6 +620,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const ayahRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const activeWordRef = useRef<HTMLDivElement | null>(null);
   const nextAudioPreloadRef = useRef<HTMLAudioElement | null>(null);
+  const playAyahAudioRef = useRef<(ayah: QuranAyah, mode?: 'ayah' | 'surah') => void>(() => {});
 
   // Track latest playback state in ref so audio event listeners don't recreate Audio element
   const playStateRef = useRef({
@@ -676,11 +677,14 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
     const handleEnded = () => {
       const { playingMode: mode, surahDetail: detail, currentPlayingAyahNum: ayahNum } = playStateRef.current;
-      if (mode === 'ayah' && detail && ayahNum) {
+      // Only auto-advance sequentially across ayahs when playing the full Surah.
+      // Single-ayah playback ('ayah') stops cleanly after that single ayah finishes.
+      if (mode === 'surah' && detail && ayahNum) {
         if (ayahNum < detail.numberOfAyahs) {
-          const nextAyah = detail.ayahs[ayahNum];
+          const nextAyah =
+            detail.ayahs.find((a) => a.number === ayahNum + 1) || detail.ayahs[ayahNum];
           if (nextAyah) {
-            playAyahAudio(nextAyah);
+            playAyahAudioRef.current(nextAyah, 'surah');
             return;
           }
         }
@@ -1246,13 +1250,18 @@ export const QuranView: React.FC<QuranViewProps> = ({
     setIsCachingAudio(false);
   };
 
-  // Play audio for an individual Ayah
-  const playAyahAudio = (ayah: QuranAyah) => {
+  // Play audio for an individual Ayah (mode = 'ayah' plays ONLY that ayah; mode = 'surah' advances sequentially)
+  const playAyahAudio = (ayah: QuranAyah, mode: 'ayah' | 'surah' = 'ayah') => {
     const audio = audioRef.current;
     if (!audio) return;
     const audioUrl = ayah.audioUrl || `https://cdn.islamic.network/quran/audio/128/${selectedReciterId}/${ayah.globalNumber}.mp3`;
 
-    if (isPlaying && playingMode === 'ayah' && currentPlayingAyahNum === ayah.number) {
+    if ((window as any).__wordPauseTimer) {
+      clearTimeout((window as any).__wordPauseTimer);
+      (window as any).__wordPauseTimer = null;
+    }
+
+    if (isPlaying && playingMode === mode && currentPlayingAyahNum === ayah.number) {
       try {
         audio.pause();
       } catch {}
@@ -1268,8 +1277,10 @@ export const QuranView: React.FC<QuranViewProps> = ({
       audio.src = audioUrl;
       audio.preload = 'auto';
       audio.load();
+    } else if (audio.ended || (audio.duration && audio.currentTime >= audio.duration)) {
+      audio.currentTime = 0;
     }
-    setPlayingMode('ayah');
+    setPlayingMode(mode);
     setCurrentPlayingAyahNum(ayah.number);
 
     const playPromise = audio.play();
@@ -1293,25 +1304,28 @@ export const QuranView: React.FC<QuranViewProps> = ({
         });
     }
 
-    // Ultra-fast Next Ayah Preloader: Preload next verse so playback transitions with 0ms lag
-    const nextAyah = surahDetail?.ayahs.find((a) => a.number === ayah.number + 1);
-    if (nextAyah?.audioUrl) {
-      try {
-        const pre = new Audio();
-        pre.preload = 'auto';
-        pre.src = nextAyah.audioUrl;
-        pre.load();
-        nextAudioPreloadRef.current = pre;
-      } catch {}
+    // Ultra-fast Next Ayah Preloader: Preload next verse when playing full Surah so transitions have 0ms lag
+    if (mode === 'surah') {
+      const nextAyah = surahDetail?.ayahs.find((a) => a.number === ayah.number + 1);
+      if (nextAyah?.audioUrl) {
+        try {
+          const pre = new Audio();
+          pre.preload = 'auto';
+          pre.src = nextAyah.audioUrl;
+          pre.load();
+          nextAudioPreloadRef.current = pre;
+        } catch {}
+      }
     }
   };
+  playAyahAudioRef.current = playAyahAudio;
 
-  // Play audio for entire Surah
+  // Play audio for entire Surah continuously from start (or resume if paused mid-surah)
   const playSurahAudio = () => {
     const audio = audioRef.current;
     if (!audio || !surahDetail) return;
 
-    if (isPlaying) {
+    if (isPlaying && playingMode === 'surah') {
       try {
         audio.pause();
       } catch {}
@@ -1319,9 +1333,21 @@ export const QuranView: React.FC<QuranViewProps> = ({
       return;
     }
 
+    if (!isPlaying && playingMode === 'surah' && currentPlayingAyahNum && audio.src) {
+      if ((window as any).__wordPauseTimer) {
+        clearTimeout((window as any).__wordPauseTimer);
+        (window as any).__wordPauseTimer = null;
+      }
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+      return;
+    }
+
     const firstAyah = surahDetail.ayahs[0];
     if (firstAyah) {
-      playAyahAudio(firstAyah);
+      playAyahAudio(firstAyah, 'surah');
     }
   };
 
@@ -2682,6 +2708,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 const isCopied = copiedAyah === ayah.number;
                 const isThisAyahPlaying =
                   isPlaying && playingMode === 'ayah' && currentPlayingAyahNum === ayah.number;
+                const isThisAyahReciting = isPlaying && currentPlayingAyahNum === ayah.number;
                 const isMenuOpen = activeAyahActionMenu === ayah.number;
 
                 return (
@@ -2695,7 +2722,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     data-highlight-section="quran"
                     data-highlight-source={ayahSourceLabel}
                     className={`rounded-[26px] border transition-all duration-300 overflow-hidden ${
-                      isThisAyahPlaying
+                      isThisAyahReciting
                         ? isDay
                           ? 'bg-[#eef8f7] border-2 border-[#006747] shadow-xl ring-2 ring-[#006747]/20'
                           : 'bg-[#122836] border-2 border-[#10b981] shadow-xl ring-2 ring-[#10b981]/25'
