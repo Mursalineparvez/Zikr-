@@ -191,6 +191,7 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
     'prophet-enemies': { 1: true },
   });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [showArchivalDetails, setShowArchivalDetails] = useState<boolean>(false);
 
   const readerScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -201,6 +202,11 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  // Reset archival metadata/references section to hidden whenever switching collection or event
+  useEffect(() => {
+    setShowArchivalDetails(false);
+  }, [activeCollectionId, activeEventNo]);
 
   // Lock background scroll while collection reader portal is open
   useEffect(() => {
@@ -1765,146 +1771,203 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                     </div>
                   </section>
 
-                  {/* 4. Compact Archival Metadata Strip (2-col on mobile to prevent vertical bloat) */}
-                  <section
-                    className={`rounded-xl border overflow-hidden ${
-                      isDay
-                        ? 'bg-white border-stone-200/90'
-                        : 'bg-[#07201a] border-emerald-800/70'
-                    }`}
-                  >
-                    <dl className="grid grid-cols-2 divide-x divide-y divide-stone-100 dark:divide-emerald-900/60 text-[11px] sm:text-xs">
-                      <div className="px-3 py-2 space-y-0.5">
-                        <dt className={`font-bold text-[10px] sm:text-[11px] ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
-                          {isBn ? 'সময়কাল' : 'Timeframe'}
-                        </dt>
-                        <dd className={`font-semibold leading-snug ${isDay ? 'text-stone-900' : 'text-emerald-50'}`}>
-                          {isBn ? currentEvent.timeContextBn : currentEvent.timeContextEn}
-                        </dd>
-                      </div>
-                      <div className="px-3 py-2 space-y-0.5">
-                        <dt className={`font-bold text-[10px] sm:text-[11px] ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
-                          {isBn ? 'ঐতিহাসিক স্থান' : 'Location'}
-                        </dt>
-                        <dd className={`font-semibold leading-snug ${isDay ? 'text-stone-900' : 'text-emerald-50'}`}>
-                          {isBn ? currentEvent.locationBn : currentEvent.locationEn}
-                        </dd>
-                      </div>
-                      {currentEvent.keyFiguresBn && (
-                        <div className="col-span-2 px-3 py-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-stone-100 dark:border-emerald-900/60">
-                          <dt className={`font-bold text-[10px] sm:text-[11px] shrink-0 ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
-                            {isBn ? 'সংশ্লিষ্ট ব্যক্তিবর্গ:' : 'Key Figures:'}
-                          </dt>
-                          <dd className={`font-semibold leading-snug ${isDay ? 'text-stone-900' : 'text-emerald-50'}`}>
-                            {isBn ? currentEvent.keyFiguresBn : currentEvent.keyFiguresEn}
-                          </dd>
-                        </div>
-                      )}
-                    </dl>
-                  </section>
-
-                  {/* 5. Spiritual & Historical Reflection */}
-                  <section
-                    className={`rounded-xl border p-3 sm:p-4 space-y-1 ${
-                      isDay
-                        ? 'bg-emerald-50/60 border-emerald-200/80 text-emerald-950'
-                        : 'bg-[#06221b] border-emerald-700/60 text-emerald-100'
-                    }`}
-                  >
-                    <h3
-                      className={`text-[11px] sm:text-xs font-extrabold tracking-wide ${
-                        isDay ? 'text-emerald-800' : 'text-amber-300'
+                  {/* Collapsible Toggle for Metadata, Reflection & Verified References (Hidden by Default) */}
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      aria-expanded={showArchivalDetails}
+                      onClick={() => {
+                        setShowArchivalDetails((prev) => !prev);
+                      }}
+                      className={`w-full px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                        showArchivalDetails
+                          ? isDay
+                            ? 'bg-emerald-50/75 border-emerald-200 text-emerald-950'
+                            : 'bg-[#06221b] border-emerald-700/70 text-emerald-50'
+                          : isDay
+                          ? 'bg-white border-stone-200/90 hover:bg-stone-50 text-stone-800'
+                          : 'bg-[#07201a] border-emerald-800/70 hover:bg-[#082921] text-emerald-100'
                       }`}
                     >
-                      {isBn ? 'ঐতিহাসিক শিক্ষা ও আত্মিক অনুভূতি' : 'Historical Lesson & Reflection'}
-                    </h3>
-                    <p className="text-[12.5px] sm:text-[14px] leading-snug sm:leading-relaxed">
-                      {isBn ? currentEvent.reflectionBn : currentEvent.reflectionEn}
-                    </p>
-                  </section>
-
-                  {/* 6. Detailed Multi-Book Hadith & Seerah References Block */}
-                  <section
-                    className={`rounded-xl border overflow-hidden ${
-                      isDay
-                        ? 'bg-white border-stone-200/90'
-                        : 'bg-[#07201a] border-emerald-800/70'
-                    }`}
-                  >
-                    <div
-                      className={`px-3 sm:px-4 py-2 border-b flex items-center justify-between gap-2 ${
-                        isDay
-                          ? 'bg-stone-50 border-stone-200/80'
-                          : 'bg-[#041713] border-emerald-800/70'
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="flex items-center gap-2 min-w-0">
                         <BookOpen
-                          className={`w-3.5 h-3.5 shrink-0 ${isDay ? 'text-emerald-800' : 'text-amber-300'}`}
+                          className={`w-4 h-4 shrink-0 ${
+                            isDay ? 'text-emerald-700' : 'text-amber-300'
+                          }`}
                         />
-                        <h3
-                          className={`text-[11px] sm:text-xs font-extrabold tracking-wide truncate ${
-                            isDay ? 'text-stone-800' : 'text-emerald-100'
+                        <span className="text-xs sm:text-[13px] font-bold truncate">
+                          {showArchivalDetails
+                            ? isBn
+                              ? 'সময়কাল, শিক্ষা ও রেফারেন্স লুকান'
+                              : 'Hide Context, Reflection & References'
+                            : isBn
+                            ? 'সময়কাল, শিক্ষা ও প্রামাণ্য রেফারেন্স দেখুন'
+                            : 'Show Context, Reflection & References'}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`text-[11px] font-semibold tabular-nums ${
+                            isDay ? 'text-stone-500' : 'text-emerald-300/75'
                           }`}
                         >
                           {isBn
-                            ? 'প্রামাণ্য হাদিস ও সীরাত সূত্রাবলি (রেফারেন্স)'
-                            : 'Verified Hadith & Classical Seerah References'}
-                        </h3>
-                      </div>
-                      <span
-                        className={`text-[10.5px] font-semibold tabular-nums shrink-0 ${
-                          isDay ? 'text-stone-500' : 'text-emerald-300/70'
-                        }`}
-                      >
-                        {isBn
-                          ? `${toBnNumber(currentEvent.references.length)}টি সূত্র`
-                          : `${currentEvent.references.length} source(s)`}
+                            ? `${toBnNumber(currentEvent.references.length)}টি সূত্র`
+                            : `${currentEvent.references.length} Ref`}
+                        </span>
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            showArchivalDetails ? 'rotate-180' : ''
+                          } ${isDay ? 'text-stone-600' : 'text-emerald-300'}`}
+                        />
                       </span>
-                    </div>
+                    </button>
 
-                    <div className="divide-y divide-stone-100 dark:divide-emerald-900/60">
-                      {currentEvent.references.map((ref, idx) => (
-                        <div key={idx} className="px-3 sm:px-4 py-2 sm:py-2.5 space-y-0.5">
-                          <div className="flex flex-wrap items-baseline justify-between gap-1.5">
-                            <p
-                              className={`text-xs sm:text-sm font-extrabold ${
-                                isDay ? 'text-stone-900' : 'text-white'
-                              }`}
-                            >
-                              {isBn ? ref.bookBn : ref.bookEn}
-                            </p>
-                            <span
-                              className={`text-[11px] font-bold ${
-                                ref.isWeakNote
-                                  ? isDay
-                                    ? 'text-amber-700'
-                                    : 'text-amber-300'
-                                  : isDay
-                                  ? 'text-emerald-800'
-                                  : 'text-emerald-300'
-                              }`}
-                            >
-                              {isBn ? ref.gradeBn : ref.gradeEn}
-                            </span>
-                          </div>
-                          <p
-                            className={`text-[11px] sm:text-xs leading-snug ${
-                              isDay ? 'text-stone-600' : 'text-emerald-200/80'
+                    {showArchivalDetails && (
+                      <div className="space-y-3">
+                        {/* 4. Compact Archival Metadata Strip (2-col on mobile to prevent vertical bloat) */}
+                        <section
+                          className={`rounded-xl border overflow-hidden ${
+                            isDay
+                              ? 'bg-white border-stone-200/90'
+                              : 'bg-[#07201a] border-emerald-800/70'
+                          }`}
+                        >
+                          <dl className="grid grid-cols-2 divide-x divide-y divide-stone-100 dark:divide-emerald-900/60 text-[11px] sm:text-xs">
+                            <div className="px-3 py-2 space-y-0.5">
+                              <dt className={`font-bold text-[10px] sm:text-[11px] ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
+                                {isBn ? 'সময়কাল' : 'Timeframe'}
+                              </dt>
+                              <dd className={`font-semibold leading-snug ${isDay ? 'text-stone-900' : 'text-emerald-50'}`}>
+                                {isBn ? currentEvent.timeContextBn : currentEvent.timeContextEn}
+                              </dd>
+                            </div>
+                            <div className="px-3 py-2 space-y-0.5">
+                              <dt className={`font-bold text-[10px] sm:text-[11px] ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
+                                {isBn ? 'ঐতিহাসিক স্থান' : 'Location'}
+                              </dt>
+                              <dd className={`font-semibold leading-snug ${isDay ? 'text-stone-900' : 'text-emerald-50'}`}>
+                                {isBn ? currentEvent.locationBn : currentEvent.locationEn}
+                              </dd>
+                            </div>
+                            {currentEvent.keyFiguresBn && (
+                              <div className="col-span-2 px-3 py-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-stone-100 dark:border-emerald-900/60">
+                                <dt className={`font-bold text-[10px] sm:text-[11px] shrink-0 ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
+                                  {isBn ? 'সংশ্লিষ্ট ব্যক্তিবর্গ:' : 'Key Figures:'}
+                                </dt>
+                                <dd className={`font-semibold leading-snug ${isDay ? 'text-stone-900' : 'text-emerald-50'}`}>
+                                  {isBn ? currentEvent.keyFiguresBn : currentEvent.keyFiguresEn}
+                                </dd>
+                              </div>
+                            )}
+                          </dl>
+                        </section>
+
+                        {/* 5. Spiritual & Historical Reflection */}
+                        <section
+                          className={`rounded-xl border p-3 sm:p-4 space-y-1 ${
+                            isDay
+                              ? 'bg-emerald-50/60 border-emerald-200/80 text-emerald-950'
+                              : 'bg-[#06221b] border-emerald-700/60 text-emerald-100'
+                          }`}
+                        >
+                          <h3
+                            className={`text-[11px] sm:text-xs font-extrabold tracking-wide ${
+                              isDay ? 'text-emerald-800' : 'text-amber-300'
                             }`}
                           >
-                            {isBn ? ref.chapterBn : ref.chapterEn}
-                            <span aria-hidden="true" className="mx-1 opacity-50">
-                              ·
-                            </span>
-                            <strong className={isDay ? 'text-stone-800' : 'text-amber-200'}>
-                              {isBn ? ref.citationBn : ref.citationEn}
-                            </strong>
+                            {isBn ? 'ঐতিহাসিক শিক্ষা ও আত্মিক অনুভূতি' : 'Historical Lesson & Reflection'}
+                          </h3>
+                          <p className="text-[12.5px] sm:text-[14px] leading-snug sm:leading-relaxed">
+                            {isBn ? currentEvent.reflectionBn : currentEvent.reflectionEn}
                           </p>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                        </section>
+
+                        {/* 6. Detailed Multi-Book Hadith & Seerah References Block */}
+                        <section
+                          className={`rounded-xl border overflow-hidden ${
+                            isDay
+                              ? 'bg-white border-stone-200/90'
+                              : 'bg-[#07201a] border-emerald-800/70'
+                          }`}
+                        >
+                          <div
+                            className={`px-3 sm:px-4 py-2 border-b flex items-center justify-between gap-2 ${
+                              isDay
+                                ? 'bg-stone-50 border-stone-200/80'
+                                : 'bg-[#041713] border-emerald-800/70'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <BookOpen
+                                className={`w-3.5 h-3.5 shrink-0 ${isDay ? 'text-emerald-800' : 'text-amber-300'}`}
+                              />
+                              <h3
+                                className={`text-[11px] sm:text-xs font-extrabold tracking-wide truncate ${
+                                  isDay ? 'text-stone-800' : 'text-emerald-100'
+                                }`}
+                              >
+                                {isBn
+                                  ? 'প্রামাণ্য হাদিস ও সীরাত সূত্রাবলি (রেফারেন্স)'
+                                  : 'Verified Hadith & Classical Seerah References'}
+                              </h3>
+                            </div>
+                            <span
+                              className={`text-[10.5px] font-semibold tabular-nums shrink-0 ${
+                                isDay ? 'text-stone-500' : 'text-emerald-300/70'
+                              }`}
+                            >
+                              {isBn
+                                ? `${toBnNumber(currentEvent.references.length)}টি সূত্র`
+                                : `${currentEvent.references.length} source(s)`}
+                            </span>
+                          </div>
+
+                          <div className="divide-y divide-stone-100 dark:divide-emerald-900/60">
+                            {currentEvent.references.map((ref, idx) => (
+                              <div key={idx} className="px-3 sm:px-4 py-2 sm:py-2.5 space-y-0.5">
+                                <div className="flex flex-wrap items-baseline justify-between gap-1.5">
+                                  <p
+                                    className={`text-xs sm:text-sm font-extrabold ${
+                                      isDay ? 'text-stone-900' : 'text-white'
+                                    }`}
+                                  >
+                                    {isBn ? ref.bookBn : ref.bookEn}
+                                  </p>
+                                  <span
+                                    className={`text-[11px] font-bold ${
+                                      ref.isWeakNote
+                                        ? isDay
+                                          ? 'text-amber-700'
+                                          : 'text-amber-300'
+                                        : isDay
+                                        ? 'text-emerald-800'
+                                        : 'text-emerald-300'
+                                    }`}
+                                  >
+                                    {isBn ? ref.gradeBn : ref.gradeEn}
+                                  </span>
+                                </div>
+                                <p
+                                  className={`text-[11px] sm:text-xs leading-snug ${
+                                    isDay ? 'text-stone-600' : 'text-emerald-200/80'
+                                  }`}
+                                >
+                                  {isBn ? ref.chapterBn : ref.chapterEn}
+                                  <span aria-hidden="true" className="mx-1 opacity-50">
+                                    ·
+                                  </span>
+                                  <strong className={isDay ? 'text-stone-800' : 'text-amber-200'}>
+                                    {isBn ? ref.citationBn : ref.citationEn}
+                                  </strong>
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </section>
+                      </div>
+                    )}
+                  </div>
 
                   {/* 7. Previous / Next Chronological Navigation Bar — ALWAYS Side-by-Side in One Row */}
                   <nav
