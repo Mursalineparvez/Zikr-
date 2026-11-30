@@ -1677,9 +1677,6 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 <span>{isBn ? 'স্থায়ী সংরক্ষিত কিতাব' : 'Permanently Archived'}</span>
               </div>
 
-              <p className={`max-w-2xl mx-auto text-xs leading-relaxed pt-1 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                {isBn ? selectedBookDef.shortDescBn : selectedBookDef.shortDescEn}
-              </p>
             </div>
           </section>
 
