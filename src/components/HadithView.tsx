@@ -1596,103 +1596,92 @@ export const HadithView: React.FC<HadithViewProps> = ({
         </section>
       )}
 
-      {/* Continue Reading Quick Bar */}
-      {!selectedBookId && lastRead && activeTab === 'books' && (() => {
-        const b = HADIS_LIBRARY_BOOKS.find((x) => x.id === lastRead.bookId);
-        if (!b) return null;
-        return (
-          <button
-            type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setSelectedBookId(lastRead.bookId);
-              setSelectedChapterId(lastRead.chapterId);
-            }}
-            className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${
-              isDay
-                ? 'bg-emerald-50/70 hover:bg-emerald-100/70 border-emerald-200 text-slate-900'
-                : 'bg-[#08252b] hover:bg-[#0d333b] border-emerald-700/50 text-white'
-            }`}
-          >
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#006A4E] text-white flex items-center justify-center shrink-0">
-                <BookmarkCheck className="w-5 h-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs sm:text-sm font-extrabold truncate">
-                  <span className="text-[#006A4E] dark:text-emerald-300 font-bold mr-1.5">{isBn ? 'যেখান থেকে পড়া শেষ করেছিলেন:' : 'Continue:'}</span>
-                  <span>{isBn ? b.bnName : b.enName} · {isBn ? lastRead.chapterTitleBn : lastRead.chapterTitleEn}</span>
-                </div>
-              </div>
-            </div>
-            <span className="text-xs font-extrabold text-[#006A4E] dark:text-emerald-300 flex items-center gap-1 whitespace-nowrap shrink-0">
-              <span>{isBn ? 'পড়ুন' : 'Resume'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </button>
-        );
-      })()}
-
-      {/* TOP PRIMARY TABS (Visible at Library Root: Books, Topics, Recent) */}
+      {/* TOP UNIFIED HEADER ROW (Merged Continue Reading + Primary Tabs) & Removed Category Chips */}
       {!selectedBookId && (
-        <div
-          className={`p-1.5 rounded-2xl border grid grid-cols-3 gap-1.5 ${
-            isDay ? 'bg-white border-slate-200' : 'bg-[#082228] border-[#16444e]'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('books');
-              if (soundEnabled) soundHaptics.playTap();
-            }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
-              activeTab === 'books'
-                ? 'bg-[#006A4E] text-white shadow-xs'
-                : isDay
-                ? 'text-slate-600 hover:bg-slate-100'
-                : 'text-emerald-200 hover:bg-white/5'
-            }`}
-          >
-            <Library className="w-4 h-4 shrink-0" />
-            <span className="truncate">{isBn ? `হাদিস গ্রন্থ (${formatNum(HADIS_LIBRARY_BOOKS.length, true)})` : `Books (${HADIS_LIBRARY_BOOKS.length})`}</span>
-          </button>
+        <div className={`p-1.5 rounded-2xl border flex flex-col md:flex-row items-center gap-2 ${
+          isDay ? 'bg-white border-slate-200' : 'bg-[#082228] border-[#16444e]'
+        }`}>
+          {lastRead && activeTab === 'books' && (() => {
+            const b = HADIS_LIBRARY_BOOKS.find((x) => x.id === lastRead.bookId);
+            if (!b) return null;
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setSelectedBookId(lastRead.bookId);
+                  setSelectedChapterId(lastRead.chapterId);
+                }}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 transition cursor-pointer border ${
+                  isDay
+                    ? 'bg-emerald-50 hover:bg-emerald-100 text-[#006A4E] border-emerald-200'
+                    : 'bg-[#08252b] hover:bg-[#0d333b] text-emerald-300 border-emerald-700/50'
+                }`}
+                title={isBn ? `যেখান থেকে পড়া শেষ করেছিলেন: ${b.bnName}` : `Continue: ${b.enName}`}
+              >
+                <BookmarkCheck className="w-4 h-4 shrink-0 text-[#006A4E] dark:text-emerald-400" />
+                <span className="truncate max-w-[180px]">{isBn ? b.bnName : b.enName}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-black">{isBn ? 'পড়ুন' : 'Resume'}</span>
+              </button>
+            );
+          })()}
 
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('topics');
-              if (soundEnabled) soundHaptics.playTap();
-            }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
-              activeTab === 'topics'
-                ? 'bg-[#006A4E] text-white shadow-xs'
-                : isDay
-                ? 'text-slate-600 hover:bg-slate-100'
-                : 'text-emerald-200 hover:bg-white/5'
-            }`}
-          >
-            <Layers className="w-4 h-4 shrink-0" />
-            <span className="truncate">{isBn ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
-          </button>
+          {/* 3 Primary Tabs */}
+          <div className="grid grid-cols-3 gap-1.5 flex-1 w-full">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('books');
+                if (soundEnabled) soundHaptics.playTap();
+              }}
+              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+                activeTab === 'books'
+                  ? 'bg-[#006A4E] text-white shadow-xs'
+                  : isDay
+                  ? 'text-slate-600 hover:bg-slate-100'
+                  : 'text-emerald-200 hover:bg-white/5'
+              }`}
+            >
+              <Library className="w-4 h-4 shrink-0" />
+              <span className="truncate">{isBn ? `হাদিস গ্রন্থ (${formatNum(HADIS_LIBRARY_BOOKS.length, true)})` : `Books (${HADIS_LIBRARY_BOOKS.length})`}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('recent');
-              if (soundEnabled) soundHaptics.playTap();
-            }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
-              activeTab === 'recent'
-                ? 'bg-[#006A4E] text-white shadow-xs'
-                : isDay
-                ? 'text-slate-600 hover:bg-slate-100'
-                : 'text-emerald-200 hover:bg-white/5'
-            }`}
-          >
-            <History className="w-4 h-4 shrink-0" />
-            <span className="truncate">{isBn ? 'সর্বশেষ পঠিত' : 'Recent'}</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('topics');
+                if (soundEnabled) soundHaptics.playTap();
+              }}
+              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+                activeTab === 'topics'
+                  ? 'bg-[#006A4E] text-white shadow-xs'
+                  : isDay
+                  ? 'text-slate-600 hover:bg-slate-100'
+                  : 'text-emerald-200 hover:bg-white/5'
+              }`}
+            >
+              <Layers className="w-4 h-4 shrink-0" />
+              <span className="truncate">{isBn ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('recent');
+                if (soundEnabled) soundHaptics.playTap();
+              }}
+              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+                activeTab === 'recent'
+                  ? 'bg-[#006A4E] text-white shadow-xs'
+                  : isDay
+                  ? 'text-slate-600 hover:bg-slate-100'
+                  : 'text-emerald-200 hover:bg-white/5'
+              }`}
+            >
+              <History className="w-4 h-4 shrink-0" />
+              <span className="truncate">{isBn ? 'সর্বশেষ পঠিত' : 'Recent'}</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -1700,35 +1689,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
       {/* VIEW 1: ALL 17 CANONICAL BOOKS SHELF                                */}
       {/* =================================================================== */}
       {!selectedBookId && activeTab === 'books' && (
-        <div className="space-y-4">
-          {/* Book Category Segmented Controls */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {[
-              { id: 'all' as BookCategoryFilter, labelBn: `সকল কিতাব (${toBnNum(HADIS_LIBRARY_BOOKS.length)})`, labelEn: `All Books (${HADIS_LIBRARY_BOOKS.length})` },
-              { id: 'kutub_sittah' as BookCategoryFilter, labelBn: 'সিহাহ সিত্তাহ (৬ কিতাব)', labelEn: 'Kutub al-Sittah (6)' },
-              { id: 'sunnah_core' as BookCategoryFilter, labelBn: 'মুয়াত্তা ও চল্লিশ হাদিস', labelEn: 'Muwatta & 40 Hadith' },
-              { id: 'extended' as BookCategoryFilter, labelBn: 'অতিরিক্ত প্রসিদ্ধ কিতাব (৯টি)', labelEn: 'Extended Compendiums (9)' },
-            ].map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  setCategoryFilter(cat.id);
-                  if (soundEnabled) soundHaptics.playTap();
-                }}
-                className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                  categoryFilter === cat.id
-                    ? 'bg-[#006A4E] text-white border-transparent shadow-xs'
-                    : isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    : 'bg-[#0a2329] border-[#16444e] text-slate-300 hover:bg-[#0e2e36]'
-                }`}
-              >
-                {isBn ? cat.labelBn : cat.labelEn}
-              </button>
-            ))}
-          </div>
-
+        <div className="space-y-4 pt-1">
           {/* Responsive Book Cards Grid: exactly 3 per line on Mobile/App, 4 on Desktop */}
           <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
             {visibleBooks.map((book: HadisBookDefinition) => {
