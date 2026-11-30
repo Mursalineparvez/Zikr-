@@ -1514,31 +1514,31 @@ export const HadithView: React.FC<HadithViewProps> = ({
                       : 'bg-[#0a2329] hover:bg-[#0e2f36] border-[#16444e] hover:border-emerald-400/60 shadow-sm'
                   }`}
                 >
-                  <div className="space-y-3.5">
+                  <div className="space-y-2 sm:space-y-3.5">
                     {/* Top Book Cover / Spine Showcase Box */}
                     <div
-                      className={`w-full h-36 rounded-2xl bg-gradient-to-br ${book.accentGradient} text-white flex flex-col items-center justify-center p-4 relative overflow-hidden shadow-inner border border-white/20 group-hover:scale-[1.02] transition-transform`}
+                      className={`w-full h-24 sm:h-36 rounded-2xl bg-gradient-to-br ${book.accentGradient} text-white flex flex-col items-center justify-center p-2 sm:p-4 relative overflow-hidden shadow-inner border border-white/20 group-hover:scale-[1.02] transition-transform`}
                     >
                       <div className="absolute inset-0 bg-black/10 pointer-events-none" />
-                      <span dir="rtl" className="font-arabic text-4xl font-bold tracking-wider relative z-10 drop-shadow-md">
+                      <span dir="rtl" className="font-arabic text-2xl sm:text-4xl font-bold tracking-wider relative z-10 drop-shadow-md">
                         {book.monogram}
                       </span>
-                      <span className="text-[10px] font-extrabold tracking-widest uppercase text-white/80 mt-2 relative z-10">
+                      <span className="text-[8px] sm:text-[10px] font-extrabold tracking-widest uppercase text-white/80 mt-1 sm:mt-2 relative z-10 truncate max-w-full">
                         {book.arabicName}
                       </span>
                       {isOfflineReady && (
-                        <div className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                          <Check className="w-3.5 h-3.5" />
+                        <div className="absolute top-2 right-2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                          <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         </div>
                       )}
                     </div>
 
                     {/* Title & Author */}
-                    <div className="space-y-1 text-center sm:text-left">
-                      <h2 className={`text-base font-extrabold leading-snug line-clamp-1 ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                    <div className="space-y-0.5 text-center sm:text-left">
+                      <h2 className={`text-[11px] sm:text-base font-extrabold leading-tight line-clamp-2 ${isDay ? 'text-slate-900' : 'text-white'}`}>
                         {title}
                       </h2>
-                      <p className={`text-xs font-semibold truncate ${isDay ? 'text-slate-600' : 'text-emerald-300'}`}>
+                      <p className={`text-[10px] sm:text-xs font-semibold truncate ${isDay ? 'text-slate-600' : 'text-emerald-300'}`}>
                         {compiler}
                       </p>
                     </div>
