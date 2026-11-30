@@ -72,6 +72,11 @@ import {
   getSahabaLast10DaysGroups,
   ProphetLast10DaysEvent,
 } from '../data/prophetLast10DaysEventsData';
+import { Last10Event } from '../data/prophetLast10DaysData';
+import {
+  Last10EventChronicleItem,
+  getLast10DetailedEvent,
+} from './Last10EventChronicleItem';
 import { SahabaFamilyTreeSection } from './SahabaFamilyTreeSection';
 
 interface HayatusSahabaViewProps {
@@ -326,21 +331,40 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
 
   const sahabaLast10Groups = useMemo(() => getSahabaLast10DaysGroups(), []);
 
-  const handleCopyLast10Event = (ev: ProphetLast10DaysEvent) => {
+  const handleCopyLast10Event = (ev: ProphetLast10DaysEvent, detail?: Last10Event) => {
+    const resolvedDetail = detail ?? getLast10DetailedEvent(ev.eventNo);
     const title = isBn ? ev.titleBn : ev.titleEn;
     const phase = isBn ? ev.phaseTagBn : ev.phaseTagEn;
     const points = isBn ? ev.pointsBn : ev.pointsEn;
+    const narrative = resolvedDetail
+      ? isBn
+        ? resolvedDetail.detailedNarrativeBn
+        : resolvedDetail.detailedNarrativeEn
+      : '';
+    const extContext = resolvedDetail
+      ? isBn
+        ? resolvedDetail.extendedContextBn
+        : resolvedDetail.extendedContextEn
+      : '';
+    const reflection = resolvedDetail
+      ? isBn
+        ? resolvedDetail.reflectionBn
+        : resolvedDetail.reflectionEn
+      : '';
     const source = isBn ? ev.sourceBn : ev.sourceEn;
     const text = [
       `${phase} (${ev.codeBn})`,
       title,
       '',
       ...points.map((pt) => `✓ ${pt}`),
+      ...(narrative ? ['', narrative] : []),
+      ...(extContext ? ['', extContext] : []),
+      ...(reflection ? ['', `${isBn ? 'ঐতিহাসিক শিক্ষা' : 'Lesson'}: ${reflection}`] : []),
       '',
       `${isBn ? 'সূত্র' : 'Source'}: ${source}`,
     ].join('\n');
     void copyToClipboard(text);
-    showToast(isBn ? 'ঘটনা ও সহীহ হাদিসের সূত্র কপি হয়েছে' : 'Event & Hadith citation copied');
+    showToast(isBn ? 'বিস্তারিত ঘটনা ও হাদিসের সূত্র কপি হয়েছে' : 'Detailed event & citation copied');
     if (soundEnabled) soundHaptics.playTap();
   };
 
@@ -1002,30 +1026,34 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
           {/* SECTION 2B: PROPHET'S FINAL 10 DAYS EVENTS LINKED TO THIS SAHABI          */}
           {/* ========================================================================= */}
           {sahabaLast10Events.length > 0 && (
-            <div className={`rounded-3xl border overflow-hidden shadow-sm ${
-              isDay
-                ? 'bg-gradient-to-b from-[#f3fbf7] via-white to-white border-emerald-200/90'
-                : 'bg-gradient-to-b from-[#071f1d] via-[#07181c] to-[#061418] border-emerald-700/40'
-            }`}>
-              {/* Section Header */}
-              <div className={`px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2.5 ${
+            <div
+              className={`rounded-2xl border overflow-hidden ${
                 isDay
-                  ? 'bg-gradient-to-r from-[#044e39] via-[#065f46] to-[#044e39] text-white border-emerald-700/30'
-                  : 'bg-gradient-to-r from-[#042820] via-[#06382d] to-[#042820] text-white border-emerald-700/40'
-              }`}>
+                  ? 'bg-[#FCFBF8] border-emerald-200/90'
+                  : 'bg-[#07181c] border-emerald-800/50'
+              }`}
+            >
+              {/* Section Header */}
+              <div
+                className={`px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2.5 ${
+                  isDay
+                    ? 'bg-gradient-to-r from-[#044e39] via-[#065f46] to-[#044e39] text-white border-emerald-700/30'
+                    : 'bg-gradient-to-r from-[#042820] via-[#06382d] to-[#042820] text-white border-emerald-700/40'
+                }`}
+              >
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex items-center gap-2">
                     <ScrollText className="w-4 h-4 text-amber-300 shrink-0" />
                     <h3 className="font-black text-xs sm:text-sm tracking-tight text-white">
                       {isBn
-                        ? 'নবীজী (সা.)-এর ইন্তেকালের শেষ ১০ দিনে সংশ্লিষ্ট ঘটনা'
-                        : 'Events in the Prophet’s (PBUH) Final 10 Days'}
+                        ? 'নবীজী (সা.)-এর ইন্তেকালের শেষ ১০ দিনে সংশ্লিষ্ট ঘটনা (বিস্তারিত)'
+                        : 'Detailed Events in the Prophet’s (PBUH) Final 10 Days'}
                     </h3>
                   </div>
                   <p className="text-[11px] text-emerald-100/85">
                     {isBn
-                      ? `বিদায়ের ইঙ্গিত থেকে দাফন পর্যন্ত (${formatNum(sahabaLast10Events.length)}টি প্রামাণ্য ঘটনা · সহীহ হাদিসের সূত্রসহ)`
-                      : `${sahabaLast10Events.length} documented events from signs of farewell to burial with Sahih Hadith citations`}
+                      ? `বিদায়ের ইঙ্গিত থেকে দাফন পর্যন্ত (${formatNum(sahabaLast10Events.length)}টি বিস্তারিত প্রামাণ্য ঘটনা · সহীহ হাদিসের সূত্রসহ)`
+                      : `${sahabaLast10Events.length} full narrated events from signs of farewell to burial with Sahih Hadith citations`}
                   </p>
                 </div>
 
@@ -1044,111 +1072,26 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                 </button>
               </div>
 
-              {/* Event Cards Grid */}
-              <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {sahabaLast10Events.map((ev) => {
-                  const evPoints = isBn ? ev.pointsBn : ev.pointsEn;
-                  const evSource = isBn ? ev.sourceBn : ev.sourceEn;
-                  const coSahaba = ev.sahabaLabelsBn.filter((lbl) => lbl.id !== activeSahaba.id);
-
-                  return (
-                    <div
-                      key={ev.eventNo}
-                      className={`rounded-2xl border flex flex-col justify-between overflow-hidden transition ${
-                        isDay
-                          ? 'bg-white border-emerald-200/80 shadow-xs hover:border-emerald-300'
-                          : 'bg-[#092023] border-emerald-800/50 hover:border-emerald-600/60'
-                      }`}
-                    >
-                      <div className="p-4 space-y-3">
-                        {/* Phase + Code + Copy */}
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold border ${
-                            isDay
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-emerald-950/80 text-emerald-300 border-emerald-700/50'
-                          }`}>
-                            {isBn ? ev.phaseTagBn : ev.phaseTagEn}
-                          </span>
-
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className={`font-mono text-[10px] font-black px-2 py-0.5 rounded-md ${
-                              isDay
-                                ? 'bg-amber-100/80 text-amber-900'
-                                : 'bg-amber-500/15 text-amber-300'
-                            }`}>
-                              {isBn ? ev.codeBn : `${String(ev.eventNo).padStart(2, '0')} / 35`}
-                            </span>
-                            <button
-                              onClick={() => handleCopyLast10Event(ev)}
-                              className={`p-1.5 rounded-lg border transition cursor-pointer active:scale-95 ${
-                                isDay
-                                  ? 'bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-600 hover:text-emerald-700'
-                                  : 'bg-[#061618] hover:bg-emerald-950 border-emerald-800/50 text-emerald-300'
-                              }`}
-                              title={isBn ? 'ঘটনা ও সূত্র কপি করুন' : 'Copy event & citation'}
-                            >
-                              <Copy className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Event Title */}
-                        <h4 className={`font-black text-sm leading-snug ${
-                          isDay ? 'text-[#044e39]' : 'text-emerald-200'
-                        }`}>
-                          {isBn ? ev.titleBn : ev.titleEn}
-                        </h4>
-
-                        {/* Bullet Points */}
-                        <ul className="space-y-2">
-                          {evPoints.map((pt, pIdx) => (
-                            <li key={pIdx} className="flex items-start gap-2 text-xs leading-relaxed">
-                              <span className="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-[10px] shrink-0 mt-0.5">
-                                ✓
-                              </span>
-                              <span className={isDay ? 'text-slate-700' : 'text-slate-200'}>
-                                {pt}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        {/* Co-mentioned Sahaba Quick Links */}
-                        {coSahaba.length > 0 && (
-                          <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                            <span className={`text-[10px] font-bold ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                              {isBn ? 'সংশ্লিষ্ট সাহাবি:' : 'Also present:'}
-                            </span>
-                            {coSahaba.map((lbl) => (
-                              <button
-                                key={lbl.id}
-                                onClick={() => handleSelectSahaba(lbl.id)}
-                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition cursor-pointer ${
-                                  isDay
-                                    ? 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
-                                    : 'bg-emerald-950/60 hover:bg-emerald-900/70 border-emerald-800/50 text-emerald-300'
-                                }`}
-                              >
-                                {isBn ? lbl.nameBn : lbl.nameEn}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Verbatim Hadith Source Footer */}
-                      <div className={`px-4 py-2 border-t text-[11px] font-semibold flex items-center gap-1.5 ${
-                        isDay
-                          ? 'bg-amber-50/70 border-amber-200/70 text-amber-900'
-                          : 'bg-[#051415] border-amber-500/20 text-amber-300/90'
-                      }`}>
-                        <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                        <span>{isBn ? 'সূত্র:' : 'Source:'} {evSource}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+              {/* Full-Width Single-Column Editorial Chronicle List (No Card Grid) */}
+              <div
+                className={`divide-y ${
+                  isDay ? 'divide-emerald-200/75' : 'divide-emerald-800/45'
+                }`}
+              >
+                {sahabaLast10Events.map((ev) => (
+                  <Last10EventChronicleItem
+                    key={ev.eventNo}
+                    ev={ev}
+                    themeMode={themeMode}
+                    selectedLanguage={selectedLanguage}
+                    activeSahabaId={activeSahaba.id}
+                    onSelectSahaba={(id) => handleSelectSahaba(id)}
+                    onCopyEvent={handleCopyLast10Event}
+                    onPlayTap={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                    }}
+                  />
+                ))}
               </div>
             </div>
           )}
@@ -1778,6 +1721,7 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
 
         const matchesEventQuery = (ev: ProphetLast10DaysEvent) => {
           if (!qLower) return true;
+          const detail = getLast10DetailedEvent(ev.eventNo);
           return (
             ev.titleBn.toLowerCase().includes(qLower) ||
             ev.titleEn.toLowerCase().includes(qLower) ||
@@ -1785,6 +1729,10 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
             ev.sourceBn.toLowerCase().includes(qLower) ||
             ev.pointsBn.some((p) => p.toLowerCase().includes(qLower)) ||
             ev.pointsEn.some((p) => p.toLowerCase().includes(qLower)) ||
+            (detail?.detailedNarrativeBn.toLowerCase().includes(qLower) ?? false) ||
+            (detail?.detailedNarrativeEn.toLowerCase().includes(qLower) ?? false) ||
+            (detail?.extendedContextBn.toLowerCase().includes(qLower) ?? false) ||
+            (detail?.extendedContextEn.toLowerCase().includes(qLower) ?? false) ||
             ev.sahabaLabelsBn.some(
               (l) => l.nameBn.toLowerCase().includes(qLower) || l.nameEn.toLowerCase().includes(qLower)
             )
@@ -1810,104 +1758,20 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
           return matchesEventQuery(ev);
         });
 
-        const renderEventCard = (ev: ProphetLast10DaysEvent, highlightSahabaId?: string) => {
-          const evPoints = isBn ? ev.pointsBn : ev.pointsEn;
-          const evSource = isBn ? ev.sourceBn : ev.sourceEn;
-
-          return (
-            <div
-              key={`${highlightSahabaId || 'timeline'}-${ev.eventNo}`}
-              className={`rounded-2xl border flex flex-col justify-between overflow-hidden transition ${
-                isDay
-                  ? 'bg-white border-emerald-200/80 shadow-xs hover:border-emerald-400'
-                  : 'bg-[#081d21] border-emerald-800/50 hover:border-emerald-600/60'
-              }`}
-            >
-              <div className="p-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold border ${
-                    isDay
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-emerald-950/80 text-emerald-300 border-emerald-700/50'
-                  }`}>
-                    {isBn ? ev.phaseTagBn : ev.phaseTagEn}
-                  </span>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className={`font-mono text-[10px] font-black px-2 py-0.5 rounded-md ${
-                      isDay ? 'bg-amber-100 text-amber-900' : 'bg-amber-500/15 text-amber-300'
-                    }`}>
-                      {isBn ? ev.codeBn : `${String(ev.eventNo).padStart(2, '0')} / 35`}
-                    </span>
-                    <button
-                      onClick={() => handleCopyLast10Event(ev)}
-                      className={`p-1.5 rounded-lg border transition cursor-pointer active:scale-95 ${
-                        isDay
-                          ? 'bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-600 hover:text-emerald-700'
-                          : 'bg-[#051417] hover:bg-emerald-950 border-emerald-800/50 text-emerald-300'
-                      }`}
-                      title={isBn ? 'কপি করুন' : 'Copy'}
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <h4 className={`font-black text-sm leading-snug ${
-                  isDay ? 'text-[#044e39]' : 'text-emerald-200'
-                }`}>
-                  {isBn ? ev.titleBn : ev.titleEn}
-                </h4>
-
-                <ul className="space-y-1.5">
-                  {evPoints.map((pt, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs leading-relaxed">
-                      <span className="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-[10px] shrink-0 mt-0.5">
-                        ✓
-                      </span>
-                      <span className={isDay ? 'text-slate-700' : 'text-slate-200'}>
-                        {pt}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Clickable Sahaba Tags */}
-                <div className="pt-1.5 flex flex-wrap items-center gap-1.5">
-                  {ev.sahabaLabelsBn.map((lbl) => {
-                    const isCurrentGroup = lbl.id === highlightSahabaId;
-                    return (
-                      <button
-                        key={lbl.id}
-                        onClick={() => handleSelectSahaba(lbl.id)}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition cursor-pointer ${
-                          isCurrentGroup
-                            ? isDay
-                              ? 'bg-[#006747] text-white border-emerald-700'
-                              : 'bg-emerald-700 text-white border-emerald-500'
-                            : isDay
-                              ? 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
-                              : 'bg-emerald-950/60 hover:bg-emerald-900 border-emerald-800/50 text-emerald-300'
-                        }`}
-                      >
-                        {isBn ? lbl.nameBn : lbl.nameEn}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className={`px-4 py-2 border-t text-[11px] font-semibold flex items-center gap-1.5 ${
-                isDay
-                  ? 'bg-amber-50/70 border-amber-200/70 text-amber-900'
-                  : 'bg-[#051415] border-amber-500/20 text-amber-300/90'
-              }`}>
-                <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>{isBn ? 'সূত্র:' : 'Source:'} {evSource}</span>
-              </div>
-            </div>
-          );
-        };
+        const renderEventCard = (ev: ProphetLast10DaysEvent, highlightSahabaId?: string) => (
+          <Last10EventChronicleItem
+            key={`${highlightSahabaId || 'timeline'}-${ev.eventNo}`}
+            ev={ev}
+            themeMode={themeMode}
+            selectedLanguage={selectedLanguage}
+            highlightSahabaId={highlightSahabaId}
+            onSelectSahaba={(id) => handleSelectSahaba(id)}
+            onCopyEvent={handleCopyLast10Event}
+            onPlayTap={() => {
+              if (soundEnabled) soundHaptics.playTap();
+            }}
+          />
+        );
 
         return (
           <div className={`rounded-3xl border shadow-xl overflow-hidden ${
@@ -2049,13 +1913,19 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                       {filteredGroups.map((grp) => (
                         <div
                           key={grp.sahabaId}
-                          className={`rounded-2xl border p-4 space-y-3.5 ${
+                          className={`rounded-2xl border overflow-hidden ${
                             isDay
-                              ? 'bg-emerald-50/35 border-emerald-200/80'
+                              ? 'bg-[#FCFBF8] border-emerald-200/80'
                               : 'bg-[#07181c] border-emerald-800/40'
                           }`}
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-emerald-500/20">
+                          <div
+                            className={`px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b ${
+                              isDay
+                                ? 'bg-emerald-50/65 border-emerald-200/70'
+                                : 'bg-[#06221b]/70 border-emerald-800/50'
+                            }`}
+                          >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span className="w-8 h-8 rounded-xl bg-[#006747] text-amber-300 flex items-center justify-center font-black text-xs shrink-0">
                                 {formatNum(grp.events.length)}
@@ -2068,8 +1938,8 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                                 </h4>
                                 <p className={`text-[11px] ${isDay ? 'text-slate-600' : 'text-slate-400'}`}>
                                   {isBn
-                                    ? `শেষ ১০ দিনে সংশ্লিষ্ট ${formatNum(grp.events.length)}টি প্রামাণ্য ঘটনা`
-                                    : `${grp.events.length} documented events in the final 10 days`}
+                                    ? `শেষ ১০ দিনে সংশ্লিষ্ট ${formatNum(grp.events.length)}টি বিস্তারিত প্রামাণ্য ঘটনা`
+                                    : `${grp.events.length} detailed documented events in the final 10 days`}
                                 </p>
                               </div>
                             </div>
@@ -2087,7 +1957,11 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div
+                            className={`divide-y ${
+                              isDay ? 'divide-emerald-200/70' : 'divide-emerald-800/45'
+                            }`}
+                          >
                             {grp.events.map((ev) => renderEventCard(ev, grp.sahabaId))}
                           </div>
                         </div>
@@ -2136,7 +2010,13 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
                       {isBn ? 'অনুসন্ধানের সাথে মিল থাকা কোনো ঘটনা পাওয়া যায়নি' : 'No matching events found'}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div
+                      className={`rounded-2xl border overflow-hidden divide-y ${
+                        isDay
+                          ? 'bg-[#FCFBF8] border-emerald-200/80 divide-emerald-200/70'
+                          : 'bg-[#07181c] border-emerald-800/40 divide-emerald-800/45'
+                      }`}
+                    >
                       {filteredTimelineEvents.map((ev) => renderEventCard(ev))}
                     </div>
                   )}
