@@ -395,21 +395,21 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
         <div className="flex justify-center py-2 overflow-x-auto">
           <div
             ref={cardRef}
-            className="w-full max-w-[560px] p-6 sm:p-8 rounded-[32px] relative overflow-hidden flex flex-col justify-between"
+            className="w-full max-w-[500px] p-4 sm:p-5 rounded-[24px] relative overflow-hidden flex flex-col justify-between"
             style={{
               ...themeStyles.style,
-              minHeight: '380px',
+              minHeight: '280px',
             }}
           >
             {/* Background Decorative Islamic Watermark Pattern */}
-            <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white opacity-5 pointer-events-none blur-xl" />
-            <div className="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-white opacity-5 pointer-events-none blur-xl" />
+            <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white opacity-5 pointer-events-none blur-xl" />
+            <div className="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-white opacity-5 pointer-events-none blur-xl" />
 
             {/* Card Header: Surah Name & Ayah Number */}
-            <div className="flex items-center justify-between pb-4" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.15)' }}>
+            <div className="flex items-center justify-between pb-3" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <div className="flex items-center gap-2">
                 <span
-                  className="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-[11px]"
                   style={{
                     backgroundColor: themeStyles.badgeBg,
                     border: `1px solid ${themeStyles.badgeBorder}`,
@@ -419,14 +419,14 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
                   {surahNumber}
                 </span>
                 <div>
-                  <h4 className="font-extrabold text-sm sm:text-base tracking-wide">
+                  <h4 className="font-extrabold text-xs sm:text-sm tracking-wide">
                     {selectedLanguage === 'bn'
                       ? `সূরা ${surahName}`
                       : selectedLanguage === 'ar'
                         ? surahName
                         : `Surah ${surahEnglishName}`}
                   </h4>
-                  <p className="text-[10px] font-semibold opacity-90" style={{ color: themeStyles.accentColor }}>
+                  <p className="text-[9.5px] font-semibold opacity-90" style={{ color: themeStyles.accentColor }}>
                     {selectedLanguage === 'bn'
                       ? `আয়াত নম্বর: ${ayah.number}`
                       : selectedLanguage === 'ar'
@@ -438,7 +438,7 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
 
               {/* Ornate Bismillah / Star Badge */}
               <div
-                className="px-3 py-1 rounded-full text-[11px] font-black"
+                className="px-2.5 py-0.5 rounded-full text-[9.5px] font-black"
                 style={{
                   backgroundColor: themeStyles.badgeBg,
                   border: `1px solid ${themeStyles.badgeBorder}`,
@@ -450,10 +450,16 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
             </div>
 
             {/* Card Body: Arabic Ayah Text */}
-            <div className="py-6 text-center space-y-4">
+            <div className="py-4 text-center space-y-2.5">
               <div
                 dir="rtl"
-                className="font-arabic text-3xl sm:text-4xl md:text-[42px] font-bold leading-[2.5] tracking-wide"
+                className={`font-arabic font-bold tracking-wide ${
+                  ayah.arabic.length > 180
+                    ? 'text-[15px] sm:text-[17px] leading-[1.85]'
+                    : ayah.arabic.length > 85
+                      ? 'text-lg sm:text-xl leading-[1.95]'
+                      : 'text-xl sm:text-2xl leading-[2.05]'
+                }`}
                 style={{
                   color: themeStyles.arabicText,
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
@@ -464,14 +470,14 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
 
               {/* Transliteration */}
               {showTransliteration && ayah.transliteration && (
-                <p className="text-xs sm:text-sm italic font-medium opacity-95 px-4" style={{ color: themeStyles.accentColor }}>
+                <p className="text-[10.5px] sm:text-[11px] italic font-medium opacity-95 px-2" style={{ color: themeStyles.accentColor }}>
                   "{ayah.transliteration}"
                 </p>
               )}
 
               {/* Translation */}
               <div
-                className="text-sm sm:text-base font-semibold leading-relaxed px-2"
+                className="text-xs sm:text-[13px] font-semibold leading-relaxed px-2"
                 style={{ color: themeStyles.translationText }}
               >
                 "{ayah.translation}"
@@ -480,12 +486,12 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
 
             {/* Card Footer: Zikr+ App Watermark & Link */}
             <div
-              className="pt-4 flex items-center justify-between text-xs"
+              className="pt-3 flex items-center justify-between text-[10.5px]"
               style={{ borderTop: '1px solid rgba(255, 255, 255, 0.15)' }}
             >
               <div className="flex items-center gap-2">
                 <div
-                  className="w-6 h-6 rounded-lg text-white font-black flex items-center justify-center text-xs"
+                  className="w-5 h-5 rounded-md text-white font-black flex items-center justify-center text-[10px]"
                   style={{
                     backgroundColor: '#10b981',
                     boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
@@ -495,12 +501,12 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
                 </div>
                 <div className="leading-tight">
                   <span className="font-black tracking-wide">Zikr+ App</span>
-                  <span className="block text-[9px] opacity-75">Quran, Zikr & Islamic Hub</span>
+                  <span className="block text-[8.5px] opacity-75">Quran, Zikr & Islamic Hub</span>
                 </div>
               </div>
 
               <div
-                className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-lg"
+                className="font-mono text-[9px] font-bold px-2 py-0.5 rounded-md"
                 style={{
                   backgroundColor: 'rgba(255, 255, 255, 0.1)',
                   color: themeStyles.watermark,

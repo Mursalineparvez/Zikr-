@@ -508,11 +508,21 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
     },
   }[cardTheme];
 
+  const rawArabic = (content.arabic || '').trim();
+  const { excerpt: cardArabicPreview, wasCut: isArabicCut } = sliceSmartExcerpt(rawArabic, 380);
+  const arabicLen = cardArabicPreview.length;
+  const arabicSizeClass =
+    arabicLen > 220
+      ? 'text-[13px] sm:text-[14px] leading-[1.75]'
+      : arabicLen > 110
+        ? 'text-[14px] sm:text-[16px] leading-[1.8]'
+        : 'text-base sm:text-lg leading-[1.85]';
+
   const rawBody = (content.body || '').trim();
   const fullDoc = (content.fullDocumentText || rawBody).trim();
-  const { excerpt: cardBodyPreview, wasCut: isBodyCut } = sliceSmartExcerpt(rawBody, 520);
-  const hasExtendedStory = fullDoc.length > Math.min(rawBody.length, 520) + 120;
-  const isLongContent = isBodyCut || hasExtendedStory || fullDoc.length > 650;
+  const { excerpt: cardBodyPreview, wasCut: isBodyCut } = sliceSmartExcerpt(rawBody, 420);
+  const hasExtendedStory = fullDoc.length > Math.min(rawBody.length, 420) + 120;
+  const isLongContent = isArabicCut || isBodyCut || hasExtendedStory || fullDoc.length > 600;
   const estimatedPdfPages = Math.max(1, Math.ceil(fullDoc.length / 1700));
   const hasTreeVisual = Boolean(treeTargetRef?.current);
 
@@ -769,22 +779,22 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
         <div className="flex justify-center py-1 overflow-x-auto">
           <div
             ref={cardRef}
-            className="w-full max-w-[560px] p-5 sm:p-7 rounded-[28px] relative overflow-hidden flex flex-col justify-between gap-4"
+            className="w-full max-w-[500px] p-4 sm:p-5 rounded-[22px] relative overflow-hidden flex flex-col justify-between gap-2.5 sm:gap-3"
             style={{
               ...themeStyles.style,
-              minHeight: '300px',
+              minHeight: '240px',
             }}
           >
             {/* Delicate Islamic Corner Geometric Flourishes (html2canvas safe inline SVG) */}
             <svg
               aria-hidden="true"
-              width="52"
-              height="52"
+              width="40"
+              height="40"
               viewBox="0 0 52 52"
               style={{
                 position: 'absolute',
-                top: '10px',
-                left: '10px',
+                top: '8px',
+                left: '8px',
                 opacity: 0.24,
                 pointerEvents: 'none',
               }}
@@ -800,13 +810,13 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
             </svg>
             <svg
               aria-hidden="true"
-              width="52"
-              height="52"
+              width="40"
+              height="40"
               viewBox="0 0 52 52"
               style={{
                 position: 'absolute',
-                bottom: '10px',
-                right: '10px',
+                bottom: '8px',
+                right: '8px',
                 opacity: 0.24,
                 pointerEvents: 'none',
               }}
@@ -823,7 +833,7 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
 
             {/* Subtle Top Bismillah Ribbon */}
             <div
-              className="text-center font-arabic text-xs sm:text-sm font-bold tracking-wide"
+              className="text-center font-arabic text-[10px] sm:text-[11px] font-bold tracking-wide"
               style={{ color: themeStyles.accentColor, opacity: 0.9 }}
             >
               بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
@@ -831,13 +841,13 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
 
             {/* Card Header */}
             <div
-              className="flex items-start justify-between gap-3 pb-3.5"
+              className="flex items-start justify-between gap-2.5 pb-2.5"
               style={{ borderBottom: `1px solid ${themeStyles.cardBorder}` }}
             >
-              <div className="space-y-1 min-w-0">
+              <div className="space-y-0.5 min-w-0">
                 {content.badge && (
                   <span
-                    className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide"
+                    className="inline-block px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide"
                     style={{
                       backgroundColor: themeStyles.badgeBg,
                       border: `1px solid ${themeStyles.badgeBorder}`,
@@ -847,12 +857,12 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
                     {content.badge}
                   </span>
                 )}
-                <h4 className="font-black text-lg sm:text-xl leading-snug tracking-tight">
+                <h4 className="font-black text-sm sm:text-base leading-snug tracking-tight">
                   {content.title}
                 </h4>
                 {content.subtitle && (
                   <p
-                    className="text-xs font-bold leading-snug"
+                    className="text-[10px] sm:text-[11px] font-bold leading-snug"
                     style={{ color: themeStyles.accentColor }}
                   >
                     {content.subtitle}
@@ -861,7 +871,7 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
               </div>
 
               <div
-                className="shrink-0 w-9 h-9 rounded-xl font-black flex items-center justify-center text-xs"
+                className="shrink-0 w-7 h-7 rounded-lg font-black flex items-center justify-center text-[10px]"
                 style={{
                   background: 'linear-gradient(135deg, #059669 0%, #0d9488 100%)',
                   border: `1.5px solid ${themeStyles.accentColor}`,
@@ -874,24 +884,24 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
 
             {/* Meta Grid */}
             {content.meta && content.meta.length > 0 && (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
                 {content.meta.slice(0, 4).map((m, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl px-3 py-2 text-xs"
+                    className="rounded-lg px-2.5 py-1.5 text-[10px]"
                     style={{
                       backgroundColor: themeStyles.cardSurface,
                       border: `1px solid ${themeStyles.cardBorder}`,
                     }}
                   >
                     <span
-                      className="block text-[9px] font-black uppercase tracking-wider opacity-80"
+                      className="block text-[8px] font-black uppercase tracking-wider opacity-80"
                       style={{ color: themeStyles.accentColor }}
                     >
                       {m.label}
                     </span>
                     <span
-                      className="font-bold text-[11px] leading-snug block mt-0.5"
+                      className="font-bold text-[10px] leading-snug block mt-0.5"
                       style={{ color: themeStyles.bodyText }}
                     >
                       {m.value}
@@ -902,24 +912,27 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
             )}
 
             {/* Arabic Block */}
-            {content.arabic && (
+            {cardArabicPreview && (
               <div
                 dir="rtl"
-                className="rounded-2xl p-4 text-center font-arabic text-2xl sm:text-3xl font-bold leading-[2.2]"
+                className={`rounded-xl px-3 py-2.5 text-center font-arabic font-bold ${arabicSizeClass}`}
                 style={{
                   backgroundColor: themeStyles.cardSurface,
                   border: `1px solid ${themeStyles.cardBorder}`,
                   color: themeStyles.arabicText,
                 }}
               >
-                {content.arabic}
+                {cardArabicPreview}
+                {isArabicCut && (
+                  <span style={{ color: themeStyles.accentColor }}> ...</span>
+                )}
               </div>
             )}
 
             {/* Transliteration */}
             {content.transliteration && (
               <p
-                className="text-xs italic font-medium leading-relaxed px-1"
+                className="text-[10.5px] sm:text-[11px] italic font-medium leading-snug px-1"
                 style={{ color: themeStyles.accentColor }}
               >
                 {content.transliteration}
@@ -927,9 +940,9 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
             )}
 
             {/* Main Body + Creative Ellipsis Trail for Long Events */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div
-                className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line"
+                className="text-[11px] sm:text-xs font-medium leading-[1.6] whitespace-pre-line"
                 style={{ color: themeStyles.bodyText }}
               >
                 {cardBodyPreview}
@@ -946,30 +959,20 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
               {/* Creative Ellipsis Continuation Indicator (inside PNG for long stories!) */}
               {isLongContent && (
                 <div
-                  className="rounded-2xl px-3.5 py-2.5 flex flex-col items-center text-center gap-1"
+                  className="rounded-xl px-3 py-2 flex flex-col items-center text-center gap-0.5"
                   style={{
                     backgroundColor: themeStyles.cardSurface,
                     border: `1px dashed ${themeStyles.accentColor}`,
                   }}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <span
                       style={{
-                        width: '6px',
-                        height: '6px',
+                        width: '4px',
+                        height: '4px',
                         borderRadius: '999px',
                         backgroundColor: themeStyles.accentColor,
                         display: 'inline-block',
-                      }}
-                    />
-                    <span
-                      style={{
-                        width: '7px',
-                        height: '7px',
-                        borderRadius: '999px',
-                        backgroundColor: themeStyles.accentColor,
-                        display: 'inline-block',
-                        opacity: 0.85,
                       }}
                     />
                     <span
@@ -979,11 +982,21 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
                         borderRadius: '999px',
                         backgroundColor: themeStyles.accentColor,
                         display: 'inline-block',
+                        opacity: 0.85,
+                      }}
+                    />
+                    <span
+                      style={{
+                        width: '4px',
+                        height: '4px',
+                        borderRadius: '999px',
+                        backgroundColor: themeStyles.accentColor,
+                        display: 'inline-block',
                         opacity: 0.65,
                       }}
                     />
                     <span
-                      className="text-[11px] font-black tracking-wide"
+                      className="text-[10px] font-black tracking-wide"
                       style={{ color: themeStyles.accentColor }}
                     >
                       {isBn
@@ -994,8 +1007,8 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
                     </span>
                     <span
                       style={{
-                        width: '5px',
-                        height: '5px',
+                        width: '4px',
+                        height: '4px',
                         borderRadius: '999px',
                         backgroundColor: themeStyles.accentColor,
                         display: 'inline-block',
@@ -1004,8 +1017,8 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
                     />
                     <span
                       style={{
-                        width: '7px',
-                        height: '7px',
+                        width: '5px',
+                        height: '5px',
                         borderRadius: '999px',
                         backgroundColor: themeStyles.accentColor,
                         display: 'inline-block',
@@ -1014,8 +1027,8 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
                     />
                     <span
                       style={{
-                        width: '6px',
-                        height: '6px',
+                        width: '4px',
+                        height: '4px',
                         borderRadius: '999px',
                         backgroundColor: themeStyles.accentColor,
                         display: 'inline-block',
@@ -1023,7 +1036,7 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
                     />
                   </div>
                   <p
-                    className="text-[10px] font-bold leading-snug"
+                    className="text-[9px] font-bold leading-snug"
                     style={{ color: themeStyles.bodyText, opacity: 0.9 }}
                   >
                     {isBn
@@ -1039,7 +1052,7 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
             {/* Highlights */}
             {content.highlights && content.highlights.length > 0 && (
               <div
-                className="rounded-2xl p-3 space-y-1.5"
+                className="rounded-xl p-2.5 space-y-1"
                 style={{
                   backgroundColor: themeStyles.cardSurface,
                   border: `1px solid ${themeStyles.cardBorder}`,
@@ -1048,7 +1061,7 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
                 {content.highlights.slice(0, 3).map((h, i) => (
                   <p
                     key={i}
-                    className="text-[11px] font-semibold leading-snug flex items-start gap-1.5"
+                    className="text-[10px] font-semibold leading-snug flex items-start gap-1.5"
                     style={{ color: themeStyles.bodyText }}
                   >
                     <span style={{ color: themeStyles.accentColor }}>•</span>
@@ -1061,7 +1074,7 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
             {/* Reference */}
             {content.reference && (
               <div
-                className="text-[10px] font-bold px-3 py-1.5 rounded-xl"
+                className="text-[9.5px] font-bold px-2.5 py-1 rounded-lg"
                 style={{
                   backgroundColor: themeStyles.cardSurface,
                   color: themeStyles.accentColor,
@@ -1073,14 +1086,14 @@ export const ContentShareModal: React.FC<ContentShareModalProps> = ({
 
             {/* Card Footer */}
             <div
-              className="pt-3 flex items-center justify-between text-[11px]"
+              className="pt-2.5 flex items-center justify-between text-[10px]"
               style={{ borderTop: `1px solid ${themeStyles.cardBorder}` }}
             >
               <span className="font-extrabold tracking-wide">
                 Zikr+ Islamic Knowledge Hub
               </span>
               <span
-                className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md"
+                className="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded"
                 style={{
                   backgroundColor: themeStyles.cardSurface,
                   color: themeStyles.watermark,
