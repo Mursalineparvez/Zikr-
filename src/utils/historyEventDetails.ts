@@ -1,5 +1,21 @@
 import { HistoryEvent } from '../data/islamicHistoryData';
+import { RichEventChronicle } from '../data/historyRichTypes';
+import { RICH_CHRONICLES_PART_1A } from '../data/historyRichChroniclesPart1A';
+import { RICH_CHRONICLES_PART_1B } from '../data/historyRichChroniclesPart1B';
+import { RICH_CHRONICLES_PART_2A } from '../data/historyRichChroniclesPart2A';
+import { RICH_CHRONICLES_PART_2B } from '../data/historyRichChroniclesPart2B';
 import { ZikrLanguage } from '../types';
+
+export const ALL_RICH_CHRONICLES: Record<number, RichEventChronicle> = {
+  ...RICH_CHRONICLES_PART_1A,
+  ...RICH_CHRONICLES_PART_1B,
+  ...RICH_CHRONICLES_PART_2A,
+  ...RICH_CHRONICLES_PART_2B,
+};
+
+export function getRichEventChronicle(y: number): RichEventChronicle | undefined {
+  return ALL_RICH_CHRONICLES[y];
+}
 
 export interface EventReligiousContext {
   quranAyat: {
@@ -112,8 +128,8 @@ const SPECIFIC_EVENT_DETAILS: Record<number, Partial<EventReligiousContext>> = {
     spiritualTakeaway: 'আল্লাহর ওপর তাওয়াক্কুলকারী কখনো একা নয় — গুহার সংকীর্ণ আঁধারেও আসমানী মদদ সুনিশ্চিত।',
   },
 
-  // 624 CE: Battle of Badr
-  624: {
+  // 624.2 CE: Battle of Badr
+  624.2: {
     quranAyat: {
       arabic: 'وَلَقَدْ نَصَرَكُمُ اللَّهُ بِبَدْرٍ وَأَنتُمْ أَذِلَّةٌ ۖ فَاتَّقُوا اللَّهَ لَعَلَّكُمْ تَشْكُرُونَ',
       translationBn: 'আর আল্লাহ তো তোমাদের বদরে সাহায্য করেছিলেন যখন তোমরা ছিলে সংখ্যায় ও শক্তিতে নিতান্ত দুর্বল। অতএব আল্লাহকে ভয় কর, যাতে তোমরা শোকরগোযারি হতে পার।',
@@ -220,8 +236,8 @@ const SPECIFIC_EVENT_DETAILS: Record<number, Partial<EventReligiousContext>> = {
     spiritualTakeaway: 'আল্লাহর সন্তুষ্টি ও তাকওয়াই মানুষের মূল মর্যাদা — বিদায় হজের বাণী সমগ্র মানবজাতির মুক্তির সংবিধান।',
   },
 
-  // 637 CE: Liberation of Jerusalem by Umar {RA}
-  637: {
+  // 637.5 CE: Liberation of Jerusalem by Umar {RA}
+  637.5: {
     quranAyat: {
       arabic: 'سُبْحَانَ الَّذِي أَسْرَىٰ بِعَبْدِهِ لَيْلًا مِّنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى الَّذِي بَارَكْنَا حَوْلَهُ',
       translationBn: 'পরম পবিত্র ও মহিমাময় সত্তা তিনি, যিনি নিজ বান্দাকে রাতের বেলায় ভ্রমণ করিয়েছিলেন মসজিদুল হারাম থেকে মসজিদুল আকসা পর্যন্ত, যার চারপাশকে আমি বরকতময় করেছি...',
@@ -692,7 +708,7 @@ const SPECIFIC_EVENT_ENGLISH_OVERRIDES: Record<number, {
     ],
     spiritualTakeawayEn: 'Whoever places full trust in Allah is never alone — even in the darkest cave, Divine aid is near.',
   },
-  624: {
+  624.2: {
     keyLessonsEn: [
       'Victory comes not from numbers or weapons, but from faith, sincerity, and Allah’s unseen assistance.',
       'Humble supplication in moments of crisis is the believer’s greatest source of strength.',
@@ -724,7 +740,7 @@ const SPECIFIC_EVENT_ENGLISH_OVERRIDES: Record<number, {
     ],
     spiritualTakeawayEn: 'True honor lies in righteousness (Taqwa) — the Farewell Sermon is a timeless charter of human dignity.',
   },
-  637: {
+  637.5: {
     keyLessonsEn: [
       'Entering Jerusalem on foot in humble clothing, Umar {RA} set an immortal standard of justice.',
       'The Covenant of Umar guaranteed full protection for residents and places of worship.',
@@ -785,12 +801,23 @@ export function getEventReligiousDetails(
   const isBn = lang === 'bn';
   const base = CATEGORY_TEMPLATES[event.cat] || CATEGORY_TEMPLATES.seerah;
   const specific = SPECIFIC_EVENT_DETAILS[event.y];
+  const rich = ALL_RICH_CHRONICLES[event.y];
   const catFallbackEn = CATEGORY_ENGLISH_FALLBACKS[event.cat] || CATEGORY_ENGLISH_FALLBACKS.seerah;
   const specificEn = SPECIFIC_EVENT_ENGLISH_OVERRIDES[event.y];
 
-  const rawQuran = specific?.quranAyat || base.quranAyat;
-  const rawHadith = specific?.hadith || base.hadith;
-  const rawBooks = specific?.classicalBooks || base.classicalBooks;
+  const rawQuran = specific?.quranAyat || rich?.quranRef || base.quranAyat;
+  const rawHadith = specific?.hadith || rich?.hadithRef || base.hadith;
+  const rawBooks =
+    specific?.classicalBooks ||
+    rich?.books?.map((b) => ({
+      titleBn: b.titleBn,
+      titleEn: b.titleEn,
+      authorBn: b.authorBn,
+      authorEn: b.authorEn,
+      era: b.eraBn,
+      eraEn: b.eraEn,
+    })) ||
+    base.classicalBooks;
 
   const localizedBooks = rawBooks.map((book, idx) => {
     const fallbackBook = specificEn?.booksEn?.[idx] || catFallbackEn.booksEn[idx];
@@ -808,11 +835,34 @@ export function getEventReligiousDetails(
     };
   });
 
-  let lessonsBn = specific?.keyLessons || (event.l?.bn ? [event.l.bn, ...base.keyLessons.slice(0, 2)] : base.keyLessons);
-  let lessonsEn = specificEn?.keyLessonsEn || (event.l?.en ? [event.l.en, ...catFallbackEn.keyLessonsEn.slice(0, 2)] : catFallbackEn.keyLessonsEn);
+  const lessonsBn =
+    specific?.keyLessons ||
+    rich?.lessonsBn ||
+    (rich
+      ? [
+          ...(event.l?.bn ? [event.l.bn] : []),
+          rich.impactBn,
+          ...base.keyLessons,
+        ].slice(0, 3)
+      : event.l?.bn
+      ? [event.l.bn, ...base.keyLessons.slice(0, 2)]
+      : base.keyLessons);
 
-  const takeawayBn = specific?.spiritualTakeaway || base.spiritualTakeaway;
-  const takeawayEn = specificEn?.spiritualTakeawayEn || catFallbackEn.spiritualTakeawayEn;
+  const lessonsEn =
+    specificEn?.keyLessonsEn ||
+    rich?.lessonsEn ||
+    (rich
+      ? [
+          ...(event.l?.en ? [event.l.en] : []),
+          rich.impactEn,
+          ...catFallbackEn.keyLessonsEn,
+        ].slice(0, 3)
+      : event.l?.en
+      ? [event.l.en, ...catFallbackEn.keyLessonsEn.slice(0, 2)]
+      : catFallbackEn.keyLessonsEn);
+
+  const takeawayBn = specific?.spiritualTakeaway || rich?.takeawayBn || rich?.impactBn || base.spiritualTakeaway;
+  const takeawayEn = specificEn?.spiritualTakeawayEn || rich?.takeawayEn || rich?.impactEn || catFallbackEn.spiritualTakeawayEn;
 
   return {
     quranAyat: {

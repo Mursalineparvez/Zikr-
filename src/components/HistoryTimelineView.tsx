@@ -12,7 +12,7 @@ import {
 } from '../data/islamicHistoryData';
 import { ThemeMode, ZikrLanguage } from '../types';
 import { soundHaptics, playArabicVoice } from '../utils/audioHaptics';
-import { getEventReligiousDetails } from '../utils/historyEventDetails';
+import { getEventReligiousDetails, getRichEventChronicle } from '../utils/historyEventDetails';
 import { AnimatedHistoryBanner } from './AnimatedHistoryBanner';
 import {
   Play,
@@ -44,6 +44,9 @@ import {
   ChevronDown,
   X,
   Layers,
+  Compass,
+  Users,
+  History,
 } from 'lucide-react';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
@@ -779,6 +782,33 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
     return getEventReligiousDetails(activeEvent, selectedLanguage);
   }, [activeEvent, selectedLanguage]);
 
+  const richChronicle = useMemo(() => {
+    return getRichEventChronicle(activeEvent.y);
+  }, [activeEvent.y]);
+
+  const richBackground = richChronicle
+    ? formatHonorifics(selectedLanguage === 'bn' ? richChronicle.backgroundBn : richChronicle.backgroundEn, selectedLanguage)
+    : '';
+  const richDetailedStory = richChronicle
+    ? formatHonorifics(selectedLanguage === 'bn' ? richChronicle.detailedStoryBn : richChronicle.detailedStoryEn, selectedLanguage)
+    : '';
+  const richImpact = richChronicle
+    ? formatHonorifics(selectedLanguage === 'bn' ? richChronicle.impactBn : richChronicle.impactEn, selectedLanguage)
+    : '';
+  const richSteps = richChronicle
+    ? (selectedLanguage === 'bn' ? richChronicle.stepsBn : richChronicle.stepsEn).map((s) =>
+        formatHonorifics(s, selectedLanguage)
+      )
+    : [];
+  const richFigures = richChronicle
+    ? (selectedLanguage === 'bn' ? richChronicle.figuresBn : richChronicle.figuresEn).map((f) =>
+        formatHonorifics(f, selectedLanguage)
+      )
+    : [];
+  const richExactSource = richChronicle
+    ? formatHonorifics(selectedLanguage === 'bn' ? richChronicle.exactSourceBn : richChronicle.exactSourceEn, selectedLanguage)
+    : '';
+
   const buildHistoryEventShareContent = (evt: HistoryEvent): ShareableContent => {
     const isBn = selectedLanguage === 'bn';
     const eTitle = formatHonorifics(getLangText(evt.t, selectedLanguage), selectedLanguage);
@@ -791,18 +821,57 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
     const catInfo = CATEGORY_INFO[evt.cat];
     const catLabel = isBn ? catInfo.labelBn : catInfo.labelEn;
     const rel = getEventReligiousDetails(evt, selectedLanguage);
+    const rich = getRichEventChronicle(evt.y);
+
+    const richBg = rich ? formatHonorifics(isBn ? rich.backgroundBn : rich.backgroundEn, selectedLanguage) : '';
+    const richStory = rich ? formatHonorifics(isBn ? rich.detailedStoryBn : rich.detailedStoryEn, selectedLanguage) : '';
+    const richImp = rich ? formatHonorifics(isBn ? rich.impactBn : rich.impactEn, selectedLanguage) : '';
+    const richStepList = rich
+      ? (isBn ? rich.stepsBn : rich.stepsEn).map((s) => formatHonorifics(s, selectedLanguage))
+      : [];
+    const richFigList = rich
+      ? (isBn ? rich.figuresBn : rich.figuresEn).map((f) => formatHonorifics(f, selectedLanguage))
+      : [];
+    const richSrc = rich ? formatHonorifics(isBn ? rich.exactSourceBn : rich.exactSourceEn, selectedLanguage) : '';
 
     const docParts: string[] = [
       `${eTitle}`,
       `${yearStr} (${hijriStr}) • ${catLabel}`,
       `${isBn ? 'তখন' : 'Then'}: ${thenPlace} → ${isBn ? 'বর্তমানে' : 'Now'}: ${nowPlace}`,
-      '',
-      `${isBn ? 'ঘটনার বিস্তারিত ঐতিহাসিক বিবরণ' : 'Detailed Historical Narrative'}:`,
-      eDesc,
     ];
 
-    if (eLesson) {
-      docParts.push('', `${isBn ? 'মূল শিক্ষা' : 'Key Lesson'}:`, eLesson);
+    if (richBg) {
+      docParts.push('', `${isBn ? 'ঐতিহাসিক প্রেক্ষাপট' : 'Historical Context'}:`, richBg);
+    }
+
+    docParts.push(
+      '',
+      `${isBn ? 'ঘটনার পূর্ণাঙ্গ ঐতিহাসিক বিবরণ' : 'Detailed Historical Narrative'}:`,
+      richStory ? `${eDesc}\n\n${richStory}` : eDesc
+    );
+
+    if (richStepList.length > 0) {
+      docParts.push(
+        '',
+        `${isBn ? 'ঘটনার ধারাবাহিক ধাপসমূহ' : 'Chronological Progression'}:`,
+        ...richStepList.map((st, idx) => `${formatDigits(idx + 1, selectedLanguage)}. ${st}`)
+      );
+    }
+
+    if (richImp || eLesson) {
+      docParts.push(
+        '',
+        `${isBn ? 'সুদূরপ্রসারী প্রভাব ও শিক্ষা' : 'Lasting Impact & Core Lesson'}:`,
+        [richImp, eLesson].filter(Boolean).join('\n')
+      );
+    }
+
+    if (richFigList.length > 0) {
+      docParts.push('', `${isBn ? 'সংশ্লিষ্ট ব্যক্তিত্বগণ' : 'Key Personalities'}: ${richFigList.join(' • ')}`);
+    }
+
+    if (richSrc) {
+      docParts.push('', `${isBn ? 'প্রামাণ্য ঐতিহাসিক ও হাদিস সূত্র' : 'Primary Historical Citations'}: ${richSrc}`);
     }
 
     docParts.push(
@@ -833,17 +902,21 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
       title: eTitle,
       subtitle: `${catLabel} • ${thenPlace} → ${nowPlace}`,
       arabic: rel.quranAyat.arabic,
-      body: eDesc,
-      highlights: rel.keyLessons.slice(0, 3).map((kl) => formatHonorifics(kl, selectedLanguage)),
+      body: richStory ? `${eDesc}\n\n${richStory}` : eDesc,
+      highlights: (richStepList.length > 0 ? richStepList : rel.keyLessons)
+        .slice(0, 3)
+        .map((kl) => formatHonorifics(kl, selectedLanguage)),
       meta: [
         { label: isBn ? 'সন' : 'Year', value: `${yearStr} (${hijriStr})` },
         { label: isBn ? 'তখন' : 'Then', value: thenPlace },
         { label: isBn ? 'বর্তমানে' : 'Now', value: nowPlace },
       ],
-      reference: rel.classicalBooks
-        .slice(0, 2)
-        .map((b) => (isBn ? b.titleBn : b.titleEn || b.titleBn))
-        .join(' • '),
+      reference:
+        richSrc ||
+        rel.classicalBooks
+          .slice(0, 2)
+          .map((b) => (isBn ? b.titleBn : b.titleEn || b.titleBn))
+          .join(' • '),
       fullDocumentText: docParts.filter(Boolean).join('\n'),
       fileNamePrefix: `History-${evt.y}-${eTitle}`,
     };
@@ -860,7 +933,11 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
         const eDesc = formatHonorifics(getLangText(evt.d, selectedLanguage), selectedLanguage);
         const thenPlace = getLangText(evt.p, selectedLanguage);
         const nowPlace = getLangText(evt.n, selectedLanguage);
-        return `${idx + 1}. [${formatYearSuffix(evt.y, selectedLanguage)} | ${getEraYearText(evt, selectedLanguage)}] ${eTitle}\n${isBn ? 'স্থান' : 'Location'}: ${thenPlace} → ${nowPlace}\n${eDesc}`;
+        const rich = getRichEventChronicle(evt.y);
+        const bgLine = rich ? `\n${isBn ? 'প্রেক্ষাপট' : 'Context'}: ${formatHonorifics(isBn ? rich.backgroundBn : rich.backgroundEn, selectedLanguage)}` : '';
+        const storyLine = rich ? `\n${formatHonorifics(isBn ? rich.detailedStoryBn : rich.detailedStoryEn, selectedLanguage)}` : '';
+        const srcLine = rich ? `\n${isBn ? 'সূত্র' : 'Source'}: ${formatHonorifics(isBn ? rich.exactSourceBn : rich.exactSourceEn, selectedLanguage)}` : '';
+        return `${idx + 1}. [${formatYearSuffix(evt.y, selectedLanguage)} | ${getEraYearText(evt, selectedLanguage)}] ${eTitle}\n${isBn ? 'স্থান' : 'Location'}: ${thenPlace} → ${nowPlace}${bgLine}\n${eDesc}${storyLine}${srcLine}`;
       })
       .join('\n\n----------------------------------------\n\n');
 
@@ -1914,36 +1991,323 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
               {/* TAB 1: HISTORY & DETAILED STORY */}
               {activeTab === 'story' && (
                 <div className="space-y-3 animate-in fade-in duration-200 text-left">
-                  {/* Detailed narrative with honorific highlights */}
-                  <div className={`p-3.5 sm:p-4 rounded-xl border text-xs sm:text-sm leading-relaxed font-normal whitespace-pre-line shadow-sm select-text ${
-                    isDay ? 'bg-white border-slate-200 text-slate-900' : 'bg-[#04191d] border-teal-800/50 text-slate-100'
-                  }`}>
-                    <div className={`text-[11px] font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5 pb-2 border-b ${
-                      isDay ? 'text-emerald-800 border-slate-100' : 'text-emerald-400 border-teal-800/40'
-                    }`}>
-                      <span>📖</span>
-                      <span>{selectedLanguage === 'bn' ? 'ঘটনার বিস্তারিত ঐতিহাসিক বিবরণ:' : 'Detailed Historical Narrative:'}</span>
+                  {/* 1. Historical Background Banner */}
+                  {richBackground && (
+                    <div
+                      className={`p-3 sm:p-3.5 rounded-xl border-l-4 border shadow-sm relative overflow-hidden ${
+                        isDay
+                          ? 'bg-gradient-to-br from-amber-50/90 via-orange-50/40 to-white border-amber-200 border-l-amber-500 text-slate-800'
+                          : 'bg-gradient-to-br from-[#181308] via-[#131d21] to-[#05181c] border-amber-500/30 border-l-amber-400 text-amber-50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="p-1 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+                            <Compass className="w-3.5 h-3.5" />
+                          </span>
+                          <span className={`text-[11px] font-bold tracking-wide uppercase ${
+                            isDay ? 'text-amber-900' : 'text-amber-300'
+                          }`}>
+                            {selectedLanguage === 'bn' ? 'ঐতিহাসিক প্রেক্ষাপট' : 'Historical Background'}
+                          </span>
+                        </div>
+                        <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                          isDay ? 'bg-amber-100/80 text-amber-900 border-amber-300/70' : 'bg-amber-900/40 text-amber-200 border-amber-500/30'
+                        }`}>
+                          {getEraYearText(activeEvent, selectedLanguage)}
+                        </span>
+                      </div>
+                      <p className={`text-xs sm:text-[13px] leading-relaxed select-text ${
+                        isDay ? 'text-slate-800' : 'text-slate-200'
+                      }`}>
+                        {renderHonorificText(richBackground, isDay)}
+                      </p>
                     </div>
-                    {renderHonorificText(formattedDesc, isDay)}
+                  )}
+
+                  {/* 2. Full Historical Chronicle Card */}
+                  <div
+                    className={`p-3.5 sm:p-4 rounded-xl border shadow-sm select-text relative ${
+                      isDay
+                        ? 'bg-white border-emerald-200/80 text-slate-900'
+                        : 'bg-gradient-to-b from-[#041b20] to-[#031418] border-teal-700/50 text-slate-100'
+                    }`}
+                  >
+                    <div
+                      className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 flex items-center justify-between gap-2 pb-2 border-b ${
+                        isDay ? 'text-emerald-800 border-slate-100' : 'text-emerald-400 border-teal-800/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          {selectedLanguage === 'bn'
+                            ? 'ঘটনার পূর্ণাঙ্গ ঐতিহাসিক বিবরণ'
+                            : 'Detailed Historical Chronicle'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          const fullStoryCopy = [
+                            formattedTitle,
+                            richBackground ? `\n${richBackground}` : '',
+                            `\n${formattedDesc}`,
+                            richDetailedStory ? `\n${richDetailedStory}` : '',
+                            richExactSource ? `\n[${richExactSource}]` : '',
+                          ]
+                            .filter(Boolean)
+                            .join('\n');
+                          handleCopyText(fullStoryCopy, 'story_full', e);
+                        }}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-medium border transition flex items-center gap-1 cursor-pointer shrink-0 ${
+                          copiedTextId === 'story_full'
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : isDay
+                            ? 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200'
+                            : 'bg-white/5 hover:bg-white/10 text-emerald-200 border-teal-700/60'
+                        }`}
+                      >
+                        {copiedTextId === 'story_full' ? (
+                          <Check className="w-2.5 h-2.5 text-white" />
+                        ) : (
+                          <Copy className="w-2.5 h-2.5" />
+                        )}
+                        <span>
+                          {copiedTextId === 'story_full'
+                            ? selectedLanguage === 'bn'
+                              ? 'কপি হয়েছে'
+                              : 'Copied'
+                            : selectedLanguage === 'bn'
+                            ? 'বিবরণ কপি'
+                            : 'Copy'}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="text-xs sm:text-[13.5px] leading-[1.75] font-normal whitespace-pre-line">
+                      {renderHonorificText(formattedDesc, isDay)}
+                    </div>
+
+                    {richDetailedStory && (
+                      <>
+                        <div className="my-2.5 flex items-center gap-2 opacity-60">
+                          <div className={`h-px flex-1 ${isDay ? 'bg-emerald-200' : 'bg-teal-700/60'}`} />
+                          <span className="text-[10px] text-amber-500">✦ ✦ ✦</span>
+                          <div className={`h-px flex-1 ${isDay ? 'bg-emerald-200' : 'bg-teal-700/60'}`} />
+                        </div>
+                        <div className={`text-xs sm:text-[13.5px] leading-[1.75] font-normal whitespace-pre-line ${
+                          isDay ? 'text-slate-800' : 'text-emerald-50/95'
+                        }`}>
+                          {renderHonorificText(richDetailedStory, isDay)}
+                        </div>
+                      </>
+                    )}
                   </div>
 
-                  {activeEra.who && (
-                    <div className={`p-3 rounded-xl border shadow-sm ${
-                      isDay ? 'bg-emerald-50/80 border-emerald-200' : 'bg-[#06242a] border-teal-700/50'
-                    }`}>
-                      <div className="flex items-center gap-1.5 mb-1.5">
-                        <Star className="w-3.5 h-3.5 text-amber-500 fill-current shrink-0" />
+                  {/* 3. Chronological Mini-Timeline Steps */}
+                  {richSteps.length > 0 && (
+                    <div
+                      className={`p-3.5 rounded-xl border shadow-sm ${
+                        isDay
+                          ? 'bg-gradient-to-br from-slate-50 to-emerald-50/40 border-slate-200'
+                          : 'bg-[#04171c] border-teal-800/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 mb-2.5">
+                        <span className="p-1 rounded-md bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 shrink-0">
+                          <History className="w-3.5 h-3.5" />
+                        </span>
                         <span className={`text-[11px] font-bold uppercase tracking-wide ${
                           isDay ? 'text-emerald-900' : 'text-emerald-300'
                         }`}>
-                          {selectedLanguage === 'bn' ? 'এই যুগের সম্মানিত ব্যক্তিত্বগণ:' : 'Key Personalities of this Era:'}
+                          {selectedLanguage === 'bn'
+                            ? 'ঘটনার ধারাবাহিক ধাপসমূহ'
+                            : 'Chronological Key Milestones'}
                         </span>
                       </div>
-                      <p className={`text-xs leading-relaxed font-medium select-text ${
-                        isDay ? 'text-slate-800' : 'text-emerald-100'
-                      }`}>
-                        {renderHonorificText(formattedEraWho, isDay)}
-                      </p>
+
+                      <div className="relative pl-1 space-y-2.5">
+                        <div
+                          className={`absolute left-[13px] top-3 bottom-3 w-0.5 rounded-full ${
+                            isDay
+                              ? 'bg-gradient-to-b from-emerald-400 via-teal-400 to-amber-400'
+                              : 'bg-gradient-to-b from-emerald-500/70 via-teal-500/50 to-amber-500/60'
+                          }`}
+                        />
+                        {richSteps.map((step, sIdx) => (
+                          <div key={sIdx} className="relative flex items-start gap-2.5">
+                            <span
+                              className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 z-10 shadow-sm border ${
+                                isDay
+                                  ? 'bg-emerald-600 text-white border-emerald-300'
+                                  : 'bg-emerald-500 text-slate-950 border-emerald-300'
+                              }`}
+                            >
+                              {formatDigits(sIdx + 1, selectedLanguage)}
+                            </span>
+                            <p
+                              className={`text-xs leading-relaxed select-text pt-0.5 flex-1 ${
+                                isDay ? 'text-slate-800' : 'text-slate-200'
+                              }`}
+                            >
+                              {renderHonorificText(step, isDay)}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 4. Lasting Impact & Lesson Card */}
+                  {(richImpact || formattedLesson) && (
+                    <div
+                      className={`p-3.5 rounded-xl border shadow-sm relative overflow-hidden ${
+                        isDay
+                          ? 'bg-gradient-to-r from-emerald-50 via-teal-50/70 to-emerald-50 border-emerald-300/80 text-emerald-950'
+                          : 'bg-gradient-to-r from-[#06272e] via-[#083038] to-[#041d22] border-emerald-500/40 text-emerald-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <span
+                          className={`text-[11px] font-bold uppercase tracking-wide ${
+                            isDay ? 'text-emerald-900' : 'text-emerald-300'
+                          }`}
+                        >
+                          {selectedLanguage === 'bn'
+                            ? 'সুদূরপ্রসারী প্রভাব ও শিক্ষা'
+                            : 'Lasting Impact & Timeless Lesson'}
+                        </span>
+                      </div>
+
+                      {richImpact && (
+                        <p className={`text-xs sm:text-[13px] font-semibold leading-relaxed select-text ${
+                          isDay ? 'text-emerald-950' : 'text-white'
+                        }`}>
+                          {renderHonorificText(richImpact, isDay)}
+                        </p>
+                      )}
+
+                      {formattedLesson && (
+                        <p
+                          className={`text-xs leading-relaxed select-text ${
+                            richImpact
+                              ? `mt-2 pt-2 border-t ${isDay ? 'border-emerald-200/80 text-emerald-900' : 'border-emerald-700/40 text-emerald-200'}`
+                              : ''
+                          }`}
+                        >
+                          <span className="font-bold text-amber-600 dark:text-amber-400 mr-1">
+                            {selectedLanguage === 'bn' ? '✦ মূল বার্তা:' : '✦ Core Lesson:'}
+                          </span>
+                          {renderHonorificText(formattedLesson, isDay)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 5. Event Key Figures + Era Luminaries */}
+                  {(richFigures.length > 0 || activeEra.who) && (
+                    <div
+                      className={`p-3 rounded-xl border shadow-sm ${
+                        isDay ? 'bg-slate-50/90 border-slate-200' : 'bg-[#051c21] border-teal-800/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 mb-2">
+                        <Users className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <span
+                          className={`text-[11px] font-bold uppercase tracking-wide ${
+                            isDay ? 'text-slate-800' : 'text-emerald-300'
+                          }`}
+                        >
+                          {selectedLanguage === 'bn'
+                            ? 'সংশ্লিষ্ট সম্মানিত ব্যক্তিত্বগণ'
+                            : 'Key Personalities & Luminaries'}
+                        </span>
+                      </div>
+
+                      {richFigures.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                          {richFigures.map((fig, fIdx) => (
+                            <span
+                              key={fIdx}
+                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border select-text inline-flex items-center gap-1 ${
+                                isDay
+                                  ? 'bg-white text-emerald-950 border-emerald-200 shadow-xs'
+                                  : 'bg-[#082b33] text-emerald-100 border-teal-600/40'
+                              }`}
+                            >
+                              <Star className="w-2.5 h-2.5 text-amber-500 fill-current shrink-0" />
+                              <span>{renderHonorificText(fig, isDay)}</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {activeEra.who && (
+                        <p
+                          className={`text-[11px] leading-relaxed select-text ${
+                            isDay ? 'text-slate-600' : 'text-emerald-200/75'
+                          }`}
+                        >
+                          <span className="font-bold">
+                            {selectedLanguage === 'bn' ? 'যুগের মনীষীগণ: ' : 'Era Personalities: '}
+                          </span>
+                          {renderHonorificText(formattedEraWho, isDay)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 6. Inline Verified Primary Source Strip */}
+                  {richExactSource && (
+                    <div
+                      className={`p-2.5 sm:p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 shadow-sm ${
+                        isDay
+                          ? 'bg-amber-50/70 border-amber-300/80 text-amber-950'
+                          : 'bg-[#1a1507]/90 border-amber-500/35 text-amber-100'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2 flex-1 min-w-0">
+                        <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            {selectedLanguage === 'bn'
+                              ? 'প্রামাণ্য ঐতিহাসিক ও হাদিস সূত্র'
+                              : 'Verified Historical & Hadith Citations'}
+                          </div>
+                          <p className="text-[11px] font-medium leading-snug select-text break-words">
+                            {richExactSource}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopyText(richExactSource, 'inline_src', e)}
+                        className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0 transition ${
+                          copiedTextId === 'inline_src'
+                            ? 'bg-amber-600 text-white border-amber-600'
+                            : isDay
+                            ? 'bg-white hover:bg-amber-100 text-amber-900 border-amber-300'
+                            : 'bg-black/30 hover:bg-black/50 text-amber-200 border-amber-600/40'
+                        }`}
+                      >
+                        {copiedTextId === 'inline_src' ? (
+                          <Check className="w-2.5 h-2.5 text-white" />
+                        ) : (
+                          <Copy className="w-2.5 h-2.5" />
+                        )}
+                        <span>
+                          {copiedTextId === 'inline_src'
+                            ? selectedLanguage === 'bn'
+                              ? 'কপি'
+                              : 'Copied'
+                            : selectedLanguage === 'bn'
+                            ? 'সূত্র কপি'
+                            : 'Copy'}
+                        </span>
+                      </button>
                     </div>
                   )}
 
@@ -1957,7 +2321,11 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
                     className="w-full py-2.5 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-98 shadow-md bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white border-emerald-500"
                   >
                     <span>📚</span>
-                    <span>{selectedLanguage === 'bn' ? '২. রেফারেন্স ও শিক্ষা দেখুন (কুরআন, হাদিস, কিতাব) →' : 'View References & Lessons →'}</span>
+                    <span>
+                      {selectedLanguage === 'bn'
+                        ? '২. রেফারেন্স ও শিক্ষা দেখুন (কুরআনের আয়াত, অডিও, হাদিস ও কিতাব) →'
+                        : 'View 2. References & Lessons (Quran Audio, Hadith & Books) →'}
+                    </span>
                   </button>
                 </div>
               )}
