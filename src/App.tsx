@@ -341,7 +341,20 @@ export default function App() {
   }, [selectedLanguage]);
 
   // Active module navigation with React Concurrent Transition for sub-second, instant zero-lag switching
-  const [activeModule, setActiveModule] = useState<NavModule>('zikir_counter');
+  const [activeModule, setActiveModule] = useState<NavModule>(() => {
+    try {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam === 'widgets') return 'home_widgets';
+      if (tabParam === 'salat') return 'salat_time';
+      if (tabParam === 'quran') return 'quran';
+      if (tabParam === 'zikr') return 'zikir_counter';
+      if (tabParam === 'aamal') return 'aamal_tracker';
+      if (tabParam === 'hadith') return 'hadith';
+      if (tabParam === 'dua') return 'dua';
+      if (tabParam === 'seerat') return 'seerat_un_nabi';
+    } catch {}
+    return 'zikir_counter';
+  });
   const [, startNavTransition] = React.useTransition();
 
   const [otherInitialSub, setOtherInitialSub] = useState<OtherSubSection>('hub');
@@ -2463,6 +2476,7 @@ export default function App() {
     'allah_names',
     'history_timeline',
     'araber_gotro',
+    'home_widgets',
   ];
   const isOtherActive = otherModules.includes(activeModule);
 
@@ -2601,6 +2615,9 @@ export default function App() {
                 soundEnabled={settings.soundEnabled}
                 themeMode={settings.themeMode}
                 selectedLanguage={selectedLanguage}
+                onOpenWidgets={() => handleNavigate('home_widgets')}
+                dailyTotal={dailyTotal}
+                onNavigateModule={handleNavigate}
               />
             </React.Suspense>
           </div>
@@ -2687,6 +2704,7 @@ export default function App() {
                 onOpenWelcomeScreen={() => setShowFirstDownloadWelcome(true)}
                 onOpenAssistant={() => setIsAssistantOpen(true)}
                 onActiveSubChange={setCurrentOtherSub}
+                onQuickIncrementZikr={handleIncrement}
                 autoOpenAuth={autoOpenAuthModal}
                 onAutoOpenAuthHandled={() => setAutoOpenAuthModal(false)}
                 subSectionSyncKey={otherNavTick}
@@ -2694,6 +2712,8 @@ export default function App() {
                 initialSubSection={
                   activeModule === 'daily_sunnah'
                     ? 'daily_sunnah'
+                    : activeModule === 'home_widgets'
+                    ? 'home_widgets'
                     : activeModule === 'nobi_24_hours'
                     ? 'nobi_24_hours'
                     : activeModule === 'seerat_un_nabi'

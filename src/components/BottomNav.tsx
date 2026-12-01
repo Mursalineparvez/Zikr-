@@ -59,6 +59,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     'araber_gotro',
     'nobi_24_hours',
     'daily_sunnah',
+    'home_widgets',
   ];
   const isOtherActive = otherModules.includes(activeModule);
 

@@ -10,6 +10,7 @@ import {
   Bookmark,
   User,
   Sun,
+  Smartphone,
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
 import { NAV_TRANSLATIONS, OTHER_HUB_UI } from '../utils/appTranslations';
@@ -37,6 +38,7 @@ const SeeratUnNabiView = React.lazy(() => import('./SeeratUnNabiView').then((m) 
 const AraberGotroByaktittoView = React.lazy(() => import('./AraberGotroByaktittoView').then((m) => ({ default: m.AraberGotroByaktittoView })));
 const Nobi24HoursView = React.lazy(() => import('./Nobi24HoursView').then((m) => ({ default: m.Nobi24HoursView })));
 const DailySunnahView = React.lazy(() => import('./DailySunnahView').then((m) => ({ default: m.DailySunnahView })));
+const AppWidgetsView = React.lazy(() => import('./AppWidgetsView').then((m) => ({ default: m.AppWidgetsView })));
 const ProfileModal = React.lazy(() => import('./ProfileModal').then((m) => ({ default: m.ProfileModal })));
 
 const toBnDigits = (num: number | string) =>
@@ -76,7 +78,8 @@ export type OtherSubSection =
   | 'hajj_essentials'
   | 'tablig'
   | 'prophets_25'
-  | 'allah_names';
+  | 'allah_names'
+  | 'home_widgets';
 
 interface OtherIslamicHubViewProps {
   onAddDuaToCounters: (dua: DuaItem) => void;
@@ -120,6 +123,7 @@ interface OtherIslamicHubViewProps {
   onActiveSubChange?: (sub: OtherSubSection) => void;
   autoOpenAuth?: boolean;
   onAutoOpenAuthHandled?: () => void;
+  onQuickIncrementZikr?: (id: string) => void;
 }
 
 const FALLBACK_GUEST_PROFILE: UserProfile = {
@@ -171,6 +175,7 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
   onActiveSubChange,
   autoOpenAuth,
   onAutoOpenAuthHandled,
+  onQuickIncrementZikr,
 }) => {
   const isDay = themeMode === 'day';
   const [activeSub, setActiveSub] = useState<OtherSubSection>(initialSubSection);
@@ -223,6 +228,18 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
   }, [activeSub]);
 
   const hubItems = [
+    {
+      id: 'home_widgets' as OtherSubSection,
+      title: selectedLanguage === 'bn' ? 'স্মার্ট অ্যাপ উইজেট' : selectedLanguage === 'ar' ? 'الودجات الذكية' : 'Smart App Widgets',
+      arabic: 'الودجات الذكية',
+      desc:
+        selectedLanguage === 'bn'
+          ? 'হিজরি, বাংলা ও ইংরেজি তারিখ, ৫ ওয়াক্তের স্লিম বার, লাইভ জিকির কাউন্টার এবং হোম-স্ক্রিন ও অফলাইন HTML উইজেট স্টুডিও'
+          : 'Ultra-slim Hijri/Bangla calendar bars, 5-waqt live progress strips, Qibla + Tasbeeh micro widgets & offline HTML widget export.',
+      icon: <Smartphone className="w-6 h-6 text-[#006A4E] dark:text-emerald-300" />,
+      color: 'from-emerald-600/25 via-teal-500/15 to-amber-500/10 border-emerald-500/45',
+      badge: selectedLanguage === 'bn' ? '৪টি স্লিম উইজেট' : '4 Slim Widgets',
+    },
     {
       id: 'dua' as OtherSubSection,
       title: NAV_TRANSLATIONS.dua[selectedLanguage],
@@ -575,6 +592,8 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
                     : 'View Routine >'
                   : item.id === 'daily_sunnah' || item.id === 'seerat_un_nabi' || item.id === 'hayatus_sahaba' || item.id === 'dua' || item.id === 'hadith' || item.id === 'tablig' || item.id === 'prophets_25'
                   ? selectedLanguage === 'bn' ? 'পড়ুন >' : 'Read >'
+                  : item.id === 'home_widgets'
+                  ? selectedLanguage === 'bn' ? 'উইজেট দেখুন >' : 'Open Studio >'
                   : item.id === 'saved' || item.id === 'my_account'
                   ? selectedLanguage === 'bn' ? 'খুলুন >' : 'Open >'
                   : item.id === 'namaj'
@@ -638,6 +657,8 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
                   ? selectedLanguage === 'bn' ? 'হজ ও ওমরাহ' : 'Hajj & Umrah'
                   : item.id === 'prophets_25'
                   ? selectedLanguage === 'bn' ? 'জীবনী ও বংশলতিকা' : 'Biographies & Tree'
+                  : item.id === 'home_widgets'
+                  ? selectedLanguage === 'bn' ? 'হোম স্ক্রিন ও স্লিম বার' : '4 Slim Live Widgets'
                   : item.id === 'tablig'
                   ? selectedLanguage === 'bn' ? 'দাওয়াত ও আমল' : 'Dawah & Amal'
                   : selectedLanguage === 'bn' ? '৯৯টি নাম ও জিকির' : '99 Names';
@@ -707,6 +728,22 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
       )}
 
       <React.Suspense fallback={<SubViewFallback isDay={isDay} selectedLanguage={selectedLanguage} />}>
+        {/* Sub-view: Smart App Widgets Studio */}
+        {activeSub === 'home_widgets' && (
+          <AppWidgetsView
+            themeMode={themeMode}
+            selectedLanguage={selectedLanguage}
+            soundEnabled={soundEnabled}
+            dailyTotal={dailyTotal}
+            zikrs={activeCounters}
+            onQuickIncrementZikr={onQuickIncrementZikr}
+            onNavigateModule={onNavigateModule}
+            onNavigateSubSection={(sub) => handleSelectSub(sub)}
+            onBack={handleBackStep}
+            onOpenInstallModal={onOpenStandaloneModal}
+          />
+        )}
+
         {/* Sub-view: Daily Sunnah (38 Categories, 342 Sunnahs) */}
         {activeSub === 'daily_sunnah' && (
           <DailySunnahView

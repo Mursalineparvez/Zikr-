@@ -16,6 +16,7 @@ type PreloadableView =
   | 'seerat_un_nabi'
   | 'nobi_24_hours'
   | 'daily_sunnah'
+  | 'home_widgets'
   | 'history_timeline'
   | 'arabian_map'
   | 'arober_gotro'
@@ -42,6 +43,7 @@ const viewLoaders: Record<PreloadableView, () => Promise<any>> = {
   seerat_un_nabi: () => import('../components/SeeratUnNabiView'),
   nobi_24_hours: () => import('../components/Nobi24HoursView'),
   daily_sunnah: () => import('../components/DailySunnahView'),
+  home_widgets: () => import('../components/AppWidgetsView'),
   history_timeline: () => import('../components/HistoryTimelineView'),
   arabian_map: () => import('../components/ArabianIllustratedMapView'),
   arober_gotro: () => import('../components/AraberGotroByaktittoView'),

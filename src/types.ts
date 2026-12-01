@@ -81,7 +81,8 @@ export type NavModule =
   | 'araber_gotro'
   | 'namaj'
   | 'nobi_24_hours'
-  | 'daily_sunnah';
+  | 'daily_sunnah'
+  | 'home_widgets';
 
 
 export type DuaCategory =

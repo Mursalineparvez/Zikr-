@@ -41,5 +41,35 @@
       "purpose": "any"
     }
   ],
-  "categories": ["lifestyle", "utilities"]
+  "categories": ["lifestyle", "utilities"],
+  "shortcuts": [
+    {
+      "name": "স্মার্ট উইজেট স্টুডিও",
+      "short_name": "উইজেটস",
+      "description": "Slim App Widgets & Live Prayer Times",
+      "url": "/?tab=widgets",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "সালাত ও ক্যালেন্ডার",
+      "short_name": "সালাত",
+      "description": "Live 5 Waqt Prayer Times & Qibla",
+      "url": "/?tab=salat",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "আল-কুরআন",
+      "short_name": "কুরআন",
+      "description": "Read Holy Quran Offline",
+      "url": "/?tab=quran",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "তাসবীহ কাউন্টার",
+      "short_name": "জিকির",
+      "description": "Digital Tasbeeh Counter",
+      "url": "/?tab=zikr",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
 }

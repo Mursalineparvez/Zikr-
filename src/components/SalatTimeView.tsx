@@ -42,10 +42,17 @@ import {
   Scroll,
   Layers,
   Check,
+  Smartphone,
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
-import { ThemeMode, ZikrLanguage } from '../types';
+import { NavModule, ThemeMode, ZikrLanguage } from '../types';
 import { SalatAmalArcCard, WaqtNodeKey } from './SalatAmalArcCard';
+import {
+  PINNED_WIDGET_STORAGE_KEY,
+  PINNED_WIDGET_SURFACE_KEY,
+  SlimLiveWidgetCard,
+} from './AppWidgetsView';
+import { WidgetPresetId, WidgetSurfaceTheme } from '../utils/widgetExporter';
 import { ALL_PRAYER_DETAILS } from '../data/prayerDetailsData';
 import {
   formatLocalizedNumber,
@@ -175,15 +182,38 @@ interface SalatTimeViewProps {
   soundEnabled: boolean;
   themeMode?: ThemeMode;
   selectedLanguage?: ZikrLanguage;
+  onOpenWidgets?: () => void;
+  dailyTotal?: number;
+  onNavigateModule?: (mod: NavModule) => void;
 }
 
 export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
   soundEnabled,
   themeMode = 'night',
   selectedLanguage = 'bn',
+  onOpenWidgets,
+  dailyTotal = 0,
+  onNavigateModule,
 }) => {
   const isDay = themeMode === 'day';
   const lang = selectedLanguage || 'bn';
+
+  const [pinnedWidgetPreset, setPinnedWidgetPreset] = useState<WidgetPresetId | null>(() => {
+    try {
+      const saved = localStorage.getItem(PINNED_WIDGET_STORAGE_KEY);
+      return saved ? (saved as WidgetPresetId) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [pinnedWidgetSurface] = useState<WidgetSurfaceTheme>(() => {
+    try {
+      const saved = localStorage.getItem(PINNED_WIDGET_SURFACE_KEY);
+      return saved ? (saved as WidgetSurfaceTheme) : 'frosted';
+    } catch {
+      return 'frosted';
+    }
+  });
 
   // Interactive Qibla Compass Modal state
   const [showQiblaModal, setShowQiblaModal] = useState<boolean>(false);
@@ -892,6 +922,21 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                   <span className="sm:hidden">GPS</span>
                 </button>
 
+                {onOpenWidgets && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      onOpenWidgets();
+                    }}
+                    className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-300/60 dark:border-amber-400/30 text-amber-800 dark:text-amber-300 text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 cursor-pointer shrink-0"
+                    title={lang === 'bn' ? 'স্মার্ট অ্যাপ উইজেটস' : 'Smart App Widgets'}
+                  >
+                    <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                    <span>{lang === 'bn' ? 'উইজেটস' : 'Widgets'}</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -910,6 +955,46 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Pinned Slim App Widget (When User Pins a Widget from Widget Studio) */}
+          {pinnedWidgetPreset && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between px-1 text-[10.5px] font-bold text-slate-500 dark:text-emerald-300/70">
+                <span>{lang === 'bn' ? 'পিন করা স্মার্ট উইজেট' : 'Pinned Smart Widget'}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPinnedWidgetPreset(null);
+                    try {
+                      localStorage.removeItem(PINNED_WIDGET_STORAGE_KEY);
+                    } catch {}
+                  }}
+                  className="hover:text-rose-500 transition cursor-pointer"
+                >
+                  {lang === 'bn' ? 'আনপিন' : 'Unpin'}
+                </button>
+              </div>
+              <SlimLiveWidgetCard
+                presetId={pinnedWidgetPreset}
+                surface={isDay && pinnedWidgetSurface === 'obsidian' ? 'snow' : pinnedWidgetSurface}
+                ultraSlim={true}
+                lang={lang}
+                prayerData={prayerData}
+                city={selectedCity}
+                now={new Date()}
+                dailyZikrCount={dailyTotal}
+                onRefreshLocation={handleDetectLocation}
+                isRefreshing={isLocating}
+                onQuickAction={(target) => {
+                  if (target === 'quran') onNavigateModule?.('quran');
+                  else if (target === 'zikr') onNavigateModule?.('zikir_counter');
+                  else if (target === 'hadith') onNavigateModule?.('hadith');
+                  else if (target === 'dua') onNavigateModule?.('dua');
+                  else if (target === 'seerat') onNavigateModule?.('seerat_un_nabi');
+                }}
+              />
+            </div>
+          )}
 
           {/* 5 Daily Prayers Cards Row — Elevated Atmospheric Waqt Strip */}
           <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
