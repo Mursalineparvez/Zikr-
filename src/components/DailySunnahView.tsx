@@ -1006,7 +1006,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 </section>
               )}
 
-              {/* Primary Mode Switcher */}
+              {/* Unified Single-Line Mode & Domain Switcher */}
               <div
                 className={`p-1.5 rounded-2xl border flex items-center gap-1.5 overflow-x-auto scrollbar-none ${
                   isDay ? 'bg-white border-slate-200' : 'bg-[#082228] border-[#16444e]'
@@ -1017,16 +1017,17 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   onClick={() => {
                     if (soundEnabled) soundHaptics.playTap();
                     setActiveTab('chapters');
+                    setSelectedDomain('all');
                   }}
-                  className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0 transition cursor-pointer ${
-                    activeTab === 'chapters'
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer ${
+                    activeTab === 'chapters' && selectedDomain === 'all'
                       ? 'bg-emerald-700 text-white shadow-xs'
                       : isDay
                       ? 'text-slate-600 hover:bg-slate-100'
                       : 'text-emerald-200 hover:bg-white/5'
                   }`}
                 >
-                  <BookOpen className="w-4 h-4" />
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {isBn
                       ? `সকল অধ্যায় (${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)})`
@@ -1040,7 +1041,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     if (soundEnabled) soundHaptics.playTap();
                     setActiveTab('rhythm');
                   }}
-                  className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0 transition cursor-pointer ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer ${
                     activeTab === 'rhythm'
                       ? 'bg-emerald-700 text-white shadow-xs'
                       : isDay
@@ -1048,7 +1049,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       : 'text-emerald-200 hover:bg-white/5'
                   }`}
                 >
-                  <Layers className="w-4 h-4" />
+                  <Layers className="w-3.5 h-3.5 shrink-0" />
                   <span>{isBn ? 'দিন-রাতের সুন্নাহ প্রবাহ' : 'Daily Rhythm Flow'}</span>
                 </button>
 
@@ -1058,7 +1059,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     if (soundEnabled) soundHaptics.playTap();
                     setActiveTab('saved');
                   }}
-                  className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0 transition cursor-pointer ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer ${
                     activeTab === 'saved'
                       ? 'bg-emerald-700 text-white shadow-xs'
                       : isDay
@@ -1066,13 +1067,42 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       : 'text-emerald-200 hover:bg-white/5'
                   }`}
                 >
-                  <Heart className="w-4 h-4 text-rose-400" />
+                  <Heart className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                   <span>
                     {isBn
                       ? `আমল ও প্রিয় (${toBnDigits(checkedIds.length + favoriteIds.length)})`
                       : `Tracker & Saved (${checkedIds.length + favoriteIds.length})`}
                   </span>
                 </button>
+
+                <div className={`w-px h-5 mx-0.5 shrink-0 ${isDay ? 'bg-slate-200' : 'bg-[#16444e]'}`} />
+
+                {SUNNAH_DOMAINS.filter((dom) => dom.id !== 'all').map((dom) => {
+                  const count = DAILY_SUNNAH_CATEGORIES.filter((c) => c.domain === dom.id).length;
+                  const isDomainActive = activeTab === 'chapters' && selectedDomain === dom.id;
+                  return (
+                    <button
+                      key={dom.id}
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setActiveTab('chapters');
+                        setSelectedDomain(dom.id);
+                      }}
+                      className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                        isDomainActive
+                          ? 'bg-emerald-700 text-white shadow-xs'
+                          : isDay
+                          ? 'text-slate-700 hover:bg-slate-100'
+                          : 'text-slate-300 hover:bg-white/5'
+                      }`}
+                    >
+                      {isBn
+                        ? `${dom.labelBn} (${toBnDigits(count)})`
+                        : `${dom.labelEn} (${count})`}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* ============================================================= */}
@@ -1080,37 +1110,6 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               {/* ============================================================= */}
               {activeTab === 'chapters' && (
                 <div className="space-y-4">
-                  {/* Domain Filter Bar */}
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                    {SUNNAH_DOMAINS.map((dom) => {
-                      const count =
-                        dom.id === 'all'
-                          ? DAILY_SUNNAH_CATEGORIES.length
-                          : DAILY_SUNNAH_CATEGORIES.filter((c) => c.domain === dom.id).length;
-                      return (
-                        <button
-                          key={dom.id}
-                          type="button"
-                          onClick={() => {
-                            if (soundEnabled) soundHaptics.playTap();
-                            setSelectedDomain(dom.id);
-                          }}
-                          className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                            selectedDomain === dom.id
-                              ? 'bg-emerald-700 text-white border-transparent shadow-xs'
-                              : isDay
-                              ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                              : 'bg-[#0a2329] border-[#16444e] text-slate-300 hover:bg-[#0e2e36]'
-                          }`}
-                        >
-                          {isBn
-                            ? `${dom.labelBn} (${toBnDigits(count)})`
-                            : `${dom.labelEn} (${count})`}
-                        </button>
-                      );
-                    })}
-                  </div>
-
                   {/* Special Prayer Posture Sequence Banner ("নামাজের ৫টি সুন্নাহ ধাপ") */}
                   {(selectedDomain === 'all' || selectedDomain === 'prayer') && (
                     <section

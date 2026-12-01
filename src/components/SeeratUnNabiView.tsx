@@ -1847,20 +1847,98 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
             />
           </div>
         </div>
+      </div>
 
-        {/* Centered Essential Quick Actions */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
+      {/* Unified Single-Line Mode Switcher & Quick Actions */}
+      <div className="flex items-center justify-between gap-2 overflow-x-auto scrollbar-none pb-0.5">
+        {/* View Mode Tabs */}
+        <div
+          className={`p-1 rounded-2xl border flex items-center gap-1 shrink-0 text-xs font-bold ${
+            isDay ? 'bg-slate-100 border-slate-300' : 'bg-[#061b17] border-emerald-800/60'
+          }`}
+        >
+          <button
+            onClick={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setViewMode('toc');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap shrink-0 ${
+              viewMode === 'toc'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : isDay
+                ? 'text-slate-700 hover:text-slate-900'
+                : 'text-emerald-200 hover:text-white'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('viewModeToc')}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setViewMode('timeline');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap shrink-0 ${
+              viewMode === 'timeline'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : isDay
+                ? 'text-slate-700 hover:text-slate-900'
+                : 'text-emerald-200 hover:text-white'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('viewModeTimeline')}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setViewMode('map');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap shrink-0 ${
+              viewMode === 'map'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : isDay
+                ? 'text-slate-700 hover:text-slate-900'
+                : 'text-emerald-200 hover:text-white'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>{t('viewModeMap')}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setViewMode('cards');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap shrink-0 ${
+              viewMode === 'cards'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : isDay
+                ? 'text-slate-700 hover:text-slate-900'
+                : 'text-emerald-200 hover:text-white'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('viewModeCards')}</span>
+          </button>
+        </div>
+
+        {/* Quick Actions + Bookmarks Filter on the Same Line */}
+        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
           {lastReadAge && (
             <button
               type="button"
               onClick={() => handleSelectAge(lastReadAge)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-1.5 transition active:scale-95 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-2xl text-xs font-bold border flex items-center gap-1.5 transition active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 isDay
                   ? 'bg-emerald-50 text-[#006A4E] border-emerald-200 hover:bg-emerald-100'
                   : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60 hover:bg-emerald-900/60'
               }`}
             >
-              <RotateCcw className="w-3 h-3" />
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
               <span>{isBn ? `সর্বশেষ: বয়স ${lastReadAge}` : `Resume: Age ${lastReadAge}`}</span>
             </button>
           )}
@@ -1871,103 +1949,22 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
               if (soundEnabled) soundHaptics.playTap();
               setShowBibliographyModal(true);
             }}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            className={`px-3 py-1.5 rounded-2xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
               isDay
-                ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-[#006A4E]'
-                : 'bg-[#09221d] text-slate-200 border-emerald-800/60 hover:border-emerald-500'
+                ? 'bg-white text-slate-700 border-slate-300 hover:border-emerald-400 hover:text-[#006A4E]'
+                : 'bg-[#061b17] text-slate-200 border-emerald-800/60 hover:border-emerald-500'
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#006A4E] dark:text-emerald-400" />
+            <BookOpen className="w-3.5 h-3.5 text-[#006A4E] dark:text-emerald-400 shrink-0" />
             <span>{isBn ? 'সীরাত গ্রন্থমালা' : 'Bibliography'}</span>
           </button>
-        </div>
-      </div>
 
-      {/* Main Mode Switcher: TOC / Timeline / Map / Cards */}
-      <div className="flex items-center justify-between gap-2">
-        {/* View Mode Tabs */}
-        <div
-          className={`p-1 rounded-2xl border flex items-center gap-1 overflow-x-auto scrollbar-none text-xs font-bold min-w-0 flex-1 sm:flex-initial ${
-            isDay ? 'bg-slate-100 border-slate-300' : 'bg-[#061b17] border-emerald-800/60'
-          }`}
-        >
-          <button
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setViewMode('toc');
-            }}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-              viewMode === 'toc'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : isDay
-                ? 'text-slate-700 hover:text-slate-900'
-                : 'text-emerald-200 hover:text-white'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>{t('viewModeToc')}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setViewMode('timeline');
-            }}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-              viewMode === 'timeline'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : isDay
-                ? 'text-slate-700 hover:text-slate-900'
-                : 'text-emerald-200 hover:text-white'
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-            <span>{t('viewModeTimeline')}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setViewMode('map');
-            }}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-              viewMode === 'map'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : isDay
-                ? 'text-slate-700 hover:text-slate-900'
-                : 'text-emerald-200 hover:text-white'
-            }`}
-          >
-            <Compass className="w-4 h-4 text-amber-400" />
-            <span>{t('viewModeMap')}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setViewMode('cards');
-            }}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-              viewMode === 'cards'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : isDay
-                ? 'text-slate-700 hover:text-slate-900'
-                : 'text-emerald-200 hover:text-white'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>{t('viewModeCards')}</span>
-          </button>
-        </div>
-
-        {/* Bookmarks filter pill */}
-        <div className="flex items-center gap-1.5">
           <button
             onClick={() => {
               if (soundEnabled) soundHaptics.playTap();
               setFilterOnlyBookmarked((prev) => !prev);
             }}
-            className={`px-3 py-2 rounded-2xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-2xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               filterOnlyBookmarked
                 ? 'bg-amber-500 text-white border-amber-400 shadow-sm'
                 : isDay
@@ -1975,7 +1972,7 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
                 : 'bg-[#061b17] border-emerald-800 text-emerald-200 hover:bg-[#0a2923]'
             }`}
           >
-            <Bookmark className={`w-3.5 h-3.5 ${filterOnlyBookmarked ? 'fill-white' : ''}`} />
+            <Bookmark className={`w-3.5 h-3.5 shrink-0 ${filterOnlyBookmarked ? 'fill-white' : ''}`} />
             <span>{t('bookmark')}</span>
             <span className="font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-black/20">
               {bookmarkedAges.length}
