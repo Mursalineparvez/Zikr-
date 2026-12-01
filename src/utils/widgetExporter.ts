@@ -216,3 +216,185 @@ export function downloadOfflineHtmlWidget(
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export function downloadAndroidAppWidgetKit(city: CityOption): void {
+  const kitText = `========================================================================
+Zikr+ Native Android AppWidgetProvider Starter Kit (Kotlin + XML)
+City Default: ${city.name} (${city.lat}, ${city.lng})
+Drop these files into your Android Studio / Capacitor / TWA project
+so Zikr+ appears natively inside Android's "Apps | Widgets" menu.
+========================================================================
+
+------------------------------------------------------------------------
+1) AndroidManifest.xml (Add inside <application>...</application>)
+------------------------------------------------------------------------
+<receiver
+    android:name=".widgets.ZikrSlimHorizonWidgetProvider"
+    android:exported="true"
+    android:label="Zikr+ স্লিম নূর হরাইজন (৪×১)">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/zikr_widget_horizon_info" />
+</receiver>
+
+<receiver
+    android:name=".widgets.ZikrWaqtProWidgetProvider"
+    android:exported="true"
+    android:label="Zikr+ পাঁচ ওয়াক্ত স্লিম প্রো (৪×২)">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/zikr_widget_waqt_info" />
+</receiver>
+
+------------------------------------------------------------------------
+2) res/xml/zikr_widget_horizon_info.xml
+------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="64dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_horizon_slim"
+    android:resizeMode="horizontal"
+    android:widgetCategory="home_screen" />
+
+------------------------------------------------------------------------
+3) res/xml/zikr_widget_waqt_info.xml
+------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_waqt_pro_slim"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
+
+------------------------------------------------------------------------
+4) res/layout/widget_horizon_slim.xml (4x1 Ultra-Slim Capsule)
+------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/zikr_slim_glass_bg"
+    android:orientation="horizontal"
+    android:padding="12dp"
+    android:gravity="center_vertical">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_active_waqt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="আসর · ০৪:১১"
+            android:textColor="#006A4E"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/pb_waqt_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progress="55" />
+
+        <TextView
+            android:id="@+id/tv_tri_dates"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="হিজরি · বাংলা বঙ্গাব্দ"
+            android:textColor="#475569"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_sun_times"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="০৬:২২ / ০৫:১১"
+            android:textColor="#0F172A"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_city"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="${city.name}"
+            android:textColor="#006A4E"
+            android:textSize="10sp" />
+    </LinearLayout>
+</LinearLayout>
+
+------------------------------------------------------------------------
+5) app/src/main/java/.../widgets/ZikrSlimHorizonWidgetProvider.kt
+------------------------------------------------------------------------
+package app.zikrplus.widgets
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.RemoteViews
+import app.zikrplus.R
+
+class ZikrSlimHorizonWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
+    ) {
+        for (appWidgetId in appWidgetIds) {
+            val views = RemoteViews(context.packageName, R.layout.widget_horizon_slim)
+            val launchIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://zikrplus.app/?tab=salat"))
+            val pending = PendingIntent.getActivity(
+                context,
+                appWidgetId,
+                launchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_root, pending)
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+    }
+}
+`;
+  const blob = new Blob([kitText], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ZikrPlus-Android-Native-Widgets-Kit.txt';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

@@ -40,6 +40,7 @@ import { OtherSubSection } from './OtherIslamicHubView';
 import { soundHaptics } from '../utils/audioHaptics';
 import {
   buildOfflineHtmlWidgetFile,
+  downloadAndroidAppWidgetKit,
   downloadOfflineHtmlWidget,
   exportWidgetElementAsPng,
   WidgetPresetId,
@@ -1261,6 +1262,84 @@ export const AppWidgetsView: React.FC<AppWidgetsViewProps> = ({
               />
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Honest Android System Widgets Drawer Guide + Native Kit Download */}
+      <div
+        className={`p-4 rounded-2xl border space-y-3 ${
+          isDay ? 'bg-amber-50/75 border-amber-200/90 text-slate-800' : 'bg-[#071f23] border-amber-500/30 text-slate-200'
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className={`text-xs sm:text-sm font-black ${isDay ? 'text-amber-900' : 'text-amber-300'}`}>
+              {isBn
+                ? 'ফোনের সিস্টেম "Apps | Widgets" লিস্টে কেন দেখায় না ও কীভাবে বসাবেন?'
+                : 'Why Web/PWA Apps Do Not Appear in Android "Widgets" List & How to Setup'}
+            </h3>
+            <p className="text-[11px] leading-relaxed mt-1 opacity-90">
+              {isBn
+                ? 'Android সিস্টেমের নিয়ম অনুযায়ী শুধু Play Store বা নেটিভ .APK ফাইলের ভেতরে থাকা Kotlin AppWidgetProvider কোডই ফোনের "Widgets" ড্রয়ারে দেখায় (যেমন মুসলিম বাংলা)। ব্রাউজার/PWA অ্যাপকে Android সরাসরি সেখানে দেখায় না—তবে নিচের ২টি উপায়ে আজই হোম স্ক্রিনে ব্যবহার করতে পারবেন:'
+                : 'Android OS only lists native .APK AppWidgetProviders in the system launcher Widgets drawer. Web/PWA apps use these 2 working alternatives today:'}
+            </p>
+          </div>
+        </div>
+
+        <ol className="text-[11px] space-y-1.5 pl-4 list-decimal leading-relaxed opacity-90">
+          {isBn ? (
+            <>
+              <li>
+                <strong>HTML / Web Widget দিয়ে হোম স্ক্রিনে:</strong> উপরের <em>&quot;অফলাইন উইজেট (.html)&quot;</em> ডাউনলোড করে Android-এর যেকোনো ফ্রি <em>HTML Widget / Web Widget</em> অ্যাপে সেট করলে হিজরি, বঙ্গাব্দ ও ৫ ওয়াক্তের লাইভ উইজেট হোম স্ক্রিনে চলবে।
+              </li>
+              <li>
+                <strong>অ্যাপ আইকন ও পিন করা উইজেট:</strong> Chrome থেকে Zikr+ ইনস্টল করলে হোম স্ক্রিন আইকনে লং-প্রেস করে শর্টকাট পাবেন, আর উপরে <em>&quot;অ্যাপে পিন করুন&quot;</em> চাপলে সালাত পেজে লাইভ উইজেটটি স্থায়ীভাবে থাকবে।
+              </li>
+              <li>
+                <strong>নিজস্ব Native APK বানালে:</strong> নিচের বাটন থেকে <em>Android AppWidgetProvider (Kotlin + XML)</em> কোড কিট ডাউনলোড করে Android Studio প্রজেক্টে দিলে ফোনের সিস্টেম Widgets মেনুতেও দেখাবে।
+              </li>
+            </>
+          ) : (
+            <>
+              <li>
+                <strong>Offline Live HTML Widget:</strong> Download the self-contained <em>.html</em> widget above and load it in any Android HTML/WebView Widget app or KWGT setup.
+              </li>
+              <li>
+                <strong>Pinned App Shortcuts:</strong> Install Zikr+ via Chrome and long-press the home icon for quick shortcuts, or tap <em>Pin to App</em> above.
+              </li>
+              <li>
+                <strong>For Native APK Builds:</strong> Download the Kotlin <em>AppWidgetProvider + XML</em> starter bundle below to register native launcher widgets in Android Studio.
+              </li>
+            </>
+          )}
+        </ol>
+
+        <div className="pt-1 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              downloadAndroidAppWidgetKit(selectedCity);
+              setExportStatus(
+                isBn
+                  ? 'Android Native AppWidget কোড কিট (.txt) ডাউনলোড হয়েছে!'
+                  : 'Android Native AppWidget starter kit downloaded!'
+              );
+              setTimeout(() => setExportStatus(null), 3000);
+            }}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition cursor-pointer ${
+              isDay
+                ? 'bg-white border-amber-300 text-amber-900 hover:bg-amber-100'
+                : 'bg-amber-500/15 border-amber-400/35 text-amber-200 hover:bg-amber-500/25'
+            }`}
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>
+              {isBn
+                ? 'Android APK উইজেট কোড কিট ডাউনলোড (Kotlin + XML)'
+                : 'Download Android APK Widget Kit (Kotlin + XML)'}
+            </span>
+          </button>
         </div>
       </div>
     </div>
