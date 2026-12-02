@@ -1595,6 +1595,23 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
           </div>
 
           <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
+            {lastReadSahaba && (
+              <button
+                type="button"
+                onClick={() => handleSelectSahaba(lastReadSahaba.id)}
+                className={`h-8 sm:h-9 px-2.5 rounded-lg text-[11px] font-bold border flex items-center gap-1 transition cursor-pointer active:scale-95 shrink-0 ${
+                  isDay
+                    ? 'bg-emerald-50 text-[#006A4E] border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60 hover:bg-emerald-900/60'
+                }`}
+                title={isBn ? `সর্বশেষ: ${getSahabaName(lastReadSahaba, selectedLanguage)}` : `Resume: ${getSahabaName(lastReadSahaba, selectedLanguage)}`}
+              >
+                <RotateCcw className="w-3 h-3 shrink-0" />
+                <span className="truncate max-w-[92px] sm:max-w-[160px]">
+                  {isBn ? `সর্বশেষ: ${getSahabaName(lastReadSahaba, selectedLanguage)}` : `Resume: ${getSahabaName(lastReadSahaba, selectedLanguage)}`}
+                </span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -1628,62 +1645,7 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
           </div>
         </div>
       </section>
-      <div>
-        {/* Centered Essential Quick Actions */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {lastReadSahaba && (
-            <button
-              type="button"
-              onClick={() => handleSelectSahaba(lastReadSahaba.id)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-1.5 transition cursor-pointer active:scale-95 ${
-                isDay
-                  ? 'bg-emerald-50 text-[#006A4E] border-emerald-200 hover:bg-emerald-100'
-                  : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60 hover:bg-emerald-900/60'
-              }`}
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span className="truncate max-w-[160px]">
-                {isBn ? `সর্বশেষ: ${getSahabaName(lastReadSahaba, selectedLanguage)}` : `Resume: ${getSahabaName(lastReadSahaba, selectedLanguage)}`}
-              </span>
-            </button>
-          )}
 
-          <button
-            type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setShowBibliographyModal(true);
-            }}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${
-              isDay
-                ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-[#006A4E]'
-                : 'bg-[#09221d] text-slate-200 border-emerald-800/60 hover:border-emerald-500'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5 text-[#006A4E] dark:text-emerald-400" />
-            <span>{isBn ? 'সাহাবা গ্রন্থমালা' : 'Bibliography'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setActiveCategoryFilter((prev) => (prev === 'last_10_days' ? 'all' : 'last_10_days'));
-              setSelectedLast10SahabaId('all');
-            }}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${
-              activeCategoryFilter === 'last_10_days'
-                ? 'bg-[#006747] text-white border-[#006747]'
-                : isDay
-                ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-[#006A4E]'
-                : 'bg-[#09221d] text-slate-200 border-emerald-800/60 hover:border-emerald-500'
-            }`}
-          >
-            <ScrollText className="w-3.5 h-3.5" />
-            <span>{isBn ? 'শেষ ১০ দিন (৩৫ ঘটনা)' : 'Final 10 Days (35 Events)'}</span>
-          </button>
-        </div>
-      </div>
 
       {/* Expandable Search Input (Shown only when Search icon clicked) */}
       {(isSearchOpen || searchQuery.trim().length > 0) && (
@@ -2329,6 +2291,50 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
       />
       </>
       )}
+
+      {/* Bottom Essential Actions (Bibliography & Final 10 Days) */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <button
+          type="button"
+          onClick={() => {
+            if (soundEnabled) soundHaptics.playTap();
+            setShowBibliographyModal(true);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            isDay
+              ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-[#006A4E]'
+              : 'bg-[#09221d] text-slate-200 border-emerald-800/60 hover:border-emerald-500'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5 text-[#006A4E] dark:text-emerald-400" />
+          <span>{isBn ? 'সাহাবা গ্রন্থমালা' : 'Bibliography'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (soundEnabled) soundHaptics.playTap();
+            setActiveCategoryFilter((prev) => {
+              const next = prev === 'last_10_days' ? 'all' : 'last_10_days';
+              if (next === 'last_10_days') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+              return next;
+            });
+            setSelectedLast10SahabaId('all');
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            activeCategoryFilter === 'last_10_days'
+              ? 'bg-[#006747] text-white border-[#006747]'
+              : isDay
+              ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-[#006A4E]'
+              : 'bg-[#09221d] text-slate-200 border-emerald-800/60 hover:border-emerald-500'
+          }`}
+        >
+          <ScrollText className="w-3.5 h-3.5" />
+          <span>{isBn ? 'শেষ ১০ দিন (৩৫ ঘটনা)' : 'Final 10 Days (35 Events)'}</span>
+        </button>
+      </div>
 
       {/* Classical Hayatus Sahaba Bibliography & Book Intro Modal */}
       {showBibliographyModal && (
