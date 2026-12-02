@@ -21,6 +21,7 @@ import { playArabicVoice, soundHaptics, VoiceGender } from '../utils/audioHaptic
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
+import { OrthoQuranView } from './OrthoQuranView';
 import {
   ALL_DIKKHA_LESSONS,
   BOOK_METADATA,
@@ -43,6 +44,7 @@ interface QuranDikkhaViewProps {
   soundEnabled: boolean;
 }
 
+type DikkhaCourseTrack = 'tajweed' | 'ortho';
 type DikkhaModeTab = 'lessons' | 'tpi' | 'strokes' | 'surahs' | 'core';
 
 const STORAGE_COMPLETED_KEY = 'noor_quran_dikkha_completed_lessons';
@@ -133,6 +135,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn';
 
+  const [courseTrack, setCourseTrack] = useState<DikkhaCourseTrack>('tajweed');
   const [modeTab, setModeTab] = useState<DikkhaModeTab>('lessons');
   const [partFilter, setPartFilter] = useState<'all' | DikkhaPartId>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -884,51 +887,112 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
               <span>{isBn ? 'কুরআন শিক্ষা স্টুডিও' : 'Quran Shikkha Studio'}</span>
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-teal-400 truncate mt-0.5">
-              সহজ পদ্ধতিতে কুরআন পড়ুন · ৫০টি পাঠ, TPI মাখরাজ ও ১৬ সূরা তাজউঈদ
+              {courseTrack === 'tajweed'
+                ? 'সহজ পদ্ধতিতে কুরআন পড়ুন · ৫০টি পাঠ, TPI মাখরাজ ও ১৬ সূরা তাজউঈদ'
+                : 'অর্থ বুঝে কুরআন পড়ি (১ ও ২) · ৩২০ শব্দ, ৪৯ শব্দমূল (৮০%) ও সূরা-নামায অনুবাদ'}
             </p>
           </div>
 
           <div className="flex items-center justify-end gap-1.5 shrink-0">
-            <ShareDownloadButtons
-              variant="compact"
-              selectedLanguage={selectedLanguage}
-              themeMode={themeMode}
-              onShare={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setShareModalFocus('share');
-                setShareModalContent(buildBookShareContent());
-              }}
-              onDownload={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setShareModalFocus('download');
-                setShareModalContent(buildBookShareContent());
-              }}
-            />
+            {courseTrack === 'tajweed' ? (
+              <>
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('share');
+                    setShareModalContent(buildBookShareContent());
+                  }}
+                  onDownload={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setShareModalFocus('download');
+                    setShareModalContent(buildBookShareContent());
+                  }}
+                />
 
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setIsSearchOpen((p) => {
-                  if (p && searchQuery) setSearchQuery('');
-                  return !p;
-                });
-              }}
-              className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 ${
-                isSearchOpen || searchQuery
-                  ? 'bg-[#006A4E] border-[#006A4E] text-white'
-                  : isDay
-                  ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400'
-                  : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
-              }`}
-              aria-label="পাঠ খুঁজুন"
-            >
-              {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
-            </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setIsSearchOpen((p) => {
+                      if (p && searchQuery) setSearchQuery('');
+                      return !p;
+                    });
+                  }}
+                  className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                    isSearchOpen || searchQuery
+                      ? 'bg-[#006A4E] border-[#006A4E] text-white'
+                      : isDay
+                      ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400'
+                      : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
+                  }`}
+                  aria-label="পাঠ খুঁজুন"
+                >
+                  {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+                </button>
+              </>
+            ) : (
+              <div className="w-9 h-9" />
+            )}
           </div>
         </div>
 
-        {/* Mastery Progress Bar Strip */}
+        {/* 2-Track Course Switcher */}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setCourseTrack('tajweed');
+            }}
+            className={`px-3 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+              courseTrack === 'tajweed'
+                ? 'bg-[#006A4E] text-white border-[#006A4E] shadow-xs'
+                : isDay
+                ? 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400'
+                : 'bg-[#081b22] border-teal-900/60 text-slate-200 hover:border-emerald-500'
+            }`}
+          >
+            <div className="text-xs font-extrabold truncate">📖 তাজউঈদ ও পাঠ (৫০ পাঠ)</div>
+            <div
+              className={`text-[10.5px] truncate mt-0.5 ${
+                courseTrack === 'tajweed' ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              ড. আযীয · মাখরাজ ও ১৬ সূরা
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) soundHaptics.playTap();
+              setCourseTrack('ortho');
+            }}
+            className={`px-3 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+              courseTrack === 'ortho'
+                ? 'bg-amber-700 text-white border-amber-600 shadow-xs'
+                : isDay
+                ? 'bg-white border-slate-200 text-slate-800 hover:border-amber-400'
+                : 'bg-[#081b22] border-teal-900/60 text-slate-200 hover:border-amber-500'
+            }`}
+          >
+            <div className="text-xs font-extrabold truncate">💡 অর্থ বুঝে কুরআন (৮০%)</div>
+            <div
+              className={`text-[10.5px] truncate mt-0.5 ${
+                courseTrack === 'ortho' ? 'text-amber-100' : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              ড. মাসউদ · খণ্ড ১ ও ২ (৩২০ শব্দ, ৪৯ মূল)
+            </div>
+          </button>
+        </div>
+
+        {/* Mastery Progress Bar Strip (Tajweed Track) */}
+        {courseTrack === 'tajweed' && (
+          <>
         <div
           className={`rounded-2xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
             isDay
@@ -983,8 +1047,19 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             </button>
           </div>
         )}
+          </>
+        )}
       </div>
 
+      {courseTrack === 'ortho' ? (
+        <OrthoQuranView
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          soundEnabled={soundEnabled}
+          voiceGender={voiceGender}
+        />
+      ) : (
+        <>
       {/* 5 Creative Studio Mode Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {(
@@ -1868,6 +1943,8 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
 
       {/* Share / PDF / HD Image Download Modal */}
