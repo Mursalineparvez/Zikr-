@@ -2852,6 +2852,10 @@ export default function App() {
             userProfile={userProfile}
             onUpdateProfile={handleUpdateProfile}
             onNavigateModule={setActiveModule}
+            onOpenWidgets={() => {
+              setIsProfileModalOpen(false);
+              handleNavigate('home_widgets');
+            }}
             autoOpenAuth={autoOpenAuthModal}
             onAutoOpenAuthHandled={() => setAutoOpenAuthModal(false)}
             themeMode={settings.themeMode}

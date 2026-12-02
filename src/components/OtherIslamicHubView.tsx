@@ -10,7 +10,6 @@ import {
   Bookmark,
   User,
   Sun,
-  Smartphone,
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
 import { NAV_TRANSLATIONS, OTHER_HUB_UI } from '../utils/appTranslations';
@@ -229,18 +228,6 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
 
   const hubItems = [
     {
-      id: 'home_widgets' as OtherSubSection,
-      title: selectedLanguage === 'bn' ? 'স্মার্ট অ্যাপ উইজেট' : selectedLanguage === 'ar' ? 'الودجات الذكية' : 'Smart App Widgets',
-      arabic: 'الودجات الذكية',
-      desc:
-        selectedLanguage === 'bn'
-          ? 'হিজরি, বাংলা ও ইংরেজি তারিখ, ৫ ওয়াক্তের স্লিম বার, লাইভ জিকির কাউন্টার এবং হোম-স্ক্রিন ও অফলাইন HTML উইজেট স্টুডিও'
-          : 'Ultra-slim Hijri/Bangla calendar bars, 5-waqt live progress strips, Qibla + Tasbeeh micro widgets & offline HTML widget export.',
-      icon: <Smartphone className="w-6 h-6 text-[#006A4E] dark:text-emerald-300" />,
-      color: 'from-emerald-600/25 via-teal-500/15 to-amber-500/10 border-emerald-500/45',
-      badge: selectedLanguage === 'bn' ? '৪টি স্লিম উইজেট' : '4 Slim Widgets',
-    },
-    {
       id: 'dua' as OtherSubSection,
       title: NAV_TRANSLATIONS.dua[selectedLanguage],
       arabic: 'الأدعية المأثورة',
@@ -323,6 +310,23 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
       badge: selectedLanguage === 'bn' ? '২৬৬+ সাহাবি' : '266+ Sahaba',
     },
     {
+      id: 'prophets_25' as OtherSubSection,
+      title:
+        selectedLanguage === 'bn'
+          ? 'নবী ও রাসূল'
+          : selectedLanguage === 'ar'
+          ? 'الأنبياء والرسل'
+          : 'Prophets & Messengers',
+      arabic: 'الأنبياء والرسل',
+      desc:
+        selectedLanguage === 'bn'
+          ? 'হযরত আদম (আ.) থেকে শেষনবী মুহাম্মাদ (ﷺ) পর্যন্ত ২৫ জন নবী ও রাসূলের বিস্তারিত জীবনী এবং বংশলতিকা ট্রি চার্ট'
+          : 'Comprehensive biographies of the 25 Prophets & Messengers in the Quran along with an interactive Prophets Family Tree.',
+      icon: <span className="text-2xl">📜</span>,
+      color: 'from-emerald-600/25 via-amber-500/15 to-teal-500/10 border-emerald-500/40',
+      badge: selectedLanguage === 'bn' ? 'জীবনী ও বংশলতিকা' : 'Biographies & Tree',
+    },
+    {
       id: 'history_timeline' as OtherSubSection,
       title: NAV_TRANSLATIONS.history_timeline[selectedLanguage] || 'ইতিহাসের পাতা',
       arabic: 'خريطة التاريخ الإسلامي',
@@ -351,23 +355,6 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
       icon: <span className="text-2xl">🛡️</span>,
       color: 'from-amber-600/25 via-emerald-600/20 to-teal-500/10 border-amber-500/40',
       badge: selectedLanguage === 'bn' ? 'বিষয়ভিত্তিক সূচিপত্র' : 'Topic-Wise Index',
-    },
-    {
-      id: 'prophets_25' as OtherSubSection,
-      title:
-        selectedLanguage === 'bn'
-          ? 'নবী ও রাসূল'
-          : selectedLanguage === 'ar'
-          ? 'الأنبياء والرسل'
-          : 'Prophets & Messengers',
-      arabic: 'الأنبياء والرسل',
-      desc:
-        selectedLanguage === 'bn'
-          ? 'হযরত আদম (আ.) থেকে শেষনবী মুহাম্মাদ (ﷺ) পর্যন্ত ২৫ জন নবী ও রাসূলের বিস্তারিত জীবনী এবং বংশলতিকা ট্রি চার্ট'
-          : 'Comprehensive biographies of the 25 Prophets & Messengers in the Quran along with an interactive Prophets Family Tree.',
-      icon: <span className="text-2xl">📜</span>,
-      color: 'from-emerald-600/25 via-amber-500/15 to-teal-500/10 border-emerald-500/40',
-      badge: selectedLanguage === 'bn' ? 'জীবনী ও বংশলতিকা' : 'Biographies & Tree',
     },
     {
       id: 'allah_names' as OtherSubSection,
@@ -900,6 +887,10 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
             onClose={handleBackStep}
             onBackToHub={handleBackStep}
             onOpenSaved={() => handleSelectSub('saved')}
+            onOpenWidgets={() => {
+              setAccountTab('settings');
+              handleSelectSub('home_widgets');
+            }}
             userProfile={userProfile}
             onUpdateProfile={onUpdateProfile || (() => {})}
             onNavigateModule={onNavigateModule || (() => {})}

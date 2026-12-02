@@ -49,6 +49,7 @@ import {
   BarChart3,
   FileSpreadsheet,
   Image as ImageIcon,
+  LayoutGrid,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { UserProfile, ThemeMode, ZikrLanguage, NavModule, ZikrItem, HistorySession, AppSettings, AppTheme } from '../types';
@@ -164,6 +165,7 @@ interface ProfileModalProps {
   embedded?: boolean;
   onBackToHub?: () => void;
   onOpenSaved?: () => void;
+  onOpenWidgets?: () => void;
   autoOpenAuth?: boolean;
   onAutoOpenAuthHandled?: () => void;
 }
@@ -216,6 +218,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   embedded = false,
   onBackToHub,
   onOpenSaved,
+  onOpenWidgets,
   autoOpenAuth = false,
   onAutoOpenAuthHandled,
 }) => {
@@ -2201,6 +2204,52 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
                 )}
               </div>
+
+              {/* Smart App Widgets Studio Entry (Inside Account > Settings) */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  if (onOpenWidgets) {
+                    onOpenWidgets();
+                  } else {
+                    onNavigateModule('home_widgets');
+                    if (!embedded) onClose();
+                  }
+                }}
+                className={`w-full p-4 rounded-2xl border shadow-sm flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer ${
+                  isDay
+                    ? 'bg-[var(--app-surface,#fafdfb)] hover:bg-[var(--app-surface-soft,#e9f6ef)] border-[var(--app-border,#cbe6d8)] text-slate-900'
+                    : 'bg-[var(--app-dark-surface,#0f343c)] hover:bg-[var(--app-dark-surface-soft,#133d46)] border-[var(--app-dark-border,#1c5763)] text-white'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-500 flex items-center justify-center shrink-0">
+                    <LayoutGrid className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className={`font-extrabold text-sm truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                        {t('স্মার্ট অ্যাপ উইজেট স্টুডিও', 'استوديو الودجات الذكية', 'Smart App Widgets Studio')}
+                      </span>
+                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-300 shrink-0">
+                        {t('৪টি স্লিম উইজেট', '٤ ودجات', '4 Slim')}
+                      </span>
+                    </div>
+                    <p className={`text-[11px] truncate mt-0.5 ${isDay ? 'text-slate-600' : 'text-emerald-200/80'}`}>
+                      {t(
+                        'স্লিম ৫ ওয়াক্ত বার, ত্রি-ক্যালেন্ডার, পিন উইজেট ও অফলাইন HTML এক্সপোর্ট',
+                        'شريط الصلوات الخمس، التقويم الهجري، وتصدير الودجت',
+                        'Slim 5-waqt bar, tri-calendar, pin to app & offline HTML widget'
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 text-xs font-bold text-[var(--app-primary,#006A4E)] dark:text-emerald-400 shrink-0">
+                  <span>{t('খুলুন', 'فتح', 'Open')}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </div>
+              </button>
 
               {/* Theme Switcher */}
               <div
