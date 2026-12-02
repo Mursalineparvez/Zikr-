@@ -1018,7 +1018,7 @@ export const IslamicHistoryWarsView: React.FC<IslamicHistoryWarsViewProps> = ({
                     </div>
                   ) : (
                     <div
-                      className="space-y-4 max-w-2xl mx-auto"
+                      className="space-y-4 w-full"
                       onTouchStart={(e) => e.stopPropagation()}
                       onTouchMove={(e) => e.stopPropagation()}
                       onTouchEnd={(e) => e.stopPropagation()}

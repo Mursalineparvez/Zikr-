@@ -2398,7 +2398,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                   : 'bg-[#071a20] border-teal-900/60'
               }`}
             >
-              <div className="max-w-4xl mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+              <div className="max-w-[1440px] mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <button
                     type="button"
@@ -2453,7 +2453,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
 
             {/* Full-Viewport Scrollable Body */}
             <div className="flex-1 overflow-y-auto">
-              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+              <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 space-y-6">
                 {/* Identity & Metadata Header */}
                 <div
                   className={`pb-5 border-b space-y-2.5 ${
@@ -2786,7 +2786,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                   : 'bg-[#071a20] border-teal-900/60'
               }`}
             >
-              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+              <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedNodeId(null)}
@@ -2858,7 +2858,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                   : 'bg-[#071a20] border-teal-900/60'
               }`}
             >
-              <div className="max-w-4xl mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+              <div className="max-w-[1440px] mx-auto w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <button
                     type="button"
@@ -2913,7 +2913,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto">
-              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+              <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 space-y-6">
                 <div
                   className={`pb-5 border-b space-y-2.5 ${
                     isDay ? 'border-slate-200/90' : 'border-teal-900/60'
@@ -3132,7 +3132,7 @@ export const ProphetsFamilyTreeView: React.FC<ProphetsFamilyTreeViewProps> = ({
                   : 'bg-[#071a20] border-teal-900/60'
               }`}
             >
-              <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+              <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedSideProphet(null)}

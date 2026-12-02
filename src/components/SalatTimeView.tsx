@@ -733,7 +733,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
   };
 
   return (
-    <div className="relative space-y-4 animate-in fade-in duration-300 max-w-xl mx-auto pb-24 px-2 select-none sm:select-auto">
+    <div className="relative space-y-4 animate-in fade-in duration-300 w-full pb-24 select-none sm:select-auto">
       {/* 0. Serene Mosque Skyline Backdrop Silhouette */}
       <MosqueSkylineBackdrop />
 

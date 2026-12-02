@@ -191,7 +191,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
     <div
       ref={panelTopRef}
       className={`rounded-2xl border overflow-hidden transition-colors duration-200 ${surfaceBg} ${
-        isModal ? 'max-w-6xl w-full max-h-[90vh] flex flex-col my-auto' : 'w-full'
+        isModal ? 'max-w-[1440px] w-full max-h-[90vh] flex flex-col my-auto' : 'w-full'
       }`}
     >
       {/* Editorial Masthead Bar */}
@@ -522,7 +522,7 @@ export const QuranAtlasPanel: React.FC<QuranAtlasPanelProps> = ({
             </div>
           </div>
 
-          <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto">
+          <div className="p-4 sm:p-6 space-y-6 w-full">
             {/* Chapter Masthead & Unboxed Metadata Strip */}
             <header className={`space-y-2 pb-4 border-b ${hairlineDivider}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs font-mono tabular-nums text-stone-500 dark:text-slate-400">

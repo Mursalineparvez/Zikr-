@@ -470,7 +470,7 @@ export const LiveAnimationStudio: React.FC<LiveAnimationStudioProps> = ({
   const activeRouteDetail = HAJJ_ROUTE_PHOTOS.find((r) => r.id === hajjRouteStep) || HAJJ_ROUTE_PHOTOS[0];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 pb-16 max-w-5xl mx-auto px-2 sm:px-4">
+    <div className="space-y-6 animate-in fade-in duration-300 pb-16 max-w-[1440px] w-full mx-auto px-2 sm:px-4">
       {/* Studio Top Header Bar with Islamic Geometric Glow */}
       <div
         className={`p-4 sm:p-8 rounded-3xl border shadow-2xl flex items-center justify-between gap-2.5 sm:gap-5 relative overflow-hidden ${

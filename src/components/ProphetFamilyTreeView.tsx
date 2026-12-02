@@ -764,7 +764,7 @@ export const ProphetFamilyTreeView: React.FC<ProphetFamilyTreeViewProps> = ({
             : 'bg-gradient-to-b from-[#031410] via-[#041914] to-[#03130f]'
         }`}
       >
-        <div className="max-w-5xl mx-auto space-y-2.5">
+        <div className="max-w-[1440px] mx-auto space-y-2.5">
           {/* Flat Compact Tree Control Bar: Branch Filter + Compact Search Icon + Mobile Quick Generation Jump */}
           <div
             className={`pb-3 border-b space-y-2.5 ${

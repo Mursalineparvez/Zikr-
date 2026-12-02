@@ -110,7 +110,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   }`;
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className={`pb-3 border-b ${isDay ? 'border-[var(--app-border,#cbe6d8)]' : 'border-[var(--app-dark-border,#184850)]'}`}>
         <h2 className={`text-xl font-bold flex items-center gap-2 ${isDay ? 'text-slate-900' : 'text-white'}`}>

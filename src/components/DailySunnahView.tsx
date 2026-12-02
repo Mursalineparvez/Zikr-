@@ -527,13 +527,13 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
   return (
     <div
       data-highlight-section="daily_sunnah"
-      className="max-w-5xl mx-auto space-y-5 pb-10 animate-in fade-in duration-200"
+      className="w-full space-y-5 pb-10 animate-in fade-in duration-200"
     >
       {/* =================================================================== */}
       {/* VIEW B: SELECTED CATEGORY — KITAB-STYLED SUNNAH PAGE                */}
       {/* =================================================================== */}
       {selectedCategory ? (
-        <div className="max-w-4xl mx-auto space-y-4">
+        <div className="w-full space-y-4">
           {/* Top Reader Bar */}
           <div className="flex items-center justify-between gap-2">
             <button

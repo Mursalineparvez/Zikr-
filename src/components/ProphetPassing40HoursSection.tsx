@@ -1148,7 +1148,7 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                   : 'bg-[#041d17] border-emerald-800/80 text-white'
               }`}
             >
-              <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
+              <div className="max-w-[1440px] mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
                 {/* Step-by-Step Back + Active Collection Title */}
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                   <button
@@ -1352,7 +1352,7 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
 
             {/* Archival Two-Pane Reader (hidden while Collection 04 is showing Family Tree) */}
             {!(activeCollectionId === 'prophet-family-47' && familyViewMode === 'tree') && (
-            <div className="flex-1 min-h-0 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-[360px_1fr]">
+            <div className="flex-1 min-h-0 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-[360px_1fr]">
               {/* LEFT RAIL: CHRONOLOGICAL সূচিপত্র (TABLE OF CONTENTS) */}
               <aside
                 className={`${
@@ -1596,7 +1596,7 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                   mobilePane === 'reader' ? 'block' : 'hidden lg:block'
                 } overflow-y-auto px-3 sm:px-8 lg:px-10 py-3 sm:py-5 pb-24`}
               >
-                <article className="max-w-3xl mx-auto space-y-3.5 sm:space-y-5">
+                <article className="w-full space-y-3.5 sm:space-y-5">
                   {/* Editorial Folio Header */}
                   <header
                     className={`pb-3 sm:pb-4 border-b space-y-2 ${

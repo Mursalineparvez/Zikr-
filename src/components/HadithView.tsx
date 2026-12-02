@@ -1322,7 +1322,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
   };
 
   return (
-    <div data-highlight-section="hadith" className="max-w-5xl mx-auto space-y-5 pb-8 animate-in fade-in duration-200">
+    <div data-highlight-section="hadith" className="w-full space-y-5 pb-8 animate-in fade-in duration-200">
       {/* UNIFIED HEADER (Matching QuranView style) */}
       {!selectedBookId && (
         <section
@@ -1765,7 +1765,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
       {/* VIEW 2: SELECTED BOOK — KITAB COVER & PRINTED FIHRIST (BOOK INDEX)  */}
       {/* =================================================================== */}
       {selectedBookId && selectedBookDef && !selectedChapterId && (
-        <div className="max-w-4xl mx-auto space-y-4">
+        <div className="w-full space-y-4">
           {/* Compact Top Action Bar */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -2156,7 +2156,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
       {/* VIEW 3: SELECTED CHAPTER — BOOK-PAGE HADITH READER ("কিতাবের পৃষ্ঠা") */}
       {/* =================================================================== */}
       {selectedBookId && selectedBookDef && selectedChapterId && (
-        <div className="max-w-4xl mx-auto space-y-4">
+        <div className="w-full space-y-4">
           {/* Top Reader Utility Bar */}
           <div className="flex items-center justify-between gap-1.5">
             <button

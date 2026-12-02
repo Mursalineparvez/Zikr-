@@ -3789,7 +3789,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                       ];
 
                   return (
-                    <div className="space-y-5 max-w-3xl mx-auto relative pb-8">
+                    <div className="space-y-5 w-full relative pb-8">
                       {/* Floating Toast Notification */}
                       {topicToastMsg && (
                         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2.5 rounded-2xl bg-[#006747] text-white text-xs font-bold border border-emerald-400/50 shadow-2xl flex items-center gap-2 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">

@@ -350,7 +350,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
     const isCompleted = completedLessons.includes(selectedLesson.id);
 
     return (
-      <div className="space-y-4 max-w-3xl mx-auto pb-8 animate-in fade-in duration-200">
+      <div className="space-y-4 w-full pb-8 animate-in fade-in duration-200">
         {/* Top Navigation Bar */}
         <div
           className={`flex items-center justify-between gap-2 pb-2.5 border-b ${
