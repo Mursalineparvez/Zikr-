@@ -79,6 +79,7 @@ import {
 } from './Last10EventChronicleItem';
 import { resolveSahabaRichSections } from '../data/sahabaDetailedEnrichment';
 import { SahabaFamilyTreeSection } from './SahabaFamilyTreeSection';
+import { SahabaCoreSkillShowcase } from './SahabaCoreSkillShowcase';
 
 interface HayatusSahabaViewProps {
   themeMode?: ThemeMode;
@@ -2218,9 +2219,17 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* BOOK TABLE OF CONTENTS (TOC) — 8 CATEGORY BOXES WITH NUMBERED LISTS       */}
+      {/* DISCOVER YOUR CORE SKILL + BOOK TABLE OF CONTENTS (TOC)                   */}
       {/* ========================================================================= */}
       {activeCategoryFilter === 'all' && searchQuery.trim() === '' && (
+      <>
+      <SahabaCoreSkillShowcase
+        themeMode={themeMode}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        onSelectSahaba={handleSelectSahaba}
+      />
+
       <div className={`p-5 rounded-3xl border shadow-xl space-y-6 ${isDay ? 'bg-white border-amber-200 text-slate-900' : 'bg-[#0b1f24] border-amber-500/30 text-white'}`}>
         <div className="flex items-center justify-between pb-3 border-b border-amber-500/20">
           <div className="flex items-center gap-2.5">
@@ -2318,6 +2327,7 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
           })}
         </div>
       </div>
+      </>
       )}
 
       {/* Classical Hayatus Sahaba Bibliography & Book Intro Modal */}
