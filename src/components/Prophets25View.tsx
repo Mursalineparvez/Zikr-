@@ -2472,113 +2472,107 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
           </div>
         </header>
 
-        {/* Split-Column Editorial Museum Hero */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-4">
-          {/* Left Curatorial Manifesto Panel */}
+        {/* Slim Editorial Hero & Progress Strip */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3">
           <div
-            className={`lg:col-span-7 rounded-2xl border p-5 sm:p-7 flex flex-col justify-between gap-5 ${
+            className={`lg:col-span-8 rounded-xl border px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col justify-between gap-3 ${
               isDay
                 ? 'bg-[#FBF9F5] border-[#E5E0D5] text-[#1A1A1A]'
                 : 'bg-[#082026] border-teal-900/60 text-white'
             }`}
           >
-            <div className="space-y-3.5">
-              <div
-                className={`text-[11px] font-extrabold tracking-[0.05em] uppercase tabular-nums ${
-                  isDay ? 'text-[#9A3412]' : 'text-amber-300/95'
-                }`}
-              >
-                {isBn
-                  ? `কুরআনী প্রদর্শনী  ·  ২৫ নবী ও রাসূল  ·  ${toBnDigits(OTHER_PROPHETS_HISTORY_LIST.length)} বর্ণিত ঐতিহ্য`
-                  : `QURANIC ARCHIVE  ·  25 NAMED PROPHETS  ·  ${OTHER_PROPHETS_HISTORY_LIST.length} NARRATED`}
-              </div>
-
-              <h2
-                className={`text-2xl sm:text-3xl font-black tracking-tight leading-[1.2] text-balance ${
-                  isDay ? 'text-slate-900' : 'text-white'
-                }`}
-              >
-                {isBn
-                  ? 'আদম (আ.) থেকে শেষনবী মুহাম্মাদ (ﷺ) — নবুওয়াত ও ওহীর অবিচ্ছিন্ন ইতিহাস'
-                  : 'From Adam (AS) to Muhammad (SAW) — The Unbroken Chain of Prophetic Guidance'}
-              </h2>
-
-              <div
-                className={`pt-3 border-t space-y-1.5 ${
-                  isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
-                }`}
-              >
-                <p
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`text-[10px] font-bold tracking-[0.06em] uppercase tabular-nums ${
+                    isDay ? 'text-[#9A3412]' : 'text-amber-300/90'
+                  }`}
+                >
+                  {isBn
+                    ? `২৫ নবী ও রাসূল · ${toBnDigits(OTHER_PROPHETS_HISTORY_LIST.length)} বর্ণিত ঐতিহ্য`
+                    : `25 NAMED PROPHETS · ${OTHER_PROPHETS_HISTORY_LIST.length} NARRATED`}
+                </span>
+                <span
                   dir="rtl"
-                  className={`font-arabic text-lg sm:text-xl font-bold leading-relaxed ${
+                  className={`font-arabic text-sm font-bold ${
                     isDay ? 'text-[#006747]' : 'text-amber-200'
                   }`}
                 >
                   لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ
-                </p>
-                <p className={`text-xs sm:text-sm ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-                  {isBn
-                    ? '“আমরা তাঁর রাসূলগণের মধ্যে কোনো পার্থক্য করি না।” — সূরা আল-বাকারা ২:২৮৫ · কুরআন, ছহীহ হাদীস ও তাফসীরে ইবনে কাছীর অবলম্বনে সংকলিত।'
-                    : '“We make no distinction between any of His messengers.” — Surah Al-Baqarah 2:285 · Synthesized from Quran, Sahih Hadith, and Classical Tafsir.'}
-                </p>
+                </span>
               </div>
+
+              <h2
+                className={`text-lg sm:text-xl font-black tracking-tight leading-snug ${
+                  isDay ? 'text-slate-900' : 'text-white'
+                }`}
+              >
+                {isBn
+                  ? 'আদম (আ.) থেকে শেষনবী মুহাম্মাদ (ﷺ) — নবুওয়াত ও ওহীর ইতিহাস'
+                  : 'From Adam (AS) to Muhammad (SAW) — Prophetic History'}
+              </h2>
+
+              <p className={`text-xs ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                {isBn
+                  ? '“আমরা তাঁর রাসূলগণের মধ্যে কোনো পার্থক্য করি না।” (সূরা বাকারা ২:২৮৫) · কুরআন, ছহীহ হাদীস ও তাফসীর'
+                  : '“We make no distinction between any of His messengers.” (Quran 2:285)'}
+              </p>
             </div>
 
-            {/* Action Cluster */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => openProphetDetail(resumeProphet.id)}
-                className={`min-h-[44px] px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                className={`h-9 px-3.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer active:scale-[0.98] whitespace-nowrap ${
                   isDay
                     ? 'bg-[#006747] text-white hover:bg-[#005238]'
                     : 'bg-emerald-600 text-white hover:bg-emerald-500'
                 }`}
               >
-                <Clock className="w-4 h-4 shrink-0" />
+                <Clock className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {lastProphetId
                     ? isBn
-                      ? `সর্বশেষ পাঠ: ${resumeProphet.nameBn.replace(' (আ.)', '').replace(' (সা.)', ' ﷺ')}`
+                      ? `সর্বশেষ: ${resumeProphet.nameBn.replace(' (আ.)', '').replace(' (সা.)', ' ﷺ')}`
                       : `Continue: ${resumeProphet.nameEn}`
                     : isBn
-                    ? 'হযরত আদম (আ.) থেকে শুরু করুন'
+                    ? 'হযরত আদম (আ.) থেকে শুরু'
                     : 'Start with Adam (AS)'}
                 </span>
-                <ChevronRight className="w-4 h-4 shrink-0" />
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => openSubPage('biographies')}
-                className={`min-h-[44px] px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                className={`h-9 px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer active:scale-[0.98] whitespace-nowrap ${
                   isDay
                     ? 'bg-white border-[#D6CFC2] text-slate-800 hover:border-[#006747] hover:text-[#006747]'
                     : 'bg-[#06181d] border-teal-800/70 text-slate-100 hover:border-emerald-400'
                 }`}
               >
-                <BookOpen className="w-4 h-4 shrink-0" />
-                <span>{isBn ? '২৫ জীবনী আর্কাইভ' : '25 Biographies'}</span>
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span>{isBn ? '২৫ জীবনী' : '25 Biographies'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => openSubPage('tree')}
-                className={`min-h-[44px] px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                className={`h-9 px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer active:scale-[0.98] whitespace-nowrap ${
                   isDay
                     ? 'bg-[#FCF7ED] border-[#E6D5B8] text-[#9A3412] hover:border-[#9A3412]'
                     : 'bg-[#0c2329] border-amber-500/35 text-amber-300 hover:border-amber-400'
                 }`}
               >
-                <GitBranch className="w-4 h-4 shrink-0" />
+                <GitBranch className="w-3.5 h-3.5 shrink-0" />
                 <span>{isBn ? 'বংশলতিকা ট্রি' : 'Family Tree'}</span>
               </button>
             </div>
           </div>
 
-          {/* Right Framed Artwork & Radial Progress Canvas */}
+          {/* Slim Artwork & Compact Progress Card */}
           <div
-            className={`lg:col-span-5 relative min-h-[240px] lg:min-h-full rounded-2xl border overflow-hidden flex flex-col justify-end ${
+            className={`lg:col-span-4 relative min-h-[120px] rounded-xl border overflow-hidden flex flex-col justify-end ${
               isDay ? 'border-[#D6CFC2] bg-[#06241B]' : 'border-teal-900/70 bg-[#041519]'
             }`}
           >
@@ -2586,34 +2580,33 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
               src={prophetsHeroImg}
               alt={
                 isBn
-                  ? 'নবুওয়াত ও ওহীর ঐতিহাসিক আর্কাইভ দৃশ্যকল্প'
-                  : 'Historical Islamic manuscript and prophetic archive illustration'
+                  ? 'নবুওয়াত ও ওহীর ঐতিহাসিক আর্কাইভ'
+                  : 'Prophetic archive artwork'
               }
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+              className="absolute inset-0 w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#031612]/95 via-[#031612]/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#031612]/95 via-[#031612]/50 to-transparent" />
 
-            <div className="relative z-10 p-5 sm:p-6 flex items-end justify-between gap-4 text-white">
-              <div className="space-y-1 min-w-0">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <div className="relative z-10 px-4 py-3 flex items-center justify-between gap-3 text-white">
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                   {isBn ? 'অধ্যয়ন অগ্রগতি' : 'Reading Progress'}
                 </div>
-                <div className="text-lg sm:text-xl font-black tabular-nums leading-tight">
+                <div className="text-sm sm:text-base font-black tabular-nums leading-tight">
                   {isBn
                     ? `২৫ নবীর মধ্যে ${toBnDigits(readIds.length)} জন পঠিত`
                     : `${readIds.length} of 25 Completed`}
                 </div>
-                <p className="text-[11px] sm:text-xs text-emerald-100/80 leading-relaxed">
+                <p className="text-[11px] text-emerald-100/80 tabular-nums">
                   {isBn
-                    ? `অতিরিক্ত ${toBnDigits(OTHER_PROPHETS_HISTORY_LIST.length)} জনসহ সামগ্রিক অগ্রগতি ${toBnDigits(totalProgress)}%`
-                    : `Overall archive completion ${totalProgress}%`}
+                    ? `সামগ্রিক অগ্রগতি ${toBnDigits(totalProgress)}%`
+                    : `Overall ${totalProgress}%`}
                 </p>
               </div>
 
-              {/* SVG Radial Progress Ring */}
-              <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
-                <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+              <div className="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                <svg className="w-11 h-11 -rotate-90" viewBox="0 0 56 56">
                   <circle
                     cx="28"
                     cy="28"
@@ -2634,7 +2627,7 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
                     strokeDashoffset={ringDashOffset}
                   />
                 </svg>
-                <span className="absolute text-xs font-black tabular-nums text-amber-200">
+                <span className="absolute text-[10px] font-black tabular-nums text-amber-200">
                   {formatNum(progressPercent, isBn)}%
                 </span>
               </div>
@@ -2642,9 +2635,9 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
           </div>
         </section>
 
-        {/* 4-Column Quantitative Exhibition Ledger */}
+        {/* Slim 4-Item Summary Bar */}
         <section
-          className={`rounded-2xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x overflow-hidden ${
+          className={`rounded-xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x overflow-hidden ${
             isDay
               ? 'bg-white border-[#E5E0D5] divide-[#E5E0D5]'
               : 'bg-[#082026] border-teal-900/60 divide-teal-900/50'
@@ -2654,53 +2647,42 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
             {
               value: isBn ? '১,২৪,০০০' : '124,000',
               label: isBn ? 'মোট প্রেরিত নবী (আ.)' : 'Total Prophets Sent',
-              sub: isBn ? 'মুসনাদে আহমাদ · সিলসিলা ছহীহাহ' : 'Sahih Hadith Account',
             },
             {
               value: isBn ? '৩১৫' : '315',
-              label: isBn ? 'কিতাব ও শরীআতপ্রাপ্ত রাসূল' : 'Messengers (Rusul)',
-              sub: isBn ? 'সকল জাতির সতর্ককারী' : 'Sent to Every Nation',
+              label: isBn ? 'কিতাবপ্রাপ্ত রাসূল' : 'Messengers (Rusul)',
             },
             {
               value: isBn ? '২৫ জন' : '25 Named',
-              label: isBn ? 'পবিত্র কুরআনে নামোক্ত নবী' : 'Explicitly Named in Quran',
-              sub: isBn ? 'সূরা নিসা ৪:১৬৪ · গাফির ৪০:৭৮' : 'Quran 4:164 · 40:78',
+              label: isBn ? 'কুরআনে নামোক্ত নবী' : 'Named in Quran',
             },
             {
-              value: `${formatNum(ULUL_AZM_COUNT, isBn)} · ${formatNum(SCRIPTURE_BEARERS_COUNT, isBn)} · ${formatNum(ARAB_PROPHETS_COUNT, isBn)}`,
+              value: `${formatNum(ULUL_AZM_COUNT, isBn)}·${formatNum(SCRIPTURE_BEARERS_COUNT, isBn)}·${formatNum(ARAB_PROPHETS_COUNT, isBn)}`,
               label: isBn ? 'উলুল আযম · কিতাব · আরব' : 'Ulul Azm · Books · Arab',
-              sub: isBn ? 'শীর্ষ পর্যায়ের কুরআনী শ্রেণিবিন্যাস' : 'Major Quranic Classifications',
             },
           ].map((stat, idx) => (
             <div
               key={idx}
-              className={`p-4 sm:p-5 space-y-1 ${
+              className={`px-3.5 py-2.5 flex items-baseline justify-between gap-2 ${
                 idx % 2 === 1 && !isDay ? 'border-l border-teal-900/50 lg:border-l' : ''
               } ${
                 idx % 2 === 1 && isDay ? 'border-l border-[#E5E0D5] lg:border-l' : ''
               }`}
             >
-              <div
-                className={`text-xl sm:text-2xl font-black tracking-tight tabular-nums ${
+              <span
+                className={`text-xs font-bold truncate ${
+                  isDay ? 'text-slate-600' : 'text-slate-300'
+                }`}
+              >
+                {stat.label}
+              </span>
+              <span
+                className={`text-sm sm:text-base font-black tracking-tight tabular-nums shrink-0 ${
                   isDay ? 'text-[#006747]' : 'text-amber-300'
                 }`}
               >
                 {stat.value}
-              </div>
-              <div
-                className={`text-xs sm:text-sm font-bold ${
-                  isDay ? 'text-slate-900' : 'text-white'
-                }`}
-              >
-                {stat.label}
-              </div>
-              <div
-                className={`text-[11px] font-medium ${
-                  isDay ? 'text-slate-500' : 'text-slate-400'
-                }`}
-              >
-                {stat.sub}
-              </div>
+              </span>
             </div>
           ))}
         </section>

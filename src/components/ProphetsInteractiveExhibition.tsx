@@ -341,43 +341,34 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
 
   return (
     <section
-      className={`rounded-2xl border overflow-hidden transition-colors ${
+      className={`rounded-xl border overflow-hidden transition-colors ${
         isDay
           ? 'bg-[#FBF9F5] border-[#E5E0D5] text-[#1A1A1A]'
           : 'bg-[#082026] border-teal-900/60 text-white'
       }`}
     >
-      {/* Exhibition Header & Architectural Underline Mode Switcher */}
+      {/* Slim Header & Mode Tabs */}
       <div
-        className={`px-4 sm:px-6 pt-4 border-b flex flex-col sm:flex-row sm:items-end justify-between gap-3 ${
+        className={`px-4 pt-3 border-b flex flex-wrap items-center justify-between gap-2 ${
           isDay ? 'border-[#E5E0D5] bg-[#F7F4EE]' : 'border-teal-900/50 bg-[#06181d]'
         }`}
       >
-        <div className="pb-2 sm:pb-3.5 space-y-0.5">
-          <div
-            className={`text-[11px] font-bold tracking-[0.06em] uppercase tabular-nums ${
-              isDay ? 'text-[#9A3412]' : 'text-amber-300/90'
-            }`}
-          >
-            {isBn ? 'ইন্টারেক্টিভ প্রদর্শনী · সময়রেখা ও যাচাই' : 'Interactive Curatorial Exhibit'}
-          </div>
-          <h2
-            className={`text-base sm:text-lg font-black tracking-tight ${
-              isDay ? 'text-[#006747]' : 'text-white'
-            }`}
-          >
-            {isBn ? 'কালানুক্রমিক ৫ যুগ ও নবী জ্ঞান চ্যালেঞ্জ' : '5 Prophetic Epochs & Knowledge Challenge'}
-          </h2>
-        </div>
+        <h2
+          className={`pb-2.5 text-sm sm:text-base font-black tracking-tight ${
+            isDay ? 'text-[#006747]' : 'text-white'
+          }`}
+        >
+          {isBn ? 'কালানুক্রমিক ৫ যুগ ও নবী জ্ঞান চ্যালেঞ্জ' : '5 Prophetic Epochs & Quiz'}
+        </h2>
 
-        <div className="flex items-center gap-5 shrink-0">
+        <div className="flex items-center gap-4 shrink-0">
           <button
             type="button"
             onClick={() => {
               if (soundEnabled) soundHaptics.playTap();
               setMode('timeline');
             }}
-            className={`pb-3 text-xs sm:text-sm font-extrabold border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+            className={`pb-2.5 text-xs font-extrabold border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
               mode === 'timeline'
                 ? isDay
                   ? 'border-[#006747] text-[#006747]'
@@ -387,8 +378,8 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Compass className="w-4 h-4 shrink-0" />
-            <span>{isBn ? 'কালানুক্রমিক ৫ যুগ' : '5 Epochs Timeline'}</span>
+            <Compass className="w-3.5 h-3.5 shrink-0" />
+            <span>{isBn ? 'কালানুক্রমিক ৫ যুগ' : '5 Epochs'}</span>
           </button>
 
           <button
@@ -397,7 +388,7 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
               if (soundEnabled) soundHaptics.playTap();
               setMode('quiz');
             }}
-            className={`pb-3 text-xs sm:text-sm font-extrabold border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+            className={`pb-2.5 text-xs font-extrabold border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
               mode === 'quiz'
                 ? isDay
                   ? 'border-[#9A3412] text-[#9A3412]'
@@ -407,19 +398,19 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Award className="w-4 h-4 shrink-0" />
-            <span>{isBn ? 'নবী জ্ঞান চ্যালেঞ্জ' : 'Knowledge Quiz'}</span>
+            <Award className="w-3.5 h-3.5 shrink-0" />
+            <span>{isBn ? 'নবী জ্ঞান চ্যালেঞ্জ' : 'Quiz'}</span>
           </button>
         </div>
       </div>
 
       {/* MODE 1: CHRONOLOGICAL 5 EPOCHS TRACK */}
       {mode === 'timeline' ? (
-        <div className="p-4 sm:p-6 space-y-5">
-          {/* Epoch Selector Strip */}
+        <div className="p-3.5 sm:p-4 space-y-3">
+          {/* Slim 5-Epoch Tabs */}
           <div
             data-no-swipe="true"
-            className="grid grid-cols-2 sm:grid-cols-5 gap-2"
+            className="grid grid-cols-2 sm:grid-cols-5 gap-1.5"
           >
             {PROPHETIC_EPOCHS.map((ep) => {
               const active = ep.id === activeEpoch.id;
@@ -431,10 +422,10 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                     if (soundEnabled) soundHaptics.playTap();
                     setActiveEpochId(ep.id);
                   }}
-                  className={`p-2.5 sm:p-3 rounded-xl border text-left transition cursor-pointer active:scale-[0.98] ${
+                  className={`px-2.5 py-2 rounded-lg border text-left transition cursor-pointer active:scale-[0.98] ${
                     active
                       ? isDay
-                        ? 'bg-[#006747] border-[#006747] text-white shadow-sm'
+                        ? 'bg-[#006747] border-[#006747] text-white'
                         : 'bg-emerald-700/40 border-emerald-400 text-white'
                       : isDay
                       ? 'bg-white border-[#E5E0D5] text-slate-700 hover:border-[#006747]/50'
@@ -442,7 +433,7 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                   }`}
                 >
                   <div
-                    className={`text-[10px] font-bold uppercase tracking-wider tabular-nums ${
+                    className={`text-[10px] font-bold tabular-nums leading-tight ${
                       active
                         ? 'text-amber-200'
                         : isDay
@@ -450,51 +441,38 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                         : 'text-amber-300/80'
                     }`}
                   >
-                    {isBn ? ep.orderBn : ep.orderEn}
-                  </div>
-                  <div className="text-xs font-extrabold leading-snug mt-0.5 line-clamp-1">
-                    {isBn ? ep.subtitleBn : ep.subtitleEn}
+                    {isBn ? ep.orderBn : ep.orderEn} · {isBn ? ep.subtitleBn : ep.subtitleEn}
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Active Epoch Narrative Header */}
+          {/* Slim Epoch Description Line */}
           <div
-            className={`pb-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+            className={`pb-2 border-b flex flex-wrap items-center justify-between gap-2 ${
               isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
             }`}
           >
-            <div className="space-y-1">
-              <h3
-                className={`text-sm sm:text-base font-black ${
-                  isDay ? 'text-slate-900' : 'text-white'
-                }`}
-              >
-                {isBn ? activeEpoch.titleBn : activeEpoch.titleEn}
-              </h3>
-              <p
-                className={`text-xs sm:text-sm leading-relaxed ${
-                  isDay ? 'text-slate-600' : 'text-slate-300'
-                }`}
-              >
-                {isBn ? activeEpoch.summaryBn : activeEpoch.summaryEn}
-              </p>
-            </div>
-            <div
-              className={`text-xs font-bold tabular-nums whitespace-nowrap shrink-0 ${
+            <p className={`text-xs ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+              <span className={`font-black mr-1.5 ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                {isBn ? activeEpoch.titleBn : activeEpoch.titleEn}:
+              </span>
+              {isBn ? activeEpoch.summaryBn : activeEpoch.summaryEn}
+            </p>
+            <span
+              className={`text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 ${
                 isDay ? 'text-[#006747]' : 'text-emerald-300'
               }`}
             >
               {isBn
-                ? `এই যুগে ${toBnDigits(epochProphets.length)} জন কুরআনী নবী`
-                : `${epochProphets.length} Quranic Prophets`}
-            </div>
+                ? `${toBnDigits(epochProphets.length)} জন কুরআনী নবী`
+                : `${epochProphets.length} Prophets`}
+            </span>
           </div>
 
-          {/* Interactive Timeline Node Track */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {/* Slim Prophet Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
             {epochProphets.map((p) => {
               const isRead = readIds.includes(p.id);
               return (
@@ -502,16 +480,16 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                   key={p.id}
                   type="button"
                   onClick={() => onOpenProphetDetail(p.id)}
-                  className={`group p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 active:scale-[0.99] ${
+                  className={`group px-3 py-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 active:scale-[0.99] ${
                     isDay
-                      ? 'bg-white border-[#E5E0D5] hover:border-[#006747] hover:shadow-sm'
+                      ? 'bg-white border-[#E5E0D5] hover:border-[#006747]'
                       : 'bg-[#06181d] border-teal-900/60 hover:border-emerald-400/60 hover:bg-[#0a232a]'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2 w-full">
+                  <div className="flex items-center justify-between gap-2 w-full">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0 tabular-nums ${
+                        className={`w-6 h-6 rounded-md text-[11px] font-black flex items-center justify-center shrink-0 tabular-nums ${
                           isRead
                             ? 'bg-[#006747] text-white'
                             : p.isUlulAzm
@@ -525,29 +503,20 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                       >
                         {isBn ? toBnDigits(String(p.rank).padStart(2, '0')) : String(p.rank).padStart(2, '0')}
                       </span>
-                      <div className="min-w-0">
-                        <div
-                          className={`text-xs sm:text-sm font-black truncate transition-colors ${
-                            isDay
-                              ? 'text-slate-900 group-hover:text-[#006747]'
-                              : 'text-white group-hover:text-emerald-300'
-                          }`}
-                        >
-                          {isBn ? p.nameBn.replace(' (আ.)', '').replace(' (সা.)', ' ﷺ') : p.nameEn}
-                        </div>
-                        <div
-                          className={`text-[11px] truncate ${
-                            isDay ? 'text-slate-500' : 'text-slate-400'
-                          }`}
-                        >
-                          {isBn ? p.nationRegionBn.split('(')[0].trim() : p.nationRegionEn.split('(')[0].trim()}
-                        </div>
-                      </div>
+                      <span
+                        className={`text-xs font-black truncate transition-colors ${
+                          isDay
+                            ? 'text-slate-900 group-hover:text-[#006747]'
+                            : 'text-white group-hover:text-emerald-300'
+                        }`}
+                      >
+                        {isBn ? p.nameBn.replace(' (আ.)', '').replace(' (সা.)', ' ﷺ') : p.nameEn}
+                      </span>
                     </div>
                     <span
                       dir="rtl"
-                      className={`font-arabic text-sm font-bold shrink-0 ${
-                        isDay ? 'text-[#006747]/85' : 'text-amber-200/90'
+                      className={`font-arabic text-xs font-bold shrink-0 ${
+                        isDay ? 'text-[#006747]/80' : 'text-amber-200/85'
                       }`}
                     >
                       {p.nameAr.replace(' عليه السلام', '').replace(' صلى الله عليه وسلم', '')}
@@ -555,14 +524,14 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                   </div>
 
                   <div
-                    className={`pt-2 border-t flex items-center justify-between text-[11px] font-bold tabular-nums w-full ${
-                      isDay ? 'border-slate-100 text-slate-600' : 'border-teal-900/40 text-slate-300'
+                    className={`flex items-center justify-between text-[10px] font-bold tabular-nums w-full ${
+                      isDay ? 'text-slate-500' : 'text-slate-400'
                     }`}
                   >
                     <span className="flex items-center gap-1 truncate">
                       {p.isUlulAzm && (
                         <Star
-                          className={`w-3 h-3 shrink-0 ${
+                          className={`w-2.5 h-2.5 shrink-0 ${
                             isDay ? 'text-[#9A3412]' : 'text-amber-300'
                           }`}
                         />
@@ -570,7 +539,7 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                       <span>
                         {isBn
                           ? `কুরআনে ${toBnDigits(p.quranMentions)} বার`
-                          : `${p.quranMentions}x in Quran`}
+                          : `${p.quranMentions}x Quran`}
                       </span>
                     </span>
                     <span
@@ -579,7 +548,7 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
                       }`}
                     >
                       <span>{isBn ? 'পাঠ' : 'Read'}</span>
-                      <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                      <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </button>
