@@ -103,6 +103,7 @@ import {
 } from '../utils/quranTopicTranslations';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { QuranAtlasPanel } from './QuranAtlasPanel';
+import { QuranDikkhaView } from './QuranDikkhaView';
 import { getAtlasUI } from '../utils/atlasTranslations';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
@@ -161,7 +162,7 @@ interface QuranViewProps {
   onSelectLanguage?: (lang: ZikrLanguage) => void;
 }
 
-type TabType = 'all' | 'mushaf' | 'topics' | 'popular' | 'meccan' | 'medinan' | 'atlas' | 'bookmarks';
+type TabType = 'all' | 'mushaf' | 'topics' | 'dikkha' | 'popular' | 'meccan' | 'medinan' | 'atlas' | 'bookmarks';
 type FontSizeType = 'normal' | 'large' | 'xl' | '2xl';
 
 interface BookmarkItem {
@@ -409,6 +410,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
   // Register Quran sub-views, Tafsir, pickers & modals for step-by-step reverse back navigation
+  useBackLayer(activeTab === 'dikkha', () => setActiveTab('all'), 'quran-dikkha-tab');
   useBackLayer(selectedTopicId !== null, () => {
     if (topicAudioRef.current) topicAudioRef.current.pause();
     setIsTopicAudioPlaying(false);
@@ -3381,7 +3383,9 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     if (soundEnabled) soundHaptics.playTap();
                   }}
                   className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg border text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
-                    isDay
+                    activeTab === 'topics'
+                      ? 'bg-amber-600 text-white border-amber-500'
+                      : isDay
                       ? 'bg-white border-amber-300/80 text-amber-800 hover:bg-amber-50'
                       : 'bg-[#0e1c26] border-amber-500/30 text-amber-300 hover:bg-[#132634]'
                   }`}
@@ -3389,6 +3393,25 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   <Sparkles className="w-3 h-3 shrink-0" />
                   <span className="sm:hidden">{selectedLanguage === 'bn' ? 'বিষয়' : 'Topics'}</span>
                   <span className="hidden sm:inline">{selectedLanguage === 'bn' ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setActiveTab('dikkha');
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                  className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg border text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
+                    activeTab === 'dikkha'
+                      ? 'bg-emerald-600 text-white border-emerald-500'
+                      : isDay
+                      ? 'bg-white border-emerald-300/80 text-emerald-800 hover:bg-emerald-50'
+                      : 'bg-[#0e1c26] border-emerald-500/30 text-emerald-300 hover:bg-[#132634]'
+                  }`}
+                  title={selectedLanguage === 'bn' ? 'সহজ পদ্ধতিতে কুরআন শিক্ষা' : 'Learn Quran the Easy Way'}
+                >
+                  <span>🎓</span>
+                  <span className="sm:hidden">{selectedLanguage === 'bn' ? 'শিক্ষা' : 'Learn'}</span>
+                  <span className="hidden sm:inline">{selectedLanguage === 'bn' ? 'কুরআন শিক্ষা' : 'Shikkha'}</span>
                 </button>
 
                 <ShareDownloadButtons
@@ -3520,11 +3543,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
           {/* Category Filter Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {(['all', 'mushaf', 'topics', 'popular', 'meccan', 'medinan', 'atlas', 'bookmarks'] as TabType[]).map((tab) => {
+            {(['all', 'mushaf', 'topics', 'dikkha', 'popular', 'meccan', 'medinan', 'atlas', 'bookmarks'] as TabType[]).map((tab) => {
               const label = {
                 all: selectedLanguage === 'bn' ? 'সকল সূরা (১১৪)' : 'All Surahs (114)',
                 mushaf: selectedLanguage === 'bn' ? '📖 শুধু আরবি (মুসহাফ)' : '📖 Pure Arabic (Mushaf)',
                 topics: selectedLanguage === 'bn' ? '✨ বিষয়ভিত্তিক আয়াত' : '✨ Topic Verses',
+                dikkha: selectedLanguage === 'bn' ? '🎓 কুরআন শিক্ষা' : '🎓 Quran Shikkha',
                 popular: selectedLanguage === 'bn' ? 'জনপ্রিয় (১০)' : 'Popular (10)',
                 meccan: selectedLanguage === 'bn' ? 'মাক্কী (৮৬)' : 'Meccan (86)',
                 medinan: selectedLanguage === 'bn' ? 'মাদানী (২৮)' : 'Medinan (28)',
@@ -4233,6 +4257,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 })()
               )}
             </div>
+          ) : activeTab === 'dikkha' ? (
+            <QuranDikkhaView
+              themeMode={themeMode}
+              selectedLanguage={selectedLanguage}
+              soundEnabled={soundEnabled}
+            />
           ) : activeTab === 'bookmarks' ? (
             <div className="space-y-3">
               {bookmarks.length === 0 ? (
