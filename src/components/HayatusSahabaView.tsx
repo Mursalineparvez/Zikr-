@@ -2219,17 +2219,10 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* DISCOVER YOUR CORE SKILL + BOOK TABLE OF CONTENTS (TOC)                   */}
+      {/* BOOK TABLE OF CONTENTS (TOC) + DISCOVER YOUR CORE SKILL                   */}
       {/* ========================================================================= */}
       {activeCategoryFilter === 'all' && searchQuery.trim() === '' && (
       <>
-      <SahabaCoreSkillShowcase
-        themeMode={themeMode}
-        selectedLanguage={selectedLanguage}
-        soundEnabled={soundEnabled}
-        onSelectSahaba={handleSelectSahaba}
-      />
-
       <div className={`p-5 rounded-3xl border shadow-xl space-y-6 ${isDay ? 'bg-white border-amber-200 text-slate-900' : 'bg-[#0b1f24] border-amber-500/30 text-white'}`}>
         <div className="flex items-center justify-between pb-3 border-b border-amber-500/20">
           <div className="flex items-center gap-2.5">
@@ -2327,6 +2320,13 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
           })}
         </div>
       </div>
+
+      <SahabaCoreSkillShowcase
+        themeMode={themeMode}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        onSelectSahaba={handleSelectSahaba}
+      />
       </>
       )}
 

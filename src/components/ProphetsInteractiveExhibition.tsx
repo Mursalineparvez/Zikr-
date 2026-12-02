@@ -287,6 +287,7 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn';
 
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [mode, setMode] = useState<'timeline' | 'quiz'>('timeline');
   const [activeEpochId, setActiveEpochId] = useState<string>(PROPHETIC_EPOCHS[0].id);
 
@@ -347,35 +348,40 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
           : 'bg-[#082026] border-teal-900/60 text-white'
       }`}
     >
-      {/* Slim Header & Mode Tabs */}
+      {/* Slim Title Bar */}
       <div
-        className={`px-4 pt-3 border-b flex flex-wrap items-center justify-between gap-2 ${
+        className={`px-4 py-2.5 ${isExpanded ? 'border-b' : ''} flex flex-wrap items-center justify-between gap-2 ${
           isDay ? 'border-[#E5E0D5] bg-[#F7F4EE]' : 'border-teal-900/50 bg-[#06181d]'
         }`}
       >
         <h2
-          className={`pb-2.5 text-sm sm:text-base font-black tracking-tight ${
+          className={`text-sm sm:text-base font-black tracking-tight ${
             isDay ? 'text-[#006747]' : 'text-white'
           }`}
         >
           {isBn ? 'কালানুক্রমিক ৫ যুগ ও নবী জ্ঞান চ্যালেঞ্জ' : '5 Prophetic Epochs & Quiz'}
         </h2>
 
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => {
               if (soundEnabled) soundHaptics.playTap();
-              setMode('timeline');
+              if (isExpanded && mode === 'timeline') {
+                setIsExpanded(false);
+              } else {
+                setMode('timeline');
+                setIsExpanded(true);
+              }
             }}
-            className={`pb-2.5 text-xs font-extrabold border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-              mode === 'timeline'
+            className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              isExpanded && mode === 'timeline'
                 ? isDay
-                  ? 'border-[#006747] text-[#006747]'
-                  : 'border-emerald-400 text-emerald-300'
+                  ? 'bg-[#006747] border-[#006747] text-white'
+                  : 'bg-emerald-600 border-emerald-500 text-white'
                 : isDay
-                ? 'border-transparent text-slate-500 hover:text-slate-800'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'bg-white border-[#E5E0D5] text-slate-700 hover:border-[#006747] hover:text-[#006747]'
+                : 'bg-[#082026] border-teal-900/70 text-slate-300 hover:border-emerald-400'
             }`}
           >
             <Compass className="w-3.5 h-3.5 shrink-0" />
@@ -386,16 +392,21 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
             type="button"
             onClick={() => {
               if (soundEnabled) soundHaptics.playTap();
-              setMode('quiz');
+              if (isExpanded && mode === 'quiz') {
+                setIsExpanded(false);
+              } else {
+                setMode('quiz');
+                setIsExpanded(true);
+              }
             }}
-            className={`pb-2.5 text-xs font-extrabold border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-              mode === 'quiz'
+            className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              isExpanded && mode === 'quiz'
                 ? isDay
-                  ? 'border-[#9A3412] text-[#9A3412]'
-                  : 'border-amber-400 text-amber-300'
+                  ? 'bg-[#9A3412] border-[#9A3412] text-white'
+                  : 'bg-amber-500 border-amber-400 text-slate-950'
                 : isDay
-                ? 'border-transparent text-slate-500 hover:text-slate-800'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'bg-white border-[#E5E0D5] text-slate-700 hover:border-[#9A3412] hover:text-[#9A3412]'
+                : 'bg-[#082026] border-teal-900/70 text-slate-300 hover:border-amber-400'
             }`}
           >
             <Award className="w-3.5 h-3.5 shrink-0" />
@@ -405,7 +416,7 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
       </div>
 
       {/* MODE 1: CHRONOLOGICAL 5 EPOCHS TRACK */}
-      {mode === 'timeline' ? (
+      {isExpanded && (mode === 'timeline' ? (
         <div className="p-3.5 sm:p-4 space-y-3">
           {/* Slim 5-Epoch Tabs */}
           <div
@@ -785,7 +796,7 @@ export const ProphetsInteractiveExhibition: React.FC<ProphetsInteractiveExhibiti
             </div>
           )}
         </div>
-      )}
+      ))}
     </section>
   );
 };
