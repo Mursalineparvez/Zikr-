@@ -48,6 +48,7 @@ type DikkhaCourseTrack = 'tajweed' | 'ortho';
 type DikkhaModeTab = 'lessons' | 'tpi' | 'strokes' | 'surahs' | 'core';
 
 const STORAGE_COMPLETED_KEY = 'noor_quran_dikkha_completed_lessons';
+const STORAGE_TRACK_KEY = 'noor_quran_dikkha_active_track';
 
 const RULE_CATEGORY_STYLE: Record<
   SurahWordAnalysis['ruleCategory'],
@@ -135,7 +136,20 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn';
 
-  const [courseTrack, setCourseTrack] = useState<DikkhaCourseTrack>('tajweed');
+  const [courseTrack, setCourseTrack] = useState<DikkhaCourseTrack>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_TRACK_KEY);
+      if (saved === 'tajweed' || saved === 'ortho') return saved;
+    } catch {}
+    return 'tajweed';
+  });
+  const selectCourseTrack = (track: DikkhaCourseTrack) => {
+    if (soundEnabled) soundHaptics.playTap();
+    setCourseTrack(track);
+    try {
+      localStorage.setItem(STORAGE_TRACK_KEY, track);
+    } catch {}
+  };
   const [modeTab, setModeTab] = useState<DikkhaModeTab>('lessons');
   const [partFilter, setPartFilter] = useState<'all' | DikkhaPartId>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -858,20 +872,38 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   // ============================================================================
   return (
     <div className="space-y-4 pb-8 animate-in fade-in duration-200">
-      {/* Header Studio Banner + Live Progress */}
+      {/* Top Islamic Manuscript Studio Banner & Dual-Track Switcher */}
       <div
-        className={`pb-3.5 border-b space-y-3 ${
-          isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
+        className={`relative overflow-hidden rounded-2xl border p-3.5 sm:p-4 space-y-3.5 transition-colors ${
+          isDay
+            ? 'bg-gradient-to-br from-[#f6fbf8] via-white to-[#fdf9ef] border-[#cfe4da]'
+            : 'bg-gradient-to-br from-[#061b21] via-[#05141a] to-[#0a2127] border-[#163a44]'
         }`}
       >
-        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
+        {/* Subtle Decorative Islamic Geometric Corner SVG */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          className={`pointer-events-none absolute -right-5 -top-5 w-28 h-28 ${
+            isDay ? 'text-emerald-700/[0.06]' : 'text-amber-300/[0.06]'
+          }`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <polygon points="60,8 75,45 112,60 75,75 60,112 45,75 8,60 45,45" />
+          <rect x="24" y="24" width="72" height="72" transform="rotate(45 60 60)" />
+          <circle cx="60" cy="60" r="24" />
+        </svg>
+
+        <div className="relative grid grid-cols-[auto_1fr_auto] items-center gap-2">
           <button
             type="button"
             onClick={() => {
               if (soundEnabled) soundHaptics.playTap();
               setVoiceGender((g) => (g === 'male' ? 'female' : 'male'));
             }}
-            className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition ${
+            className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition active:scale-95 ${
               isDay
                 ? 'bg-white border-slate-200 text-emerald-800 hover:border-emerald-400'
                 : 'bg-[#081b22] border-teal-800 text-emerald-300 hover:border-emerald-500'
@@ -882,11 +914,11 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
           </button>
 
           <div className="text-center min-w-0 px-1">
-            <h2 className="text-lg sm:text-xl font-extrabold text-[#642b10] dark:text-amber-200 font-serif tracking-tight truncate flex items-center justify-center gap-1.5">
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#5c260d] dark:text-amber-200 font-serif tracking-tight truncate flex items-center justify-center gap-1.5">
               <GraduationCap className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 hidden sm:inline" />
               <span>{isBn ? 'কুরআন শিক্ষা স্টুডিও' : 'Quran Shikkha Studio'}</span>
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-teal-400 truncate mt-0.5">
+            <p className="text-[11px] text-slate-600 dark:text-teal-300 truncate mt-0.5">
               {courseTrack === 'tajweed'
                 ? 'সহজ পদ্ধতিতে কুরআন পড়ুন · ৫০টি পাঠ, TPI মাখরাজ ও ১৬ সূরা তাজউঈদ'
                 : 'অর্থ বুঝে কুরআন পড়ি (১ ও ২) · ৩২০ শব্দ, ৪৯ শব্দমূল (৮০%) ও সূরা-নামায অনুবাদ'}
@@ -939,54 +971,70 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
           </div>
         </div>
 
-        {/* 2-Track Course Switcher */}
-        <div className="grid grid-cols-2 gap-2">
+        {/* Elevated 2-Track Interactive Course Selector */}
+        <div
+          className={`relative grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-2xl border ${
+            isDay ? 'bg-slate-100/80 border-slate-200/80' : 'bg-[#041217]/90 border-teal-950'
+          }`}
+        >
           <button
             type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setCourseTrack('tajweed');
-            }}
-            className={`px-3 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+            onClick={() => selectCourseTrack('tajweed')}
+            className={`px-3.5 py-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 ${
               courseTrack === 'tajweed'
-                ? 'bg-[#006A4E] text-white border-[#006A4E] shadow-xs'
+                ? 'bg-[#006A4E] text-white shadow-sm'
                 : isDay
-                ? 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400'
-                : 'bg-[#081b22] border-teal-900/60 text-slate-200 hover:border-emerald-500'
+                ? 'text-slate-700 hover:bg-white/80'
+                : 'text-slate-300 hover:bg-[#081d24]'
             }`}
           >
-            <div className="text-xs font-extrabold truncate">📖 তাজউঈদ ও পাঠ (৫০ পাঠ)</div>
-            <div
-              className={`text-[10.5px] truncate mt-0.5 ${
-                courseTrack === 'tajweed' ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">📖 তাজউঈদ ও পাঠ (৫০ পাঠ)</div>
+              <div
+                className={`text-[10.5px] truncate mt-0.5 ${
+                  courseTrack === 'tajweed' ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                ড. আযীয · মাখরাজ ও ১৬ সূরা তাজউঈদ
+              </div>
+            </div>
+            <span
+              className={`text-[11px] font-extrabold tabular-nums shrink-0 ${
+                courseTrack === 'tajweed' ? 'text-amber-200' : 'text-emerald-700 dark:text-emerald-400'
               }`}
             >
-              ড. আযীয · মাখরাজ ও ১৬ সূরা
-            </div>
+              {progressMetrics.pct}%
+            </span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setCourseTrack('ortho');
-            }}
-            className={`px-3 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+            onClick={() => selectCourseTrack('ortho')}
+            className={`px-3.5 py-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 ${
               courseTrack === 'ortho'
-                ? 'bg-amber-700 text-white border-amber-600 shadow-xs'
+                ? 'bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
                 : isDay
-                ? 'bg-white border-slate-200 text-slate-800 hover:border-amber-400'
-                : 'bg-[#081b22] border-teal-900/60 text-slate-200 hover:border-amber-500'
+                ? 'text-slate-700 hover:bg-white/80'
+                : 'text-slate-300 hover:bg-[#081d24]'
             }`}
           >
-            <div className="text-xs font-extrabold truncate">💡 অর্থ বুঝে কুরআন (৮০%)</div>
-            <div
-              className={`text-[10.5px] truncate mt-0.5 ${
-                courseTrack === 'ortho' ? 'text-amber-100' : 'text-slate-500 dark:text-slate-400'
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">💡 অর্থ বুঝে কুরআন পড়ি (১ ও ২)</div>
+              <div
+                className={`text-[10.5px] truncate mt-0.5 ${
+                  courseTrack === 'ortho' ? 'text-amber-100' : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                ড. মাসউদ · ৩২০ শব্দ, ৪৯ মূল, ব্যাকরণ ও নামায
+              </div>
+            </div>
+            <span
+              className={`text-[11px] font-extrabold tabular-nums shrink-0 ${
+                courseTrack === 'ortho' ? 'text-emerald-200' : 'text-amber-700 dark:text-amber-300'
               }`}
             >
-              ড. মাসউদ · খণ্ড ১ ও ২ (৩২০ শব্দ, ৪৯ মূল)
-            </div>
+              ৮০%
+            </span>
           </button>
         </div>
 
