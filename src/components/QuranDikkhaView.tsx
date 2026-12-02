@@ -22,6 +22,7 @@ import { stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { OrthoQuranView } from './OrthoQuranView';
+import { AlQuranArabiView } from './AlQuranArabiView';
 import {
   ALL_DIKKHA_LESSONS,
   BOOK_METADATA,
@@ -44,7 +45,7 @@ interface QuranDikkhaViewProps {
   soundEnabled: boolean;
 }
 
-type DikkhaCourseTrack = 'tajweed' | 'ortho';
+type DikkhaCourseTrack = 'tajweed' | 'ortho' | 'arabi';
 type DikkhaModeTab = 'lessons' | 'tpi' | 'strokes' | 'surahs' | 'core';
 
 const STORAGE_COMPLETED_KEY = 'noor_quran_dikkha_completed_lessons';
@@ -139,7 +140,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const [courseTrack, setCourseTrack] = useState<DikkhaCourseTrack>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_TRACK_KEY);
-      if (saved === 'tajweed' || saved === 'ortho') return saved;
+      if (saved === 'tajweed' || saved === 'ortho' || saved === 'arabi') return saved;
     } catch {}
     return 'tajweed';
   });
@@ -921,7 +922,9 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             <p className="text-[11px] text-slate-600 dark:text-teal-300 truncate mt-0.5">
               {courseTrack === 'tajweed'
                 ? 'সহজ পদ্ধতিতে কুরআন পড়ুন · ৫০টি পাঠ, TPI মাখরাজ ও ১৬ সূরা তাজউঈদ'
-                : 'অর্থ বুঝে কুরআন পড়ি (১ ও ২) · ৩২০ শব্দ, ৪৯ শব্দমূল (৮০%) ও সূরা-নামায অনুবাদ'}
+                : courseTrack === 'ortho'
+                ? 'অর্থ বুঝে কুরআন পড়ি (১ ও ২) · ৩২০ শব্দ, ৪৯ শব্দমূল (৮০%) ও সূরা-নামায অনুবাদ'
+                : 'আল-কুরআনের আলোকে আরবী শিক্ষা · ৪০ ক্লাস, ১৮২০ শব্দ, ১১৪ সূরা ও ১৪ ছীগাহ ব্যাকরণ'}
             </p>
           </div>
 
@@ -971,16 +974,16 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
           </div>
         </div>
 
-        {/* Elevated 2-Track Interactive Course Selector */}
+        {/* Elevated 3-Track Interactive Course Selector */}
         <div
-          className={`relative grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-2xl border ${
+          className={`relative grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 rounded-2xl border ${
             isDay ? 'bg-slate-100/80 border-slate-200/80' : 'bg-[#041217]/90 border-teal-950'
           }`}
         >
           <button
             type="button"
             onClick={() => selectCourseTrack('tajweed')}
-            className={`px-3.5 py-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 ${
+            className={`px-3 py-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 ${
               courseTrack === 'tajweed'
                 ? 'bg-[#006A4E] text-white shadow-sm'
                 : isDay
@@ -989,13 +992,13 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             }`}
           >
             <div className="min-w-0">
-              <div className="text-xs font-extrabold truncate">📖 তাজউঈদ ও পাঠ (৫০ পাঠ)</div>
+              <div className="text-xs font-extrabold truncate">📖 তাজউঈদ ও পাঠ</div>
               <div
                 className={`text-[10.5px] truncate mt-0.5 ${
                   courseTrack === 'tajweed' ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                ড. আযীয · মাখরাজ ও ১৬ সূরা তাজউঈদ
+                ড. আযীয · ৫০ পাঠ ও ১৬ সূরা
               </div>
             </div>
             <span
@@ -1010,7 +1013,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
           <button
             type="button"
             onClick={() => selectCourseTrack('ortho')}
-            className={`px-3.5 py-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 ${
+            className={`px-3 py-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 ${
               courseTrack === 'ortho'
                 ? 'bg-gradient-to-r from-amber-700 to-amber-600 text-white shadow-sm'
                 : isDay
@@ -1019,13 +1022,13 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             }`}
           >
             <div className="min-w-0">
-              <div className="text-xs font-extrabold truncate">💡 অর্থ বুঝে কুরআন পড়ি (১ ও ২)</div>
+              <div className="text-xs font-extrabold truncate">💡 অর্থ বুঝে কুরআন</div>
               <div
                 className={`text-[10.5px] truncate mt-0.5 ${
                   courseTrack === 'ortho' ? 'text-amber-100' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                ড. মাসউদ · ৩২০ শব্দ, ৪৯ মূল, ব্যাকরণ ও নামায
+                ড. মাসউদ · ৩২০ শব্দ ও ৪৯ মূল
               </div>
             </div>
             <span
@@ -1034,6 +1037,36 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
               }`}
             >
               ৮০%
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectCourseTrack('arabi')}
+            className={`px-3 py-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 ${
+              courseTrack === 'arabi'
+                ? 'bg-gradient-to-r from-indigo-700 to-indigo-600 text-white shadow-sm'
+                : isDay
+                ? 'text-slate-700 hover:bg-white/80'
+                : 'text-slate-300 hover:bg-[#081d24]'
+            }`}
+          >
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">📚 আরবী ও ব্যাকরণ</div>
+              <div
+                className={`text-[10.5px] truncate mt-0.5 ${
+                  courseTrack === 'arabi' ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                মাও. আবু তাহের · ১৮২০ শব্দ ও ১১৪ সূরা
+              </div>
+            </div>
+            <span
+              className={`text-[11px] font-extrabold tabular-nums shrink-0 ${
+                courseTrack === 'arabi' ? 'text-amber-200' : 'text-indigo-700 dark:text-indigo-300'
+              }`}
+            >
+              ৪০ ক্লাস
             </span>
           </button>
         </div>
@@ -1101,6 +1134,13 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
 
       {courseTrack === 'ortho' ? (
         <OrthoQuranView
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          soundEnabled={soundEnabled}
+          voiceGender={voiceGender}
+        />
+      ) : courseTrack === 'arabi' ? (
+        <AlQuranArabiView
           themeMode={themeMode}
           selectedLanguage={selectedLanguage}
           soundEnabled={soundEnabled}
