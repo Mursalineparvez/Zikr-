@@ -12,8 +12,15 @@ import {
 import {
   CORE_128_WORDS_40_PERCENT,
   MAKHRAJ_AND_SIFAT_CHART,
-  SURAH_PRACTICE_UNITS,
 } from './quranDikkhaDataPart3';
+import {
+  CORE_SIFAT_4_TPI,
+  LESSON_ENRICHMENTS_MAP,
+  LETTER_STROKE_FORMULAS,
+  MAKHRAJ_TEST_WORDS,
+  PDF_COURSE_OVERVIEW,
+} from './quranDikkhaDataEnrichment';
+import { EXPANDED_SURAH_PRACTICE_UNITS } from './quranDikkhaSurahsExpanded';
 import { DikkhaLesson } from './quranDikkhaTypes';
 
 export * from './quranDikkhaTypes';
@@ -25,13 +32,33 @@ export {
   QURAN_STOP_SIGNS,
   CORE_128_WORDS_40_PERCENT,
   MAKHRAJ_AND_SIFAT_CHART,
-  SURAH_PRACTICE_UNITS,
+  PDF_COURSE_OVERVIEW,
+  CORE_SIFAT_4_TPI,
+  MAKHRAJ_TEST_WORDS,
+  LETTER_STROKE_FORMULAS,
 };
 
-export const ALL_DIKKHA_LESSONS: DikkhaLesson[] = [
+export const SURAH_PRACTICE_UNITS = EXPANDED_SURAH_PRACTICE_UNITS;
+
+const RAW_LESSONS: DikkhaLesson[] = [
   ...DIKKHA_LESSONS_PART1,
   ...DIKKHA_LESSONS_PART2,
 ];
+
+export const ALL_DIKKHA_LESSONS: DikkhaLesson[] = RAW_LESSONS.map((lesson) => {
+  const patch = LESSON_ENRICHMENTS_MAP[lesson.id];
+  if (!patch) return lesson;
+  return {
+    ...lesson,
+    drillNoteBn: patch.drillNoteBn ?? lesson.drillNoteBn,
+    keyTakeawaysBn: patch.keyTakeawaysBn
+      ? [...(lesson.keyTakeawaysBn || []), ...patch.keyTakeawaysBn]
+      : lesson.keyTakeawaysBn,
+    tajweedRules: patch.tajweedRules ?? lesson.tajweedRules,
+    comparisonRows: patch.comparisonRows ?? lesson.comparisonRows,
+    quiz: patch.quiz ?? lesson.quiz,
+  };
+});
 
 export const DIKKHA_PARTS_META = [
   {

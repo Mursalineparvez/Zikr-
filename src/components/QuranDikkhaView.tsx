@@ -27,12 +27,16 @@ import {
   ALL_DIKKHA_LESSONS,
   BOOK_METADATA,
   CORE_128_WORDS_40_PERCENT,
+  CORE_SIFAT_4_TPI,
   DIKKHA_PARTS_META,
   DikkhaLesson,
   DikkhaPartId,
   HAND_FINGER_MAKHRAJ,
   HARAKAT_POEM_LINES,
+  LETTER_STROKE_FORMULAS,
   MAKHRAJ_AND_SIFAT_CHART,
+  MAKHRAJ_TEST_WORDS,
+  PDF_COURSE_OVERVIEW,
   QURAN_STOP_SIGNS,
   SURAH_PRACTICE_UNITS,
   SurahWordAnalysis,
@@ -155,6 +159,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const [partFilter, setPartFilter] = useState<'all' | DikkhaPartId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [showCourseGuide, setShowCourseGuide] = useState(false);
   const [voiceGender, setVoiceGender] = useState<VoiceGender>('male');
   const [activeAudioText, setActiveAudioText] = useState<string | null>(null);
 
@@ -169,9 +174,11 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   // Practical Surah Tajweed state
   const [selectedSurahUnitId, setSelectedSurahUnitId] = useState<string>(SURAH_PRACTICE_UNITS[0].id);
   const [selectedSurahWordKey, setSelectedSurahWordKey] = useState<string | null>(null);
+  const [surahRuleFilter, setSurahRuleFilter] = useState<'all' | SurahWordAnalysis['ruleCategory']>('all');
 
   // 128 Core words & Flashcard Practice state
   const [selectedCoreGroupId, setSelectedCoreGroupId] = useState<string>(CORE_128_WORDS_40_PERCENT[0].id);
+  const [coreSearchQuery, setCoreSearchQuery] = useState('');
   const [flashcardIndex, setFlashcardIndex] = useState<number>(0);
   const [showFlashcardMeaning, setShowFlashcardMeaning] = useState<boolean>(false);
 
@@ -239,7 +246,9 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
       }
       return max;
     }, 0);
-    return { doneCount, totalCount, pct, highestWords };
+    const nextUnfinished =
+      ALL_DIKKHA_LESSONS.find((l) => !completedLessons.includes(l.id)) || ALL_DIKKHA_LESSONS[0];
+    return { doneCount, totalCount, pct, highestWords, nextUnfinished };
   }, [completedLessons]);
 
   const selectedLesson = useMemo(
@@ -357,17 +366,39 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             isDay ? 'border-slate-200' : 'border-teal-900/50'
           }`}
         >
-          <button
-            type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              stepBackOr(() => setSelectedLessonId(null));
-            }}
-            className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer py-1 whitespace-nowrap shrink-0"
-          >
-            <ChevronLeft className="w-4 h-4 shrink-0" />
-            <span>{isBn ? 'সকল পাঠ (৫০)' : 'All Lessons'}</span>
-          </button>
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                stepBackOr(() => setSelectedLessonId(null));
+              }}
+              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer py-1 whitespace-nowrap shrink-0"
+            >
+              <ChevronLeft className="w-4 h-4 shrink-0" />
+              <span>{isBn ? 'সকল পাঠ' : 'All Lessons'}</span>
+            </button>
+
+            <select
+              aria-label="পাঠ পরিবর্তন করুন"
+              value={selectedLesson.id}
+              onChange={(e) => {
+                if (soundEnabled) soundHaptics.playTap();
+                setSelectedLessonId(e.target.value);
+              }}
+              className={`max-w-[165px] sm:max-w-[240px] px-2 py-1 rounded-lg border text-[11px] font-bold truncate cursor-pointer focus:outline-none ${
+                isDay
+                  ? 'bg-white border-slate-200 text-slate-700'
+                  : 'bg-[#081b22] border-teal-800 text-slate-200'
+              }`}
+            >
+              {ALL_DIKKHA_LESSONS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  পাঠ {l.lessonNum.toString().padStart(2, '0')}: {l.titleBn.replace(/^পাঠ\s*\d+:\s*/, '').slice(0, 28)}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
@@ -573,7 +604,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
           </div>
         )}
 
-        {/* Comparison Table if Present (Lesson 12) */}
+        {/* Comparison Table if Present (Lessons 12, 36, 37, 39, 40 etc.) */}
         {selectedLesson.comparisonRows && selectedLesson.comparisonRows.length > 0 && (
           <div
             className={`rounded-2xl border p-4 space-y-2.5 ${
@@ -581,7 +612,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             }`}
           >
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              মাখরাজ অনুযায়ী ৪ সারি বনাম প্রমিত (আলিফ-বা-তা) বিন্যাস
+              তুলনামূলক সারসংক্ষেপ ও বিন্যাস সারণি
             </h3>
             <div className="space-y-2">
               {selectedLesson.comparisonRows.map((row, idx) => (
@@ -695,6 +726,18 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
                 <Volume2 className="w-3.5 h-3.5" /> সব শুনুন
               </button>
             </div>
+            {selectedLesson.drillNoteBn && (
+              <div
+                className={`p-2.5 rounded-xl border text-xs font-medium ${
+                  isDay
+                    ? 'bg-amber-50/70 border-amber-200 text-amber-950'
+                    : 'bg-amber-950/30 border-amber-500/30 text-amber-200'
+                }`}
+              >
+                <span className="font-bold">সতর্কতা ও নোট: </span>
+                {selectedLesson.drillNoteBn}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 dir-rtl">
               {selectedLesson.wordDrills.map((word, idx) => {
@@ -1071,30 +1114,166 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
           </button>
         </div>
 
-        {/* Mastery Progress Bar Strip (Tajweed Track) */}
+        {/* Mastery Progress Bar + Course Guide + Resume Strip (Tajweed Track) */}
         {courseTrack === 'tajweed' && (
           <>
         <div
-          className={`rounded-2xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+          className={`rounded-2xl border px-3.5 py-2.5 space-y-2.5 ${
             isDay
               ? 'bg-gradient-to-r from-emerald-50/80 via-white to-amber-50/70 border-emerald-200/80'
               : 'bg-gradient-to-r from-[#071d22] to-[#0a232b] border-teal-900/60'
           }`}
         >
-          <div className="flex items-center justify-between sm:justify-start gap-3 text-xs">
-            <span className="font-bold text-slate-800 dark:text-slate-100 tabular-nums">
-              অগ্রগতি: {progressMetrics.doneCount}/{progressMetrics.totalCount} পাঠ ({progressMetrics.pct}%)
-            </span>
-            <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
-              • শব্দ কাভারেজ: {progressMetrics.highestWords.toLocaleString('bn-BD')} / ৭৮,০০০
-            </span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <span className="font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                অগ্রগতি: {progressMetrics.doneCount}/{progressMetrics.totalCount} পাঠ ({progressMetrics.pct}%)
+              </span>
+              <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
+                • শব্দ কাভারেজ: {progressMetrics.highestWords.toLocaleString('bn-BD')} / ৪০,৫০০+
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="w-24 sm:w-32 h-2 rounded-full bg-slate-200/80 dark:bg-teal-950 overflow-hidden shrink-0">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300"
+                  style={{ width: `${Math.max(progressMetrics.pct, 4)}%` }}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setSelectedLessonId(progressMetrics.nextUnfinished.id);
+                  window.scrollTo({ top: 0, behavior: 'instant' });
+                }}
+                className="px-2.5 py-1 rounded-lg bg-[#006A4E] hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
+              >
+                <span>পরবর্তী: পাঠ {progressMetrics.nextUnfinished.lessonNum}</span>
+                <ChevronRight className="w-3 h-3" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShowCourseGuide((p) => !p);
+                }}
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition ${
+                  showCourseGuide
+                    ? 'bg-amber-700 text-white border-amber-700'
+                    : isDay
+                    ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-500'
+                    : 'bg-[#081b22] border-teal-800 text-amber-200 hover:border-amber-500'
+                }`}
+              >
+                {showCourseGuide ? 'নির্দেশিকা বন্ধ' : 'বই ও কোর্স নির্দেশিকা'}
+              </button>
+            </div>
           </div>
-          <div className="w-full sm:w-48 h-2 rounded-full bg-slate-200/80 dark:bg-teal-950 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300"
-              style={{ width: `${Math.max(progressMetrics.pct, 4)}%` }}
-            />
-          </div>
+
+          {showCourseGuide && (
+            <div className="pt-2.5 border-t border-emerald-200/60 dark:border-teal-800/70 space-y-3.5 animate-in fade-in duration-150">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                    {PDF_COURSE_OVERVIEW.titleBn} · {PDF_COURSE_OVERVIEW.editionBn}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {PDF_COURSE_OVERVIEW.authorBn}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {PDF_COURSE_OVERVIEW.bangladeshEditionBn}
+                  </p>
+                </div>
+                <span className="text-[10.5px] font-semibold text-amber-800 dark:text-amber-300 shrink-0">
+                  {PDF_COURSE_OVERVIEW.academyLinkLabel}
+                </span>
+              </div>
+
+              {/* 3 Roadmap Milestones */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {PDF_COURSE_OVERVIEW.roadmapMilestones.map((ms) => (
+                  <div
+                    key={ms.labelBn}
+                    className={`p-2.5 rounded-xl border space-y-0.5 ${
+                      isDay ? 'bg-white/90 border-slate-200/80' : 'bg-[#07181f] border-teal-900/60'
+                    }`}
+                  >
+                    <div className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">{ms.labelBn}</div>
+                    <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                      {ms.metricBn}
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">{ms.detailBn}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* 3 Sahih Hadith Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                {PDF_COURSE_OVERVIEW.hadiths.map((h) => (
+                  <div
+                    key={h.sourceBn}
+                    className={`p-2.5 rounded-xl border space-y-1 ${
+                      isDay ? 'bg-amber-50/50 border-amber-200/70' : 'bg-[#081c23] border-teal-900/50'
+                    }`}
+                  >
+                    <div className="text-[10.5px] font-extrabold text-amber-800 dark:text-amber-300">
+                      {h.sourceBn}
+                    </div>
+                    {h.arabic && (
+                      <button
+                        type="button"
+                        onClick={() => speakArabic(h.arabic!)}
+                        className="block w-full text-right font-arabic text-base font-bold text-slate-900 dark:text-emerald-100 dir-rtl cursor-pointer hover:underline"
+                      >
+                        {h.arabic}
+                      </button>
+                    )}
+                    <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">{h.textBn}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Salient Features + History */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+                {PDF_COURSE_OVERVIEW.salientFeaturesCategories.map((cat) => (
+                  <div
+                    key={cat.categoryBn}
+                    className={`p-3 rounded-xl border space-y-1.5 ${
+                      isDay ? 'bg-white/90 border-slate-200' : 'bg-[#07181f] border-teal-900/60'
+                    }`}
+                  >
+                    <h4 className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">{cat.categoryBn}</h4>
+                    <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                      {cat.pointsBn.map((pt, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">•</span>
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {/* Historical Timeline + Poem 10 Features */}
+              <div
+                className={`p-3 rounded-xl border flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-[11px] ${
+                  isDay ? 'bg-slate-50 border-slate-200' : 'bg-[#081b22] border-teal-900/50'
+                }`}
+              >
+                <div className="space-y-1">
+                  <span className="font-extrabold text-slate-800 dark:text-white">একাডেমির ঐতিহাসিক পরিক্রমা: </span>
+                  <span className="text-slate-600 dark:text-slate-300">
+                    {PDF_COURSE_OVERVIEW.historicalTimeline.map((t) => `${t.year}: ${t.eventBn}`).join('  |  ')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Expandable Search Input */}
@@ -1225,72 +1404,112 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
               <p className="text-xs opacity-75">অনুসন্ধান শব্দ পরিবর্তন করে আবার চেষ্টা করুন।</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {filteredLessons.map((lesson) => {
-                const isDone = completedLessons.includes(lesson.id);
+            <div className="space-y-5">
+              {(partFilter === 'all' && !searchQuery.trim()
+                ? (['part1', 'part2', 'part3'] as DikkhaPartId[])
+                : [partFilter === 'all' ? 'all' : partFilter]
+              ).map((groupKey) => {
+                const groupLessons =
+                  groupKey === 'all'
+                    ? filteredLessons
+                    : filteredLessons.filter((l) => l.part === groupKey);
+                if (groupLessons.length === 0) return null;
+                const partMeta = DIKKHA_PARTS_META.find((m) => m.id === groupKey);
+                const partDone = groupLessons.filter((l) => completedLessons.includes(l.id)).length;
                 return (
-                  <button
-                    key={lesson.id}
-                    type="button"
-                    onClick={() => {
-                      if (soundEnabled) soundHaptics.playTap();
-                      setSelectedLessonId(lesson.id);
-                      window.scrollTo({ top: 0, behavior: 'instant' });
-                    }}
-                    className={`p-3.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 active:scale-[0.99] ${
-                      isDone
-                        ? isDay
-                          ? 'bg-emerald-50/50 border-emerald-300 hover:border-emerald-500'
-                          : 'bg-emerald-950/30 border-emerald-700/60 hover:border-emerald-500'
-                        : isDay
-                        ? 'bg-white border-slate-200/90 hover:border-amber-600/60 hover:bg-amber-50/20'
-                        : 'bg-[#081b22] border-teal-900/60 hover:border-amber-500/60 hover:bg-[#0c2630]'
-                    }`}
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                        <span
-                          className={
-                            lesson.part === 'part1'
-                              ? 'text-emerald-700 dark:text-emerald-300'
-                              : lesson.part === 'part2'
-                              ? 'text-amber-700 dark:text-amber-300'
-                              : 'text-sky-700 dark:text-sky-300'
-                          }
-                        >
-                          পাঠ {lesson.lessonNum.toString().padStart(2, '0')} · {lesson.pdfPageRef}
+                  <div key={groupKey} className="space-y-2.5">
+                    {partMeta && groupKey !== 'all' && (
+                      <div
+                        className={`flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b ${
+                          isDay ? 'border-slate-200/80' : 'border-teal-900/50'
+                        }`}
+                      >
+                        <div>
+                          <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                            {partMeta.labelBn}
+                          </h3>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">{partMeta.descBn}</p>
+                        </div>
+                        <span className="text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                          সম্পন্ন: {partDone}/{groupLessons.length}
                         </span>
-                        {isDone && (
-                          <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                            <Check className="w-3.5 h-3.5" /> সম্পন্ন
-                          </span>
-                        )}
                       </div>
-                      <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-amber-100 leading-snug line-clamp-2">
-                        {lesson.titleBn.replace(/^পাঠ\s*\d+:\s*/, '')}
-                      </h3>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                        {lesson.subtitleBn}
-                      </p>
-                    </div>
+                    )}
 
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-teal-900/40 text-[10.5px]">
-                      <div className="flex items-center gap-1.5 font-arabic text-base font-bold text-slate-800 dark:text-emerald-200 truncate">
-                        {lesson.letters
-                          ? lesson.letters.map((l) => l.char).join('  ')
-                          : lesson.wordDrills?.slice(0, 3).map((w) => w.ar).join(' · ') || 'تَجْوِيْد'}
-                      </div>
-                      {lesson.cumulativeWords ? (
-                        <span className="font-bold text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
-                          {lesson.quranSharePercent}% কুরআন
-                        </span>
-                      ) : (
-                        <span className="font-bold text-emerald-700 dark:text-emerald-400 shrink-0 flex items-center">
-                          শিখুন <ChevronRight className="w-3.5 h-3.5" />
-                        </span>
-                      )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                      {groupLessons.map((lesson) => {
+                        const isDone = completedLessons.includes(lesson.id);
+                        return (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            onClick={() => {
+                              if (soundEnabled) soundHaptics.playTap();
+                              setSelectedLessonId(lesson.id);
+                              window.scrollTo({ top: 0, behavior: 'instant' });
+                            }}
+                            className={`p-3.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 active:scale-[0.99] ${
+                              isDone
+                                ? isDay
+                                  ? 'bg-emerald-50/50 border-emerald-300 hover:border-emerald-500'
+                                  : 'bg-emerald-950/30 border-emerald-700/60 hover:border-emerald-500'
+                                : isDay
+                                ? 'bg-white border-slate-200/90 hover:border-amber-600/60 hover:bg-amber-50/20'
+                                : 'bg-[#081b22] border-teal-900/60 hover:border-amber-500/60 hover:bg-[#0c2630]'
+                            }`}
+                          >
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                                <span
+                                  className={
+                                    lesson.part === 'part1'
+                                      ? 'text-emerald-700 dark:text-emerald-300'
+                                      : lesson.part === 'part2'
+                                      ? 'text-amber-700 dark:text-amber-300'
+                                      : 'text-sky-700 dark:text-sky-300'
+                                  }
+                                >
+                                  পাঠ {lesson.lessonNum.toString().padStart(2, '0')} · {lesson.pdfPageRef}
+                                </span>
+                                {isDone ? (
+                                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                                    <Check className="w-3.5 h-3.5" /> সম্পন্ন
+                                  </span>
+                                ) : lesson.quiz && lesson.quiz.length > 0 ? (
+                                  <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                                    কুইজসহ
+                                  </span>
+                                ) : null}
+                              </div>
+                              <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-amber-100 leading-snug line-clamp-2">
+                                {lesson.titleBn.replace(/^পাঠ\s*\d+:\s*/, '')}
+                              </h3>
+                              <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                                {lesson.subtitleBn}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-teal-900/40 text-[10.5px]">
+                              <div className="flex items-center gap-1.5 font-arabic text-base font-bold text-slate-800 dark:text-emerald-200 truncate">
+                                {lesson.letters
+                                  ? lesson.letters.map((l) => l.char).join('  ')
+                                  : lesson.wordDrills?.slice(0, 3).map((w) => w.ar).join(' · ') || 'تَجْوِيْد'}
+                              </div>
+                              {lesson.cumulativeWords ? (
+                                <span className="font-bold text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
+                                  {lesson.quranSharePercent}% কুরআন
+                                </span>
+                              ) : (
+                                <span className="font-bold text-emerald-700 dark:text-emerald-400 shrink-0 flex items-center">
+                                  শিখুন <ChevronRight className="w-3.5 h-3.5" />
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -1492,6 +1711,98 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             </div>
           </div>
 
+          {/* 4 Core Sifat (TPI Action Traits — p. 11) + Makhraj Test Bench (p. 15) */}
+          <div
+            className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 ${
+              isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+            }`}
+          >
+            <div>
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                TPI অ্যাকশনভিত্তিক ৪টি মূল সিফাত ও মাখরাজ পরীক্ষা (পৃষ্ঠা ১১ ও ১৫)
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                পাতলা (ইস্তিফাল) বনাম মোটা/উঁচু (ইস্তিলা ↑) ধ্বনি এবং "أَ + সাকিন" পদ্ধতিতে যেকোনো অক্ষরের আসল মাখরাজ যাচাই করুন
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {CORE_SIFAT_4_TPI.map((sf) => (
+                <div
+                  key={sf.id}
+                  className={`p-3.5 rounded-xl border space-y-2 ${
+                    isDay ? 'bg-slate-50/70 border-slate-200' : 'bg-[#091e26] border-teal-900/50'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 className="font-extrabold text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+                        {sf.termBn}
+                      </h4>
+                      <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
+                        {sf.meaningBn}
+                      </p>
+                    </div>
+                    <span className="font-arabic text-xl font-bold text-emerald-700 dark:text-emerald-300 shrink-0 dir-rtl">
+                      {sf.termAr}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">{sf.actionTipBn}</p>
+                  <p className="text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    TPI ভঙ্গি: {sf.tpiGestureBn}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {sf.examples.map((ex) => (
+                      <button
+                        key={ex.ar}
+                        type="button"
+                        onClick={() => speakArabic(ex.ar)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer ${
+                          isDay
+                            ? 'bg-white border-slate-200 hover:border-emerald-500 text-slate-800'
+                            : 'bg-[#07181f] border-teal-800 hover:border-emerald-400 text-emerald-100'
+                        }`}
+                      >
+                        <span className="font-arabic text-base dir-rtl">{ex.ar}</span>
+                        <span className="opacity-80">({ex.bn})</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* أَ + সাকিন Makhraj Test Bench */}
+            <div
+              className={`p-3 rounded-xl border space-y-2 ${
+                isDay ? 'bg-emerald-50/40 border-emerald-200/80' : 'bg-[#081c23] border-teal-800/60'
+              }`}
+            >
+              <div className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                মাখরাজ পরীক্ষার সহজ সূত্র ("যেখানে ধ্বনি শেষ হয়"): অক্ষরের আগে أَ যোগ করে সাকিনে শুনুন
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 dir-rtl">
+                {MAKHRAJ_TEST_WORDS.map((tw) => (
+                  <button
+                    key={tw.ar}
+                    type="button"
+                    onClick={() => speakArabic(tw.ar)}
+                    className={`p-2 rounded-lg border text-center cursor-pointer transition active:scale-95 dir-ltr ${
+                      activeAudioText === tw.ar
+                        ? 'border-emerald-500 bg-emerald-500/15'
+                        : isDay
+                        ? 'bg-white border-slate-200 hover:border-emerald-400'
+                        : 'bg-[#07181f] border-teal-900/50 hover:border-emerald-500'
+                    }`}
+                  >
+                    <div className="font-arabic text-xl font-bold text-slate-900 dark:text-emerald-100">{tw.ar}</div>
+                    <div className="text-[10.5px] font-semibold text-slate-600 dark:text-slate-300">{tw.bn}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Complete 6 Anatomical Makhraj & Sifat Zones (pp. 143-144) */}
           <div
             className={`rounded-2xl border p-4 space-y-3 ${
@@ -1499,7 +1810,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             }`}
           >
             <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-              উচ্চারণের সচিত্র মাখরাজ ও সিফাত (বইয়ের পৃষ্ঠা ১৪৩–১৪৪)
+              উচ্চারণের সচিত্র ৬টি মৌলিক মাখরাজ অঞ্চল (বইয়ের পৃষ্ঠা ১৪৩–১৪৪)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {MAKHRAJ_AND_SIFAT_CHART.map((zone) => (
@@ -1653,6 +1964,53 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
               ))}
             </div>
           </div>
+
+          {/* 29 Letters Constructed from 12 Strokes Formula (p. 16) */}
+          <div
+            className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${
+              isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+            }`}
+          >
+            <div>
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                ১২ রেখায় ২৯টি আরবী অক্ষর গঠনের সূত্র (পৃষ্ঠা ১৬)
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                লেখার অভ্যাস গড়তে কোন কোন রেখা যুক্ত করে প্রতিটি অক্ষর তৈরি হয়
+              </p>
+            </div>
+            <div className="space-y-2">
+              {LETTER_STROKE_FORMULAS.map((row) => (
+                <div
+                  key={row.groupBn}
+                  className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                    isDay ? 'bg-slate-50/70 border-slate-200' : 'bg-[#0a2028] border-teal-900/50'
+                  }`}
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">{row.groupBn}</div>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{row.formulaBn}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-1 dir-rtl shrink-0">
+                    {row.letters.map((ch) => (
+                      <button
+                        key={ch}
+                        type="button"
+                        onClick={() => speakArabic(ch)}
+                        className={`px-2 py-0.5 rounded-lg border font-arabic text-base font-bold cursor-pointer ${
+                          isDay
+                            ? 'bg-white border-slate-200 text-slate-800 hover:border-emerald-500'
+                            : 'bg-[#07181f] border-teal-800 text-emerald-200 hover:border-emerald-400'
+                        }`}
+                      >
+                        {ch}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -1688,22 +2046,63 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             })}
           </div>
 
-          {/* Color Legend Strip */}
+          {/* Interactive Rule Filter Legend Strip */}
           <div
-            className={`p-3 rounded-2xl border flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-bold ${
+            className={`p-3 rounded-2xl border flex flex-wrap items-center gap-1.5 text-[11px] font-bold ${
               isDay ? 'bg-white border-slate-200 text-slate-700' : 'bg-[#071920] border-teal-900/60 text-slate-300'
             }`}
           >
-            <span className="text-slate-500 dark:text-slate-400">রঙ সংকেত:</span>
+            <button
+              type="button"
+              onClick={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                setSurahRuleFilter('all');
+              }}
+              className={`px-2.5 py-1 rounded-lg border transition cursor-pointer whitespace-nowrap shrink-0 ${
+                surahRuleFilter === 'all'
+                  ? 'bg-[#006747] text-white border-[#006747]'
+                  : isDay
+                  ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  : 'bg-[#091d25] border-teal-900/50 text-slate-300'
+              }`}
+            >
+              সব নিয়ম
+            </button>
             {(['heavy', 'madd', 'ghunnah', 'ikhfa', 'idgham', 'qalqalah', 'izhar', 'waqf'] as const).map((cat) => {
               const st = RULE_CATEGORY_STYLE[cat];
+              const active = surahRuleFilter === cat;
               return (
-                <span key={cat} className="inline-flex items-center gap-1.5">
-                  <span className={`w-2.5 h-2.5 rounded-full ${st.dotColor}`} />
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setSurahRuleFilter(active ? 'all' : cat);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg border inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-amber-700 text-white border-amber-700'
+                      : isDay
+                      ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                      : 'bg-[#091d25] border-teal-900/50 text-slate-300'
+                  }`}
+                >
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${active ? 'bg-white' : st.dotColor}`} />
                   <span>{st.labelBn}</span>
-                </span>
+                </button>
               );
             })}
+          </div>
+
+          {/* PDF Lab Pronunciation & 3SS Tip Strip */}
+          <div
+            className={`px-3.5 py-2.5 rounded-xl border text-xs leading-relaxed ${
+              isDay
+                ? 'bg-amber-50/70 border-amber-200 text-amber-950'
+                : 'bg-amber-950/30 border-amber-500/30 text-amber-200'
+            }`}
+          >
+            {PDF_COURSE_OVERVIEW.practicalLabTipBn}
           </div>
 
           {/* Selected Surah Unit Canvas */}
@@ -1716,6 +2115,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
               <div>
                 <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
                   {selectedSurahUnit.surahRef}
+                  {selectedSurahUnit.wordsCountBadge ? ` · ${selectedSurahUnit.wordsCountBadge}` : ''}
                 </div>
                 <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>{selectedSurahUnit.surahNameBn}</span>
@@ -1748,71 +2148,98 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             </div>
 
             <div className="space-y-4">
-              {selectedSurahUnit.ayahs.map((ayah) => (
-                <div
-                  key={ayah.ayahNum}
-                  className={`rounded-2xl border p-3.5 sm:p-4 space-y-3 ${
-                    isDay ? 'bg-slate-50/70 border-slate-200/80' : 'bg-[#091d25] border-teal-900/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                      আয়াত {ayah.ayahNum}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => speakArabic(ayah.arabicFull)}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Volume2 className="w-3 h-3" /> আয়াত শুনুন
-                    </button>
-                  </div>
+              {selectedSurahUnit.ayahs.map((ayah) => {
+                const visibleWords =
+                  surahRuleFilter === 'all'
+                    ? ayah.words
+                    : ayah.words.filter((w) => w.ruleCategory === surahRuleFilter);
+                return (
+                  <div
+                    key={ayah.ayahNum}
+                    className={`rounded-2xl border p-3.5 sm:p-4 space-y-3 ${
+                      isDay ? 'bg-slate-50/70 border-slate-200/80' : 'bg-[#091d25] border-teal-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                        আয়াত {ayah.ayahNum}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => speakArabic(ayah.arabicFull)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Volume2 className="w-3 h-3" /> আয়াত শুনুন
+                      </button>
+                    </div>
 
-                  <p className="font-arabic text-right text-xl sm:text-2xl font-bold leading-loose text-slate-900 dark:text-emerald-100 dir-rtl">
-                    {ayah.arabicFull}
-                  </p>
+                    <p className="font-arabic text-right text-xl sm:text-2xl font-bold leading-loose text-slate-900 dark:text-emerald-100 dir-rtl">
+                      {ayah.arabicFull}
+                    </p>
 
-                  {/* Word-by-word interactive Tajweed Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    {ayah.words.map((w, idx) => {
-                      const key = `${selectedSurahUnit.id}-${ayah.ayahNum}-${idx}`;
-                      const st = RULE_CATEGORY_STYLE[w.ruleCategory];
-                      const isSel = selectedSurahWordKey === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => {
-                            setSelectedSurahWordKey(isSel ? null : key);
-                            speakArabic(w.wordAr);
-                          }}
-                          className={`p-3 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-2.5 ${
-                            isDay ? st.borderDay : st.borderNight
-                          } ${isSel ? 'ring-2 ring-emerald-500/60' : ''}`}
-                        >
-                          <div className="min-w-0 space-y-0.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className={`w-2 h-2 rounded-full shrink-0 ${st.dotColor}`} />
-                              <span className={`text-xs font-extrabold ${isDay ? st.textDay : st.textNight}`}>
-                                {w.tajweedRuleBn}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
-                              {w.makhrajNoteBn}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-arabic text-xl font-bold text-slate-900 dark:text-white dir-rtl">
-                              {w.wordAr}
-                            </span>
-                            <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          </div>
-                        </button>
-                      );
-                    })}
+                    {/* Word-by-word 2-Row Diagnostic Cards (PDF pp. 124–141 format) */}
+                    {visibleWords.length === 0 ? (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                        এই আয়াতে নির্বাচিত ফিল্টারের নির্দিষ্ট শব্দ নেই — "সব নিয়ম" চাপুন।
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        {visibleWords.map((w, idx) => {
+                          const key = `${selectedSurahUnit.id}-${ayah.ayahNum}-${idx}`;
+                          const st = RULE_CATEGORY_STYLE[w.ruleCategory];
+                          const isSel = selectedSurahWordKey === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSurahWordKey(isSel ? null : key);
+                                speakArabic(w.wordAr);
+                              }}
+                              className={`p-3 rounded-xl border text-left transition cursor-pointer space-y-2 ${
+                                isDay ? st.borderDay : st.borderNight
+                              } ${isSel ? 'ring-2 ring-emerald-500/60' : ''}`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5">
+                                  <span className={`w-2 h-2 rounded-full shrink-0 ${st.dotColor}`} />
+                                  <span className={`text-xs font-extrabold ${isDay ? st.textDay : st.textNight}`}>
+                                    {w.tajweedRuleBn}
+                                  </span>
+                                  {w.threeSSNote && (
+                                    <span className="text-[10px] font-bold text-orange-700 dark:text-orange-300 tabular-nums">
+                                      · ৩SS ({w.threeSSNote})
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <span className="font-arabic text-xl font-bold text-slate-900 dark:text-white dir-rtl">
+                                    {w.wordAr}
+                                  </span>
+                                  <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                </div>
+                              </div>
+
+                              {/* Row 1 (Makhraj watchouts) */}
+                              <div className="pt-1.5 border-t border-slate-200/60 dark:border-teal-900/40 flex items-baseline justify-between gap-2 text-[11px]">
+                                <span className="text-slate-700 dark:text-slate-300 leading-snug">
+                                  <span className="font-bold opacity-75">মাখরাজ সতর্কতা: </span>
+                                  {w.makhrajNoteBn}
+                                </span>
+                                {w.makhrajLetters && (
+                                  <span className="font-arabic text-base font-bold text-amber-800 dark:text-amber-300 shrink-0 dir-rtl">
+                                    {w.makhrajLetters}
+                                  </span>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -1913,43 +2340,78 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
             )}
           </div>
 
-          {/* 3 Core Groups Tabs + Grid */}
+          {/* 3 Core Groups Tabs + Search + Grid */}
           <div
             className={`rounded-2xl border p-4 space-y-3 ${
               isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
             }`}
           >
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {CORE_128_WORDS_40_PERCENT.map((g) => {
-                const active = g.id === selectedCoreGroup.id;
-                return (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                {CORE_128_WORDS_40_PERCENT.map((g) => {
+                  const active = g.id === selectedCoreGroup.id;
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setSelectedCoreGroupId(g.id);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer border transition ${
+                        active
+                          ? 'bg-[#006747] text-white border-[#006747]'
+                          : isDay
+                          ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          : 'bg-[#091e26] border-teal-900/50 text-slate-300'
+                      }`}
+                    >
+                      {g.titleBn}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative w-full sm:w-56 shrink-0">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={coreSearchQuery}
+                  onChange={(e) => setCoreSearchQuery(e.target.value)}
+                  placeholder="১২৮ শব্দের মধ্যে খুঁজুন..."
+                  className={`w-full pl-8 pr-7 py-1.5 rounded-xl border text-xs focus:outline-none ${
+                    isDay
+                      ? 'bg-slate-50 border-slate-200 text-slate-900 focus:border-emerald-500'
+                      : 'bg-[#091e26] border-teal-800 text-white focus:border-emerald-500'
+                  }`}
+                />
+                {coreSearchQuery && (
                   <button
-                    key={g.id}
                     type="button"
-                    onClick={() => {
-                      if (soundEnabled) soundHaptics.playTap();
-                      setSelectedCoreGroupId(g.id);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer border transition ${
-                      active
-                        ? 'bg-[#006747] text-white border-[#006747]'
-                        : isDay
-                        ? 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                        : 'bg-[#091e26] border-teal-900/50 text-slate-300'
-                    }`}
+                    onClick={() => setCoreSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
-                    {g.titleBn}
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                );
-              })}
+                )}
+              </div>
             </div>
 
             <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
-              কুরআনে ব্যবহার: {selectedCoreGroup.totalOccurrencesBn}
+              {coreSearchQuery.trim()
+                ? `সকল ১২৮ শব্দের মধ্যে অনুসন্ধান ফলাফল`
+                : `কুরআনে ব্যবহার: ${selectedCoreGroup.totalOccurrencesBn}`}
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 dir-rtl">
-              {selectedCoreGroup.words.map((w, idx) => (
+              {(coreSearchQuery.trim()
+                ? allCoreWordsFlat.filter(
+                    (w) =>
+                      w.ar.includes(coreSearchQuery.trim()) ||
+                      w.bn.toLowerCase().includes(coreSearchQuery.trim().toLowerCase())
+                  )
+                : selectedCoreGroup.words
+              ).map((w, idx) => (
                 <button
                   key={`${w.ar}-${idx}`}
                   type="button"

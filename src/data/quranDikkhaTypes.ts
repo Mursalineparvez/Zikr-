@@ -107,8 +107,10 @@ export interface StopSignItem {
 
 export interface SurahWordAnalysis {
   wordAr: string;
+  makhrajLetters?: string;
   makhrajNoteBn: string;
   tajweedRuleBn: string;
+  threeSSNote?: string;
   ruleCategory: 'heavy' | 'madd' | 'ghunnah' | 'ikhfa' | 'idgham' | 'qalqalah' | 'izhar' | 'waqf' | 'normal';
 }
 
@@ -125,6 +127,7 @@ export interface SurahPracticeUnit {
   surahNameAr: string;
   surahRef: string;
   focusRuleBn: string;
+  wordsCountBadge?: string;
   ayahs: SurahAyahPractice[];
 }
 
@@ -142,3 +145,56 @@ export interface MakhrajSifaPoint {
   letters: string[];
   detailsBn: string;
 }
+
+export interface CoreSifaItem {
+  id: string;
+  termAr: string;
+  termBn: string;
+  meaningBn: string;
+  letters: string[];
+  actionTipBn: string;
+  tpiGestureBn: string;
+  examples: { ar: string; bn: string }[];
+}
+
+export interface PdfCourseOverview {
+  titleBn: string;
+  titleEn: string;
+  editionBn: string;
+  authorBn: string;
+  bangladeshEditionBn: string;
+  academyLinkLabel: string;
+  hadiths: {
+    sourceBn: string;
+    arabic?: string;
+    textBn: string;
+  }[];
+  roadmapMilestones: {
+    labelBn: string;
+    metricBn: string;
+    detailBn: string;
+  }[];
+  historicalTimeline: {
+    year: string;
+    eventBn: string;
+  }[];
+  salientFeaturesCategories: {
+    categoryBn: string;
+    pointsBn: string[];
+  }[];
+  makhrajPoemFeaturesBn: string[];
+  practicalLabTipBn: string;
+}
+
+export interface LessonEnrichmentPatch {
+  drillNoteBn?: string;
+  keyTakeawaysBn?: string[];
+  tajweedRules?: TajweedRuleCard[];
+  comparisonRows?: {
+    colA: string;
+    colB: string;
+    noteBn?: string;
+  }[];
+  quiz?: DikkhaQuizItem[];
+}
+
