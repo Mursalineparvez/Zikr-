@@ -396,12 +396,12 @@ function speakViaWebSpeech(
         utterance.voice = pickedVoice;
       }
 
-      // Distinct natural human pitch for female vs male
+      // Distinct strong pitch separation for male vs female
       if (gender === 'female') {
-        utterance.pitch = 1.15;
+        utterance.pitch = 1.35;
         utterance.rate = customRate ?? (mode === 'tajweed' ? 0.82 : lang === 'ar' ? 0.88 : 0.94);
       } else {
-        utterance.pitch = 0.80;
+        utterance.pitch = 0.65;
         utterance.rate = customRate ?? (mode === 'tajweed' ? 0.76 : lang === 'ar' ? 0.82 : 0.88);
       }
 
