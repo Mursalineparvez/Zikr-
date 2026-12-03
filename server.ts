@@ -2525,18 +2525,18 @@ function buildTtsStylePrompt(
   if (lang === 'ar' || mode === 'tajweed' || mode === 'arabic') {
     if (gender === 'female') {
       return mode === 'tajweed'
-        ? 'Gentle, enchanting, crystal-clear feminine voice teaching Quranic Tajweed and Makhraj in Classical Arabic, with crisp precise letter articulation, soft spiritual warmth, unhurried graceful cadence, and serene clarity'
-        : 'Gentle, enchanting, soothing, crystal-clear feminine voice reciting Classical Arabic duas and sacred verses with accurate Makhraj articulation, soft spiritual warmth, graceful melody, and calm clarity';
+        ? 'Natural, sweet, bright young adult female teacher voice (soprano-mezzo) teaching Classical Arabic Quranic Tajweed and Makhraj with crisp letter articulation, serene spiritual grace, and warm human clarity'
+        : 'Natural, sweet, melodious adult female voice reciting Classical Arabic duas and sacred verses with accurate Makhraj articulation, gentle emotional warmth, and calm serene clarity';
     }
     return mode === 'tajweed'
-      ? 'Serene, soulful, deep warm baritone male Qari teaching Quranic Tajweed and Makhraj in Classical Arabic, with crystal-clear letter articulation, gentle warmth, measured unhurried rhythm, and deeply soothing spiritual resonance'
-      : 'Serene, soulful, warm resonant baritone male Qari reciting Classical Arabic duas and sacred verses with precise Makhraj articulation, tranquil cadence, gentle warmth, and deeply peaceful spiritual beauty';
+      ? 'Deep, rich, resonant bass-baritone adult male Qari voice teaching Classical Arabic Quranic Tajweed and Makhraj with authoritative warmth, crystal-clear letter articulation, and calm unhurried dignity'
+      : 'Deep, rich, soulful bass-baritone adult male Qari voice reciting Classical Arabic duas and sacred verses with resonant chest depth, precise Makhraj articulation, and tranquil spiritual reverence';
   }
 
   if (gender === 'female') {
-    return 'Warm, enchanting, melodic, crystal-clear feminine spiritual narrator speaking gently with calm emotional grace, natural pronunciation, and soothing serene warmth';
+    return 'Natural, sweet, bright adult female spiritual narrator speaking gently with melodic human warmth, clear pronunciation, and serene grace';
   }
-  return 'Warm, soulful, calm baritone male spiritual narrator speaking with gentle cadence, crystal-clear pronunciation, and peaceful emotional depth';
+  return 'Deep, warm, resonant baritone adult male spiritual narrator speaking calmly with natural human depth, clear pronunciation, and dignified peace';
 }
 
 app.post('/api/tts', async (req, res) => {
@@ -2553,8 +2553,8 @@ app.post('/api/tts', async (req, res) => {
     const mode: 'tajweed' | 'arabic' | 'narration' =
       body.mode === 'tajweed' || body.mode === 'narration' ? body.mode : 'arabic';
 
-    const voiceName = gender === 'female' ? 'Kore' : 'Charon';
-    const cacheKey = `${voiceName}::${lang}::${mode}::${text}`;
+    const voiceName = gender === 'female' ? 'Zephyr' : 'Charon';
+    const cacheKey = `v2::${voiceName}::${lang}::${mode}::${text}`;
     const cached = ttsAudioCache.get(cacheKey);
     if (cached) {
       return res.json(cached);
@@ -2566,7 +2566,7 @@ app.post('/api/tts', async (req, res) => {
     }
 
     const stylePrompt = buildTtsStylePrompt(gender, lang, mode);
-    const runTtsModel = async (modelName: string) => {
+    const runTtsModel = async (modelName: 'gemini-3.8-flash-lite-tts' | 'gemini-3.8-flash-tts') => {
       return ttsAi.models.generateContent({
         model: modelName,
         contents: [
@@ -2595,11 +2595,11 @@ app.post('/api/tts', async (req, res) => {
 
     let response;
     try {
-      response = await callGeminiWithRetry(() => runTtsModel('gemini-2.5-flash'), 1);
+      response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-lite-tts'), 1);
     } catch (primaryErr: any) {
       const status = extractErrorStatus(primaryErr);
       if (status === 404 || status === 400 || status === 503) {
-        response = await callGeminiWithRetry(() => runTtsModel('gemini-2.0-flash'), 1);
+        response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-tts'), 1);
       } else {
         throw primaryErr;
       }

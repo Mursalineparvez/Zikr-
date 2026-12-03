@@ -36,6 +36,21 @@ class SoundAndHapticEngine {
     return this.audioCtx;
   }
 
+  public unlockAudioSync() {
+    try {
+      const ctx = this.getAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+    } catch {}
+  }
+
   // Play realistic organic wooden tasbeeh bead click
   playBeadClick() {
     try {
@@ -161,7 +176,18 @@ export const soundHaptics = new SoundAndHapticEngine();
 let preferredVoiceGender: VoiceGender | null = null;
 
 export function setPreferredVoiceGender(gender: VoiceGender) {
-  preferredVoiceGender = gender === 'female' ? 'female' : 'male';
+  const normalized: VoiceGender = gender === 'female' ? 'female' : 'male';
+  preferredVoiceGender = normalized;
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = window.localStorage.getItem('noor_zikr_settings');
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (parsed && typeof parsed === 'object') {
+        parsed.voiceGender = normalized;
+        window.localStorage.setItem('noor_zikr_settings', JSON.stringify(parsed));
+      }
+    } catch {}
+  }
 }
 
 export function getPreferredVoiceGender(): VoiceGender {
@@ -172,6 +198,7 @@ export function getPreferredVoiceGender(): VoiceGender {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed?.voiceGender === 'female') return 'female';
+        if (parsed?.voiceGender === 'male') return 'male';
       }
     } catch {}
   }
@@ -363,13 +390,13 @@ function pickBestSystemVoice(lang: SpeechLang, gender: VoiceGender): SpeechSynth
     return (
       ranked.find((v) => isFemaleVoice(v)) ||
       ranked.find((v) => !isMaleVoice(v)) ||
-      ranked[0]
+      null
     );
   }
   return (
     ranked.find((v) => isMaleVoice(v) && !isFemaleVoice(v)) ||
     ranked.find((v) => !isFemaleVoice(v)) ||
-    ranked[0]
+    null
   );
 }
 
@@ -430,6 +457,8 @@ const clientWavCache = new Map<string, ArrayBuffer>();
 let activePlaybackToken = 0;
 let activeFetchController: AbortController | null = null;
 let activeAudioSource: AudioBufferSourceNode | null = null;
+let activeHtmlAudio: HTMLAudioElement | null = null;
+let activeHtmlAudioUrl: string | null = null;
 let activeAudioCleanupTimeout: ReturnType<typeof setTimeout> | null = null;
 let activePlaybackDoneCb: (() => void) | undefined;
 let cachedSanctuaryImpulse: AudioBuffer | null = null;
@@ -499,6 +528,23 @@ export function stopAllVoicePlayback() {
     activeAudioSource = null;
   }
 
+  if (activeHtmlAudio) {
+    try {
+      activeHtmlAudio.onended = null;
+      activeHtmlAudio.onerror = null;
+      activeHtmlAudio.pause();
+      activeHtmlAudio.src = '';
+    } catch {}
+    activeHtmlAudio = null;
+  }
+
+  if (activeHtmlAudioUrl) {
+    try {
+      URL.revokeObjectURL(activeHtmlAudioUrl);
+    } catch {}
+    activeHtmlAudioUrl = null;
+  }
+
   if (activeAudioCleanupTimeout) {
     clearTimeout(activeAudioCleanupTimeout);
     activeAudioCleanupTimeout = null;
@@ -526,14 +572,14 @@ async function fetchNeuralTtsBuffer(
   mode: VoiceMode,
   signal: AbortSignal
 ): Promise<ArrayBuffer | null> {
-  const cacheKey = `${gender}::${lang}::${mode}::${text}`;
+  const cacheKey = `v2::${gender}::${lang}::${mode}::${text}`;
   const cached = clientWavCache.get(cacheKey);
   if (cached) return cached;
 
   const timeoutController = new AbortController();
   const onAbort = () => timeoutController.abort();
   signal.addEventListener('abort', onAbort, { once: true });
-  const timeoutId = setTimeout(() => timeoutController.abort(), 7500);
+  const timeoutId = setTimeout(() => timeoutController.abort(), 15000);
 
   try {
     const res = await fetch('/api/tts', {
@@ -558,6 +604,49 @@ async function fetchNeuralTtsBuffer(
   }
 }
 
+async function playWavViaHtmlAudio(
+  wavBuffer: ArrayBuffer,
+  rate: number | undefined,
+  token: number
+): Promise<boolean> {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return false;
+  try {
+    const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+    if (token !== activePlaybackToken) {
+      URL.revokeObjectURL(url);
+      return true;
+    }
+
+    return await new Promise<boolean>((resolve) => {
+      const audio = new Audio(url);
+      if (rate && rate >= 0.7 && rate <= 1.35) {
+        audio.playbackRate = rate;
+      }
+      activeHtmlAudio = audio;
+      activeHtmlAudioUrl = url;
+
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (activeHtmlAudio === audio) activeHtmlAudio = null;
+        if (activeHtmlAudioUrl === url) activeHtmlAudioUrl = null;
+        try {
+          URL.revokeObjectURL(url);
+        } catch {}
+        resolve(ok);
+      };
+
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      audio.play().catch(() => done(false));
+    });
+  } catch {
+    return false;
+  }
+}
+
 async function playBufferThroughVelvetChain(
   wavBuffer: ArrayBuffer,
   gender: VoiceGender,
@@ -570,7 +659,13 @@ async function playBufferThroughVelvetChain(
 
   try {
     if (ctx.state === 'suspended') {
-      await ctx.resume().catch(() => {});
+      await Promise.race([
+        ctx.resume().catch(() => {}),
+        new Promise<void>((r) => setTimeout(r, 400)),
+      ]);
+    }
+    if (ctx.state !== 'running') {
+      return false;
     }
     const decoded = await ctx.decodeAudioData(wavBuffer.slice(0));
     if (token !== activePlaybackToken) return true;
@@ -585,13 +680,13 @@ async function playBufferThroughVelvetChain(
       // 1. Warm Chest Low-Shelf EQ
       const warmthEq = ctx.createBiquadFilter();
       warmthEq.type = 'lowshelf';
-      warmthEq.frequency.value = gender === 'female' ? 235 : 195;
-      warmthEq.gain.value = gender === 'female' ? 1.8 : 2.8;
+      warmthEq.frequency.value = gender === 'female' ? 245 : 155;
+      warmthEq.gain.value = gender === 'female' ? 1.2 : 3.4;
 
       // 2. Crisp Makhraj Clarity Presence EQ
       const clarityEq = ctx.createBiquadFilter();
       clarityEq.type = 'peaking';
-      clarityEq.frequency.value = gender === 'female' ? 3100 : 2800;
+      clarityEq.frequency.value = gender === 'female' ? 3200 : 2500;
       clarityEq.Q.value = 0.95;
       clarityEq.gain.value = 1.9;
 
@@ -703,6 +798,7 @@ export function playMayabiVoice({
   if (typeof window === 'undefined') return;
 
   stopAllVoicePlayback();
+  soundHaptics.unlockAudioSync();
 
   const effectiveGender: VoiceGender = gender || getPreferredVoiceGender();
   const preparedText = prepareTtsText(text, lang);
@@ -742,6 +838,9 @@ export function playMayabiVoice({
             ambientWarmth,
             myToken
           );
+          if (!playedViaNeural && myToken === activePlaybackToken) {
+            playedViaNeural = await playWavViaHtmlAudio(wavBuffer, rate, myToken);
+          }
         }
 
         if (myToken !== activePlaybackToken) return;

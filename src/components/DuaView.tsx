@@ -33,9 +33,12 @@ import {
   ChevronRight,
   BookMarked,
   Coins,
+  ScrollText,
   X,
 } from 'lucide-react';
 import { soundHaptics, playArabicVoice, VoiceGender } from '../utils/audioHaptics';
+import { PROPHETS_PDF_CHAPTERS } from '../utils/hisnulData/prophetsDuasPdfData';
+import type { ProphetDuaId } from '../types';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { HIGHLIGHT_COLOR_STYLES } from '../utils/savedItems';
@@ -103,6 +106,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
   const isDay = themeMode === 'day';
   const [browseMode, setBrowseMode] = useState<'topics' | 'chapters'>('topics');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedProphet, setSelectedProphet] = useState<'all' | ProphetDuaId>('all');
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -121,6 +125,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
     () => {
       setActiveTopicId(null);
       setSelectedCategory('all');
+      setSelectedProphet('all');
     },
     'dua-topic'
   );
@@ -131,7 +136,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
   useEffect(() => {
     setVisibleLimit(40);
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-  }, [selectedCategory, activeTopicId, selectedChapter, browseMode]);
+  }, [selectedCategory, selectedProphet, activeTopicId, selectedChapter, browseMode]);
 
   // Complete GTAF-style topic categories covering ALL 132 Hisnul Muslim chapters
   const gtafCategories = useMemo(
@@ -144,6 +149,15 @@ export const DuaView: React.FC<DuaViewProps> = ({
         nightIcon: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
         dayHover: 'hover:border-emerald-300 hover:bg-emerald-50/40',
         nightHover: 'hover:border-emerald-500/50 hover:bg-[#123840]',
+      },
+      {
+        id: 'prophets_dua',
+        icon: ScrollText,
+        arSub: 'أدعية الأنبياء',
+        dayIcon: 'bg-amber-50 text-amber-800 border-amber-200/90',
+        nightIcon: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        dayHover: 'hover:border-amber-300 hover:bg-amber-50/40',
+        nightHover: 'hover:border-amber-500/50 hover:bg-[#123840]',
       },
       {
         id: 'quranic',
@@ -375,11 +389,35 @@ export const DuaView: React.FC<DuaViewProps> = ({
     );
   }, [searchQuery]);
 
+  // Lookup Prophet metadata map (from "নবীদের দু'আ" book)
+  const prophetMetaMap = useMemo(() => {
+    const map: Record<string, (typeof PROPHETS_PDF_CHAPTERS)[number]> = {};
+    for (const p of PROPHETS_PDF_CHAPTERS) {
+      map[p.id] = p;
+    }
+    return map;
+  }, []);
+
+  const prophetDuaCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: 0 };
+    for (const dua of AUTHENTIC_DUAS) {
+      const inProphetsCategory =
+        dua.category === 'prophets_dua' || dua.secondaryCategories?.includes('prophets_dua');
+      if (inProphetsCategory) {
+        counts.all += 1;
+        if (dua.prophetId) {
+          counts[dua.prophetId] = (counts[dua.prophetId] || 0) + 1;
+        }
+      }
+    }
+    return counts;
+  }, []);
+
   // Filter duas for active list
   const filteredDuas = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    return AUTHENTIC_DUAS.filter((dua) => {
+    const list = AUTHENTIC_DUAS.filter((dua) => {
       if (browseMode === 'chapters' && selectedChapter !== null) {
         if (dua.chapterNumber !== selectedChapter) return false;
       } else if (browseMode === 'topics' && selectedCategory !== 'all') {
@@ -389,6 +427,9 @@ export const DuaView: React.FC<DuaViewProps> = ({
         ) {
           return false;
         }
+        if (selectedCategory === 'prophets_dua' && selectedProphet !== 'all') {
+          if (dua.prophetId !== selectedProphet) return false;
+        }
       }
 
       if (!q) return true;
@@ -397,6 +438,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
       const bnT = dua.translations?.bn;
       const enT = dua.translations?.en;
       const chMeta = dua.chapterNumber !== undefined ? chapterMetaMap[dua.chapterNumber] : undefined;
+      const pMeta = dua.prophetId ? prophetMetaMap[dua.prophetId] : undefined;
 
       const curTitle = (t?.title || '').toLowerCase();
       const curTrans = (t?.translation || '').toLowerCase();
@@ -423,6 +465,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
         enTitle.includes(q) ||
         enTrans.includes(q) ||
         dua.transliteration.toLowerCase().includes(q) ||
+        (dua.pronunciationBn || '').toLowerCase().includes(q) ||
         dua.reference.toLowerCase().includes(q) ||
         (dua.referenceBn || '').toLowerCase().includes(q) ||
         (dua.gradeBn || '').toLowerCase().includes(q) ||
@@ -430,10 +473,16 @@ export const DuaView: React.FC<DuaViewProps> = ({
         hisnulNum === q ||
         hisnulNumBn === q ||
         `#${hisnulNum}` === q ||
-        (chMeta && (chMeta.titleBn.toLowerCase().includes(q) || chMeta.titleEn.toLowerCase().includes(q)))
+        (chMeta && (chMeta.titleBn.toLowerCase().includes(q) || chMeta.titleEn.toLowerCase().includes(q))) ||
+        (pMeta && (pMeta.nameBn.toLowerCase().includes(q) || pMeta.nameEn.toLowerCase().includes(q)))
       );
     });
-  }, [browseMode, selectedChapter, selectedCategory, searchQuery, selectedLanguage, chapterMetaMap]);
+
+    if (browseMode === 'topics' && selectedCategory === 'prophets_dua') {
+      return [...list].sort((a, b) => (a.prophetOrder ?? 999) - (b.prophetOrder ?? 999));
+    }
+    return list;
+  }, [browseMode, selectedChapter, selectedCategory, selectedProphet, searchQuery, selectedLanguage, chapterMetaMap, prophetMetaMap]);
 
   const displayedDuas = useMemo(() => {
     if (searchQuery.trim() || selectedChapter !== null || selectedCategory !== 'all') {
@@ -504,7 +553,9 @@ export const DuaView: React.FC<DuaViewProps> = ({
     const refSection = `\n\n${isBn ? 'প্রামাণিক সূত্র' : 'Reference'}: ${currentReference}${
       currentGrade ? ` (${isBn ? 'মান' : 'Grade'}: ${currentGrade})` : ''
     }`;
-    const text = `${currentTitle}\n\n${dua.arabic}\n\n${dua.transliteration}\n\n"${currentTranslation}"${virtueSection}${refSection}`;
+    const translitBlock =
+      isBn && dua.pronunciationBn ? `${dua.pronunciationBn}\n${dua.transliteration}` : dua.transliteration;
+    const text = `${currentTitle}\n\n${dua.arabic}\n\n${translitBlock}\n\n"${currentTranslation}"${virtueSection}${refSection}`;
     void copyToClipboard(text);
     setCopiedId(dua.id);
     setTimeout(() => setCopiedId(null), 2000);
@@ -601,7 +652,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
         title: currentTitle,
         subtitle: chTitle || currentTiming,
         arabic: dua.arabic,
-        transliteration: dua.transliteration,
+        transliteration: isBn && dua.pronunciationBn ? dua.pronunciationBn : dua.transliteration,
         body: `"${currentTranslation}"${
           currentVirtue
             ? `\n\n${isBn ? 'লাভ, ফায়দা ও ফযীলত:' : 'Virtues & Benefits:'}\n${currentVirtue}${benefitsText}`
@@ -702,6 +753,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
               setSelectedChapter(null);
               setActiveTopicId(null);
               setSelectedCategory('all');
+              setSelectedProphet('all');
             }}
             className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
               browseMode === 'topics'
@@ -721,6 +773,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
               setBrowseMode('chapters');
               setActiveTopicId(null);
               setSelectedCategory('all');
+              setSelectedProphet('all');
             }}
             className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
               browseMode === 'chapters'
@@ -811,6 +864,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
                     if (soundEnabled) soundHaptics.playTap();
                     setActiveTopicId(cat.id);
                     setSelectedCategory(cat.id);
+                    setSelectedProphet('all');
                   }}
                   className={`relative overflow-hidden rounded-2xl p-4 sm:p-5 border text-left transition-all duration-200 cursor-pointer group flex items-center justify-between gap-3.5 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                     isDay
@@ -891,6 +945,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
               stepBackOr(() => {
                 setActiveTopicId(null);
                 setSelectedCategory('all');
+                setSelectedProphet('all');
               });
             }}
             className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-[#006747] text-white hover:bg-[#00553a] cursor-pointer transition active:scale-95"
@@ -915,6 +970,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
                   if (soundEnabled) soundHaptics.playTap();
                   setActiveTopicId(prevCat.id);
                   setSelectedCategory(prevCat.id);
+                  setSelectedProphet('all');
                 }
               }}
               className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -935,6 +991,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
                   if (soundEnabled) soundHaptics.playTap();
                   setActiveTopicId(nextCat.id);
                   setSelectedCategory(nextCat.id);
+                  setSelectedProphet('all');
                 }
               }}
               className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -946,6 +1003,78 @@ export const DuaView: React.FC<DuaViewProps> = ({
               </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* PROPHETS FILTER BAR (Shown inside "নবীদের দু'আ" topic) */}
+      {isTopicSelected && activeTopicId === 'prophets_dua' && searchQuery.trim().length === 0 && (
+        <div
+          className={`p-3.5 sm:p-4 rounded-2xl border space-y-3 ${
+            isDay
+              ? 'bg-amber-50/70 border-amber-200/90 text-[#0f3630]'
+              : 'bg-[#102d34] border-amber-500/25 text-slate-100'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ScrollText className={`w-4 h-4 shrink-0 ${isDay ? 'text-amber-700' : 'text-amber-400'}`} />
+              <p className="text-xs font-bold">
+                {selectedLanguage === 'bn'
+                  ? 'নবীদের দু‘আ — ওস্তাদ নোমান আলী খানের গ্রন্থ অবলম্বনে ৭ জন নবীর কুরআনিক দু‘আ ও শিক্ষা'
+                  : 'Duas of the Prophets — Based on Ustadh Nouman Ali Khan’s book (7 Prophets)'}
+              </p>
+            </div>
+            {selectedProphet !== 'all' && prophetMetaMap[selectedProphet] && (
+              <span className={`text-[11px] font-medium ${isDay ? 'text-amber-800' : 'text-amber-300/90'}`}>
+                {selectedLanguage === 'bn'
+                  ? `${prophetMetaMap[selectedProphet].pagesLabel} • ${prophetMetaMap[selectedProphet].themeBn}`
+                  : prophetMetaMap[selectedProphet].themeEn}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                setSelectedProphet('all');
+              }}
+              className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                selectedProphet === 'all'
+                  ? 'bg-[#006747] text-white border-[#006747]'
+                  : isDay
+                  ? 'bg-white border-amber-200 text-[#0f3630] hover:bg-amber-50'
+                  : 'bg-[#0b2329] border-[#1d4c58] text-slate-200 hover:bg-[#133842]'
+              }`}
+            >
+              {selectedLanguage === 'bn' ? 'সকল নবী' : 'All Prophets'} ({formatNum(prophetDuaCounts.all || 0, selectedLanguage)})
+            </button>
+            {PROPHETS_PDF_CHAPTERS.map((p) => {
+              const pCount = prophetDuaCounts[p.id] || 0;
+              if (pCount === 0) return null;
+              const isActive = selectedProphet === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setSelectedProphet(p.id);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                    isActive
+                      ? 'bg-[#006747] text-white border-[#006747]'
+                      : isDay
+                      ? 'bg-white border-amber-200 text-[#0f3630] hover:bg-amber-50'
+                      : 'bg-[#0b2329] border-[#1d4c58] text-slate-200 hover:bg-[#133842]'
+                  }`}
+                >
+                  {selectedLanguage === 'bn' ? p.nameBn : p.nameEn} ({formatNum(pCount, selectedLanguage)})
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -1120,21 +1249,36 @@ export const DuaView: React.FC<DuaViewProps> = ({
                             : formatNum(index + 1, selectedLanguage)}
                         </span>
                         <div>
-                          {chapterLabelText && (
-                            <span
-                              className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md mb-1 ${
-                                isDay ? 'bg-teal-50 text-teal-800 border border-teal-200/70' : 'bg-[#133d47] text-teal-200 border border-[#1e5c6b]'
-                              }`}
-                            >
-                              {DUA_UI.chapterLabel[selectedLanguage]}{' '}
-                              {dua.chapterNumber === 0
-                                ? selectedLanguage === 'bn'
-                                  ? 'ভূমিকা'
-                                  : 'Intro'
-                                : formatNum(dua.chapterNumber || 0, selectedLanguage)}
-                              : {chapterLabelText.replace(/^\d+\.\s*|^[০-৯]+\.\s*/, '')}
-                            </span>
-                          )}
+                          <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                            {dua.prophetId && prophetMetaMap[dua.prophetId] && (
+                              <span
+                                className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                                  isDay
+                                    ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+                                    : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                                }`}
+                              >
+                                {selectedLanguage === 'bn'
+                                  ? `নবী ${prophetMetaMap[dua.prophetId].nameBn}`
+                                  : `Prophet ${prophetMetaMap[dua.prophetId].nameEn}`}
+                              </span>
+                            )}
+                            {chapterLabelText && (
+                              <span
+                                className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                                  isDay ? 'bg-teal-50 text-teal-800 border border-teal-200/70' : 'bg-[#133d47] text-teal-200 border border-[#1e5c6b]'
+                                }`}
+                              >
+                                {DUA_UI.chapterLabel[selectedLanguage]}{' '}
+                                {dua.chapterNumber === 0
+                                  ? selectedLanguage === 'bn'
+                                    ? 'ভূমিকা'
+                                    : 'Intro'
+                                  : formatNum(dua.chapterNumber || 0, selectedLanguage)}
+                                : {chapterLabelText.replace(/^\d+\.\s*|^[০-৯]+\.\s*/, '')}
+                              </span>
+                            )}
+                          </div>
                           <h4 className={`text-sm sm:text-base font-bold ${isDay ? 'text-[#0f3630]' : 'text-white'}`}>
                             {currentTitle}
                           </h4>
@@ -1248,20 +1392,45 @@ export const DuaView: React.FC<DuaViewProps> = ({
                       />
                     </div>
 
-                    {/* Transliteration */}
-                    <div
-                      className={`text-xs sm:text-sm font-semibold mb-2 select-text ${
-                        isDay ? 'text-emerald-700' : 'text-emerald-300'
-                      }`}
-                    >
-                      <HighlightableText
-                        text={dua.transliteration}
-                        section="dua"
-                        themeMode={themeMode}
-                        selectedLanguage={selectedLanguage}
-                        soundEnabled={soundEnabled}
-                      />
-                    </div>
+                    {/* Transliteration / Bengali Pronunciation */}
+                    {selectedLanguage === 'bn' && dua.pronunciationBn ? (
+                      <div className="space-y-1 mb-2 select-text">
+                        <div
+                          className={`text-xs sm:text-sm font-bold leading-relaxed ${
+                            isDay ? 'text-emerald-800' : 'text-emerald-300'
+                          }`}
+                        >
+                          <HighlightableText
+                            text={`উচ্চারণ: ${dua.pronunciationBn}`}
+                            section="dua"
+                            themeMode={themeMode}
+                            selectedLanguage={selectedLanguage}
+                            soundEnabled={soundEnabled}
+                          />
+                        </div>
+                        <div
+                          className={`text-[11px] font-medium ${
+                            isDay ? 'text-teal-700/80' : 'text-teal-300/75'
+                          }`}
+                        >
+                          {dua.transliteration}
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className={`text-xs sm:text-sm font-semibold mb-2 select-text ${
+                          isDay ? 'text-emerald-700' : 'text-emerald-300'
+                        }`}
+                      >
+                        <HighlightableText
+                          text={dua.transliteration}
+                          section="dua"
+                          themeMode={themeMode}
+                          selectedLanguage={selectedLanguage}
+                          soundEnabled={soundEnabled}
+                        />
+                      </div>
+                    )}
 
                     {/* Translation */}
                     <p

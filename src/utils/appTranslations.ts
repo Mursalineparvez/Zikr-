@@ -1339,6 +1339,7 @@ export const DUA_CATEGORIES: Record<string, Record<string, string>> = createTran
   travel: { bn: 'সফর ও বাহন', en: 'Travel & Journey', ur: 'سفر اور سواری', ar: 'السفر والركوب', hi: 'यात्रा और सवारी', id: 'Perjalanan & Berkendara', tr: 'Yolculuk ve Araç' },
   quranic: { bn: 'কোরআনি দোয়া', en: 'Quranic Supplications', ur: 'قرآنی دعائیں', ar: 'الدعاء القرآني', hi: 'कुरआनी दुआएं', id: 'Doa Al-Qur\'an', tr: 'Kur\'an Duaları' },
   rizq: { bn: 'রিজিক ও বরকত', en: 'Rizq & Sustenance', ur: 'رزق اور برکت', ar: 'الرزق والبركة', hi: 'रिज़्क़ और बरकत', id: 'Rezeki & Keberkahan', tr: 'Rızık ve Bereket' },
+  prophets_dua: { bn: 'নবীদের দু\'আ', en: 'Prophets\' Duas', ur: 'انبیاء کی دعائیں', ar: 'أدعية الأنبياء', hi: 'नबियों की दुआएं', id: 'Doa Para Nabi', tr: 'Peygamber Duaları', ms: 'Doa Para Nabi', fr: 'Invocations des Prophètes', es: 'Súplicas de los Profetas', ru: 'Мольбы Пророков', fa: 'دعاهای انبیا', de: 'Bittgebete der Propheten', sw: 'Dua za Manabii' },
 });
 
 export const DUA_UI: Record<string, Record<string, string>> = createTranslationProxy({

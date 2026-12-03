@@ -106,15 +106,28 @@ export type DuaCategory =
   | 'sickness_funeral'
   | 'weather_nature'
   | 'social_etiquette'
-  | 'rizq';
+  | 'rizq'
+  | 'prophets_dua';
+
+export type ProphetDuaId =
+  | 'adam'
+  | 'nuh'
+  | 'ibrahim'
+  | 'yusuf'
+  | 'ayyub'
+  | 'musa'
+  | 'sulaiman';
 
 export interface DuaItem {
   id: string;
   title: string;
   category: DuaCategory;
   secondaryCategories?: DuaCategory[];
+  prophetId?: ProphetDuaId;
+  prophetOrder?: number;
   arabic: string;
   transliteration: string;
+  pronunciationBn?: string;
   translation: string;
   reference: string;
   referenceBn?: string;
@@ -123,9 +136,9 @@ export interface DuaItem {
   virtue?: string;
   benefits?: string[];
   suggestedCount?: number;
-  timing?: string;
   chapterNumber?: number;
   hisnulNumber?: string;
+  timing?: string;
   translations?: Partial<Record<ZikrLanguage, {
     title?: string;
     translation?: string;

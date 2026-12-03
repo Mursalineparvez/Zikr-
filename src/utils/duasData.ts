@@ -1,4 +1,4 @@
-import { DuaCategory } from '../types';
+import { DuaCategory, ProphetDuaId } from '../types';
 import { HISNUL_CHAPTERS, HisnulChapterMeta } from './hisnulData/chaptersMeta';
 import { HISNUL_PART1 } from './hisnulData/part1_ch0_to_ch16';
 import { HISNUL_PART2 } from './hisnulData/part2_ch17_to_ch26';
@@ -11,6 +11,10 @@ import { DUA_BENEFITS_PART2 } from './hisnulData/duaBenefitsPart2';
 import { GTAF_QURANIC_DUAS } from './hisnulData/gtafQuranicDuas';
 import { GTAF_MASNOON_EXTRA_DUAS } from './hisnulData/gtafMasnoonExtraDuas';
 import { GTAF_CROSS_REF_ENRICHMENT } from './hisnulData/gtafCrossRefEnrichment';
+import {
+  PROPHETS_PDF_NEW_DUAS,
+  PROPHETS_PDF_ENRICHMENTS,
+} from './hisnulData/prophetsDuasPdfData';
 
 export interface DuaTranslation {
   title: string;
@@ -27,9 +31,12 @@ export interface DuaItem {
   title: string;
   category: DuaCategory;
   secondaryCategories?: DuaCategory[];
+  prophetId?: ProphetDuaId;
+  prophetOrder?: number;
   timing: string;
   arabic: string;
   transliteration: string;
+  pronunciationBn?: string;
   translation: string;
   reference: string;
   referenceBn?: string;
@@ -62,6 +69,7 @@ const RAW_DUAS: DuaItem[] = [
   ...HISNUL_PART6,
   ...GTAF_QURANIC_DUAS,
   ...GTAF_MASNOON_EXTRA_DUAS,
+  ...PROPHETS_PDF_NEW_DUAS,
 ];
 
 function mergeBenefitsList(base: string[] = [], extra: string[] = []): string[] {
@@ -80,33 +88,46 @@ function mergeBenefitsList(base: string[] = [], extra: string[] = []): string[] 
 export const AUTHENTIC_DUAS: DuaItem[] = RAW_DUAS.map((dua) => {
   const enriched = ALL_DUA_BENEFITS_AND_REFS[dua.id];
   const gtaf = GTAF_CROSS_REF_ENRICHMENT[dua.id];
+  const prophetEnrich = PROPHETS_PDF_ENRICHMENTS[dua.id];
 
-  if (!enriched && !gtaf) return dua;
+  if (!enriched && !gtaf && !prophetEnrich) return dua;
 
   const existingBn = dua.translations?.bn;
   const existingEn = dua.translations?.en;
 
   const baseVirtueBn = existingBn?.virtue || '';
-  const mergedVirtueBn = gtaf?.extraVirtueBn
+  let mergedVirtueBn = gtaf?.extraVirtueBn
     ? enriched?.virtueBn && !enriched.virtueBn.includes(gtaf.extraVirtueBn.slice(0, 24))
       ? `${enriched.virtueBn}\n${gtaf.extraVirtueBn}`
       : gtaf.extraVirtueBn
     : enriched?.virtueBn || baseVirtueBn;
 
+  if (prophetEnrich?.extraVirtueBn) {
+    mergedVirtueBn = mergedVirtueBn
+      ? `${mergedVirtueBn}\n\n${prophetEnrich.extraVirtueBn}`
+      : prophetEnrich.extraVirtueBn;
+  }
+
   const baseVirtueEn = existingEn?.virtue || dua.virtue || '';
-  const mergedVirtueEn = gtaf?.extraVirtueEn
+  let mergedVirtueEn = gtaf?.extraVirtueEn
     ? enriched?.virtueEn && !enriched.virtueEn.includes(gtaf.extraVirtueEn.slice(0, 24))
       ? `${enriched.virtueEn}\n${gtaf.extraVirtueEn}`
       : gtaf.extraVirtueEn
     : enriched?.virtueEn || baseVirtueEn;
 
+  if (prophetEnrich?.extraVirtueEn) {
+    mergedVirtueEn = mergedVirtueEn
+      ? `${mergedVirtueEn}\n\n${prophetEnrich.extraVirtueEn}`
+      : prophetEnrich.extraVirtueEn;
+  }
+
   const benefitsBn = mergeBenefitsList(
-    enriched?.benefitsBn || existingBn?.benefits,
-    gtaf?.extraBenefitsBn
+    mergeBenefitsList(enriched?.benefitsBn || existingBn?.benefits, gtaf?.extraBenefitsBn),
+    prophetEnrich?.extraBenefitsBn
   );
   const benefitsEn = mergeBenefitsList(
-    enriched?.benefitsEn || existingEn?.benefits || dua.benefits,
-    gtaf?.extraBenefitsEn
+    mergeBenefitsList(enriched?.benefitsEn || existingEn?.benefits || dua.benefits, gtaf?.extraBenefitsEn),
+    prophetEnrich?.extraBenefitsEn
   );
 
   const referenceBn = gtaf?.enrichedRefBn || enriched?.referenceBn || dua.referenceBn || existingBn?.reference;
@@ -117,6 +138,7 @@ export const AUTHENTIC_DUAS: DuaItem[] = RAW_DUAS.map((dua) => {
   const secondarySet = new Set<DuaCategory>([
     ...(dua.secondaryCategories || []),
     ...(gtaf?.secondaryCategories || []),
+    ...(prophetEnrich?.extraSecondaryCategories || []),
   ]);
   secondarySet.delete(dua.category);
   const secondaryCategories = secondarySet.size > 0 ? Array.from(secondarySet) : undefined;
@@ -124,6 +146,9 @@ export const AUTHENTIC_DUAS: DuaItem[] = RAW_DUAS.map((dua) => {
   return {
     ...dua,
     ...(secondaryCategories ? { secondaryCategories } : {}),
+    ...(prophetEnrich?.prophetId ? { prophetId: prophetEnrich.prophetId } : {}),
+    ...(prophetEnrich?.prophetOrder !== undefined ? { prophetOrder: prophetEnrich.prophetOrder } : {}),
+    ...(prophetEnrich?.pronunciationBn ? { pronunciationBn: prophetEnrich.pronunciationBn } : {}),
     virtue: mergedVirtueEn || undefined,
     benefits: benefitsEn,
     reference: referenceEn,

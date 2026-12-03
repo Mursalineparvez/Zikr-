@@ -94,4 +94,13 @@ export const GTAF_EXTENDED_CHAPTERS: HisnulChapterMeta[] = [
   { chapterNumber: 216, category: 'hardship', titleBn: '২১৬. ১৫টি নির্বাচিত ব্যাপক মাসনূন দোয়া', titleEn: '216. 15 Comprehensive Masnoon Duas', duaRange: '216.1-216.15' },
   { chapterNumber: 217, category: 'morning_evening', titleBn: '২১৭. ব্যাপক অর্থের বিশেষ যিকির', titleEn: '217. Comprehensive Adhkar of Praise & Supplication', duaRange: '217.1-217.3' },
   { chapterNumber: 218, category: 'morning_evening', titleBn: '২১৮. চার প্রকারের যিকির ১০০ বার', titleEn: '218. Four Phrases of Dhikr (100 Times Daily)', duaRange: '218' },
+
+  // =========================================================================
+  // PROPHETS' DUAS (নবীদের দু'আ — ওস্তাদ নোমান আলী খান) (Chapters 219 - 223)
+  // =========================================================================
+  { chapterNumber: 219, category: 'prophets_dua', titleBn: '২১৯. পুত্রের জন্য নূহ (আ.)-এর বিনয়ী আবেদন (১১:৪৫)', titleEn: '219. Humble Plea of Nuh (AS) Regarding His Son (11:45)', duaRange: 'Q-78' },
+  { chapterNumber: 220, category: 'prophets_dua', titleBn: '২২০. স্রষ্টার তাওহীদ ও প্রশংসা — ইবরাহিম (আ.) (২৬:৭৮-৮২)', titleEn: '220. Ibrahim (AS) Glorifying the Creator & Sustainer (26:78-82)', duaRange: 'Q-79' },
+  { chapterNumber: 221, category: 'prophets_dua', titleBn: '২২১. মরুপ্রান্তরে সন্তানদের রেখে ইবরাহিম (আ.)-এর দোয়া (১৪:৩৭)', titleEn: '221. Dua of Ibrahim (AS) Leaving Family Near the Sacred House (14:37)', duaRange: 'Q-80' },
+  { chapterNumber: 222, category: 'prophets_dua', titleBn: '২২২. সরল ও সঠিক পথ পাওয়ার দোয়া — মূসা (আ.) (২৮:২২)', titleEn: '222. Seeking the Straight & Right Path — Musa (AS) (28:22)', duaRange: 'Q-81' },
+  { chapterNumber: 223, category: 'prophets_dua', titleBn: '২২৩. দাওয়াতি কাজে ভাই হারূন (আ.)-কে সাহায্যকারী চাওয়া (২৮:৩৪)', titleEn: '223. Asking for Brother Harun (AS) as a Helper — Musa (AS) (28:34)', duaRange: 'Q-82' },
 ];
