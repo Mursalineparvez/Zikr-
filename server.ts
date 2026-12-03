@@ -2566,7 +2566,7 @@ app.post('/api/tts', async (req, res) => {
     }
 
     const stylePrompt = buildTtsStylePrompt(gender, lang, mode);
-    const runTtsModel = async (modelName: 'gemini-3.8-flash-lite-tts' | 'gemini-3.8-flash-tts') => {
+    const runTtsModel = async (modelName: string) => {
       return ttsAi.models.generateContent({
         model: modelName,
         contents: [
@@ -2595,11 +2595,11 @@ app.post('/api/tts', async (req, res) => {
 
     let response;
     try {
-      response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-lite-tts'), 1);
+      response = await callGeminiWithRetry(() => runTtsModel('gemini-2.5-flash'), 1);
     } catch (primaryErr: any) {
       const status = extractErrorStatus(primaryErr);
-      if (status === 404 || status === 400) {
-        response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-tts'), 1);
+      if (status === 404 || status === 400 || status === 503) {
+        response = await callGeminiWithRetry(() => runTtsModel('gemini-2.0-flash'), 1);
       } else {
         throw primaryErr;
       }

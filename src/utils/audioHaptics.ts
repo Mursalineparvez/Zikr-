@@ -396,13 +396,13 @@ function speakViaWebSpeech(
         utterance.voice = pickedVoice;
       }
 
-      // Natural human-like pitch (avoid extreme pitch warping which causes robotic distortion)
+      // Distinct natural human pitch for female vs male
       if (gender === 'female') {
-        utterance.pitch = pickedVoice && isFemaleVoice(pickedVoice) ? 1.03 : 1.08;
-        utterance.rate = customRate ?? (mode === 'tajweed' ? 0.80 : lang === 'ar' ? 0.86 : 0.92);
+        utterance.pitch = 1.15;
+        utterance.rate = customRate ?? (mode === 'tajweed' ? 0.82 : lang === 'ar' ? 0.88 : 0.94);
       } else {
-        utterance.pitch = pickedVoice && isMaleVoice(pickedVoice) ? 0.94 : 0.88;
-        utterance.rate = customRate ?? (mode === 'tajweed' ? 0.78 : lang === 'ar' ? 0.84 : 0.90);
+        utterance.pitch = 0.80;
+        utterance.rate = customRate ?? (mode === 'tajweed' ? 0.76 : lang === 'ar' ? 0.82 : 0.88);
       }
 
       let settled = false;
