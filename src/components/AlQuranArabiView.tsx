@@ -3,16 +3,20 @@ import {
   Award,
   BookOpen,
   Calculator,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Eye,
   EyeOff,
   Flame,
   Gamepad2,
   GitBranch,
   Layers,
+  RotateCcw,
   Search,
+  Shuffle,
   Sparkles,
   Volume2,
   X,
@@ -45,6 +49,14 @@ import {
   VERB_CONJUGATOR_ROOTS,
   VerbBahasId,
 } from '../data/alQuranArabiGrammarData';
+import {
+  ARABI_COURSE_OVERVIEW,
+  ARABI_MUSHTAQ_DETAILED_TABLES,
+  ARABI_RESEARCH_CITATIONS,
+  ARABI_SCHOLARLY_ABBREVS,
+  ARABI_SEEGAH_GRAMMAR_QUIZ,
+  NUMBER_MADOOD_SUMMARY_CARDS,
+} from '../data/alQuranArabiEnrichmentData';
 
 interface AlQuranArabiViewProps {
   themeMode?: ThemeMode;
@@ -54,11 +66,17 @@ interface AlQuranArabiViewProps {
 }
 
 type ArabiSubTab = 'classes40' | 'numbers' | 'verblab' | 'babs' | 'glossary' | 'surahs114';
-type LabMode = 'verbs' | 'pronouns';
+type ClassStatusFilter = 'all' | 'remaining' | 'completed';
+type LabMode = 'verbs' | 'pronouns' | 'quiz';
 type NumberViewMode = 'converter' | 'ordinal' | 'fraction';
 type PronounMixerKey = 'detachedAr' | 'liAr' | 'biAr' | 'qalamAr' | 'kitabAr';
+type GlossaryStudyMode = 'grid' | 'flashcard' | 'quiz';
+type GlossaryStatusFilter = 'all' | 'remaining' | 'mastered';
+type SurahStatusFilter = 'all' | 'remaining' | 'studied';
 
 const COMPLETED_CLASSES_STORAGE_KEY = 'noor_arabi_shikkha_completed_classes';
+const MASTERED_WORDS_STORAGE_KEY = 'noor_arabi_shikkha_mastered_words';
+const STUDIED_SURAHS_STORAGE_KEY = 'noor_arabi_shikkha_studied_surahs';
 
 const GLOSSARY_LETTERS = Array.from(new Set(ARABI_SHIKKHA_GLOSSARY.map((w) => w.letterGroup)));
 
@@ -73,9 +91,12 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
   const [subTab, setSubTab] = useState<ArabiSubTab>('classes40');
   const [activeAudioText, setActiveAudioText] = useState<string | null>(null);
   const [globalQuery, setGlobalQuery] = useState('');
+  const [activePhaseIdx, setActivePhaseIdx] = useState<number>(0);
+  const [showCourseGuide, setShowCourseGuide] = useState<boolean>(false);
 
   // Tab 1: 40 Classes & Easy Rules
   const [classCategoryFilter, setClassCategoryFilter] = useState<'all' | ArabiClassCategory>('all');
+  const [classStatusFilter, setClassStatusFilter] = useState<ClassStatusFilter>('all');
   const [selectedClassNum, setSelectedClassNum] = useState<number | null>(null);
   const [revealedExercises, setRevealedExercises] = useState<Record<string, boolean>>({});
   const [completedClasses, setCompletedClasses] = useState<number[]>(() => {
@@ -94,27 +115,57 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
   const [numberGender, setNumberGender] = useState<'masc' | 'fem'>('masc');
   const [numberSubView, setNumberSubView] = useState<NumberViewMode>('converter');
 
-  // Tab 3: Verb Conjugator (14 Seegah) & Pronoun Mixer Lab
+  // Tab 3: Verb Conjugator (14 Seegah), Pronoun Mixer Lab & Seegah/Grammar Quiz
   const [labMode, setLabMode] = useState<LabMode>('verbs');
   const [selectedRootId, setSelectedRootId] = useState<string>(VERB_CONJUGATOR_ROOTS[1].id);
   const [selectedBahas, setSelectedBahas] = useState<VerbBahasId>('maazi_maruf');
   const [pronounMixerKey, setPronounMixerKey] = useState<PronounMixerKey>('detachedAr');
+  const [seegahQuizIdx, setSeegahQuizIdx] = useState<number>(0);
+  const [seegahQuizPicked, setSeegahQuizPicked] = useState<number | null>(null);
+  const [seegahQuizScore, setSeegahQuizScore] = useState({ correct: 0, total: 0, streak: 0 });
 
-  // Tab 4: Babs, Jins & Mushtaq
+  // Tab 4: Babs, Jins, Mushtaq Detailed Weights & Class 40 Research Guide
   const [babGroupFilter, setBabGroupFilter] = useState<'all' | 'mujarrad' | 'mazeed_hamza' | 'mazeed_no_hamza' | 'rubai'>('all');
+  const [activeMushtaqId, setActiveMushtaqId] = useState<string>(ARABI_MUSHTAQ_DETAILED_TABLES[0].id);
 
-  // Tab 5: Glossary Explorer & Flashcard
+  // Tab 5: Glossary Explorer, Flashcard, Quiz & Persistent Mastery
   const [selectedLetter, setSelectedLetter] = useState<string>('all');
   const [glossaryKindFilter, setGlossaryKindFilter] = useState<'all' | 'noun' | 'masdar'>('all');
-  const [glossaryFlashcardMode, setGlossaryFlashcardMode] = useState<boolean>(false);
+  const [glossaryStatusFilter, setGlossaryStatusFilter] = useState<GlossaryStatusFilter>('all');
+  const [glossaryStudyMode, setGlossaryStudyMode] = useState<GlossaryStudyMode>('grid');
   const [glossaryCardIdx, setGlossaryCardIdx] = useState<number>(0);
   const [glossaryCardRevealed, setGlossaryCardRevealed] = useState<boolean>(false);
+  const [glossarySeed, setGlossarySeed] = useState<number>(0);
+  const [glossaryQuizIdx, setGlossaryQuizIdx] = useState<number>(0);
+  const [glossaryQuizPicked, setGlossaryQuizPicked] = useState<number | null>(null);
+  const [glossaryQuizScore, setGlossaryQuizScore] = useState({ correct: 0, total: 0, streak: 0 });
+  const [masteredWordIds, setMasteredWordIds] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem(MASTERED_WORDS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch {}
+    return [];
+  });
 
-  // Tab 6: 114 Surahs Explorer & Quick Quiz
+  // Tab 6: 114 Surahs Explorer, Studied Tracker & Quick Quiz
+  const [surahStatusFilter, setSurahStatusFilter] = useState<SurahStatusFilter>('all');
   const [surahQuizActive, setSurahQuizActive] = useState<boolean>(false);
   const [surahQuizIdx, setSurahQuizIdx] = useState<number>(0);
   const [surahQuizChoice, setSurahQuizChoice] = useState<number | null>(null);
-  const [surahQuizScore, setSurahQuizScore] = useState({ correct: 0, total: 0 });
+  const [surahQuizScore, setSurahQuizScore] = useState({ correct: 0, total: 0, streak: 0 });
+  const [studiedSurahNums, setStudiedSurahNums] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem(STUDIED_SURAHS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch {}
+    return [];
+  });
 
   // Share & Download modal
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
@@ -131,9 +182,10 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
     });
   };
 
-  const toggleClassComplete = (num: number) => {
-    if (soundEnabled) soundHaptics.playTap();
+  const toggleClassComplete = (num: number, forceTrue = false) => {
+    if (soundEnabled && !forceTrue) soundHaptics.playTap();
     setCompletedClasses((prev) => {
+      if (forceTrue && prev.includes(num)) return prev;
       const next = prev.includes(num) ? prev.filter((n) => n !== num) : [...prev, num];
       try {
         localStorage.setItem(COMPLETED_CLASSES_STORAGE_KEY, JSON.stringify(next));
@@ -142,13 +194,64 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
     });
   };
 
+  const toggleMasteredWord = (wordId: number, forceTrue = false) => {
+    if (soundEnabled && !forceTrue) soundHaptics.playTap();
+    setMasteredWordIds((prev) => {
+      if (forceTrue && prev.includes(wordId)) return prev;
+      const next = prev.includes(wordId) ? prev.filter((id) => id !== wordId) : [...prev, wordId];
+      try {
+        localStorage.setItem(MASTERED_WORDS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleStudiedSurah = (surahNum: number, forceTrue = false) => {
+    if (soundEnabled && !forceTrue) soundHaptics.playTap();
+    setStudiedSurahNums((prev) => {
+      if (forceTrue && prev.includes(surahNum)) return prev;
+      const next = prev.includes(surahNum)
+        ? prev.filter((n) => n !== surahNum)
+        : [...prev, surahNum];
+      try {
+        localStorage.setItem(STUDIED_SURAHS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   const completionPct = Math.round((completedClasses.length / ARABI_40_CLASSES_DATA.length) * 100);
+  const wordsMasteredPct = Math.round((masteredWordIds.length / ARABI_SHIKKHA_GLOSSARY.length) * 100);
+
+  const nextUnfinishedClass = useMemo(
+    () =>
+      ARABI_40_CLASSES_DATA.find((c) => !completedClasses.includes(c.classNum)) ||
+      ARABI_40_CLASSES_DATA[0],
+    [completedClasses]
+  );
+
+  // Per-Category Class Telemetry Strip
+  const categoryTelemetry = useMemo(() => {
+    return ARABI_CLASS_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => {
+      const slice = ARABI_40_CLASSES_DATA.filter((cls) => cls.category === cat.id);
+      const done = slice.filter((cls) => completedClasses.includes(cls.classNum)).length;
+      return {
+        ...cat,
+        done,
+        total: slice.length,
+        pct: slice.length > 0 ? Math.round((done / slice.length) * 100) : 0,
+      };
+    });
+  }, [completedClasses]);
 
   // Filtered 40 Classes
   const filteredClasses = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
     return ARABI_40_CLASSES_DATA.filter((cls) => {
       if (classCategoryFilter !== 'all' && cls.category !== classCategoryFilter) return false;
+      const isDone = completedClasses.includes(cls.classNum);
+      if (classStatusFilter === 'remaining' && isDone) return false;
+      if (classStatusFilter === 'completed' && !isDone) return false;
       if (!q) return true;
       return (
         cls.titleBn.toLowerCase().includes(q) ||
@@ -158,7 +261,7 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
         cls.examples.some((ex) => ex.ar.includes(q) || ex.meaningBn.toLowerCase().includes(q))
       );
     });
-  }, [classCategoryFilter, globalQuery]);
+  }, [classCategoryFilter, classStatusFilter, completedClasses, globalQuery]);
 
   const selectedClass = useMemo(
     () => ARABI_40_CLASSES_DATA.find((c) => c.classNum === selectedClassNum) || null,
@@ -185,19 +288,32 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
     [selectedRoot, selectedBahas]
   );
 
-  // Filtered Babs
+  // Seegah & Grammar Diagnostic Quiz
+  const currentSeegahQuestion =
+    ARABI_SEEGAH_GRAMMAR_QUIZ[seegahQuizIdx % ARABI_SEEGAH_GRAMMAR_QUIZ.length];
+
+  // Filtered Babs & Selected Mushtaq Detail
   const filteredBabs = useMemo(
     () =>
       ARABI_BABS_DATA.filter((b) => (babGroupFilter === 'all' ? true : b.group === babGroupFilter)),
     [babGroupFilter]
   );
+  const activeMushtaqDetail = useMemo(
+    () =>
+      ARABI_MUSHTAQ_DETAILED_TABLES.find((m) => m.id === activeMushtaqId) ||
+      ARABI_MUSHTAQ_DETAILED_TABLES[0],
+    [activeMushtaqId]
+  );
 
-  // Filtered Glossary
+  // Filtered Glossary & Shuffled Deck + Glossary Quiz
   const filteredGlossary: ArabiGlossaryWord[] = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
     return ARABI_SHIKKHA_GLOSSARY.filter((w) => {
       if (selectedLetter !== 'all' && w.letterGroup !== selectedLetter) return false;
       if (glossaryKindFilter !== 'all' && w.kind !== glossaryKindFilter) return false;
+      const isMastered = masteredWordIds.includes(w.id);
+      if (glossaryStatusFilter === 'remaining' && isMastered) return false;
+      if (glossaryStatusFilter === 'mastered' && !isMastered) return false;
       if (!q) return true;
       return (
         w.ar.includes(q) ||
@@ -206,21 +322,59 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
         w.ref.toLowerCase().includes(q)
       );
     });
-  }, [selectedLetter, glossaryKindFilter, globalQuery]);
+  }, [selectedLetter, glossaryKindFilter, glossaryStatusFilter, masteredWordIds, globalQuery]);
+
+  const glossaryDeck = useMemo(() => {
+    const list = [...filteredGlossary];
+    if (glossarySeed === 0) return list;
+    return list
+      .map((item, idx) => ({ item, sortKey: ((item.id * 37 + glossarySeed * 19 + idx * 7) % 997) }))
+      .sort((a, b) => a.sortKey - b.sortKey)
+      .map((x) => x.item);
+  }, [filteredGlossary, glossarySeed]);
+
+  const currentGlossaryQuiz = useMemo(() => {
+    const pool = glossaryDeck.length >= 4 ? glossaryDeck : ARABI_SHIKKHA_GLOSSARY;
+    const target = pool[(glossaryQuizIdx * 7 + glossarySeed) % pool.length];
+    const distractors: ArabiGlossaryWord[] = [];
+    let offset = (target.id * 11 + glossaryQuizIdx * 5) % ARABI_SHIKKHA_GLOSSARY.length;
+    while (distractors.length < 3) {
+      const cand = ARABI_SHIKKHA_GLOSSARY[offset % ARABI_SHIKKHA_GLOSSARY.length];
+      if (
+        cand.id !== target.id &&
+        cand.meaningBn !== target.meaningBn &&
+        !distractors.some((d) => d.meaningBn === cand.meaningBn)
+      ) {
+        distractors.push(cand);
+      }
+      offset += 13;
+    }
+    const rawOptions = [
+      { meaningBn: target.meaningBn, isCorrect: true },
+      ...distractors.map((d) => ({ meaningBn: d.meaningBn, isCorrect: false })),
+    ];
+    const shift = (target.id + glossaryQuizIdx) % 4;
+    const options = [...rawOptions.slice(shift), ...rawOptions.slice(0, shift)];
+    return { target, options };
+  }, [glossaryDeck, glossaryQuizIdx, glossarySeed]);
 
   // Filtered 114 Surahs
   const filteredSurahs = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
-    if (!q) return AL_QURAN_114_SURAHS;
-    return AL_QURAN_114_SURAHS.filter(
-      (s) =>
+    return AL_QURAN_114_SURAHS.filter((s) => {
+      const isStudied = studiedSurahNums.includes(s.num);
+      if (surahStatusFilter === 'remaining' && isStudied) return false;
+      if (surahStatusFilter === 'studied' && !isStudied) return false;
+      if (!q) return true;
+      return (
         String(s.num) === q ||
         s.ar.includes(q) ||
         s.pronBn.toLowerCase().includes(q) ||
         s.en.toLowerCase().includes(q) ||
         s.meaningBn.toLowerCase().includes(q)
-    );
-  }, [globalQuery]);
+      );
+    });
+  }, [globalQuery, surahStatusFilter, studiedSurahNums]);
 
   // Deterministic Surah Meaning Quiz
   const currentSurahQuiz = useMemo(() => {
@@ -235,6 +389,15 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
     return { target, options: rotated, correctIndex };
   }, [surahQuizIdx]);
 
+  const handlePhaseClick = (idx: number) => {
+    if (soundEnabled) soundHaptics.playTap();
+    setActivePhaseIdx(idx);
+    const phase = ARABI_COURSE_OVERVIEW.phases[idx];
+    if (!phase) return;
+    if (phase.targetTab) setSubTab(phase.targetTab);
+    if (phase.category) setClassCategoryFilter(phase.category);
+  };
+
   // Share builders
   const buildFullCourseShare = (): ShareableContent => {
     const classListText = ARABI_40_CLASSES_DATA.map(
@@ -247,7 +410,7 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
       id: 'al-quran-arabi-complete',
       badge: '৪০ ক্লাস · আরবী ভাষা ও ব্যাকরণ',
       title: ARABI_BOOK_META.titleBn,
-      subtitle: `${ARABI_BOOK_META.authorBn} · ${ARABI_BOOK_META.totalPages} পৃষ্ঠা · ১৮২০ শব্দ ও ১১৪ সূরা`,
+      subtitle: `${ARABI_BOOK_META.authorBn} · ${ARABI_BOOK_META.totalPages} পৃষ্ঠা · ১,৮২০ শব্দ ও ১১৪ সূরা`,
       body: ARABI_BOOK_META.summaryBn,
       highlights: ARABI_BOOK_META.highlightsBn,
       fullDocumentText: `${ARABI_BOOK_META.titleBn}\n${ARABI_BOOK_META.authorBn}\n\n৪০টি ক্লাস সূচি:\n\n${classListText}\n\n১১৪ সূরার নাম ও অর্থ:\n\n${surahListText}`,
@@ -468,7 +631,7 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                     </p>
                     <Volume2
                       className={`w-4 h-4 shrink-0 mt-1.5 ${
-                        speaking ? 'text-emerald-500 animate-pulse' : 'text-slate-400'
+                        speaking ? 'text-emerald-600 dark:text-emerald-300' : 'text-slate-400'
                       }`}
                     />
                   </div>
@@ -577,7 +740,7 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
             onClick={() => {
               if (!nextCls) return;
               if (soundEnabled) soundHaptics.playTap();
-              if (!isDone) toggleClassComplete(selectedClass.classNum);
+              if (!isDone) toggleClassComplete(selectedClass.classNum, true);
               setSelectedClassNum(nextCls.classNum);
               window.scrollTo({ top: 0, behavior: 'instant' });
             }}
@@ -603,43 +766,125 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
     );
   }
 
+  // Gauge Geometry
+  const activePhase = ARABI_COURSE_OVERVIEW.phases[activePhaseIdx] || ARABI_COURSE_OVERVIEW.phases[0];
+  const displayRingPct = completedClasses.length > 0 ? completionPct : activePhase.pct;
+  const gaugeRadius = 32;
+  const gaugeCircumference = 2 * Math.PI * gaugeRadius;
+  const gaugeDashOffset = gaugeCircumference * (1 - displayRingPct / 100);
+
   // ============================================================================
   // MAIN ARABI SHIKKHA STUDIO
   // ============================================================================
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      {/* Illuminated Hero Banner */}
+      {/* =================================================================== */}
+      {/* ILLUMINATED COURSE DASHBOARD: SVG GAUGE + 6-PHASE ROADMAP + GUIDE   */}
+      {/* =================================================================== */}
       <div
-        className={`relative overflow-hidden rounded-2xl border p-3.5 sm:p-4 space-y-3 ${
+        className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
           isDay
-            ? 'bg-gradient-to-br from-indigo-50/90 via-white to-amber-50/70 border-indigo-200/80'
-            : 'bg-gradient-to-br from-[#071525] via-[#051821] to-[#0a232b] border-indigo-900/70'
+            ? 'bg-gradient-to-br from-[#f8f9ff] via-white to-[#fdf9ef] border-indigo-200/80'
+            : 'bg-gradient-to-br from-[#071525] via-[#051620] to-[#0a232a] border-indigo-900/70'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-              {ARABI_BOOK_META.authorBn} · {ARABI_BOOK_META.totalPages} পৃষ্ঠা · ৪০ সহজ নিয়ম
-            </div>
-            <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
-              {ARABI_BOOK_META.titleBn}
-            </h3>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2">
-              {ARABI_BOOK_META.summaryBn}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-            <div
-              className={`px-3 py-1.5 rounded-xl border text-right tabular-nums ${
-                isDay ? 'bg-white border-indigo-200' : 'bg-[#081b24] border-indigo-800/70'
-              }`}
-            >
-              <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">ক্লাস অগ্রগতি</div>
-              <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                {completedClasses.length}/৪০ ({completionPct}%)
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* SVG Live Mastery Radial Ring + Book Headline */}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 80 80" className="w-20 h-20 -rotate-90">
+                <circle
+                  cx="40"
+                  cy="40"
+                  r={gaugeRadius}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="6"
+                  className={isDay ? 'text-slate-200' : 'text-teal-950'}
+                />
+                <circle
+                  cx="40"
+                  cy="40"
+                  r={gaugeRadius}
+                  fill="none"
+                  stroke="url(#arabiArcGrad)"
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                  strokeDasharray={gaugeCircumference}
+                  strokeDashoffset={gaugeDashOffset}
+                  style={{ transition: 'stroke-dashoffset 450ms cubic-bezier(0.16, 1, 0.3, 1)' }}
+                />
+                <defs>
+                  <linearGradient id="arabiArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#4338ca" />
+                    <stop offset="100%" stopColor="#059669" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-sm font-extrabold tabular-nums text-indigo-700 dark:text-amber-300 leading-none">
+                  {displayRingPct}%
+                </span>
+                <span className="text-[9px] font-bold text-slate-500 dark:text-teal-300 mt-0.5">
+                  {completedClasses.length > 0 ? 'অগ্রগতি' : 'সিলেবাস'}
+                </span>
               </div>
             </div>
+
+            <div className="min-w-0 space-y-1">
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-amber-100 leading-snug">
+                {ARABI_BOOK_META.titleBn}
+              </h3>
+              <p className="text-[11.5px] font-medium text-slate-600 dark:text-teal-300">
+                {ARABI_BOOK_META.authorBn} · {ARABI_BOOK_META.totalPages} পৃষ্ঠা · ৪০ সহজ নিয়ম
+              </p>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold tabular-nums text-indigo-700 dark:text-indigo-300">
+                <span>
+                  ক্লাস {completedClasses.length}/৪০ ({completionPct}%)
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="text-emerald-700 dark:text-emerald-300">
+                  শব্দ {masteredWordIds.length}/{ARABI_SHIKKHA_GLOSSARY.length}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="text-amber-700 dark:text-amber-300">
+                  সূরা {studiedSurahNums.length}/১১৪
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Resume + Course Guide + Share/Download Controls */}
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                setSelectedClassNum(nextUnfinishedClass.classNum);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
+              className="px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
+            >
+              <span>পরবর্তী: ক্লাস #{nextUnfinishedClass.classNum}</span>
+              <ChevronRight className="w-3 h-3" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                setShowCourseGuide((p) => !p);
+              }}
+              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition ${
+                showCourseGuide
+                  ? 'bg-amber-700 text-white border-amber-700'
+                  : isDay
+                  ? 'bg-white border-slate-200 text-slate-700 hover:border-indigo-500'
+                  : 'bg-[#081b22] border-teal-800 text-amber-200 hover:border-amber-500'
+              }`}
+            >
+              {showCourseGuide ? 'নির্দেশিকা বন্ধ' : 'বই ও কোর্স নির্দেশিকা'}
+            </button>
 
             <ShareDownloadButtons
               variant="compact"
@@ -659,17 +904,182 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
           </div>
         </div>
 
-        {/* Search Input */}
+        {/* Expandable Book Methodology, 3 Stat Cards & Class 40 Research Summary */}
+        {showCourseGuide && (
+          <div className="pt-3 border-t border-indigo-200/70 dark:border-teal-800/70 space-y-3.5 animate-in fade-in duration-150">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="text-xs font-extrabold text-indigo-800 dark:text-indigo-300">
+                  {ARABI_COURSE_OVERVIEW.titleBn}
+                </div>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {ARABI_COURSE_OVERVIEW.authorBn} · {ARABI_COURSE_OVERVIEW.editionBn}
+                </p>
+              </div>
+              <span className="text-[10.5px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+                {ARABI_COURSE_OVERVIEW.publisherBn}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {ARABI_COURSE_OVERVIEW.stats.map((st) => (
+                <div
+                  key={st.labelBn}
+                  className={`p-2.5 rounded-xl border space-y-0.5 ${
+                    isDay ? 'bg-white/90 border-slate-200/80' : 'bg-[#07181f] border-teal-900/60'
+                  }`}
+                >
+                  <div className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">
+                    {st.labelBn}
+                  </div>
+                  <div className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                    {st.valueBn}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                    {st.detailBn}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+              <div
+                className={`p-3 rounded-xl border space-y-1.5 ${
+                  isDay ? 'bg-white/90 border-slate-200' : 'bg-[#07181f] border-teal-900/60'
+                }`}
+              >
+                <h4 className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                  কোর্স প্রণয়ন পদ্ধতি ও শিক্ষণ কৌশল (৪০ ক্লাস কাঠামো)
+                </h4>
+                <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                  {ARABI_COURSE_OVERVIEW.methodologyPointsBn.map((pt, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-2.5">
+                <div
+                  className={`p-3 rounded-xl border space-y-1 ${
+                    isDay ? 'bg-amber-50/70 border-amber-200/80' : 'bg-[#081c23] border-amber-700/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                      গবেষণা রীতি ও প্রচলিত সংক্ষেপ (ক্লাস ৪০ · পৃ. ২৫১–২৫২)
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setSubTab('babs');
+                        setShowCourseGuide(false);
+                      }}
+                      className="text-[10.5px] font-bold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer shrink-0"
+                    >
+                      বিস্তারিত দেখুন →
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1 text-[10.5px] text-slate-700 dark:text-slate-300">
+                    {ARABI_SCHOLARLY_ABBREVS.slice(0, 6).map((ab) => (
+                      <div key={ab.abbrBn} className="leading-snug">
+                        <span className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                          {ab.abbrBn}
+                        </span>{' '}
+                        {ab.meaningBn}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
+                    isDay ? 'bg-white/90 border-slate-200' : 'bg-[#07181f] border-teal-900/60'
+                  }`}
+                >
+                  <div>
+                    <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                      লাইভ ছীগাহ ও ব্যাকরণ যাচাই চ্যালেঞ্জ
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      ৪০ ক্লাসের মূল সূত্রগুলোর ওপর {ARABI_SEEGAH_GRAMMAR_QUIZ.length}টি প্রামাণ্য প্রশ্ন অনুশীলন করুন
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setSubTab('verblab');
+                      setLabMode('quiz');
+                      setShowCourseGuide(false);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold whitespace-nowrap cursor-pointer"
+                  >
+                    কুইজ শুরু করুন
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Connected 6-Phase Interactive Curriculum Roadmap */}
+        <div className="relative pt-1">
+          <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            {ARABI_COURSE_OVERVIEW.phases.map((ph, idx) => {
+              const active = activePhaseIdx === idx;
+              const passed = idx <= activePhaseIdx;
+              return (
+                <button
+                  key={ph.id}
+                  type="button"
+                  onClick={() => handlePhaseClick(idx)}
+                  title={ph.descBn}
+                  className={`flex-1 min-w-[126px] px-3 py-2 rounded-xl border text-left transition-all duration-200 cursor-pointer shrink-0 ${
+                    active
+                      ? 'bg-indigo-700 text-white border-indigo-600 shadow-xs -translate-y-0.5'
+                      : passed
+                      ? isDay
+                        ? 'bg-indigo-50/80 border-indigo-200 text-indigo-950 hover:border-indigo-400'
+                        : 'bg-[#0a1d2e] border-indigo-800/70 text-indigo-100 hover:border-indigo-500'
+                      : isDay
+                      ? 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400'
+                      : 'bg-[#07181f] border-teal-900/60 text-slate-300 hover:border-indigo-500'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-[11px] font-extrabold tabular-nums">
+                    <span>{ph.rangeBn}</span>
+                    <span className={active ? 'text-amber-200' : 'text-indigo-700 dark:text-amber-300'}>
+                      {ph.pageRefBn}
+                    </span>
+                  </div>
+                  <div
+                    className={`text-[10.5px] font-medium truncate mt-0.5 ${
+                      active ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {ph.label}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Unified Instant Search Input */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           <input
             type="text"
             value={globalQuery}
             onChange={(e) => setGlobalQuery(e.target.value)}
-            placeholder="৪০টি ক্লাস, নিয়ম, শব্দকোষ বা ১১৪ সূরার নাম খুঁজুন..."
-            className={`w-full pl-9 pr-8 py-2 rounded-xl border text-xs font-medium focus:outline-none ${
+            placeholder="৪০টি ক্লাস, নিয়ম, ৩২০+ শব্দকোষ বা ১১৪ সূরার নাম খুঁজুন..."
+            className={`w-full pl-10 pr-9 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none transition ${
               isDay
-                ? 'bg-white border-slate-300 text-slate-900 focus:border-indigo-500'
+                ? 'bg-white border-slate-200 text-slate-900 focus:border-indigo-500'
                 : 'bg-[#041218] border-teal-900 text-white focus:border-indigo-400'
             }`}
           />
@@ -677,7 +1087,8 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
             <button
               type="button"
               onClick={() => setGlobalQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+              aria-label="অনুসন্ধান মুছুন"
             >
               <X className="w-4 h-4" />
             </button>
@@ -689,12 +1100,12 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {(
           [
-            { id: 'classes40', icon: BookOpen, label: '৪০ ক্লাস (সহজ নিয়ম)' },
-            { id: 'numbers', icon: Calculator, label: 'সংখ্যা কনভার্টার' },
-            { id: 'verblab', icon: Flame, label: 'ক্রিয়া ও সর্বনাম ল্যাব' },
-            { id: 'babs', icon: GitBranch, label: 'বাব, জিনস ও মুশতাক' },
-            { id: 'glossary', icon: Layers, label: 'শব্দকোষ (১৮২০)' },
-            { id: 'surahs114', icon: Award, label: '১১৪ সূরার নাম ও অর্থ' },
+            { id: 'classes40', icon: BookOpen, label: `৪০ ক্লাস (${completedClasses.length}/৪০)` },
+            { id: 'numbers', icon: Calculator, label: 'সংখ্যা (১–১০০০)' },
+            { id: 'verblab', icon: Flame, label: 'ক্রিয়া, সর্বনাম ও কুইজ' },
+            { id: 'babs', icon: GitBranch, label: 'বাব, মুশতাক ও গবেষণা' },
+            { id: 'glossary', icon: Layers, label: `শব্দকোষ (${masteredWordIds.length}/${ARABI_SHIKKHA_GLOSSARY.length})` },
+            { id: 'surahs114', icon: Award, label: `১১৪ সূরা (${studiedSurahNums.length}/১১৪)` },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -726,10 +1137,10 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
       {/* TAB 1: ALL 40 CLASSES & EASY RULES (সহজ নিয়ম ১–৪০)                       */}
       {/* ====================================================================== */}
       {subTab === 'classes40' && (
-        <div className="space-y-3">
-          {/* Category Filters */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            {ARABI_CLASS_CATEGORIES.map((cat) => {
+        <div className="space-y-3.5">
+          {/* Per-Category Mastery Telemetry Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {categoryTelemetry.map((cat) => {
               const active = classCategoryFilter === cat.id;
               return (
                 <button
@@ -737,79 +1148,175 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                   type="button"
                   onClick={() => {
                     if (soundEnabled) soundHaptics.playTap();
-                    setClassCategoryFilter(cat.id);
+                    setClassCategoryFilter(active ? 'all' : cat.id);
                   }}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${
+                  className={`p-2.5 rounded-xl border text-left transition cursor-pointer space-y-1.5 ${
                     active
-                      ? 'bg-emerald-700 text-white border-emerald-600'
+                      ? isDay
+                        ? 'bg-indigo-50/90 border-indigo-500'
+                        : 'bg-indigo-950/40 border-indigo-500'
                       : isDay
-                      ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
-                      : 'bg-[#081b22] text-slate-300 border-teal-900/60 hover:border-emerald-500'
+                      ? 'bg-white border-slate-200 hover:border-indigo-300'
+                      : 'bg-[#081b22] border-teal-900/60 hover:border-teal-700'
                   }`}
                 >
-                  {cat.labelBn} · {cat.rangeBn}
+                  <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
+                    <span className="truncate text-slate-800 dark:text-slate-100">{cat.labelBn}</span>
+                    <span className="tabular-nums text-indigo-700 dark:text-indigo-300 shrink-0">
+                      {cat.done}/{cat.total}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span>{cat.rangeBn}</span>
+                    <span>{cat.pct}%</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-teal-950 overflow-hidden">
+                    <div
+                      className="h-full bg-indigo-600 dark:bg-emerald-500 rounded-full transition-all duration-300"
+                      style={{ width: `${Math.max(cat.pct, 4)}%` }}
+                    />
+                  </div>
                 </button>
               );
             })}
           </div>
 
-          {/* 40-Class Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {filteredClasses.map((cls) => {
-              const isDone = completedClasses.includes(cls.classNum);
-              return (
+          {/* Category + Completion Status Filter Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+              {ARABI_CLASS_CATEGORIES.map((cat) => {
+                const active = classCategoryFilter === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setClassCategoryFilter(cat.id);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${
+                      active
+                        ? 'bg-emerald-700 text-white border-emerald-600'
+                        : isDay
+                        ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                        : 'bg-[#081b22] text-slate-300 border-teal-900/60 hover:border-emerald-500'
+                    }`}
+                  >
+                    {cat.labelBn} · {cat.rangeBn}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {(
+                [
+                  { id: 'all', label: 'সকল' },
+                  { id: 'remaining', label: 'বাকি আছে' },
+                  { id: 'completed', label: 'সম্পন্ন' },
+                ] as const
+              ).map((st) => (
                 <button
-                  key={cls.classNum}
+                  key={st.id}
                   type="button"
                   onClick={() => {
                     if (soundEnabled) soundHaptics.playTap();
-                    setSelectedClassNum(cls.classNum);
+                    setClassStatusFilter(st.id);
                   }}
-                  className={`text-left rounded-2xl border p-3.5 transition cursor-pointer flex flex-col justify-between gap-2 ${
-                    isDone
-                      ? isDay
-                        ? 'bg-emerald-50/50 border-emerald-300 hover:border-emerald-500'
-                        : 'bg-emerald-950/20 border-emerald-700/60 hover:border-emerald-500'
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap border cursor-pointer transition ${
+                    classStatusFilter === st.id
+                      ? 'bg-indigo-700 text-white border-indigo-600'
                       : isDay
-                      ? 'bg-white border-slate-200 hover:border-indigo-400'
-                      : 'bg-[#071920] border-teal-900/60 hover:border-indigo-500'
+                      ? 'bg-white text-slate-700 border-slate-200'
+                      : 'bg-[#081b22] text-slate-300 border-teal-900/60'
                   }`}
                 >
-                  <div className="space-y-1.5 w-full">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
-                      <span className={isDay ? 'text-indigo-700' : 'text-indigo-300'}>
-                        ক্লাস {cls.classNum} · {cls.ruleNumberLabel}
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        {cls.pdfPageRef}
-                        {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
-                      </span>
-                    </div>
-
-                    <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
-                      {cls.titleBn}
-                    </div>
-                    <div
-                      dir="rtl"
-                      className="text-xs font-arabic font-bold text-emerald-800 dark:text-emerald-300 truncate text-right"
-                    >
-                      {cls.titleAr}
-                    </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
-                      {cls.summaryBn}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-teal-900/40 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                    <span>{cls.rulesBn.length} নিয়ম · {cls.examples.length} উদাহরণ</span>
-                    <span className="inline-flex items-center gap-0.5">
-                      পড়ুন <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
+                  {st.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
+
+          {/* 40-Class Cards Grid */}
+          {filteredClasses.length === 0 ? (
+            <div
+              className={`p-6 rounded-2xl border text-center space-y-1.5 ${
+                isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+              }`}
+            >
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                নির্বাচিত ফিল্টারে কোনো ক্লাস পাওয়া যায়নি
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setClassCategoryFilter('all');
+                  setClassStatusFilter('all');
+                  setGlobalQuery('');
+                }}
+                className="text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer"
+              >
+                সবগুলো ফিল্টার রিসেট করুন
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {filteredClasses.map((cls) => {
+                const isDone = completedClasses.includes(cls.classNum);
+                return (
+                  <button
+                    key={cls.classNum}
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setSelectedClassNum(cls.classNum);
+                    }}
+                    className={`text-left rounded-2xl border p-3.5 transition cursor-pointer flex flex-col justify-between gap-2 ${
+                      isDone
+                        ? isDay
+                          ? 'bg-emerald-50/50 border-emerald-300 hover:border-emerald-500'
+                          : 'bg-emerald-950/20 border-emerald-700/60 hover:border-emerald-500'
+                        : isDay
+                        ? 'bg-white border-slate-200 hover:border-indigo-400'
+                        : 'bg-[#071920] border-teal-900/60 hover:border-indigo-500'
+                    }`}
+                  >
+                    <div className="space-y-1.5 w-full">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
+                        <span className={isDay ? 'text-indigo-700' : 'text-indigo-300'}>
+                          ক্লাস {cls.classNum} · {cls.ruleNumberLabel}
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                          {cls.pdfPageRef}
+                          {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
+                        </span>
+                      </div>
+
+                      <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                        {cls.titleBn}
+                      </div>
+                      <div
+                        dir="rtl"
+                        className="text-xs font-arabic font-bold text-emerald-800 dark:text-emerald-300 truncate text-right"
+                      >
+                        {cls.titleAr}
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                        {cls.summaryBn}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-teal-900/40 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                      <span>{cls.rulesBn.length} নিয়ম · {cls.examples.length} উদাহরণ</span>
+                      <span className="inline-flex items-center gap-0.5">
+                        পড়ুন <ChevronRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -848,133 +1355,174 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
           </div>
 
           {numberSubView === 'converter' && (
-            <div
-              className={`rounded-2xl border p-4 space-y-4 ${
-                isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
-              }`}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    ইন্টারঅ্যাক্টিভ আরবী সংখ্যা ও মা‘দূদ কনভার্টার (ক্লাস ১৬ ও ১৭)
-                  </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    সংখ্যা ও গণনাকৃত বস্তুর লিঙ্গ নির্বাচন করে তাৎক্ষণিক আরবী রূপ ও ব্যাকরণ দেখুন
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {(['masc', 'fem'] as const).map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => {
-                        if (soundEnabled) soundHaptics.playTap();
-                        setNumberGender(g);
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer ${
-                        numberGender === g
-                          ? 'bg-emerald-700 text-white border-emerald-600'
-                          : isDay
-                          ? 'bg-slate-50 text-slate-700 border-slate-200'
-                          : 'bg-[#0b1f26] text-slate-300 border-teal-900/50'
-                      }`}
-                    >
-                      {g === 'masc' ? 'পুংলিঙ্গ (كِتَاب)' : 'স্ত্রীলিঙ্গ (سَاعَة)'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Slider + Input + Quick Presets */}
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <input
-                    type="range"
-                    min={1}
-                    max={1000}
-                    value={numberInput}
-                    onChange={(e) => setNumberInput(Number(e.target.value))}
-                    className="flex-1 accent-indigo-600 cursor-pointer"
-                  />
-                  <input
-                    type="number"
-                    min={1}
-                    max={1000}
-                    value={numberInput}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      if (!Number.isNaN(val)) setNumberInput(Math.max(1, Math.min(1000, val)));
-                    }}
-                    className={`w-20 px-2.5 py-1.5 rounded-xl border text-center text-sm font-extrabold tabular-nums ${
-                      isDay
-                        ? 'bg-slate-50 border-slate-300 text-slate-900'
-                        : 'bg-[#041217] border-teal-800 text-white'
-                    }`}
-                  />
-                </div>
-
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                  {[1, 2, 3, 7, 10, 11, 12, 19, 20, 21, 45, 99, 100, 313, 700, 1000].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => {
-                        if (soundEnabled) soundHaptics.playTap();
-                        setNumberInput(preset);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 border cursor-pointer ${
-                        numberInput === preset
-                          ? 'bg-indigo-600 text-white border-indigo-500'
-                          : isDay
-                          ? 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400'
-                          : 'bg-[#0b1f26] text-slate-300 border-teal-900/50 hover:border-indigo-400'
-                      }`}
-                    >
-                      {preset.toLocaleString('bn-BD')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Result Showcase */}
+            <div className="space-y-3.5">
               <div
-                className={`rounded-2xl border p-4 space-y-2 text-center ${
-                  isDay
-                    ? 'bg-gradient-to-br from-indigo-50/70 to-emerald-50/50 border-indigo-200'
-                    : 'bg-gradient-to-br from-[#0a1d2a] to-[#061c22] border-indigo-800/60'
+                className={`rounded-2xl border p-4 space-y-4 ${
+                  isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
                 }`}
               >
-                <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
-                  সংখ্যা: {numberInput.toLocaleString('bn-BD')} ({numberGender === 'masc' ? 'পুংলিঙ্গ মা‘দূদ' : 'স্ত্রীলিঙ্গ মা‘দূদ'})
-                </div>
-                <button
-                  type="button"
-                  onClick={() => speakArabic(convertedNumber.ar)}
-                  className="inline-flex items-center justify-center gap-2 text-2xl sm:text-3xl font-arabic font-bold text-slate-900 dark:text-white cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-300"
-                >
-                  <span>{convertedNumber.ar}</span>
-                  <Volume2 className="w-5 h-5 text-emerald-500 shrink-0" />
-                </button>
-                <div className="text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300">
-                  উচ্চারণ: {convertedNumber.pronBn}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      ইন্টারঅ্যাক্টিভ আরবী সংখ্যা ও মা‘দূদ কনভার্টার (ক্লাস ১৬ ও ১৭)
+                    </h4>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      সংখ্যা ও গণনাকৃত বস্তুর লিঙ্গ নির্বাচন করে তাৎক্ষণিক আরবী রূপ ও ব্যাকরণ দেখুন
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {(['masc', 'fem'] as const).map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setNumberGender(g);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer ${
+                          numberGender === g
+                            ? 'bg-emerald-700 text-white border-emerald-600'
+                            : isDay
+                            ? 'bg-slate-50 text-slate-700 border-slate-200'
+                            : 'bg-[#0b1f26] text-slate-300 border-teal-900/50'
+                        }`}
+                      >
+                        {g === 'masc' ? 'পুংলিঙ্গ (كِتَاب)' : 'স্ত্রীলিঙ্গ (سَاعَة)'}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
+                {/* Slider + Input + Quick Presets */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="range"
+                      min={1}
+                      max={1000}
+                      value={numberInput}
+                      onChange={(e) => setNumberInput(Number(e.target.value))}
+                      className="flex-1 accent-indigo-600 cursor-pointer"
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={numberInput}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        if (!Number.isNaN(val)) setNumberInput(Math.max(1, Math.min(1000, val)));
+                      }}
+                      className={`w-20 px-2.5 py-1.5 rounded-xl border text-center text-sm font-extrabold tabular-nums ${
+                        isDay
+                          ? 'bg-slate-50 border-slate-300 text-slate-900'
+                          : 'bg-[#041217] border-teal-800 text-white'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                    {[1, 2, 3, 7, 10, 11, 12, 19, 20, 21, 45, 99, 100, 313, 700, 1000].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setNumberInput(preset);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 border cursor-pointer ${
+                          numberInput === preset
+                            ? 'bg-indigo-600 text-white border-indigo-500'
+                            : isDay
+                            ? 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400'
+                            : 'bg-[#0b1f26] text-slate-300 border-teal-900/50 hover:border-indigo-400'
+                        }`}
+                      >
+                        {preset.toLocaleString('bn-BD')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Result Showcase */}
                 <div
-                  className={`mt-2 p-2.5 rounded-xl border text-xs ${
-                    isDay ? 'bg-white border-slate-200' : 'bg-[#05141a] border-teal-900/60'
+                  className={`rounded-2xl border p-4 space-y-2 text-center ${
+                    isDay
+                      ? 'bg-gradient-to-br from-indigo-50/70 to-emerald-50/50 border-indigo-200'
+                      : 'bg-gradient-to-br from-[#0a1d2a] to-[#061c22] border-indigo-800/60'
                   }`}
                 >
+                  <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                    সংখ্যা: {numberInput.toLocaleString('bn-BD')} ({numberGender === 'masc' ? 'পুংলিঙ্গ মা‘দূদ' : 'স্ত্রীলিঙ্গ মা‘দূদ'})
+                  </div>
                   <button
                     type="button"
-                    onClick={() => speakArabic(convertedNumber.samplePhraseAr)}
-                    className="font-arabic text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer hover:underline"
+                    onClick={() => speakArabic(convertedNumber.ar)}
+                    className="inline-flex items-center justify-center gap-2 text-2xl sm:text-3xl font-arabic font-bold text-slate-900 dark:text-white cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-300"
                   >
-                    {convertedNumber.samplePhraseAr}
+                    <span>{convertedNumber.ar}</span>
+                    <Volume2 className="w-5 h-5 text-emerald-500 shrink-0" />
                   </button>
-                  <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                    ব্যাকরণ নিয়ম: {convertedNumber.madoodRuleBn}
+                  <div className="text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300">
+                    উচ্চারণ: {convertedNumber.pronBn}
                   </div>
+
+                  <div
+                    className={`mt-2 p-2.5 rounded-xl border text-xs ${
+                      isDay ? 'bg-white border-slate-200' : 'bg-[#05141a] border-teal-900/60'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => speakArabic(convertedNumber.samplePhraseAr)}
+                      className="font-arabic text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer hover:underline"
+                    >
+                      {convertedNumber.samplePhraseAr}
+                    </button>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
+                      ব্যাকরণ নিয়ম: {convertedNumber.madoodRuleBn}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick 4-Card Madood Rules Matrix (Class 16 & 17 Summary) */}
+              <div className="space-y-2">
+                <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                  আদাদ ও মা‘দূদ-এর ৪টি সারসংক্ষেপ সূত্র (ক্লাস ১৬–১৭)
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {NUMBER_MADOOD_SUMMARY_CARDS.map((card) => (
+                    <button
+                      key={card.rangeBn}
+                      type="button"
+                      onClick={() => speakArabic(card.exampleAr)}
+                      className={`p-3.5 rounded-2xl border text-left space-y-1.5 cursor-pointer transition ${
+                        isDay
+                          ? 'bg-white border-slate-200 hover:border-indigo-400'
+                          : 'bg-[#071920] border-teal-900/60 hover:border-indigo-500'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                          {card.rangeBn} · {card.titleBn}
+                        </span>
+                        <Volume2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                        {card.genderRuleBn} · <span className="font-bold text-amber-800 dark:text-amber-300">{card.madoodCaseBn}</span>
+                      </p>
+                      <div className="pt-1 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-teal-900/40">
+                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                          {card.exampleBn}
+                        </span>
+                        <span className="font-arabic text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                          {card.exampleAr}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1043,46 +1591,39 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
       )}
 
       {/* ====================================================================== */}
-      {/* TAB 3: 14-SEEGAH VERB CONJUGATOR & 14-PRONOUN MIXER LAB                */}
+      {/* TAB 3: 14-SEEGAH CONJUGATOR, 14 PRONOUN MIXER & GRAMMAR QUIZ           */}
       {/* ====================================================================== */}
       {subTab === 'verblab' && (
         <div className="space-y-3.5">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setLabMode('verbs');
-              }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition ${
-                labMode === 'verbs'
-                  ? 'bg-emerald-700 text-white border-emerald-600'
-                  : isDay
-                  ? 'bg-white text-slate-700 border-slate-200'
-                  : 'bg-[#081b22] text-slate-300 border-teal-900/60'
-              }`}
-            >
-              ⚡ ১৪ ছীগাহ ক্রিয়া রূপান্তর
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setLabMode('pronouns');
-              }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition ${
-                labMode === 'pronouns'
-                  ? 'bg-emerald-700 text-white border-emerald-600'
-                  : isDay
-                  ? 'bg-white text-slate-700 border-slate-200'
-                  : 'bg-[#081b22] text-slate-300 border-teal-900/60'
-              }`}
-            >
-              🧩 ১৪ সর্বনাম ও ইযাফত মিক্সার
-            </button>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            {(
+              [
+                { id: 'verbs', label: '⚡ ১৪ ছীগাহ ক্রিয়া রূপান্তর' },
+                { id: 'pronouns', label: '🧩 ১৪ সর্বনাম ও ইযাফত মিক্সার' },
+                { id: 'quiz', label: `🎯 ছীগাহ ও ব্যাকরণ চ্যালেঞ্জ (${ARABI_SEEGAH_GRAMMAR_QUIZ.length})` },
+              ] as const
+            ).map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setLabMode(mode.id);
+                }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer transition ${
+                  labMode === mode.id
+                    ? 'bg-emerald-700 text-white border-emerald-600'
+                    : isDay
+                    ? 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                    : 'bg-[#081b22] text-slate-300 border-teal-900/60 hover:border-emerald-500'
+                }`}
+              >
+                {mode.label}
+              </button>
+            ))}
           </div>
 
-          {labMode === 'verbs' ? (
+          {labMode === 'verbs' && (
             <div className="space-y-3">
               {/* Root Selector */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -1181,8 +1722,9 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                 })}
               </div>
             </div>
-          ) : (
-            /* 14 Pronoun & Idafat Mixer */
+          )}
+
+          {labMode === 'pronouns' && (
             <div className="space-y-3">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                 {(
@@ -1248,11 +1790,135 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
               </div>
             </div>
           )}
+
+          {labMode === 'quiz' && (
+            <div
+              className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
+                isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular-nums">
+                <div className="space-y-0.5">
+                  <div className="text-indigo-700 dark:text-indigo-300">
+                    {currentSeegahQuestion.topicBn} · {currentSeegahQuestion.classRefBn}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    প্রশ্ন {(seegahQuizIdx % ARABI_SEEGAH_GRAMMAR_QUIZ.length) + 1} / {ARABI_SEEGAH_GRAMMAR_QUIZ.length}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-emerald-700 dark:text-emerald-300">
+                    সঠিক: {seegahQuizScore.correct}/{seegahQuizScore.total}
+                  </span>
+                  <span className="text-amber-700 dark:text-amber-300">
+                    ধারাবাহিক: {seegahQuizScore.streak}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className={`rounded-2xl border p-4 space-y-2.5 text-center ${
+                  isDay ? 'bg-indigo-50/50 border-indigo-200/80' : 'bg-[#05141a] border-teal-900/60'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => speakArabic(currentSeegahQuestion.promptAr)}
+                  className="inline-flex items-center justify-center gap-2 font-arabic text-xl sm:text-2xl font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer"
+                >
+                  <span>{currentSeegahQuestion.promptAr}</span>
+                  <Volume2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                </button>
+                <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-relaxed">
+                  {currentSeegahQuestion.promptBn}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {currentSeegahQuestion.optionsBn.map((opt, idx) => {
+                  const picked = seegahQuizPicked === idx;
+                  const right = idx === currentSeegahQuestion.correctIdx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={seegahQuizPicked !== null}
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setSeegahQuizPicked(idx);
+                        setSeegahQuizScore((s) => ({
+                          correct: s.correct + (right ? 1 : 0),
+                          total: s.total + 1,
+                          streak: right ? s.streak + 1 : 0,
+                        }));
+                      }}
+                      className={`p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer ${
+                        seegahQuizPicked !== null
+                          ? right
+                            ? 'bg-emerald-600 text-white border-emerald-500'
+                            : picked
+                            ? 'bg-rose-600 text-white border-rose-500'
+                            : isDay
+                            ? 'bg-slate-50 border-slate-200 text-slate-400'
+                            : 'bg-[#0b1f26] border-teal-900/40 text-slate-500'
+                          : isDay
+                          ? 'bg-slate-50 border-slate-200 hover:border-indigo-400 text-slate-800'
+                          : 'bg-[#0b1f26] border-teal-900/50 hover:border-indigo-500 text-slate-200'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {seegahQuizPicked !== null && (
+                <div
+                  className={`rounded-xl border p-3 text-xs space-y-2 ${
+                    isDay
+                      ? 'bg-emerald-50/80 border-emerald-200 text-slate-800'
+                      : 'bg-[#061c22] border-emerald-800/60 text-slate-200'
+                  }`}
+                >
+                  <div className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                    ব্যাকরণ ব্যাখ্যা ({currentSeegahQuestion.classRefBn}):
+                  </div>
+                  <p className="leading-relaxed">{currentSeegahQuestion.explanationBn}</p>
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setSeegahQuizIdx(0);
+                        setSeegahQuizPicked(null);
+                        setSeegahQuizScore({ correct: 0, total: 0, streak: 0 });
+                      }}
+                      className="text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>নতুন করে শুরু</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setSeegahQuizIdx((i) => i + 1);
+                        setSeegahQuizPicked(null);
+                      }}
+                      className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+                    >
+                      পরবর্তী প্রশ্ন →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
       {/* ====================================================================== */}
-      {/* TAB 4: BABS, JINS & MUSHTAQ REFERENCE                                  */}
+      {/* TAB 4: BABS, JINS, MUSHTAQ WEIGHTS & CLASS 40 RESEARCH CITATIONS       */}
       {/* ====================================================================== */}
       {subTab === 'babs' && (
         <div className="space-y-4">
@@ -1358,41 +2024,237 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
             </div>
           </div>
 
-          {/* 5 Mushtaq Forms */}
-          <div className="space-y-2 pt-1">
-            <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
-              ৫টি প্রধান ইসমে মুশতাক (ক্লাস ৩৫ ও ৩৬)
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {/* Interactive 5 Mushtaq Explorer (Classes 35 & 36 — pp. 224–237) */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                ৫টি প্রধান ইসমে মুশতাক ও ওজন সারণি (ক্লাস ৩৫–৩৬ · পৃ. ২২৪–২৩৭)
+              </h4>
+              <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                ৬ · ৬ · ৩ · ৯ · ৮ ছীগাহ কাঠামো
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+              {ARABI_MUSHTAQ_DETAILED_TABLES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setActiveMushtaqId(m.id);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer transition ${
+                    activeMushtaqId === m.id
+                      ? 'bg-indigo-700 text-white border-indigo-600'
+                      : isDay
+                      ? 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400'
+                      : 'bg-[#081b22] text-slate-300 border-teal-900/60'
+                  }`}
+                >
+                  {m.nameBn.split(' (')[0]} ({m.countBn})
+                </button>
+              ))}
+            </div>
+
+            <div
+              className={`rounded-2xl border p-4 space-y-3 ${
+                isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-300">
+                    {activeMushtaqDetail.nameBn}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {activeMushtaqDetail.pdfPageRef} · {activeMushtaqDetail.countBn}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => speakArabic(activeMushtaqDetail.nameAr)}
+                  className="inline-flex items-center gap-1.5 font-arabic text-lg font-bold text-slate-900 dark:text-white cursor-pointer"
+                >
+                  <span>{activeMushtaqDetail.nameAr}</span>
+                  <Volume2 className="w-4 h-4 text-emerald-500" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                {activeMushtaqDetail.patterns.map((pt, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => speakArabic(pt.exampleAr)}
+                    className={`p-3 rounded-xl border text-left space-y-1 cursor-pointer transition ${
+                      isDay
+                        ? 'bg-slate-50/80 border-slate-200 hover:border-emerald-400'
+                        : 'bg-[#05141a] border-teal-900/60 hover:border-emerald-500'
+                    }`}
+                  >
+                    <div className="text-[10.5px] font-bold text-indigo-700 dark:text-indigo-300">
+                      {pt.labelBn}
+                    </div>
+                    <div className="font-arabic text-sm font-bold text-slate-900 dark:text-white">
+                      {pt.formAr}
+                    </div>
+                    <div className="font-arabic text-base font-bold text-emerald-800 dark:text-emerald-300">
+                      {pt.exampleAr}
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300">{pt.meaningBn}</div>
+                  </button>
+                ))}
+              </div>
+
+              <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+                টীকা: {activeMushtaqDetail.noteBn}
+              </p>
+            </div>
+
+            {/* Compact Overview Cards for all 5 Mushtaqs */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {ARABI_MUSHTAQ_DATA.map((m) => (
                 <button
                   key={m.titleBn}
                   type="button"
                   onClick={() => speakArabic(m.titleAr)}
-                  className={`p-3.5 rounded-2xl border text-left space-y-1 cursor-pointer ${
+                  className={`p-3 rounded-xl border text-left space-y-1 cursor-pointer ${
                     isDay
                       ? 'bg-white border-slate-200 hover:border-emerald-400'
                       : 'bg-[#071920] border-teal-900/60 hover:border-emerald-500'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">{m.titleBn}</span>
-                    <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">{m.countBn}</span>
+                    <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                      {m.titleBn}
+                    </span>
+                    <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">
+                      {m.countBn}
+                    </span>
                   </div>
-                  <div className="font-arabic text-base font-bold text-slate-900 dark:text-white">{m.patternAr}</div>
+                  <div className="font-arabic text-sm font-bold text-slate-900 dark:text-white">
+                    {m.patternAr}
+                  </div>
                   <div className="text-[11px] text-slate-600 dark:text-slate-300">{m.meaningBn}</div>
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* Class 40: Islamic Research Citation & Scholarly Abbreviations (pp. 251-252) */}
+          <div className="space-y-3 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Compass className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>গবেষণা পদ্ধতি, তথ্য-নির্দেশিকা ও প্রচলিত সংক্ষেপ (ক্লাস ৪০ · পৃ. ২৫১–২৫২)</span>
+              </h4>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {ARABI_RESEARCH_CITATIONS.map((cit) => (
+                <div
+                  key={cit.id}
+                  className={`p-3.5 rounded-2xl border space-y-1.5 ${
+                    isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+                  }`}
+                >
+                  <div className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+                    {cit.sourceTypeBn}
+                  </div>
+                  <div className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                    ধাপ: {cit.orderBn}
+                  </div>
+                  <div
+                    className={`text-[11px] p-2 rounded-lg border ${
+                      isDay
+                        ? 'bg-slate-50 border-slate-200/80 text-slate-700'
+                        : 'bg-[#05141a] border-teal-900/50 text-slate-300'
+                    }`}
+                  >
+                    উদাহরণ: {cit.exampleBn}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div
+              className={`rounded-2xl border p-3.5 sm:p-4 space-y-2.5 ${
+                isDay ? 'bg-amber-50/40 border-amber-200/80' : 'bg-[#081b21] border-amber-500/30'
+              }`}
+            >
+              <div className="text-xs font-extrabold text-amber-900 dark:text-amber-300">
+                আরবী-বাংলা প্রচলিত সংক্ষেপ সারণি (পৃ. ২৫২ — আরবী দোয়া শুনতে ট্যাপ করুন)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {ARABI_SCHOLARLY_ABBREVS.map((ab) => (
+                  <button
+                    key={ab.abbrBn}
+                    type="button"
+                    onClick={() => {
+                      if (ab.arabicFull) speakArabic(ab.arabicFull);
+                    }}
+                    className={`p-2.5 rounded-xl border text-left space-y-0.5 cursor-pointer transition ${
+                      isDay
+                        ? 'bg-white border-amber-200/70 hover:border-indigo-400'
+                        : 'bg-[#05141a] border-teal-900/60 hover:border-indigo-500'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+                        {ab.abbrBn}
+                      </span>
+                      {ab.arabicFull && (
+                        <span className="font-arabic text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                          {ab.arabicFull}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                      {ab.meaningBn}
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{ab.usageBn}</div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {/* ====================================================================== */}
-      {/* TAB 5: GLOSSARY VOCABULARY (১৮২০ শব্দ ভান্ডার)                        */}
+      {/* TAB 5: GLOSSARY VOCABULARY + PERSISTENT MASTERY + FLASHCARD + QUIZ     */}
       {/* ====================================================================== */}
       {subTab === 'glossary' && (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
+          {/* Mastery Telemetry Banner */}
+          <div
+            className={`rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${
+              isDay ? 'bg-white border-slate-200' : 'bg-[#081b22] border-teal-900/60'
+            }`}
+          >
+            <div className="space-y-0.5">
+              <div className="text-xs font-extrabold text-slate-900 dark:text-white tabular-nums">
+                শব্দকোষ আয়ত্ত: {masteredWordIds.length} / {ARABI_SHIKKHA_GLOSSARY.length} শব্দ ({wordsMasteredPct}%)
+              </div>
+              <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+                পাঠ্যপুস্তকের ১,৮২০ মৌলিক শব্দের মধ্য থেকে ২৮ হরফের নির্বাচিত কুরআনিক বিশেষ্য ও মাসদার
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-24 sm:w-32 h-2 rounded-full bg-slate-200 dark:bg-teal-950 overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 dark:bg-emerald-400 rounded-full transition-all duration-300"
+                  style={{ width: `${Math.max(wordsMasteredPct, 3)}%` }}
+                />
+              </div>
+              <span className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                {wordsMasteredPct}%
+              </span>
+            </div>
+          </div>
+
           {/* Alphabet Letter Strip */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
             <button
@@ -1434,14 +2296,14 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
             ))}
           </div>
 
-          {/* Filter & Flashcard Switch */}
+          {/* Kind + Status Filter + 3-Way Study Mode Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
                   { id: 'all', label: 'সকল' },
-                  { id: 'noun', label: 'বিশেষ্য (ইসম)' },
-                  { id: 'masdar', label: 'ক্রিয়ামূল (মাসদার)' },
+                  { id: 'noun', label: 'বিশেষ্য' },
+                  { id: 'masdar', label: 'মাসদার' },
                 ] as const
               ).map((k) => (
                 <button
@@ -1463,39 +2325,97 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                   {k.label}
                 </button>
               ))}
+
+              <span className="text-slate-300 dark:text-teal-800">|</span>
+
+              {(
+                [
+                  { id: 'all', label: 'সব' },
+                  { id: 'remaining', label: 'বাকি' },
+                  { id: 'mastered', label: 'আয়ত্ত' },
+                ] as const
+              ).map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setGlossaryStatusFilter(st.id);
+                    setGlossaryCardIdx(0);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                    glossaryStatusFilter === st.id
+                      ? 'bg-amber-700 text-white border-amber-600'
+                      : isDay
+                      ? 'bg-white text-slate-700 border-slate-200'
+                      : 'bg-[#081b22] text-slate-300 border-teal-900/60'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setGlossaryFlashcardMode((v) => !v);
-                setGlossaryCardRevealed(false);
-              }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                glossaryFlashcardMode
-                  ? 'bg-amber-700 text-white border-amber-600'
-                  : isDay
-                  ? 'bg-white text-amber-800 border-amber-300'
-                  : 'bg-[#081b22] text-amber-300 border-amber-600/50'
-              }`}
-            >
-              {glossaryFlashcardMode ? 'তালিকা ভিউ' : 'ফ্ল্যাশকার্ড অনুশীলন'}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {(
+                [
+                  { id: 'grid', label: 'তালিকা' },
+                  { id: 'flashcard', label: 'ফ্ল্যাশকার্ড' },
+                  { id: 'quiz', label: 'কুইজ' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setGlossaryStudyMode(m.id);
+                    setGlossaryCardRevealed(false);
+                    setGlossaryQuizPicked(null);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition ${
+                    glossaryStudyMode === m.id
+                      ? 'bg-indigo-700 text-white border-indigo-600'
+                      : isDay
+                      ? 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400'
+                      : 'bg-[#081b22] text-slate-300 border-teal-900/60 hover:border-indigo-500'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {glossaryFlashcardMode && filteredGlossary.length > 0 ? (
+          {glossaryStudyMode === 'flashcard' && glossaryDeck.length > 0 ? (
             (() => {
-              const card = filteredGlossary[glossaryCardIdx % filteredGlossary.length];
+              const card = glossaryDeck[glossaryCardIdx % glossaryDeck.length];
+              const isMastered = masteredWordIds.includes(card.id);
               return (
                 <div
                   className={`rounded-2xl border p-5 text-center space-y-3 ${
                     isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
                   }`}
                 >
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
-                    শব্দ {(glossaryCardIdx % filteredGlossary.length) + 1} / {filteredGlossary.length} · হরফ {card.letterGroup} · ক্লাস {card.classNum}
+                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span>
+                      শব্দ {(glossaryCardIdx % glossaryDeck.length) + 1} / {glossaryDeck.length} · হরফ {card.letterGroup} · ক্লাস {card.classNum}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setGlossarySeed((s) => s + 1);
+                        setGlossaryCardIdx(0);
+                        setGlossaryCardRevealed(false);
+                      }}
+                      className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer"
+                    >
+                      <Shuffle className="w-3.5 h-3.5" />
+                      <span>এলোমেলো করুন</span>
+                    </button>
                   </div>
+
                   <button
                     type="button"
                     onClick={() => speakArabic(card.ar)}
@@ -1509,7 +2429,7 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                   </div>
 
                   {glossaryCardRevealed ? (
-                    <div className="pt-2 space-y-1">
+                    <div className="pt-2 space-y-1.5">
                       <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">
                         {card.meaningBn}
                       </div>
@@ -1530,13 +2450,13 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                     </button>
                   )}
 
-                  <div className="flex items-center justify-center gap-3 pt-2">
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                     <button
                       type="button"
                       onClick={() => {
                         if (soundEnabled) soundHaptics.playTap();
                         setGlossaryCardRevealed(false);
-                        setGlossaryCardIdx((i) => (i - 1 + filteredGlossary.length) % filteredGlossary.length);
+                        setGlossaryCardIdx((i) => (i - 1 + glossaryDeck.length) % glossaryDeck.length);
                       }}
                       className={`px-3.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
                         isDay ? 'bg-slate-50 border-slate-200 text-slate-800' : 'bg-[#0b1f26] border-teal-900 text-slate-200'
@@ -1544,12 +2464,28 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                     >
                       পূর্ববর্তী
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleMasteredWord(card.id)}
+                      className={`px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer ${
+                        isMastered
+                          ? 'bg-emerald-600 text-white border-emerald-500'
+                          : isDay
+                          ? 'bg-white text-emerald-700 border-emerald-300'
+                          : 'bg-[#0b1f26] text-emerald-300 border-emerald-700'
+                      }`}
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{isMastered ? 'আয়ত্ত ✓' : 'আয়ত্ত করুন'}</span>
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => {
                         if (soundEnabled) soundHaptics.playTap();
                         setGlossaryCardRevealed(false);
-                        setGlossaryCardIdx((i) => (i + 1) % filteredGlossary.length);
+                        setGlossaryCardIdx((i) => (i + 1) % glossaryDeck.length);
                       }}
                       className="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer"
                     >
@@ -1559,49 +2495,225 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                 </div>
               );
             })()
+          ) : glossaryStudyMode === 'quiz' ? (
+            <div
+              className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
+                isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular-nums">
+                <span className="text-indigo-700 dark:text-indigo-300">
+                  শব্দকোষ অর্থ যাচাই কুইজ · প্রশ্ন #{glossaryQuizIdx + 1}
+                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-emerald-700 dark:text-emerald-300">
+                    সঠিক: {glossaryQuizScore.correct}/{glossaryQuizScore.total}
+                  </span>
+                  <span className="text-amber-700 dark:text-amber-300">
+                    ধারাবাহিক: {glossaryQuizScore.streak}
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-center py-2 space-y-1.5">
+                <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  নিচের আরবী শব্দের সঠিক বাংলা অর্থ নির্বাচন করুন (ক্লাস {currentGlossaryQuiz.target.classNum})
+                </div>
+                <button
+                  type="button"
+                  onClick={() => speakArabic(currentGlossaryQuiz.target.ar)}
+                  className="inline-flex items-center justify-center gap-2 text-3xl font-arabic font-bold text-slate-900 dark:text-white cursor-pointer"
+                >
+                  <span>{currentGlossaryQuiz.target.ar}</span>
+                  <Volume2 className="w-5 h-5 text-emerald-500" />
+                </button>
+                <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                  {currentGlossaryQuiz.target.pronBn} · {currentGlossaryQuiz.target.ref}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {currentGlossaryQuiz.options.map((opt, idx) => {
+                  const picked = glossaryQuizPicked === idx;
+                  const right = opt.isCorrect;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={glossaryQuizPicked !== null}
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setGlossaryQuizPicked(idx);
+                        setGlossaryQuizScore((s) => ({
+                          correct: s.correct + (right ? 1 : 0),
+                          total: s.total + 1,
+                          streak: right ? s.streak + 1 : 0,
+                        }));
+                        if (right) toggleMasteredWord(currentGlossaryQuiz.target.id, true);
+                        speakArabic(currentGlossaryQuiz.target.ar);
+                      }}
+                      className={`p-3 rounded-xl border text-left text-xs font-extrabold cursor-pointer transition ${
+                        glossaryQuizPicked !== null
+                          ? right
+                            ? 'bg-emerald-600 text-white border-emerald-500'
+                            : picked
+                            ? 'bg-rose-600 text-white border-rose-500'
+                            : isDay
+                            ? 'bg-slate-50 border-slate-200 text-slate-400'
+                            : 'bg-[#0b1f26] border-teal-900/40 text-slate-500'
+                          : isDay
+                          ? 'bg-slate-50 border-slate-200 hover:border-indigo-400 text-slate-800'
+                          : 'bg-[#0b1f26] border-teal-900/50 hover:border-indigo-500 text-slate-200'
+                      }`}
+                    >
+                      {opt.meaningBn}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {glossaryQuizPicked !== null && (
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setGlossaryQuizIdx((i) => i + 1);
+                      setGlossaryQuizPicked(null);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    পরবর্তী শব্দ →
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : filteredGlossary.length === 0 ? (
+            <div
+              className={`p-6 rounded-2xl border text-center space-y-1.5 ${
+                isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
+              }`}
+            >
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                নির্বাচিত ফিল্টারে কোনো শব্দ পাওয়া যায়নি
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedLetter('all');
+                  setGlossaryKindFilter('all');
+                  setGlossaryStatusFilter('all');
+                  setGlobalQuery('');
+                }}
+                className="text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer"
+              >
+                ফিল্টার রিসেট করুন
+              </button>
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {filteredGlossary.map((w) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => speakArabic(w.ar)}
-                  className={`p-3 rounded-xl border text-left flex items-start justify-between gap-2 cursor-pointer transition ${
-                    activeAudioText === w.ar
-                      ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30'
-                      : isDay
-                      ? 'bg-white border-slate-200 hover:border-emerald-400'
-                      : 'bg-[#071920] border-teal-900/60 hover:border-emerald-500'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
-                      {w.kind === 'masdar' ? 'মাসদার' : 'বিশেষ্য'} · ক্লাস {w.classNum} · {w.ref}
+              {filteredGlossary.map((w) => {
+                const isMastered = masteredWordIds.includes(w.id);
+                return (
+                  <div
+                    key={w.id}
+                    className={`p-3 rounded-xl border flex items-start justify-between gap-2 transition ${
+                      activeAudioText === w.ar
+                        ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30'
+                        : isMastered
+                        ? isDay
+                          ? 'bg-emerald-50/40 border-emerald-300'
+                          : 'bg-emerald-950/20 border-emerald-700/60'
+                        : isDay
+                        ? 'bg-white border-slate-200 hover:border-emerald-400'
+                        : 'bg-[#071920] border-teal-900/60 hover:border-emerald-500'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => speakArabic(w.ar)}
+                      className="min-w-0 flex-1 text-left cursor-pointer"
+                    >
+                      <div className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                        {w.kind === 'masdar' ? 'মাসদার' : 'বিশেষ্য'} · ক্লাস {w.classNum} · {w.ref}
+                      </div>
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">
+                        {w.meaningBn}
+                      </div>
+                      <div className="text-[11px] text-amber-800 dark:text-amber-300">{w.pronBn}</div>
+                    </button>
+
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => speakArabic(w.ar)}
+                        className="text-lg font-arabic font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer"
+                      >
+                        {w.ar}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleMasteredWord(w.id)}
+                        title={isMastered ? 'আয়ত্ত তালিকা থেকে সরান' : 'আয়ত্ত হিসেবে চিহ্নিত করুন'}
+                        className={`p-1 rounded-md border cursor-pointer transition ${
+                          isMastered
+                            ? 'bg-emerald-600 text-white border-emerald-500'
+                            : isDay
+                            ? 'bg-slate-50 text-slate-400 border-slate-200 hover:text-emerald-700'
+                            : 'bg-[#05141a] text-slate-400 border-teal-900/50 hover:text-emerald-300'
+                        }`}
+                      >
+                        <Check className="w-3 h-3" />
+                      </button>
                     </div>
-                    <div className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">
-                      {w.meaningBn}
-                    </div>
-                    <div className="text-[11px] text-amber-800 dark:text-amber-300">{w.pronBn}</div>
                   </div>
-                  <span className="text-lg font-arabic font-bold text-emerald-800 dark:text-emerald-300 shrink-0">
-                    {w.ar}
-                  </span>
-                </button>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       )}
 
       {/* ====================================================================== */}
-      {/* TAB 6: COMPLETE 114 SURAHS NAMES & MEANINGS + QUIZ                     */}
+      {/* TAB 6: COMPLETE 114 SURAHS NAMES, STUDIED TRACKER & MEANING QUIZ       */}
       {/* ====================================================================== */}
       {subTab === 'surahs114' && (
         <div className="space-y-3">
+          {/* Telemetry & Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
-              মোট {filteredSurahs.length}টি সূরা (পৃ. ৭–১০) · শুনতে ট্যাপ করুন
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+              <span>
+                মোট {filteredSurahs.length}টি সূরা (পৃ. ৭–১০) · পঠিত {studiedSurahNums.length}/১১৪
+              </span>
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { id: 'all', label: 'সব' },
+                    { id: 'remaining', label: 'বাকি' },
+                    { id: 'studied', label: 'পঠিত' },
+                  ] as const
+                ).map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setSurahStatusFilter(st.id);
+                    }}
+                    className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold border cursor-pointer ${
+                      surahStatusFilter === st.id
+                        ? 'bg-emerald-700 text-white border-emerald-600'
+                        : isDay
+                        ? 'bg-white text-slate-700 border-slate-200'
+                        : 'bg-[#081b22] text-slate-300 border-teal-900/60'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
             </div>
+
             <button
               type="button"
               onClick={() => {
@@ -1609,7 +2721,7 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                 setSurahQuizActive((v) => !v);
                 setSurahQuizChoice(null);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 surahQuizActive
                   ? 'bg-amber-700 text-white border-amber-600'
                   : isDay
@@ -1628,13 +2740,18 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                 isDay ? 'bg-white border-slate-200' : 'bg-[#071920] border-teal-900/60'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular-nums">
                 <span className="text-indigo-700 dark:text-indigo-300">
                   সূরা নাম ও অর্থ কুইজ · প্রশ্ন #{surahQuizIdx + 1}
                 </span>
-                <span className="text-emerald-700 dark:text-emerald-300">
-                  সঠিক: {surahQuizScore.correct}/{surahQuizScore.total}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-emerald-700 dark:text-emerald-300">
+                    সঠিক: {surahQuizScore.correct}/{surahQuizScore.total}
+                  </span>
+                  <span className="text-amber-700 dark:text-amber-300">
+                    ধারাবাহিক: {surahQuizScore.streak}
+                  </span>
+                </div>
               </div>
 
               <div className="text-center py-2 space-y-1">
@@ -1661,7 +2778,9 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
                         setSurahQuizScore((s) => ({
                           correct: s.correct + (right ? 1 : 0),
                           total: s.total + 1,
+                          streak: right ? s.streak + 1 : 0,
                         }));
+                        if (right) toggleStudiedSurah(opt.num, true);
                         speakArabic(opt.ar);
                       }}
                       className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 cursor-pointer transition ${
@@ -1705,37 +2824,65 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {filteredSurahs.map((s) => (
-                <button
-                  key={s.num}
-                  type="button"
-                  onClick={() => speakArabic(s.ar)}
-                  className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 cursor-pointer transition ${
-                    activeAudioText === s.ar
-                      ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30'
-                      : isDay
-                      ? 'bg-white border-slate-200 hover:border-indigo-400'
-                      : 'bg-[#071920] border-teal-900/60 hover:border-indigo-500'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
-                      সূরা {s.num} · {s.pronBn}
-                    </div>
-                    <div className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">
-                      {s.meaningBn}
-                    </div>
-                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
-                      {s.en} · {s.meaningEn}
+              {filteredSurahs.map((s) => {
+                const isStudied = studiedSurahNums.includes(s.num);
+                return (
+                  <div
+                    key={s.num}
+                    className={`p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
+                      activeAudioText === s.ar
+                        ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30'
+                        : isStudied
+                        ? isDay
+                          ? 'bg-emerald-50/40 border-emerald-300'
+                          : 'bg-emerald-950/20 border-emerald-700/60'
+                        : isDay
+                        ? 'bg-white border-slate-200 hover:border-indigo-400'
+                        : 'bg-[#071920] border-teal-900/60 hover:border-indigo-500'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => speakArabic(s.ar)}
+                      className="min-w-0 flex-1 text-left cursor-pointer"
+                    >
+                      <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                        সূরা {s.num} · {s.pronBn}
+                      </div>
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">
+                        {s.meaningBn}
+                      </div>
+                      <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                        {s.en} · {s.meaningEn}
+                      </div>
+                    </button>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => speakArabic(s.ar)}
+                        className="font-arabic text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer"
+                      >
+                        {s.ar}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleStudiedSurah(s.num)}
+                        title={isStudied ? 'পঠিত তালিকা থেকে সরান' : 'পঠিত হিসেবে চিহ্নিত করুন'}
+                        className={`p-1 rounded-md border cursor-pointer transition ${
+                          isStudied
+                            ? 'bg-emerald-600 text-white border-emerald-500'
+                            : isDay
+                            ? 'bg-slate-50 text-slate-400 border-slate-200 hover:text-emerald-700'
+                            : 'bg-[#05141a] text-slate-400 border-teal-900/50 hover:text-emerald-300'
+                        }`}
+                      >
+                        <Check className="w-3 h-3" />
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <span className="font-arabic text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300">
-                      {s.ar}
-                    </span>
-                  </div>
-                </button>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -1,5 +1,12 @@
-// Permanently archived Daily Sunnah dataset (38 categories, 342 authenticated Sunnahs)
-// Sourced from MuslimBangla Sunnah Categories so it remains 100% available offline & self-hosted.
+// Permanently archived Daily Sunnah dataset enriched with all 36 chapters of
+// Shaykh Khalid Al-Husaynan's "প্রতি দিবা ও রাত্রিতে ১০০০ এরও বেশী সুনান".
+import {
+  DAILY_SUNNAH_BOOK_META,
+  PDF_ENRICHMENT_PATCHES,
+  PDF_MISSING_CHAPTERS,
+} from './dailySunnahPdfEnrichment';
+
+export { DAILY_SUNNAH_BOOK_META };
 
 export type SunnahDomain = 'all' | 'daily' | 'purification' | 'prayer' | 'ramadan' | 'social';
 export type DailyRhythmStage = 'dawn' | 'prayer_mosque' | 'daytime' | 'evening' | 'night' | 'social_life';
@@ -9,6 +16,11 @@ export interface DailySunnahItem {
   number: number;
   textBn: string;
   refBn: string;
+  arabicText?: string;
+  translationBn?: string;
+  fazeelatBn?: string;
+  repetitionBn?: string;
+  scholarlyNoteBn?: string;
 }
 
 export interface DailySunnahCategory {
@@ -22,6 +34,11 @@ export interface DailySunnahCategory {
   arabicTitle: string;
   timeContextBn: string;
   timeContextEn: string;
+  pdfChapterNum?: string;
+  introBn?: string;
+  benefitsBn?: string[];
+  scholarlyNoteBn?: string;
+  isPdfAdded?: boolean;
   items: DailySunnahItem[];
 }
 
@@ -110,7 +127,7 @@ export const DAILY_RHYTHM_STAGES: Array<{
   },
 ];
 
-export const DAILY_SUNNAH_CATEGORIES: DailySunnahCategory[] = [
+const BASE_DAILY_SUNNAH_CATEGORIES: DailySunnahCategory[] = [
   {
     "id": "2",
     "domain": "prayer",
@@ -2631,7 +2648,77 @@ export const DAILY_SUNNAH_CATEGORIES: DailySunnahCategory[] = [
   }
 ];
 
+function extractInlineArabicAndMeaning(item: DailySunnahItem): DailySunnahItem {
+  if (item.arabicText) return item;
+  // Detect Arabic block embedded in textBn when not explicitly populated
+  const arMatch = item.textBn.match(/([\u0600-\u06FF][\u0600-\u06FF\s\u064B-\u065F\u0670،؛؟.()ﷺ]{6,})/);
+  if (!arMatch) return item;
+  return {
+    ...item,
+    arabicText: arMatch[1].trim(),
+  };
+}
+
+const ENRICHED_EXISTING_CATEGORIES: DailySunnahCategory[] = BASE_DAILY_SUNNAH_CATEGORIES.map((cat) => {
+  const patch = PDF_ENRICHMENT_PATCHES[cat.id];
+  const mergedItemsBase = cat.items.map((it) => {
+    const upd = patch?.itemUpdates?.[it.id];
+    const nextItem = upd ? { ...it, ...upd } : { ...it };
+    return extractInlineArabicAndMeaning(nextItem);
+  });
+  const appended = (patch?.appendItems || []).map((it, idx) => ({
+    ...extractInlineArabicAndMeaning(it),
+    number: mergedItemsBase.length + idx + 1,
+  }));
+
+  return {
+    ...cat,
+    pdfChapterNum: patch?.pdfChapterNum ?? cat.pdfChapterNum,
+    introBn: patch?.introBn ?? cat.introBn,
+    benefitsBn: patch?.benefitsBn ?? cat.benefitsBn,
+    scholarlyNoteBn: patch?.scholarlyNoteBn ?? cat.scholarlyNoteBn,
+    items: [...mergedItemsBase, ...appended],
+  };
+});
+
+const ORDERED_CATEGORY_IDS: string[] = [
+  // Dawn & Purification
+  '15', '10', '11', 'pdf_5', '12', '13', '25', '39', '26', '37',
+  // Home & Mosque
+  '41', '40', '7', '8', '32', '33',
+  // Salah & Adhkar (including PDF additions & 5 posture steps)
+  'pdf_17', 'pdf_12', 'pdf_13', '2', '3', '4', '5', '6', 'pdf_19', 'pdf_24', '30', '31',
+  // Night, Evening Adhkar & Quran Routine
+  'pdf_25', 'pdf_14', 'pdf_16', 'pdf_29', 'pdf_34', 'pdf_31', 'pdf_32', '14',
+  // Food, Drink & Social Conduct
+  '16', '17', 'pdf_26', '36', '35', '27',
+  // Ramadan, Eid & Sacrifice
+  '18', '19', '20', '24', '21', '22', '23',
+  // Life Events
+  '28', '38', '29',
+];
+
+const ALL_UNSORTED_CATEGORIES: DailySunnahCategory[] = [
+  ...ENRICHED_EXISTING_CATEGORIES,
+  ...PDF_MISSING_CHAPTERS.map((ch) => ({
+    ...ch,
+    isPdfAdded: true,
+    items: ch.items.map(extractInlineArabicAndMeaning),
+  })),
+];
+
+export const DAILY_SUNNAH_CATEGORIES: DailySunnahCategory[] = ALL_UNSORTED_CATEGORIES.sort((a, b) => {
+  const ia = ORDERED_CATEGORY_IDS.indexOf(a.id);
+  const ib = ORDERED_CATEGORY_IDS.indexOf(b.id);
+  if (ia === -1 && ib === -1) return 0;
+  if (ia === -1) return 1;
+  if (ib === -1) return -1;
+  return ia - ib;
+});
+
 export const TOTAL_DAILY_SUNNAH_COUNT = DAILY_SUNNAH_CATEGORIES.reduce(
   (sum, c) => sum + c.items.length,
   0
 );
+export const PDF_ONLY_CHAPTER_COUNT = PDF_MISSING_CHAPTERS.length;
+

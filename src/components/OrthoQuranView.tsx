@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Award,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -13,6 +14,7 @@ import {
   GitBranch,
   Layers,
   Languages,
+  RotateCcw,
   Search,
   Shuffle,
   Sparkles,
@@ -37,6 +39,11 @@ import {
   PROPER_NOUNS_AND_COSMOS,
 } from '../data/orthoQuranVocabData';
 import {
+  ORTHO_COURSE_OVERVIEW,
+  ORTHO_GRAMMAR_QUIZ_BANK,
+  VERB_FORMS_GUIDE,
+} from '../data/orthoQuranEnrichmentData';
+import {
   NAMAZ_WORD_BY_WORD_UNITS,
   ORTHO_6_SURAHS,
   RABBANA_AYAH_DATA,
@@ -51,11 +58,15 @@ interface OrthoQuranViewProps {
 
 type OrthoSubTab = 'words320' | 'roots49' | 'bnar' | 'grammar' | 'surahs' | 'namaz';
 type WordTierFilter = 'top19' | '1_100' | '101_200' | '201_320' | 'all';
+type WordStatusFilter = 'all' | 'remaining' | 'mastered';
 type WordStudyMode = 'grid' | 'flashcard' | 'quiz';
 type PosFilter = 'all' | 'n' | 'v' | 'p' | 'pn';
 type BnArSubSection = 'families' | 'names27' | 'cosmos';
+type RootVolFilter = 'all' | 'vol1' | 'vol2';
 
 const MASTERED_320_STORAGE_KEY = 'noor_ortho_quran_mastered_320';
+const MASTERED_49_ROOTS_STORAGE_KEY = 'noor_ortho_quran_mastered_49_roots';
+const COMPLETED_UNITS_STORAGE_KEY = 'noor_ortho_quran_completed_units';
 
 const POS_LABEL_BN: Record<Word320Entry['pos'], string> = {
   n: 'বিশেষ্য',
@@ -99,9 +110,11 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
   const [globalQuery, setGlobalQuery] = useState('');
   const [activeAudioText, setActiveAudioText] = useState<string | null>(null);
   const [activeMilestoneIdx, setActiveMilestoneIdx] = useState<number>(5);
+  const [showCourseGuide, setShowCourseGuide] = useState<boolean>(false);
 
   // Tab 1: 320 Words + Flashcard + Interactive Quiz Studio
   const [tierFilter, setTierFilter] = useState<WordTierFilter>('top19');
+  const [wordStatusFilter, setWordStatusFilter] = useState<WordStatusFilter>('all');
   const [posFilter, setPosFilter] = useState<PosFilter>('all');
   const [expandedWordRank, setExpandedWordRank] = useState<number | null>(1);
   const [wordStudyMode, setWordStudyMode] = useState<WordStudyMode>('grid');
@@ -125,30 +138,56 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
     return [];
   });
 
-  // Tab 2: 49 Roots Explorer & Interactive Root Tree
+  // Tab 2: 49 Roots Explorer, Mastery, Volume Filter & Root Challenge Quiz
   const [selectedRootId, setSelectedRootId] = useState<string>(ARABIC_49_ROOTS_DATA[0].id);
   const [highlightedDerivedIdx, setHighlightedDerivedIdx] = useState<number>(0);
+  const [rootVolFilter, setRootVolFilter] = useState<RootVolFilter>('all');
+  const [rootModeTab, setRootModeTab] = useState<'explore' | 'quiz'>('explore');
+  const [rootQuizIdx, setRootQuizIdx] = useState(0);
+  const [rootQuizPicked, setRootQuizPicked] = useState<number | null>(null);
+  const [rootQuizScore, setRootQuizScore] = useState({ correct: 0, total: 0, streak: 0 });
+  const [masteredRootIds, setMasteredRootIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(MASTERED_49_ROOTS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch {}
+    return [];
+  });
 
   // Tab 3: Bangla-Arabic Cognates & 27 Names
   const [bnArSection, setBnArSection] = useState<BnArSubSection>('families');
   const [bnArVolFilter, setBnArVolFilter] = useState<'all' | 1 | 2>('all');
 
-  // Tab 4: 1-Letter Keys, Decoder, Spatial Preposition Radar & Grammar
+  // Tab 4: 1-Letter Keys, Decoder, Spatial Preposition Radar & Grammar + Grammar Quick Quiz
   const [decoderIdx, setDecoderIdx] = useState<number>(0);
   const [activeDecoderPartIdx, setActiveDecoderPartIdx] = useState<number | null>(0);
   const [selectedPrepGroupId, setSelectedPrepGroupId] = useState<string>(PREPOSITION_GROUPS[0].id);
   const [activeRadarNodeId, setActiveRadarNodeId] = useState<string>('fi');
   const [activeWordOrderIdx, setActiveWordOrderIdx] = useState<number>(0);
+  const [grammarQuizIdx, setGrammarQuizIdx] = useState<number>(0);
+  const [grammarQuizPicked, setGrammarQuizPicked] = useState<number | null>(null);
+  const [grammarQuizScore, setGrammarQuizScore] = useState({ correct: 0, total: 0 });
 
-  // Tab 5: Rabbana Stage Illuminator & 6 Word-by-Word Surahs
+  // Tab 5 & 6: Rabbana Stage Illuminator, 6 Word-by-Word Surahs & Namaz Posture Stepper
   const [rabbanaStageIdx, setRabbanaStageIdx] = useState<number>(4);
   const [activeRabbanaTokenIdx, setActiveRabbanaTokenIdx] = useState<number | null>(null);
   const [selectedSurahId, setSelectedSurahId] = useState<string>(ORTHO_6_SURAHS[0].id);
   const [quizHideAllMeanings, setQuizHideAllMeanings] = useState<boolean>(false);
   const [revealedTokens, setRevealedTokens] = useState<Record<string, boolean>>({});
-
-  // Tab 6: Namaz Posture Stepper
   const [selectedNamazId, setSelectedNamazId] = useState<string>(NAMAZ_WORD_BY_WORD_UNITS[0].id);
+  const [completedUnitIds, setCompletedUnitIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(COMPLETED_UNITS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch {}
+    return [];
+  });
 
   // Share / Download Modal
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
@@ -175,6 +214,50 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
     });
   };
 
+  const toggleMasteredRoot = (rootId: string, forceTrue = false) => {
+    if (soundEnabled && !forceTrue) soundHaptics.playTap();
+    setMasteredRootIds((prev) => {
+      if (forceTrue && prev.includes(rootId)) return prev;
+      const next = prev.includes(rootId) ? prev.filter((r) => r !== rootId) : [...prev, rootId];
+      try {
+        localStorage.setItem(MASTERED_49_ROOTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleCompletedUnit = (unitId: string) => {
+    if (soundEnabled) soundHaptics.playTap();
+    setCompletedUnitIds((prev) => {
+      const next = prev.includes(unitId) ? prev.filter((u) => u !== unitId) : [...prev, unitId];
+      try {
+        localStorage.setItem(COMPLETED_UNITS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  // Next unmastered word for quick Resume CTA
+  const nextUnmasteredWord = useMemo(
+    () => TOP_320_QURAN_WORDS.find((w) => !masteredRanks.includes(w.rank)) || TOP_320_QURAN_WORDS[0],
+    [masteredRanks]
+  );
+
+  // Per-tier telemetry for 320 words
+  const tierTelemetry = useMemo(() => {
+    const calc = (minRank: number, maxRank: number) => {
+      const slice = TOP_320_QURAN_WORDS.filter((w) => w.rank >= minRank && w.rank <= maxRank);
+      const done = slice.filter((w) => masteredRanks.includes(w.rank)).length;
+      return { done, total: slice.length, pct: slice.length ? Math.round((done / slice.length) * 100) : 0 };
+    };
+    return {
+      top19: calc(1, 19),
+      tier100: calc(1, 100),
+      tier200: calc(101, 200),
+      tier320: calc(201, 320),
+    };
+  }, [masteredRanks]);
+
   // Filtered 320 Words
   const filtered320Words = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
@@ -186,6 +269,9 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
         if (tierFilter === '201_320' && w.rank < 201) return false;
       }
       if (posFilter !== 'all' && w.pos !== posFilter) return false;
+      const isMastered = masteredRanks.includes(w.rank);
+      if (wordStatusFilter === 'remaining' && isMastered) return false;
+      if (wordStatusFilter === 'mastered' && !isMastered) return false;
       if (!q) return true;
       return (
         w.ar.includes(q) ||
@@ -195,7 +281,7 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
         String(w.rank) === q
       );
     });
-  }, [tierFilter, posFilter, globalQuery]);
+  }, [tierFilter, posFilter, wordStatusFilter, masteredRanks, globalQuery]);
 
   // Flashcard / Quiz deck
   const flashcardDeck = useMemo(() => {
@@ -229,7 +315,6 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
       { meaningBn: target.meaningBn, isCorrect: true },
       ...distractors.map((d) => ({ meaningBn: d.meaningBn, isCorrect: false })),
     ];
-    // Deterministic shuffle
     const shift = (target.rank + quizQuestionIdx) % 4;
     const options = [...rawOptions.slice(shift), ...rawOptions.slice(0, shift)];
     return { target, options };
@@ -238,9 +323,13 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
   // Filtered 49 Roots
   const filteredRoots = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
-    if (!q) return ARABIC_49_ROOTS_DATA;
-    return ARABIC_49_ROOTS_DATA.filter(
-      (r) =>
+    return ARABIC_49_ROOTS_DATA.filter((r) => {
+      if (!q) {
+        if (rootVolFilter === 'vol1' && r.num > 15) return false;
+        if (rootVolFilter === 'vol2' && r.num <= 15) return false;
+        return true;
+      }
+      return (
         r.rootLetters.includes(q) ||
         r.rootNamesBn.toLowerCase().includes(q) ||
         r.coreMeaningBn.toLowerCase().includes(q) ||
@@ -250,8 +339,35 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
             d.meaningBn.toLowerCase().includes(q) ||
             d.exampleTransBn.toLowerCase().includes(q)
         )
-    );
-  }, [globalQuery]);
+      );
+    });
+  }, [globalQuery, rootVolFilter]);
+
+  // Root Quiz Generator from the 49 roots
+  const currentRootQuiz = useMemo(() => {
+    const pool = filteredRoots.length >= 4 ? filteredRoots : ARABIC_49_ROOTS_DATA;
+    const target = pool[rootQuizIdx % pool.length];
+    const distractors: typeof ARABIC_49_ROOTS_DATA = [];
+    let off = (target.num * 5 + rootQuizIdx * 9) % ARABIC_49_ROOTS_DATA.length;
+    while (distractors.length < 3) {
+      const cand = ARABIC_49_ROOTS_DATA[off % ARABIC_49_ROOTS_DATA.length];
+      if (
+        cand.id !== target.id &&
+        cand.coreMeaningBn !== target.coreMeaningBn &&
+        !distractors.some((d) => d.coreMeaningBn === cand.coreMeaningBn)
+      ) {
+        distractors.push(cand);
+      }
+      off += 7;
+    }
+    const rawOpts = [
+      { label: target.coreMeaningBn, isCorrect: true, derivedSample: target.derived[0]?.ar || '' },
+      ...distractors.map((d) => ({ label: d.coreMeaningBn, isCorrect: false, derivedSample: d.derived[0]?.ar || '' })),
+    ];
+    const shift = (target.num + rootQuizIdx) % 4;
+    const options = [...rawOpts.slice(shift), ...rawOpts.slice(0, shift)];
+    return { target, options };
+  }, [filteredRoots, rootQuizIdx]);
 
   const selectedRoot = useMemo(
     () =>
@@ -451,7 +567,40 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                setSubTab('words320');
+                setWordStatusFilter('remaining');
+                setWordStudyMode('flashcard');
+                setFlashcardIdx(0);
+                setFlashcardRevealed(false);
+              }}
+              className="px-2.5 py-1.5 rounded-lg bg-[#006A4E] hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
+            >
+              <span>অনুশীলন: #{nextUnmasteredWord.rank}</span>
+              <ChevronRight className="w-3 h-3" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (soundEnabled) soundHaptics.playTap();
+                setShowCourseGuide((p) => !p);
+              }}
+              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition ${
+                showCourseGuide
+                  ? 'bg-amber-700 text-white border-amber-700'
+                  : isDay
+                  ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-500'
+                  : 'bg-[#081b22] border-teal-800 text-amber-200 hover:border-amber-500'
+              }`}
+            >
+              {showCourseGuide ? 'নির্দেশিকা বন্ধ' : 'বই ও কোর্স নির্দেশিকা'}
+            </button>
+
             <ShareDownloadButtons
               variant="compact"
               selectedLanguage={selectedLanguage}
@@ -469,6 +618,95 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
             />
           </div>
         </div>
+
+        {/* Expandable Book Methodology, Royal-We Rule & 12 Scholarly References (PDF pp. 2-15 & p. 65) */}
+        {showCourseGuide && (
+          <div className="pt-3 border-t border-emerald-200/70 dark:border-teal-800/70 space-y-3.5 animate-in fade-in duration-150">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                  {ORTHO_COURSE_OVERVIEW.titleBn}
+                </div>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {ORTHO_COURSE_OVERVIEW.authorBn} · {ORTHO_COURSE_OVERVIEW.editionBn}
+                </p>
+              </div>
+              <span className="text-[10.5px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+                {ORTHO_COURSE_OVERVIEW.publisherBn}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {ORTHO_COURSE_OVERVIEW.stats.map((st) => (
+                <div
+                  key={st.labelBn}
+                  className={`p-2.5 rounded-xl border space-y-0.5 ${
+                    isDay ? 'bg-white/90 border-slate-200/80' : 'bg-[#07181f] border-teal-900/60'
+                  }`}
+                >
+                  <div className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">{st.labelBn}</div>
+                  <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                    {st.valueBn}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">{st.detailBn}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+              <div
+                className={`p-3 rounded-xl border space-y-1.5 ${
+                  isDay ? 'bg-white/90 border-slate-200' : 'bg-[#07181f] border-teal-900/60'
+                }`}
+              >
+                <h4 className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                  গবেষণালব্ধ ৪-ধাপ শিক্ষা পদ্ধতি (প্রাককথা থেকে)
+                </h4>
+                <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                  {ORTHO_COURSE_OVERVIEW.methodologyPointsBn.map((pt, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">•</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-2.5">
+                <div
+                  className={`p-3 rounded-xl border space-y-1 ${
+                    isDay ? 'bg-amber-50/70 border-amber-200/80' : 'bg-[#081c23] border-amber-700/40'
+                  }`}
+                >
+                  <h4 className="text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                    কুরআন অনুবাদে ‘আমরা / আমি’ (সম্মানসূচক বহুবচন) নীতি
+                  </h4>
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
+                    {ORTHO_COURSE_OVERVIEW.royalWeRuleBn}
+                  </p>
+                </div>
+
+                <div
+                  className={`p-3 rounded-xl border space-y-1.5 ${
+                    isDay ? 'bg-white/90 border-slate-200' : 'bg-[#07181f] border-teal-900/60'
+                  }`}
+                >
+                  <h4 className="text-xs font-extrabold text-slate-800 dark:text-white">
+                    তথ্যসূত্র ও প্রামাণ্য তাফসীর (গ্রন্থপঞ্জি)
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10.5px] text-slate-600 dark:text-slate-300">
+                    {ORTHO_COURSE_OVERVIEW.referencesBn.map((ref) => (
+                      <div key={ref.titleBn} className="leading-snug">
+                        <span className="font-bold text-emerald-700 dark:text-emerald-300">{ref.titleBn}:</span>{' '}
+                        {ref.detailBn}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Connected 6-Node Interactive Milestone Timeline */}
         <div className="relative pt-1">
@@ -543,10 +781,10 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {(
           [
-            { id: 'words320', icon: Sparkles, label: '৩২০ শব্দ (৭৫%)' },
-            { id: 'roots49', icon: GitBranch, label: '৪৯ শব্দমূল (৮০%)' },
-            { id: 'bnar', icon: Languages, label: 'বাংলা-আরবি ও নাম' },
-            { id: 'grammar', icon: Compass, label: '১-বর্ণ, অব্যয় ও ব্যাকরণ' },
+            { id: 'words320', icon: Sparkles, label: `৩২০ শব্দ (${masteredRanks.length}/৩২০)` },
+            { id: 'roots49', icon: GitBranch, label: `৪৯ শব্দমূল (${masteredRootIds.length}/৪৯)` },
+            { id: 'bnar', icon: Languages, label: `বাংলা-আরবি ও নাম (${BN_AR_VOCAB_FAMILIES.length})` },
+            { id: 'grammar', icon: Compass, label: '১-বর্ণ, ফর্ম ও ব্যাকরণ' },
             { id: 'surahs', icon: BookOpen, label: 'সূরা অনুবাদ ল্যাব' },
             { id: 'namaz', icon: Volume2, label: 'নামাযে আমরা কী বলি' },
           ] as const
@@ -581,15 +819,59 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
       {/* =================================================================== */}
       {subTab === 'words320' && (
         <div className="space-y-3.5">
-          {/* Controls Row: Tier Selector + POS Filter + 3-Way Study Mode Switcher */}
+          {/* Per-Tier Progress Telemetry Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(
+              [
+                { id: 'top19', title: 'শীর্ষ ১৯ (৩৩.৫%)', stat: tierTelemetry.top19 },
+                { id: '1_100', title: '১–১০০ (৫৭.৮%)', stat: tierTelemetry.tier100 },
+                { id: '101_200', title: '১০১–২০০ (৬৮%)', stat: tierTelemetry.tier200 },
+                { id: '201_320', title: '২০১–৩২০ (৭৫%)', stat: tierTelemetry.tier320 },
+              ] as const
+            ).map((card) => (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setTierFilter(card.id);
+                  setFlashcardIdx(0);
+                }}
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer space-y-1.5 ${
+                  tierFilter === card.id
+                    ? isDay
+                      ? 'bg-emerald-50/90 border-emerald-500'
+                      : 'bg-emerald-950/40 border-emerald-500'
+                    : isDay
+                    ? 'bg-white border-slate-200 hover:border-emerald-300'
+                    : 'bg-[#081b22] border-teal-900/60 hover:border-teal-700'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
+                  <span className="truncate text-slate-800 dark:text-slate-100">{card.title}</span>
+                  <span className="tabular-nums text-emerald-700 dark:text-emerald-300 shrink-0">
+                    {card.stat.done}/{card.stat.total}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-teal-950 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-emerald-500 to-amber-500 rounded-full transition-all duration-300"
+                    style={{ width: `${Math.max(card.stat.pct, 3)}%` }}
+                  />
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Controls Row: Tier Selector + Status Filter + POS Filter + 3-Way Study Mode Switcher */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
               {(
                 [
-                  { id: 'top19', label: 'শীর্ষ ১৯ (৩৩.৫%)' },
-                  { id: '1_100', label: '১–১০০ (৫৭.৮%)' },
-                  { id: '101_200', label: '১০১–২০০ (৬৮%)' },
-                  { id: '201_320', label: '২০১–৩২০ (৭৫%)' },
+                  { id: 'top19', label: 'শীর্ষ ১৯' },
+                  { id: '1_100', label: '১–১০০' },
+                  { id: '101_200', label: '১০১–২০০' },
+                  { id: '201_320', label: '২০১–৩২০' },
                   { id: 'all', label: 'সকল ৩২০' },
                 ] as const
               ).map((t) => (
@@ -613,6 +895,36 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
                   }`}
                 >
                   {t.label}
+                </button>
+              ))}
+
+              <span className="h-4 w-px bg-slate-200 dark:bg-teal-900 mx-0.5 shrink-0" />
+
+              {(
+                [
+                  { id: 'all', label: 'সব অবস্থা' },
+                  { id: 'remaining', label: 'বাকি আছে' },
+                  { id: 'mastered', label: 'আয়ত্ত হয়েছে' },
+                ] as const
+              ).map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setWordStatusFilter(st.id);
+                    setFlashcardIdx(0);
+                    setFlashcardRevealed(false);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${
+                    wordStatusFilter === st.id
+                      ? 'bg-[#006A4E] text-white border-[#006A4E]'
+                      : isDay
+                      ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-emerald-400'
+                      : 'bg-[#06151b] border-teal-900/50 text-slate-300 hover:border-emerald-500'
+                  }`}
+                >
+                  {st.label}
                 </button>
               ))}
             </div>
@@ -1066,11 +1378,217 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
       )}
 
       {/* =================================================================== */}
-      {/* TAB 2: ALL 49 ROOTS + INTERACTIVE ROOT-TO-BRANCHES TREE VISUALIZER   */}
+      {/* TAB 2: ALL 49 ROOTS + VOLUME FILTER + INTERACTIVE ROOT QUIZ        */}
       {/* =================================================================== */}
       {subTab === 'roots49' && (
         <div className="space-y-4">
-          {selectedRoot && (
+          {/* Root Controls: Mode Toggle + Volume Filter + Root Mastery Progress */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <div
+                className={`inline-flex items-center p-0.5 rounded-xl border ${
+                  isDay ? 'bg-slate-100 border-slate-200' : 'bg-[#051318] border-teal-900'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setRootModeTab('explore');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition ${
+                    rootModeTab === 'explore'
+                      ? 'bg-[#006A4E] text-white shadow-xs'
+                      : isDay
+                      ? 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <GitBranch className="w-3.5 h-3.5" /> মূল এক্সপ্লোরার
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setRootModeTab('quiz');
+                    setRootQuizPicked(null);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition ${
+                    rootModeTab === 'quiz'
+                      ? 'bg-amber-700 text-white shadow-xs'
+                      : isDay
+                      ? 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <Gamepad2 className="w-3.5 h-3.5" /> ৪৯ মূল কুইজ
+                </button>
+              </div>
+
+              {(
+                [
+                  { id: 'all', label: 'সকল ৪৯ মূল' },
+                  { id: 'vol1', label: '১ম খণ্ড (১–১৫)' },
+                  { id: 'vol2', label: '২য় খণ্ড (১৬–৪৯)' },
+                ] as const
+              ).map((vf) => (
+                <button
+                  key={vf.id}
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setRootVolFilter(vf.id);
+                    setRootQuizIdx(0);
+                    setRootQuizPicked(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border whitespace-nowrap shrink-0 cursor-pointer transition ${
+                    rootVolFilter === vf.id
+                      ? 'bg-[#006A4E] text-white border-[#006A4E]'
+                      : isDay
+                      ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400'
+                      : 'bg-[#081b22] border-teal-900/50 text-slate-300 hover:border-emerald-500'
+                  }`}
+                >
+                  {vf.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums shrink-0">
+              আয়ত্তকৃত মূল: {masteredRootIds.length} / ৪৯ ({Math.round((masteredRootIds.length / 49) * 100)}%)
+            </div>
+          </div>
+
+          {/* ROOT QUIZ MODE */}
+          {rootModeTab === 'quiz' && (
+            <div
+              className={`rounded-2xl border p-5 space-y-4 ${
+                isDay
+                  ? 'bg-gradient-to-br from-white via-[#fafdfb] to-amber-50/40 border-emerald-200'
+                  : 'bg-gradient-to-br from-[#071c23] via-[#06171e] to-[#0c2329] border-teal-800'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-3 font-bold tabular-nums">
+                  <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                    <Award className="w-4 h-4 shrink-0" /> স্কোর: {rootQuizScore.correct}/{rootQuizScore.total}
+                  </span>
+                  <span className="text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                    <Flame className="w-4 h-4 shrink-0" /> ধারা: {rootQuizScore.streak}
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                  মূল #{currentRootQuiz.target.num} · কুরআনে {currentRootQuiz.target.totalCount.toLocaleString('bn-BD')} বার
+                </span>
+              </div>
+
+              <div
+                className={`rounded-2xl border p-5 text-center space-y-2 ${
+                  isDay ? 'bg-white border-slate-200' : 'bg-[#06151b] border-teal-900/70'
+                }`}
+              >
+                <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  এই আরবি ত্রিবর্ণমূলটির মূল ভাবার্থ কোনটি?
+                </div>
+                <button
+                  type="button"
+                  onClick={() => speakArabic(currentRootQuiz.target.rootLetters.replace(/\s+/g, ''))}
+                  className="font-arabic text-4xl sm:text-5xl font-bold text-slate-900 dark:text-amber-200 py-2 cursor-pointer inline-flex items-center gap-3 dir-rtl hover:text-emerald-600"
+                >
+                  {currentRootQuiz.target.rootLetters}
+                </button>
+                <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  অক্ষর: {currentRootQuiz.target.rootNamesBn} · উদাহরণ:{' '}
+                  <span className="font-arabic text-base mx-1">{currentRootQuiz.target.derived[0]?.ar}</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {currentRootQuiz.options.map((opt, idx) => {
+                  const answered = rootQuizPicked !== null;
+                  const picked = rootQuizPicked === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={answered}
+                      onClick={() => {
+                        setRootQuizPicked(idx);
+                        if (opt.isCorrect) {
+                          if (soundEnabled) soundHaptics.playTap();
+                          toggleMasteredRoot(currentRootQuiz.target.id, true);
+                          setRootQuizScore((s) => ({
+                            correct: s.correct + 1,
+                            total: s.total + 1,
+                            streak: s.streak + 1,
+                          }));
+                        } else {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setRootQuizScore((s) => ({
+                            ...s,
+                            total: s.total + 1,
+                            streak: 0,
+                          }));
+                        }
+                      }}
+                      className={`p-3.5 rounded-xl border text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition cursor-pointer disabled:cursor-default ${
+                        answered
+                          ? opt.isCorrect
+                            ? 'bg-emerald-600 text-white border-emerald-500'
+                            : picked
+                            ? 'bg-rose-600 text-white border-rose-500'
+                            : isDay
+                            ? 'bg-slate-50 border-slate-200 text-slate-400'
+                            : 'bg-[#081b22] border-teal-950 text-slate-500'
+                          : isDay
+                          ? 'bg-white border-slate-200 text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/40'
+                          : 'bg-[#081b22] border-teal-800 text-slate-100 hover:border-emerald-500 hover:bg-[#0d2a34]'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {answered && opt.isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                      {answered && picked && !opt.isCorrect && <X className="w-4 h-4 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {rootQuizPicked !== null && (
+                <div
+                  className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-150 ${
+                    isDay
+                      ? 'bg-emerald-50/70 border-emerald-200 text-slate-800'
+                      : 'bg-[#06181f] border-emerald-700/50 text-slate-200'
+                  }`}
+                >
+                  <div className="space-y-1 text-xs">
+                    {currentRootQuiz.target.introBn && <p className="font-semibold">{currentRootQuiz.target.introBn}</p>}
+                    <div className="font-arabic text-base font-bold text-slate-900 dark:text-amber-200 dir-rtl">
+                      {currentRootQuiz.target.derived[0]?.exampleAr}
+                    </div>
+                    <div>
+                      {currentRootQuiz.target.derived[0]?.exampleTransBn} [{currentRootQuiz.target.derived[0]?.ref}]
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setRootQuizPicked(null);
+                      setRootQuizIdx((q) => q + 1);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold whitespace-nowrap shrink-0 flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>পরবর্তী মূল</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ROOT EXPLORER MODE */}
+          {rootModeTab === 'explore' && selectedRoot && (
             <div
               className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
                 isDay
@@ -1078,12 +1596,27 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
                   : 'bg-gradient-to-br from-[#071c23] via-[#06171d] to-[#0b232a] border-teal-800'
               }`}
             >
-              {/* Root Explorer Header + Quick Prev/Next Root Navigation */}
+              {/* Root Explorer Header + Quick Prev/Next Root Navigation + Mastery Button */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/70 dark:border-teal-900/60">
                 <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                  শব্দমূল #{selectedRoot.num} / ৪৯ · কুরআনে {selectedRoot.totalCount.toLocaleString('bn-BD')} বার
+                  শব্দমূল #{selectedRoot.num} / ৪৯ ({selectedRoot.num <= 15 ? '১ম খণ্ড' : '২য় খণ্ড'}) · কুরআনে{' '}
+                  {selectedRoot.totalCount.toLocaleString('bn-BD')} বার
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => toggleMasteredRoot(selectedRoot.id)}
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition ${
+                      masteredRootIds.includes(selectedRoot.id)
+                        ? 'bg-emerald-600 text-white border-emerald-500'
+                        : isDay
+                        ? 'bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-50'
+                        : 'bg-[#081b22] border-emerald-700/60 text-emerald-300 hover:bg-emerald-950/40'
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>{masteredRootIds.includes(selectedRoot.id) ? 'আয়ত্ত হয়েছে ✓' : 'আয়ত্ত চিহ্নিত'}</span>
+                  </button>
                   <button
                     type="button"
                     disabled={selectedRootGlobalIdx <= 0}
@@ -1258,48 +1791,55 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
           )}
 
           {/* All 49 Roots Selector Grid */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-              <span>সকল ৪৯টি শব্দমূল (১ম ও ২য় খণ্ড · ৮০% কুরআন)</span>
-              <span className="tabular-nums">{filteredRoots.length}টি মূল</span>
-            </div>
+          {rootModeTab === 'explore' && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+                <span>প্রদর্শিত শব্দমূল (১ম ও ২য় খণ্ড · ৮০% কুরআন)</span>
+                <span className="tabular-nums">{filteredRoots.length}টি মূল</span>
+              </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-              {filteredRoots.map((root) => {
-                const isSelected = selectedRoot?.id === root.id;
-                return (
-                  <button
-                    key={root.id}
-                    type="button"
-                    onClick={() => {
-                      if (soundEnabled) soundHaptics.playTap();
-                      setSelectedRootId(root.id);
-                      setHighlightedDerivedIdx(0);
-                    }}
-                    className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-1 ${
-                      isSelected
-                        ? 'bg-[#006A4E] text-white border-[#006A4E] shadow-xs'
-                        : isDay
-                        ? 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400'
-                        : 'bg-[#081b22] border-teal-900/60 text-slate-200 hover:border-emerald-500'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 w-full">
-                      <span
-                        className={`text-[10.5px] font-bold tabular-nums ${
-                          isSelected ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        #{root.num} · {root.totalCount}×
-                      </span>
-                      <span className="font-arabic text-base font-bold dir-rtl">{root.rootLetters}</span>
-                    </div>
-                    <div className="text-[11.5px] font-bold leading-snug line-clamp-2">{root.coreMeaningBn}</div>
-                  </button>
-                );
-              })}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {filteredRoots.map((root) => {
+                  const isSelected = selectedRoot?.id === root.id;
+                  const isMastered = masteredRootIds.includes(root.id);
+                  return (
+                    <button
+                      key={root.id}
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setSelectedRootId(root.id);
+                        setHighlightedDerivedIdx(0);
+                      }}
+                      className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-1 ${
+                        isSelected
+                          ? 'bg-[#006A4E] text-white border-[#006A4E] shadow-xs'
+                          : isMastered
+                          ? isDay
+                            ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950 hover:border-emerald-500'
+                            : 'bg-emerald-950/30 border-emerald-700/60 text-emerald-100 hover:border-emerald-500'
+                          : isDay
+                          ? 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400'
+                          : 'bg-[#081b22] border-teal-900/60 text-slate-200 hover:border-emerald-500'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 w-full">
+                        <span
+                          className={`text-[10.5px] font-bold tabular-nums flex items-center gap-1 ${
+                            isSelected ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          #{root.num} · {root.totalCount}× {isMastered ? '✓' : ''}
+                        </span>
+                        <span className="font-arabic text-base font-bold dir-rtl">{root.rootLetters}</span>
+                      </div>
+                      <div className="text-[11.5px] font-bold leading-snug line-clamp-2">{root.coreMeaningBn}</div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -1405,15 +1945,24 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
                             : 'bg-[#06151b] border-teal-950 hover:border-emerald-500'
                         }`}
                       >
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold">{fm.meaningBn}</div>
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="text-xs font-bold leading-snug">{fm.meaningBn}</div>
                           <div
                             className={`text-[10px] tabular-nums ${
                               activeAudioText === fm.ar ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
                             }`}
                           >
-                            {fm.count} বার · [{fm.ref}]
+                            {fm.pos ? `${fm.pos.toUpperCase()} · ` : ''}{fm.count} বার · [{fm.ref}]
                           </div>
+                          {fm.noteBn && (
+                            <div
+                              className={`text-[10px] leading-snug font-semibold ${
+                                activeAudioText === fm.ar ? 'text-amber-100' : 'text-amber-800 dark:text-amber-300'
+                              }`}
+                            >
+                              নোট: {fm.noteBn}
+                            </div>
+                          )}
                         </div>
                         <span
                           className={`font-arabic text-lg font-bold shrink-0 ${
@@ -2047,6 +2596,181 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* 4E: Dr. Masood 8-Form Verb Matrix (ফর্ম ১ থেকে ১০ম ফর্ম) */}
+          <div
+            className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${
+              isDay ? 'bg-white border-slate-200' : 'bg-[#081b22] border-teal-900/60'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  আরবি ক্রিয়ার ৮টি প্রধান ফর্ম বা বাব (ড. মাসউদের ৪৯ মূল থেকে উদাহরণ)
+                </h4>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                  ত্রিবর্ণমূলের পূর্বে বা মাঝে বাড়তি বর্ণ যুক্ত হয়ে কীভাবে নতুন অর্থ তৈরি হয় তা দেখে ও শুনে নিন
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {VERB_FORMS_GUIDE.map((vf) => (
+                <button
+                  key={vf.formNumBn}
+                  type="button"
+                  onClick={() => speakArabic(vf.derivedVerbAr)}
+                  className={`p-3 rounded-xl border text-left space-y-1.5 cursor-pointer transition ${
+                    activeAudioText === vf.derivedVerbAr
+                      ? 'bg-[#006A4E] text-white border-[#006A4E]'
+                      : isDay
+                      ? 'bg-slate-50/90 border-slate-200 hover:border-emerald-400'
+                      : 'bg-[#06151b] border-teal-950 hover:border-emerald-500'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-[10.5px] font-bold">
+                    <span className={activeAudioText === vf.derivedVerbAr ? 'text-amber-200' : 'text-emerald-700 dark:text-emerald-300'}>
+                      {vf.formNumBn}
+                    </span>
+                    <span className="font-arabic text-sm dir-rtl">{vf.patternAr}</span>
+                  </div>
+                  <p className="text-[11px] leading-snug opacity-90">{vf.meaningShiftBn}</p>
+                  <div
+                    className={`pt-1.5 border-t text-xs flex items-center justify-between gap-1 ${
+                      activeAudioText === vf.derivedVerbAr ? 'border-emerald-500/40' : 'border-slate-200/70 dark:border-teal-900/50'
+                    }`}
+                  >
+                    <span className="font-bold truncate">{vf.derivedMeaningBn}</span>
+                    <span className="font-arabic text-base font-bold dir-rtl shrink-0">{vf.derivedVerbAr}</span>
+                  </div>
+                  <div className="text-[10px] opacity-75 tabular-nums">
+                    মূল: {vf.rootAr} ({vf.baseVerbAr}) · [{vf.quranRef}]
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 4F: Interactive Grammar Quick-Check Quiz */}
+          {(() => {
+            const gq = ORTHO_GRAMMAR_QUIZ_BANK[grammarQuizIdx % ORTHO_GRAMMAR_QUIZ_BANK.length];
+            const answered = grammarQuizPicked !== null;
+            return (
+              <div
+                className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 ${
+                  isDay
+                    ? 'bg-gradient-to-br from-emerald-50/70 via-white to-amber-50/50 border-emerald-200'
+                    : 'bg-gradient-to-br from-[#071c23] to-[#0a232b] border-teal-800'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      ব্যাকরণ ও রূপান্তর যাচাই কুইজ ({grammarQuizIdx + 1} / {ORTHO_GRAMMAR_QUIZ_BANK.length})
+                    </h4>
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">{gq.topicBn}</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs font-extrabold tabular-nums">
+                    <span className="text-amber-700 dark:text-amber-300">
+                      স্কোর: {grammarQuizScore.correct}/{grammarQuizScore.total}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setGrammarQuizIdx(0);
+                        setGrammarQuizPicked(null);
+                        setGrammarQuizScore({ correct: 0, total: 0 });
+                      }}
+                      className={`p-1.5 rounded-lg border cursor-pointer ${
+                        isDay ? 'bg-white border-slate-200 text-slate-600' : 'bg-[#081b22] border-teal-800 text-slate-300'
+                      }`}
+                      title="পুনরায় শুরু"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    {gq.promptBn}
+                  </p>
+                  {gq.promptAr && (
+                    <button
+                      type="button"
+                      onClick={() => speakArabic(gq.promptAr!)}
+                      className="font-arabic text-xl font-bold text-emerald-800 dark:text-amber-200 dir-rtl cursor-pointer hover:underline"
+                    >
+                      {gq.promptAr}
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {gq.optionsBn.map((opt, idx) => {
+                    const isCorrect = idx === gq.correctIdx;
+                    const picked = grammarQuizPicked === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={answered}
+                        onClick={() => {
+                          setGrammarQuizPicked(idx);
+                          if (soundEnabled) soundHaptics.playTap();
+                          setGrammarQuizScore((s) => ({
+                            correct: s.correct + (isCorrect ? 1 : 0),
+                            total: s.total + 1,
+                          }));
+                        }}
+                        className={`p-3 rounded-xl border text-left text-xs font-bold flex items-center justify-between gap-2 transition cursor-pointer disabled:cursor-default ${
+                          answered
+                            ? isCorrect
+                              ? 'bg-emerald-600 text-white border-emerald-500'
+                              : picked
+                              ? 'bg-rose-600 text-white border-rose-500'
+                              : isDay
+                              ? 'bg-slate-50 border-slate-200 text-slate-400'
+                              : 'bg-[#081b22] border-teal-950 text-slate-500'
+                            : isDay
+                            ? 'bg-white border-slate-200 text-slate-800 hover:border-emerald-500'
+                            : 'bg-[#081b22] border-teal-800 text-slate-100 hover:border-emerald-500'
+                        }`}
+                      >
+                        <span>{opt}</span>
+                        {answered && isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                        {answered && picked && !isCorrect && <X className="w-4 h-4 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {answered && (
+                  <div
+                    className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
+                      isDay
+                        ? 'bg-white border-emerald-200 text-slate-700'
+                        : 'bg-[#06151b] border-emerald-700/50 text-slate-200'
+                    }`}
+                  >
+                    <p className="font-semibold leading-snug">{gq.explanationBn}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setGrammarQuizPicked(null);
+                        setGrammarQuizIdx((i) => (i + 1) % ORTHO_GRAMMAR_QUIZ_BANK.length);
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-[#006A4E] text-white font-bold whitespace-nowrap shrink-0 flex items-center gap-1 cursor-pointer"
+                    >
+                      পরবর্তী <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -2185,45 +2909,69 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {ORTHO_6_SURAHS.map((su) => (
-                <button
-                  key={su.id}
-                  type="button"
-                  onClick={() => {
-                    if (soundEnabled) soundHaptics.playTap();
-                    setSelectedSurahId(su.id);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer transition ${
-                    selectedSurahId === su.id
-                      ? 'bg-[#006A4E] text-white border-[#006A4E]'
-                      : isDay
-                      ? 'bg-white border-slate-200 text-slate-700'
-                      : 'bg-[#081b22] border-teal-900/60 text-slate-300'
-                  }`}
-                >
-                  {su.titleBn}
-                </button>
-              ))}
+              {ORTHO_6_SURAHS.map((su) => {
+                const done = completedUnitIds.includes(su.id);
+                return (
+                  <button
+                    key={su.id}
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setSelectedSurahId(su.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer transition flex items-center gap-1 ${
+                      selectedSurahId === su.id
+                        ? 'bg-[#006A4E] text-white border-[#006A4E]'
+                        : done
+                        ? isDay
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                          : 'bg-emerald-950/30 border-emerald-700/60 text-emerald-200'
+                        : isDay
+                        ? 'bg-white border-slate-200 text-slate-700'
+                        : 'bg-[#081b22] border-teal-900/60 text-slate-300'
+                    }`}
+                  >
+                    <span>{su.titleBn}</span>
+                    {done && <Check className="w-3 h-3 shrink-0" />}
+                  </button>
+                );
+              })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setQuizHideAllMeanings((p) => !p);
-                setRevealedTokens({});
-              }}
-              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 cursor-pointer shrink-0 ${
-                quizHideAllMeanings
-                  ? 'bg-amber-700 text-white border-amber-600'
-                  : isDay
-                  ? 'bg-white border-slate-200 text-slate-700'
-                  : 'bg-[#081b22] border-teal-800 text-slate-200'
-              }`}
-            >
-              {quizHideAllMeanings ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span>{quizHideAllMeanings ? 'সব অর্থ দেখান' : 'নিজেকে যাচাই মোড'}</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => toggleCompletedUnit(selectedSurah.id)}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 cursor-pointer ${
+                  completedUnitIds.includes(selectedSurah.id)
+                    ? 'bg-emerald-600 text-white border-emerald-500'
+                    : isDay
+                    ? 'bg-white border-emerald-300 text-emerald-800'
+                    : 'bg-[#081b22] border-emerald-700/60 text-emerald-300'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{completedUnitIds.includes(selectedSurah.id) ? 'সম্পন্ন ✓' : 'সম্পন্ন চিহ্নিত'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setQuizHideAllMeanings((p) => !p);
+                  setRevealedTokens({});
+                }}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 cursor-pointer shrink-0 ${
+                  quizHideAllMeanings
+                    ? 'bg-amber-700 text-white border-amber-600'
+                    : isDay
+                    ? 'bg-white border-slate-200 text-slate-700'
+                    : 'bg-[#081b22] border-teal-800 text-slate-200'
+                }`}
+              >
+                {quizHideAllMeanings ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{quizHideAllMeanings ? 'সব অর্থ দেখান' : 'নিজেকে যাচাই মোড'}</span>
+              </button>
+            </div>
           </div>
 
           <WordByWordUnitCard
@@ -2290,45 +3038,71 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {NAMAZ_WORD_BY_WORD_UNITS.map((nu, idx) => (
-                <button
-                  key={nu.id}
-                  type="button"
-                  onClick={() => {
-                    if (soundEnabled) soundHaptics.playTap();
-                    setSelectedNamazId(nu.id);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer transition ${
-                    selectedNamazId === nu.id
-                      ? 'bg-[#006A4E] text-white border-[#006A4E]'
-                      : isDay
-                      ? 'bg-white border-slate-200 text-slate-700'
-                      : 'bg-[#081b22] border-teal-900/60 text-slate-300'
-                  }`}
-                >
-                  {idx + 1}. {nu.titleBn}
-                </button>
-              ))}
+              {NAMAZ_WORD_BY_WORD_UNITS.map((nu, idx) => {
+                const done = completedUnitIds.includes(nu.id);
+                return (
+                  <button
+                    key={nu.id}
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setSelectedNamazId(nu.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border cursor-pointer transition flex items-center gap-1 ${
+                      selectedNamazId === nu.id
+                        ? 'bg-[#006A4E] text-white border-[#006A4E]'
+                        : done
+                        ? isDay
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                          : 'bg-emerald-950/30 border-emerald-700/60 text-emerald-200'
+                        : isDay
+                        ? 'bg-white border-slate-200 text-slate-700'
+                        : 'bg-[#081b22] border-teal-900/60 text-slate-300'
+                    }`}
+                  >
+                    <span>
+                      {idx + 1}. {nu.titleBn}
+                    </span>
+                    {done && <Check className="w-3 h-3 shrink-0" />}
+                  </button>
+                );
+              })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setQuizHideAllMeanings((p) => !p);
-                setRevealedTokens({});
-              }}
-              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 cursor-pointer shrink-0 ${
-                quizHideAllMeanings
-                  ? 'bg-amber-700 text-white border-amber-600'
-                  : isDay
-                  ? 'bg-white border-slate-200 text-slate-700'
-                  : 'bg-[#081b22] border-teal-800 text-slate-200'
-              }`}
-            >
-              {quizHideAllMeanings ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span>{quizHideAllMeanings ? 'সব অর্থ দেখান' : 'নিজেকে যাচাই মোড'}</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => toggleCompletedUnit(selectedNamazUnit.id)}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 cursor-pointer ${
+                  completedUnitIds.includes(selectedNamazUnit.id)
+                    ? 'bg-emerald-600 text-white border-emerald-500'
+                    : isDay
+                    ? 'bg-white border-emerald-300 text-emerald-800'
+                    : 'bg-[#081b22] border-emerald-700/60 text-emerald-300'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{completedUnitIds.includes(selectedNamazUnit.id) ? 'সম্পন্ন ✓' : 'সম্পন্ন চিহ্নিত'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setQuizHideAllMeanings((p) => !p);
+                  setRevealedTokens({});
+                }}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 cursor-pointer shrink-0 ${
+                  quizHideAllMeanings
+                    ? 'bg-amber-700 text-white border-amber-600'
+                    : isDay
+                    ? 'bg-white border-slate-200 text-slate-700'
+                    : 'bg-[#081b22] border-teal-800 text-slate-200'
+                }`}
+              >
+                {quizHideAllMeanings ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{quizHideAllMeanings ? 'সব অর্থ দেখান' : 'নিজেকে যাচাই মোড'}</span>
+              </button>
+            </div>
           </div>
 
           <WordByWordUnitCard

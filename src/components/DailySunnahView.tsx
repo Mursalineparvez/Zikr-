@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Award,
+  BookMarked,
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
   Compass,
   Copy,
@@ -20,11 +24,13 @@ import {
   Sunrise,
   Sunset,
   Users,
+  Volume2,
   X,
 } from 'lucide-react';
 import { ThemeMode, ZikrLanguage } from '../types';
 import {
   DAILY_RHYTHM_STAGES,
+  DAILY_SUNNAH_BOOK_META,
   DAILY_SUNNAH_CATEGORIES,
   DailyRhythmStage,
   DailySunnahCategory,
@@ -33,7 +39,7 @@ import {
   SunnahDomain,
   TOTAL_DAILY_SUNNAH_COUNT,
 } from '../data/dailySunnahData';
-import { soundHaptics } from '../utils/audioHaptics';
+import { playArabicVoice, soundHaptics } from '../utils/audioHaptics';
 import { copyToClipboard } from '../utils/clipboard';
 import { HighlightableText } from './HighlightableText';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
@@ -48,9 +54,12 @@ interface DailySunnahViewProps {
 }
 
 type SunnahViewTab = 'chapters' | 'rhythm' | 'saved';
+type ChapterStatusFilter = 'all' | 'remaining' | 'done';
 
 const CHECKED_STORAGE_KEY = 'zikrmate_daily_sunnah_checked_v1';
 const FAVORITES_STORAGE_KEY = 'zikrmate_daily_sunnah_favs_v1';
+const LAST_CHAPTER_STORAGE_KEY = 'zikrmate_daily_sunnah_last_cat_v1';
+const PRAYER_POSTURE_IDS = ['2', '3', '4', '5', '6'];
 
 function getTodayDateStr(): string {
   const now = new Date();
@@ -117,12 +126,24 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
 
   const [activeTab, setActiveTab] = useState<SunnahViewTab>('chapters');
   const [selectedDomain, setSelectedDomain] = useState<SunnahDomain>('all');
+  const [chapterStatusFilter, setChapterStatusFilter] = useState<ChapterStatusFilter>('all');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [activeStageFilter, setActiveStageFilter] = useState<DailyRhythmStage>(() => getCurrentRhythmStage());
+  const [lastVisitedCatId, setLastVisitedCatId] = useState<string>(() => {
+    try {
+      return localStorage.getItem(LAST_CHAPTER_STORAGE_KEY) || DAILY_SUNNAH_CATEGORIES[0]?.id || '15';
+    } catch {
+      return DAILY_SUNNAH_CATEGORIES[0]?.id || '15';
+    }
+  });
+  const [activeStageFilter, setActiveStageFilter] = useState<DailyRhythmStage>(() =>
+    getCurrentRhythmStage()
+  );
 
+  const [showBookGuide, setShowBookGuide] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedItemId, setCopiedItemId] = useState<string | null>(null);
+  const [playingArabicText, setPlayingArabicText] = useState<string | null>(null);
 
   // Today's practiced Sunnah IDs (auto-resets cleanly each calendar day)
   const [checkedIds, setCheckedIds] = useState<string[]>(() => {
@@ -149,7 +170,6 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     }
   });
 
-  // Spotlight index (defaults cleanly to a time-relevant category Sunnah)
   const spotlightPool = useMemo(() => {
     const stageNow = getCurrentRhythmStage();
     const stageCats = DAILY_SUNNAH_CATEGORIES.filter((c) => c.stage === stageNow);
@@ -181,6 +201,15 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
   }, [selectedCategoryId, activeTab]);
 
   useEffect(() => {
+    if (selectedCategoryId) {
+      setLastVisitedCatId(selectedCategoryId);
+      try {
+        localStorage.setItem(LAST_CHAPTER_STORAGE_KEY, selectedCategoryId);
+      } catch {}
+    }
+  }, [selectedCategoryId]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(
         CHECKED_STORAGE_KEY,
@@ -197,6 +226,16 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
 
   const checkedSet = useMemo(() => new Set(checkedIds), [checkedIds]);
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
+  const speakArabic = (arabic: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!arabic.trim()) return;
+    if (soundEnabled) soundHaptics.playTap();
+    setPlayingArabicText(arabic);
+    playArabicVoice(arabic, 'male', () => {
+      setPlayingArabicText((cur) => (cur === arabic ? null : cur));
+    });
+  };
 
   const toggleChecked = (itemId: string) => {
     const willCheck = !checkedSet.has(itemId);
@@ -221,11 +260,18 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     );
   };
 
-  const handleCopySunnah = (cat: DailySunnahCategory, item: DailySunnahItem, e?: React.MouseEvent) => {
+  const handleCopySunnah = (
+    cat: DailySunnahCategory,
+    item: DailySunnahItem,
+    e?: React.MouseEvent
+  ) => {
     e?.stopPropagation();
     const title = isBn ? cat.titleBn : cat.titleEn;
+    const arPart = item.arabicText ? `\n\n${item.arabicText}` : '';
+    const trPart = item.translationBn ? `\nঅর্থ: ${item.translationBn}` : '';
+    const fazPart = item.fazeelatBn ? `\nফযীলত: ${item.fazeelatBn}` : '';
     const refPart = item.refBn ? `\nসূত্র: ${item.refBn}` : '';
-    const text = `【${title}】\n${item.textBn}${refPart}\n\n— দৈনন্দিন সুন্নাহ`;
+    const text = `【${title}】\n${item.textBn}${arPart}${trPart}${fazPart}${refPart}\n\n— দৈনন্দিন সুন্নাহ (${DAILY_SUNNAH_BOOK_META.titleBn})`;
     void copyToClipboard(text);
     if (soundEnabled) soundHaptics.playTap();
     setCopiedItemId(item.id);
@@ -236,7 +282,12 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     if (soundEnabled) soundHaptics.playTap();
     const allChapters = DAILY_SUNNAH_CATEGORIES.map((cat, idx) => {
       const entries = cat.items
-        .map((it, j) => `${idx + 1}.${j + 1} ${it.textBn}${it.refBn ? ` [${it.refBn}]` : ''}`)
+        .map((it, j) => {
+          const ar = it.arabicText ? `\n   ${it.arabicText}` : '';
+          const tr = it.translationBn ? `\n   অর্থ: ${it.translationBn}` : '';
+          const ref = it.refBn ? ` [${it.refBn}]` : '';
+          return `${idx + 1}.${j + 1} ${it.textBn}${ar}${tr}${ref}`;
+        })
         .join('\n');
       return `❖ ${toBnDigits(idx + 1)}. ${isBn ? cat.titleBn : cat.titleEn} (${cat.arabicTitle})\n${entries}`;
     });
@@ -244,32 +295,39 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     setShareModalFocus(focus);
     setShareModalContent({
       id: 'daily-sunnah-compendium',
-      badge: isBn ? 'দৈনন্দিন সুন্নাহ সংকলন' : 'Daily Sunnah Compendium',
+      badge: isBn ? 'দৈনন্দিন সুন্নাহ ও ১০০০+ সুনান সংকলন' : 'Daily Sunnah Compendium',
       title: isBn
-        ? `দৈনন্দিন জীবনের ${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)} অধ্যায়ে ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি প্রামাণিক সুন্নাহ`
-        : `${TOTAL_DAILY_SUNNAH_COUNT} Authentic Daily Sunnahs (${DAILY_SUNNAH_CATEGORIES.length} Topics)`,
-      subtitle: 'السنة النبوية اليومية',
+        ? `${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)} অধ্যায়ে ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি প্রামাণিক সুন্নাহ ও দোয়া`
+        : `${TOTAL_DAILY_SUNNAH_COUNT} Authentic Daily Sunnahs (${DAILY_SUNNAH_CATEGORIES.length} Chapters)`,
+      subtitle: `${DAILY_SUNNAH_BOOK_META.titleBn} · ${DAILY_SUNNAH_BOOK_META.authorBn}`,
       arabic: 'لَّقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ',
       body: isBn
-        ? 'ভোর থেকে ঘুমানো পর্যন্ত প্রিয় নবী (ﷺ)-এর পবিত্র সুন্নাহসমূহ—ওযু, নামাজ, খাবার, পোশাক, সফর ও সামাজিক আদবসহ পূর্ণাঙ্গ হাদিস রেফারেন্স সংকলন।'
-        : 'Complete authentic Prophetic Sunnah guide from waking up until sleeping, with verified Hadith references across 38 chapters.',
+        ? 'ভোর থেকে ঘুমানো পর্যন্ত প্রিয় নবী (ﷺ)-এর পবিত্র সুন্নাহসমূহ—ওযু, মিসওয়াক, সুতরাহ, রাওয়াতিব ও তাহাজ্জুদ, সকাল-সন্ধ্যা ২১ আযকার, ফরদ সালাত-পরবর্তী যিকির, খাবার ও সামাজিক আদবসহ পূর্ণাঙ্গ হাদিস রেফারেন্স সংকলন।'
+        : 'Complete authentic Prophetic Sunnah guide from waking up until sleeping, enriched with all 36 chapters of Shaykh Khalid Al-Husaynan.',
       fullDocumentText: allChapters.join('\n\n────────────────────────\n\n'),
-      reference: isBn ? 'সহীহ বুখারী · সহীহ মুসলিম · তিরমিযী · আবূ দাউদ · হিসনুল মুসলিম' : 'Sahih Bukhari · Muslim · Tirmidhi · Abu Dawud',
+      reference: isBn
+        ? 'সহীহ বুখারী · সহীহ মুসলিম · তিরমিযী · আবূ দাউদ · ১০০০+ সুনান (শাইখ খালিদ আল হুসাইনান)'
+        : 'Sahih Bukhari · Muslim · Tirmidhi · Abu Dawud',
       fileNamePrefix: 'ZikrPlus-Daily-Sunnah-Compendium',
     });
   };
 
   const openCategoryShare = (cat: DailySunnahCategory, focus: 'share' | 'download') => {
     if (soundEnabled) soundHaptics.playTap();
-    const rows = cat.items.map(
-      (it, i) => `${isBn ? toBnDigits(i + 1) : i + 1}. ${it.textBn}${it.refBn ? `\n   ${isBn ? 'সূত্র' : 'Ref'}: ${it.refBn}` : ''}`
-    );
+    const rows = cat.items.map((it, i) => {
+      const ar = it.arabicText ? `\n   ${it.arabicText}` : '';
+      const tr = it.translationBn ? `\n   ${isBn ? 'অর্থ' : 'Meaning'}: ${it.translationBn}` : '';
+      const ref = it.refBn ? `\n   ${isBn ? 'সূত্র' : 'Ref'}: ${it.refBn}` : '';
+      return `${isBn ? toBnDigits(i + 1) : i + 1}. ${it.textBn}${ar}${tr}${ref}`;
+    });
     setShareModalFocus(focus);
     setShareModalContent({
       id: `daily-sunnah-cat-${cat.id}`,
       badge: isBn ? cat.parentGroupBn || 'দৈনন্দিন সুন্নাহ' : cat.parentGroupEn || 'Daily Sunnah',
       title: isBn ? cat.titleBn : cat.titleEn,
-      subtitle: `${isBn ? cat.timeContextBn : cat.timeContextEn} · ${isBn ? `${toBnDigits(cat.items.length)}টি সুন্নাহ` : `${cat.items.length} Sunnahs`}`,
+      subtitle: `${isBn ? cat.timeContextBn : cat.timeContextEn} · ${
+        isBn ? `${toBnDigits(cat.items.length)}টি সুন্নাহ` : `${cat.items.length} Sunnahs`
+      }`,
       arabic: cat.arabicTitle,
       body: rows.slice(0, 4).join('\n\n'),
       fullDocumentText: rows.join('\n\n'),
@@ -278,7 +336,12 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     });
   };
 
-  const openItemShare = (cat: DailySunnahCategory, item: DailySunnahItem, focus: 'share' | 'download', e?: React.MouseEvent) => {
+  const openItemShare = (
+    cat: DailySunnahCategory,
+    item: DailySunnahItem,
+    focus: 'share' | 'download',
+    e?: React.MouseEvent
+  ) => {
     e?.stopPropagation();
     if (soundEnabled) soundHaptics.playTap();
     setShareModalFocus(focus);
@@ -287,9 +350,15 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
       badge: isBn ? cat.titleBn : cat.titleEn,
       title: isBn ? `${cat.titleBn} — সুন্নাহ` : `${cat.titleEn} — Sunnah`,
       subtitle: isBn ? cat.timeContextBn : cat.timeContextEn,
-      arabic: cat.arabicTitle,
-      body: item.textBn,
-      fullDocumentText: `${item.textBn}${item.refBn ? `\n\n${isBn ? 'হাদিস সূত্র' : 'Hadith Ref'}: ${item.refBn}` : ''}`,
+      arabic: item.arabicText || cat.arabicTitle,
+      body: `${item.textBn}${item.translationBn ? `\n\nঅর্থ: ${item.translationBn}` : ''}${
+        item.fazeelatBn ? `\nফযীলত: ${item.fazeelatBn}` : ''
+      }`,
+      fullDocumentText: `${item.textBn}${item.arabicText ? `\n\n${item.arabicText}` : ''}${
+        item.translationBn ? `\n\nঅর্থ: ${item.translationBn}` : ''
+      }${item.fazeelatBn ? `\nফযীলত: ${item.fazeelatBn}` : ''}${
+        item.refBn ? `\n\n${isBn ? 'হাদিস সূত্র' : 'Hadith Ref'}: ${item.refBn}` : ''
+      }`,
       reference: item.refBn || (isBn ? 'মাসনুন সুন্নাহ ও আদব' : 'Prophetic Sunnah'),
       fileNamePrefix: `ZikrPlus-Sunnah-${item.id}`,
     });
@@ -323,13 +392,38 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
       ? DAILY_SUNNAH_CATEGORIES[selectedCategoryIdx + 1]
       : null;
 
+  const resumeCategory = useMemo(
+    () =>
+      DAILY_SUNNAH_CATEGORIES.find((c) => c.id === lastVisitedCatId) || DAILY_SUNNAH_CATEGORIES[0],
+    [lastVisitedCatId]
+  );
+
+  const completedChaptersCount = useMemo(
+    () =>
+      DAILY_SUNNAH_CATEGORIES.filter(
+        (cat) => cat.items.length > 0 && cat.items.every((it) => checkedSet.has(it.id))
+      ).length,
+    [checkedSet]
+  );
+
+  const todayCompletionPct = Math.min(
+    100,
+    Math.round((checkedIds.length / Math.max(1, TOTAL_DAILY_SUNNAH_COUNT)) * 100)
+  );
+
   const filteredCategories = useMemo(() => {
-    if (selectedDomain === 'all') return DAILY_SUNNAH_CATEGORIES;
-    return DAILY_SUNNAH_CATEGORIES.filter((c) => c.domain === selectedDomain);
-  }, [selectedDomain]);
+    return DAILY_SUNNAH_CATEGORIES.filter((cat) => {
+      if (selectedDomain !== 'all' && cat.domain !== selectedDomain) return false;
+      const done = cat.items.filter((i) => checkedSet.has(i.id)).length;
+      const isFullyDone = cat.items.length > 0 && done === cat.items.length;
+      if (chapterStatusFilter === 'done' && !isFullyDone) return false;
+      if (chapterStatusFilter === 'remaining' && isFullyDone) return false;
+      return true;
+    });
+  }, [selectedDomain, chapterStatusFilter, checkedSet]);
 
   const namajSubCategories = useMemo(
-    () => DAILY_SUNNAH_CATEGORIES.filter((c) => c.parentGroupBn === 'নামাজ'),
+    () => DAILY_SUNNAH_CATEGORIES.filter((c) => PRAYER_POSTURE_IDS.includes(c.id)),
     []
   );
 
@@ -346,13 +440,16 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
         if (
           catMatch ||
           item.textBn.toLowerCase().includes(q) ||
-          item.refBn.toLowerCase().includes(q)
+          item.refBn.toLowerCase().includes(q) ||
+          (item.translationBn && item.translationBn.toLowerCase().includes(q)) ||
+          (item.fazeelatBn && item.fazeelatBn.toLowerCase().includes(q)) ||
+          (item.arabicText && item.arabicText.includes(searchQuery.trim()))
         ) {
           hits.push({ cat, item });
         }
       }
     }
-    return hits.slice(0, 80);
+    return hits.slice(0, 90);
   }, [searchQuery]);
 
   const favoriteEntries = useMemo(() => {
@@ -380,6 +477,11 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     [activeStageFilter]
   );
 
+  const currentStageMeta = useMemo(
+    () => DAILY_RHYTHM_STAGES.find((s) => s.id === getCurrentRhythmStage()) || DAILY_RHYTHM_STAGES[0],
+    []
+  );
+
   // Reusable Kitab-Styled Sunnah Entry Row
   const renderSunnahFolioRow = (
     cat: DailySunnahCategory,
@@ -390,6 +492,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     const isChecked = checkedSet.has(item.id);
     const isFav = favoriteSet.has(item.id);
     const isCopied = copiedItemId === item.id;
+    const isPlayingThis = Boolean(item.arabicText && playingArabicText === item.arabicText);
     const itemSource = `${cat.titleBn} — ${item.textBn.slice(0, 45)}`;
 
     return (
@@ -400,7 +503,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
         className={`px-4 sm:px-7 py-4 sm:py-5 transition-colors duration-150 ${
           isChecked
             ? isDay
-              ? 'bg-emerald-50/45'
+              ? 'bg-emerald-50/50'
               : 'bg-emerald-950/25'
             : ''
         }`}
@@ -422,7 +525,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
             {isChecked ? <Check className="w-4 h-4 stroke-[2.75]" /> : toBnDigits(displayNumber)}
           </button>
 
-          <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex-1 min-w-0 space-y-2">
             {showCatBreadcrumb && (
               <button
                 type="button"
@@ -437,30 +540,123 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               </button>
             )}
 
-            <div
-              className={`text-sm sm:text-[15.5px] font-semibold leading-relaxed select-text ${
-                isChecked
-                  ? isDay
-                    ? 'text-emerald-950'
-                    : 'text-emerald-100'
-                  : isDay
-                  ? 'text-slate-900'
-                  : 'text-slate-100'
-              }`}
-            >
-              <HighlightableText
-                text={item.textBn}
-                section="daily_sunnah"
-                themeMode={themeMode}
-                selectedLanguage={selectedLanguage}
-                soundEnabled={soundEnabled}
-              />
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div
+                className={`text-sm sm:text-[15.5px] font-semibold leading-relaxed select-text flex-1 min-w-[200px] ${
+                  isChecked
+                    ? isDay
+                      ? 'text-emerald-950'
+                      : 'text-emerald-100'
+                    : isDay
+                    ? 'text-slate-900'
+                    : 'text-slate-100'
+                }`}
+              >
+                <HighlightableText
+                  text={item.textBn}
+                  section="daily_sunnah"
+                  themeMode={themeMode}
+                  selectedLanguage={selectedLanguage}
+                  soundEnabled={soundEnabled}
+                />
+              </div>
+              {item.repetitionBn && (
+                <span
+                  className={`text-[11px] font-bold tabular-nums shrink-0 ${
+                    isDay ? 'text-amber-800' : 'text-amber-300'
+                  }`}
+                >
+                  {item.repetitionBn}
+                </span>
+              )}
             </div>
 
+            {/* Arabic Dua / Zikr Surface + Voice Pronunciation + Bengali Meaning */}
+            {item.arabicText && (
+              <div
+                className={`rounded-2xl border px-3.5 py-3 space-y-2 ${
+                  isDay
+                    ? 'bg-[#faf4e4]/70 border-[#e6dec6]'
+                    : 'bg-[#0a262c] border-[#194752]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={(e) => speakArabic(item.arabicText!, e)}
+                    title={isBn ? 'আরবি উচ্চারণ শুনুন' : 'Listen in Arabic'}
+                    aria-label={isBn ? 'আরবি উচ্চারণ শুনুন' : 'Listen in Arabic'}
+                    className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer mt-0.5 ${
+                      isPlayingThis
+                        ? 'bg-emerald-700 border-emerald-700 text-white'
+                        : isDay
+                        ? 'bg-white border-[#dfd6be] text-emerald-800 hover:bg-emerald-50'
+                        : 'bg-[#06181c] border-[#1f5561] text-emerald-300 hover:bg-[#113740]'
+                    }`}
+                  >
+                    <Volume2 className="w-4 h-4" />
+                  </button>
+
+                  <p
+                    dir="rtl"
+                    className={`font-arabic text-lg sm:text-xl leading-loose font-bold text-right flex-1 select-text ${
+                      isDay ? 'text-emerald-950' : 'text-emerald-100'
+                    }`}
+                  >
+                    {item.arabicText}
+                  </p>
+                </div>
+
+                {item.translationBn && (
+                  <p
+                    className={`text-xs sm:text-[13px] leading-relaxed pt-1.5 border-t border-dashed ${
+                      isDay
+                        ? 'border-[#e0d7be] text-slate-700'
+                        : 'border-[#1a4a55] text-slate-200/90'
+                    }`}
+                  >
+                    <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                      {isBn ? 'অর্থ: ' : 'Meaning: '}
+                    </span>
+                    {item.translationBn}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Fazeelat / Virtue Note */}
+            {item.fazeelatBn && (
+              <p
+                className={`text-xs leading-relaxed ${
+                  isDay ? 'text-emerald-900/90' : 'text-emerald-200/90'
+                }`}
+              >
+                <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
+                  {isBn ? 'ফযীলত: ' : 'Virtue: '}
+                </span>
+                {item.fazeelatBn}
+              </p>
+            )}
+
+            {/* Scholarly Note */}
+            {item.scholarlyNoteBn && (
+              <p className={`text-xs italic leading-relaxed ${isDay ? 'text-slate-600' : 'text-slate-300/85'}`}>
+                <span className="not-italic font-bold">
+                  {isBn ? 'লক্ষ্যণীয়: ' : 'Note: '}
+                </span>
+                {item.scholarlyNoteBn}
+              </p>
+            )}
+
+            {/* Quiet Reference & Action Row */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                 {item.refBn ? (
-                  <span className={`font-semibold ${isDay ? 'text-emerald-800/90' : 'text-emerald-300/90'}`}>
+                  <span
+                    className={`font-semibold ${
+                      isDay ? 'text-emerald-800/90' : 'text-emerald-300/90'
+                    }`}
+                  >
                     {isBn ? `হাদিস সূত্র: ${item.refBn}` : `Ref: ${item.refBn}`}
                   </span>
                 ) : (
@@ -470,7 +666,9 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 )}
                 {isChecked && (
                   <>
-                    <span aria-hidden="true" className="opacity-40">·</span>
+                    <span aria-hidden="true" className="opacity-40">
+                      ·
+                    </span>
                     <span className="font-bold text-emerald-700 dark:text-emerald-300">
                       {isBn ? 'আজ আমল হয়েছে' : 'Practiced Today'}
                     </span>
@@ -486,8 +684,6 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   onShare={() => openItemShare(cat, item, 'share')}
                   onDownload={() => openItemShare(cat, item, 'download')}
                 />
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={(e) => toggleFavorite(item.id, e)}
@@ -514,7 +710,11 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   aria-label="Copy Sunnah"
                   title={isBn ? 'কপি করুন' : 'Copy'}
                 >
-                  {isCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                  {isCopied ? (
+                    <Check className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             </div>
@@ -523,6 +723,11 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
       </div>
     );
   };
+
+  // Progress Ring SVG Math
+  const ringRadius = 30;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - todayCompletionPct / 100);
 
   return (
     <div
@@ -542,7 +747,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 if (soundEnabled) soundHaptics.playTap();
                 stepBackOr(() => setSelectedCategoryId(null));
               }}
-              className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[38px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 isDay
                   ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
                   : 'bg-[#0a2329] hover:bg-[#0e3038] border-[#1a4c56] text-emerald-200'
@@ -563,7 +768,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               <button
                 type="button"
                 onClick={() => markCategoryAllChecked(selectedCategory)}
-                className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[38px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                   selectedCategory.items.every((i) => checkedSet.has(i.id))
                     ? 'bg-emerald-700 border-emerald-700 text-white'
                     : isDay
@@ -574,11 +779,17 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>
                   {selectedCategory.items.every((i) => checkedSet.has(i.id)) ? (
-                    isBn ? 'অধ্যায় সম্পন্ন ✓' : 'All Checked ✓'
+                    isBn ? (
+                      'অধ্যায় সম্পন্ন ✓'
+                    ) : (
+                      'All Checked ✓'
+                    )
                   ) : (
                     <>
                       <span className="sm:hidden">{isBn ? 'সব চিহ্নিত' : 'Mark All'}</span>
-                      <span className="hidden sm:inline">{isBn ? 'সবগুলো আমল চিহ্নিত করুন' : 'Mark All Practiced'}</span>
+                      <span className="hidden sm:inline">
+                        {isBn ? 'সবগুলো আমল চিহ্নিত করুন' : 'Mark All Practiced'}
+                      </span>
                     </>
                   )}
                 </span>
@@ -589,9 +800,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
           {/* Physical Kitab Page Sheet */}
           <section
             className={`rounded-3xl border shadow-sm overflow-hidden ${
-              isDay
-                ? 'bg-[#fffdf7] border-[#dfd6be]'
-                : 'bg-[#071f24] border-[#194650]'
+              isDay ? 'bg-[#fffdf7] border-[#dfd6be]' : 'bg-[#071f24] border-[#194650]'
             }`}
           >
             {/* Running Book Top Rule */}
@@ -606,10 +815,26 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 <span className="font-extrabold text-emerald-800 dark:text-emerald-300 truncate">
                   {isBn ? 'দৈনন্দিন সুন্নাহ' : 'Daily Sunnah'}
                 </span>
+                {selectedCategory.pdfChapterNum && (
+                  <>
+                    <span aria-hidden="true" className="opacity-40 shrink-0">
+                      ·
+                    </span>
+                    <span className="tabular-nums truncate">
+                      {isBn
+                        ? `১০০০+ সুনান অধ্যায় ${selectedCategory.pdfChapterNum}`
+                        : `1000+ Sunnah Ch. ${selectedCategory.pdfChapterNum}`}
+                    </span>
+                  </>
+                )}
                 {selectedCategory.parentGroupBn && (
                   <>
-                    <span aria-hidden="true" className="opacity-40 shrink-0">·</span>
-                    <span className="truncate">{isBn ? selectedCategory.parentGroupBn : selectedCategory.parentGroupEn}</span>
+                    <span aria-hidden="true" className="opacity-40 shrink-0">
+                      ·
+                    </span>
+                    <span className="truncate">
+                      {isBn ? selectedCategory.parentGroupBn : selectedCategory.parentGroupEn}
+                    </span>
                   </>
                 )}
               </div>
@@ -619,24 +844,39 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   ? `সম্পন্ন: ${toBnDigits(
                       selectedCategory.items.filter((i) => checkedSet.has(i.id)).length
                     )}/${toBnDigits(selectedCategory.items.length)}`
-                  : `${selectedCategory.items.filter((i) => checkedSet.has(i.id)).length}/${selectedCategory.items.length} Done`}
+                  : `${
+                      selectedCategory.items.filter((i) => checkedSet.has(i.id)).length
+                    }/${selectedCategory.items.length} Done`}
               </div>
             </div>
 
             {/* Centered Chapter Masthead */}
             <div
-              className={`px-5 sm:px-8 py-6 border-b text-center space-y-1.5 ${
+              className={`px-5 sm:px-8 py-6 border-b text-center space-y-2.5 ${
                 isDay ? 'border-[#ebe4d0]' : 'border-[#153f48]'
               }`}
             >
-              <div dir="rtl" className="font-arabic text-2xl sm:text-3xl font-bold text-emerald-800 dark:text-emerald-300">
+              <div
+                dir="rtl"
+                className="font-arabic text-2xl sm:text-3xl font-bold text-emerald-800 dark:text-emerald-300"
+              >
                 {selectedCategory.arabicTitle}
               </div>
-              <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${isDay ? 'text-slate-900' : 'text-white'}`}>
+              <h2
+                className={`text-xl sm:text-2xl font-black tracking-tight ${
+                  isDay ? 'text-slate-900' : 'text-white'
+                }`}
+              >
                 {isBn ? selectedCategory.titleBn : selectedCategory.titleEn}
               </h2>
-              <div className={`text-xs font-semibold tabular-nums ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                <span>{isBn ? selectedCategory.timeContextBn : selectedCategory.timeContextEn}</span>
+              <div
+                className={`text-xs font-semibold tabular-nums ${
+                  isDay ? 'text-slate-500' : 'text-slate-400'
+                }`}
+              >
+                <span>
+                  {isBn ? selectedCategory.timeContextBn : selectedCategory.timeContextEn}
+                </span>
                 <span aria-hidden="true"> · </span>
                 <span>
                   {isBn
@@ -644,10 +884,63 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     : `${selectedCategory.items.length} Sunnahs`}
                 </span>
               </div>
+
+              {selectedCategory.introBn && (
+                <p
+                  className={`max-w-3xl mx-auto text-xs sm:text-sm leading-relaxed pt-1 ${
+                    isDay ? 'text-slate-700' : 'text-slate-300'
+                  }`}
+                >
+                  {selectedCategory.introBn}
+                </p>
+              )}
+
+              {selectedCategory.benefitsBn && selectedCategory.benefitsBn.length > 0 && (
+                <div
+                  className={`max-w-3xl mx-auto mt-3 rounded-2xl border p-3.5 text-left space-y-1.5 ${
+                    isDay
+                      ? 'bg-[#faf4e4]/70 border-[#e2d8bd] text-slate-800'
+                      : 'bg-[#0b272d] border-[#1a4b54] text-emerald-100'
+                  }`}
+                >
+                  <div className="text-xs font-black text-emerald-800 dark:text-emerald-300">
+                    {isBn ? 'এই সুন্নাহগুলোর বিশেষ ফযীলত ও উপকারিতা' : 'Key Virtues & Benefits'}
+                  </div>
+                  <ul className="space-y-1 text-xs leading-relaxed">
+                    {selectedCategory.benefitsBn.map((b, bi) => (
+                      <li key={bi} className="flex items-start gap-2">
+                        <span className="font-mono text-emerald-700 dark:text-emerald-300 font-bold">
+                          {toBnDigits(bi + 1)}.
+                        </span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {selectedCategory.scholarlyNoteBn && (
+                <div
+                  className={`max-w-3xl mx-auto rounded-2xl border px-4 py-2.5 text-xs text-left leading-relaxed ${
+                    isDay
+                      ? 'bg-white border-[#e6dec8] text-slate-700'
+                      : 'bg-[#092127] border-[#194650] text-slate-300'
+                  }`}
+                >
+                  <span className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                    {isBn ? 'বিশেষ নোট: ' : 'Scholarly Note: '}
+                  </span>
+                  {selectedCategory.scholarlyNoteBn}
+                </div>
+              )}
             </div>
 
             {/* Numbered Sunnah Entries Inside the Page */}
-            <div className={`divide-y divide-dashed ${isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'}`}>
+            <div
+              className={`divide-y divide-dashed ${
+                isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'
+              }`}
+            >
               {selectedCategory.items.map((item, idx) =>
                 renderSunnahFolioRow(selectedCategory, item, idx + 1, false)
               )}
@@ -662,8 +955,8 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               }`}
             >
               {isBn
-                ? 'সংখ্যায় ক্লিক করলে আজকের আমল হিসেবে চিহ্নিত হবে'
-                : 'Tap any item number to mark it practiced today'}
+                ? 'সংখ্যায় ক্লিক করলে আজকের আমল হিসেবে চিহ্নিত হবে · আরবি বক্সের স্পিকার বাটনে উচ্চারণ শুনুন'
+                : 'Tap any number to mark it practiced today · Tap speaker icon to hear Arabic'}
             </div>
           </section>
 
@@ -726,152 +1019,510 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
         </div>
       ) : (
         /* ================================================================= */
-        /* VIEW A: DAILY SUNNAH OVERVIEW, RHYTHM FLOW & ALL 38 CATEGORIES    */
+        /* VIEW A: ILLUMINATED DAILY SUNNAH DASHBOARD & ALL 52 CHAPTERS      */
         /* ================================================================= */
         <>
-          {/* Clean Top Masthead */}
-          <section
-            className={`pb-3.5 border-b space-y-3 ${
-              isDay ? 'border-[var(--app-border,#cbe6d8)]' : 'border-[var(--app-dark-border,#184850)]'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                {onBackToHub && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (soundEnabled) soundHaptics.playTap();
-                      onBackToHub();
-                    }}
-                    className={`w-8 h-8 sm:w-auto sm:min-h-[36px] sm:px-3 py-1.5 rounded-lg sm:rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap ${
-                      isDay
-                        ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
-                        : 'bg-[#0e1c26] hover:bg-[#132634] border-[#1a3342] text-emerald-200'
-                    }`}
-                    title={isBn ? 'আরও' : 'More'}
-                    aria-label={isBn ? 'আরও' : 'More'}
-                  >
-                    <ArrowLeft className="w-4 h-4 shrink-0" />
-                    <span className="hidden sm:inline">{isBn ? 'আরও' : 'More'}</span>
-                  </button>
-                )}
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <h1
-                      className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
-                        isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-white'
-                      }`}
-                    >
-                      {isBn ? 'দৈনন্দিন সুন্নাহ' : 'Daily Sunnah'}
-                    </h1>
-                    <span
-                      dir="rtl"
-                      className={`text-xs sm:text-sm font-semibold font-arabic hidden md:inline shrink-0 ${
-                        isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
-                      }`}
-                    >
-                      السنة النبوية اليومية
-                    </span>
-                  </div>
-                  <p className={`text-[11px] leading-tight mt-0.5 tabular-nums truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                    {isBn
-                      ? `${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)} অধ্যায় · ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি সহিহ হাদিসভিত্তিক সুন্নাহ`
-                      : `${DAILY_SUNNAH_CATEGORIES.length} Categories · ${TOTAL_DAILY_SUNNAH_COUNT} Authentic Sunnahs`}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
+          {/* Compact Top Navigation & Utility Bar */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              {onBackToHub && (
                 <button
                   type="button"
                   onClick={() => {
                     if (soundEnabled) soundHaptics.playTap();
-                    setActiveTab('saved');
+                    onBackToHub();
                   }}
-                  className={`min-h-[32px] sm:min-h-[38px] px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border text-[11px] sm:text-xs font-bold tabular-nums flex items-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shrink-0 whitespace-nowrap ${
                     isDay
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
-                      : 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/60'
+                      ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
+                      : 'bg-[#0a2329] hover:bg-[#10323a] border-[#1a4c56] text-emerald-200'
                   }`}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span className="sm:hidden">
-                    {toBnDigits(checkedIds.length)}/{toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}
-                  </span>
-                  <span className="hidden sm:inline">
-                    {isBn
-                      ? `আজকের আমল: ${toBnDigits(checkedIds.length)}/${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}`
-                      : `Today: ${checkedIds.length}/${TOTAL_DAILY_SUNNAH_COUNT}`}
-                  </span>
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                  <span>{isBn ? 'আরও' : 'More'}</span>
                 </button>
+              )}
 
-                <ShareDownloadButtons
-                  variant="compact"
-                  selectedLanguage={selectedLanguage}
-                  themeMode={themeMode}
-                  onShare={() => openSunnahFullShare('share')}
-                  onDownload={() => openSunnahFullShare('download')}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (soundEnabled) soundHaptics.playTap();
-                    setIsSearchOpen((prev) => {
-                      if (prev) setSearchQuery('');
-                      return !prev;
-                    });
-                  }}
-                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border flex items-center justify-center transition cursor-pointer shrink-0 ${
-                    isSearchOpen || searchQuery.trim().length > 0
-                      ? 'bg-emerald-700 border-emerald-700 text-white'
-                      : isDay
-                      ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-emerald-800'
-                      : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:border-emerald-500'
-                  }`}
-                  title={isBn ? 'সুন্নাহ খুঁজুন' : 'Search Sunnahs'}
-                  aria-label={isBn ? 'সুন্নাহ খুঁজুন' : 'Search Sunnahs'}
-                >
-                  {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
-                </button>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`text-sm sm:text-base font-black tracking-tight truncate ${
+                      isDay ? 'text-[#006A4E]' : 'text-white'
+                    }`}
+                  >
+                    {isBn ? 'দৈনন্দিন সুন্নাহ' : 'Daily Sunnah'}
+                  </span>
+                  <span className="text-xs opacity-40 hidden sm:inline">·</span>
+                  <span
+                    dir="rtl"
+                    className={`text-xs sm:text-sm font-arabic font-bold hidden sm:inline shrink-0 ${
+                      isDay ? 'text-emerald-800/80' : 'text-emerald-300/80'
+                    }`}
+                  >
+                    أكثر من ألف سنة في اليوم والليلة
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Expandable Search Bar across All 342 Sunnahs */}
-            {(isSearchOpen || searchQuery.trim().length > 0) && (
-              <div className="relative pt-1 animate-in fade-in duration-150">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-[calc(50%+2px)] -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  autoFocus={isSearchOpen}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={
-                    isBn
-                      ? 'যেকোনো সুন্নাহ, অধ্যায় বা হাদিস সূত্র (যেমন: বুখারী, ওযু, ডান, বিসমিল্লাহ) লিখে খুঁজুন...'
-                      : 'Search across all 342 Sunnahs or Hadith references...'
-                  }
-                  className={`w-full min-h-[42px] rounded-xl pl-10 pr-9 py-2 border text-xs sm:text-sm focus:outline-none ${
+            <div className="flex items-center gap-1.5 shrink-0">
+              <ShareDownloadButtons
+                variant="compact"
+                selectedLanguage={selectedLanguage}
+                themeMode={themeMode}
+                onShare={() => openSunnahFullShare('share')}
+                onDownload={() => openSunnahFullShare('download')}
+              />
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setIsSearchOpen((prev) => {
+                    if (prev) setSearchQuery('');
+                    return !prev;
+                  });
+                }}
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  isSearchOpen || searchQuery.trim().length > 0
+                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                    : isDay
+                    ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-800'
+                    : 'bg-[#0a2329] border-[#1a4c56] text-emerald-200 hover:border-emerald-400'
+                }`}
+                aria-label={isBn ? 'সুন্নাহ খুঁজুন' : 'Search Sunnahs'}
+              >
+                {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+                <span className="hidden sm:inline">{isBn ? 'খুঁজুন' : 'Search'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Expandable Search Bar */}
+          {(isSearchOpen || searchQuery.trim().length > 0) && (
+            <div className="relative animate-in fade-in duration-150">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                autoFocus={isSearchOpen}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  isBn
+                    ? 'যেকোনো সুন্নাহ, দোয়া, অধ্যায় বা হাদিস সূত্র (যেমন: বুখারী, মিসওয়াক, সুতরাহ, সকাল-সন্ধ্যা) লিখে খুঁজুন...'
+                    : 'Search across all 52 chapters, Arabic duas or Hadith references...'
+                }
+                className={`w-full min-h-[44px] rounded-2xl pl-10 pr-10 py-2.5 border text-xs sm:text-sm focus:outline-none ${
+                  isDay
+                    ? 'bg-white border-[#dfd6be] text-slate-900 focus:border-emerald-700'
+                    : 'bg-[#071f24] border-[#194650] text-white focus:border-emerald-400'
+                }`}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* ================================================================= */}
+          {/* HERO EXHIBITION DASHBOARD + LIVE PROGRESS RING                    */}
+          {/* ================================================================= */}
+          {searchQuery.trim().length === 0 && (
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] items-stretch gap-3.5">
+                {/* Left: Illuminated Editorial Hero Card */}
+                <section
+                  className={`rounded-3xl border p-5 sm:p-6 flex flex-col justify-between gap-4 ${
                     isDay
-                      ? 'bg-white border-slate-200 text-slate-900 focus:border-emerald-700'
-                      : 'bg-[#0e1c26] border-[#1a3342] text-white focus:border-emerald-400'
+                      ? 'bg-[#fffdf7] border-[#dfd6be]'
+                      : 'bg-[#071f24] border-[#194650]'
                   }`}
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Clear search"
-                    className="absolute right-3 top-[calc(50%+2px)] -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
+                >
+                  <div className="space-y-2.5">
+                    <div
+                      className={`text-xs font-bold tabular-nums ${
+                        isDay ? 'text-[#006A4E]' : 'text-emerald-300'
+                      }`}
+                    >
+                      {isBn
+                        ? `প্রতি দিবা ও রাত্রিতে ১০০০+ সুনান · শাইখ খালিদ আল হুসাইনান · ${toBnDigits(
+                            DAILY_SUNNAH_CATEGORIES.length
+                          )} অধ্যায় · ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)} প্রামাণিক আমল`
+                        : `1000+ Daily Sunnahs · ${DAILY_SUNNAH_CATEGORIES.length} Chapters · ${TOTAL_DAILY_SUNNAH_COUNT} Authentic Practices`}
+                    </div>
+
+                    <div className="flex items-start justify-between gap-3">
+                      <h1
+                        className={`text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight leading-snug text-balance ${
+                          isDay ? 'text-slate-900' : 'text-white'
+                        }`}
+                      >
+                        {isBn
+                          ? 'প্রিয় নবী ﷺ-এর পবিত্র সুন্নাহয় ভোর থেকে ঘুম পর্যন্ত পূর্ণাঙ্গ দিন-রাত'
+                          : "Living the Prophet's (ﷺ) Sunnah From Dawn Until Sleep"}
+                      </h1>
+                    </div>
+
+                    <p
+                      className={`text-xs sm:text-sm leading-relaxed ${
+                        isDay ? 'text-slate-600' : 'text-slate-300'
+                      }`}
+                    >
+                      {isBn
+                        ? `“বলুন, যদি তোমরা আল্লাহকে ভালবাস তবে আমাকে অনুসরণ কর, আল্লাহ তোমাদেরকে ভালবাসবেন...” (${DAILY_SUNNAH_BOOK_META.openingVerseRefBn}) — সহীহ বুখারী, মুসলিম ও সুনান গ্রন্থসমূহের সরাসরি রেফারেন্সসহ সংকলিত।`
+                        : '"Say, if you love Allah, then follow me, Allah will love you..." (Quran 3:31) — Complete authenticated Sunnah archive.'}
+                    </p>
+                  </div>
+
+                  {/* Balanced Action Bar */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {resumeCategory && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setSelectedCategoryId(resumeCategory.id);
+                        }}
+                        className="min-h-[40px] px-4 py-2 rounded-xl bg-[#006A4E] hover:bg-[#005840] text-white text-xs font-extrabold flex items-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <BookOpen className="w-4 h-4 shrink-0" />
+                        <span className="truncate max-w-[200px]">
+                          {isBn
+                            ? `পাঠ করুন: ${resumeCategory.titleBn}`
+                            : `Read: ${resumeCategory.titleEn}`}
+                        </span>
+                        <ChevronRight className="w-4 h-4 shrink-0" />
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setShowBookGuide((prev) => !prev);
+                      }}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                        showBookGuide
+                          ? 'bg-emerald-700 border-emerald-700 text-white'
+                          : isDay
+                          ? 'bg-[#faf4e4] hover:bg-[#f2ebd4] border-[#dfd6be] text-emerald-900'
+                          : 'bg-[#0b272d] hover:bg-[#10363f] border-[#1a4c56] text-emerald-200'
+                      }`}
+                    >
+                      <BookMarked className="w-4 h-4 shrink-0" />
+                      <span>
+                        {isBn ? 'গ্রন্থের ভূমিকা ও ৪ ফযীলত' : 'Book Intro & 4 Benefits'}
+                      </span>
+                      {showBookGuide ? (
+                        <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setActiveTab('rhythm');
+                      }}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                        isDay
+                          ? 'bg-white hover:bg-slate-50 border-[#dfd6be] text-slate-800'
+                          : 'bg-[#06181c] hover:bg-[#0d2d34] border-[#184650] text-slate-200'
+                      }`}
+                    >
+                      <Clock className="w-4 h-4 shrink-0" />
+                      <span>{isBn ? currentStageMeta.timeWindowBn : currentStageMeta.timeWindowEn}</span>
+                    </button>
+                  </div>
+                </section>
+
+                {/* Right: Live Practice Sanctuary & SVG Progress Gauge */}
+                <section
+                  className="rounded-3xl border border-[#195346] bg-gradient-to-br from-[#062921] via-[#041e18] to-[#08342a] text-white p-5 sm:p-6 flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-[11px] font-bold text-amber-300 tracking-wide">
+                        {isBn ? 'আজকের সুন্নাহ অনুশীলন' : "Today's Sunnah Practice"}
+                      </div>
+                      <div className="text-lg sm:text-xl font-black leading-snug tabular-nums">
+                        {isBn
+                          ? `${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)} সুন্নাহর মধ্যে ${toBnDigits(
+                              checkedIds.length
+                            )}টি সম্পন্ন`
+                          : `${checkedIds.length} of ${TOTAL_DAILY_SUNNAH_COUNT} Practiced`}
+                      </div>
+                      <p className="text-xs text-emerald-100/80 tabular-nums">
+                        {isBn
+                          ? `সম্পূর্ণ অধ্যায়: ${toBnDigits(completedChaptersCount)}/${toBnDigits(
+                              DAILY_SUNNAH_CATEGORIES.length
+                            )} · প্রিয় তালিকা: ${toBnDigits(favoriteIds.length)}টি`
+                          : `Chapters done: ${completedChaptersCount}/${DAILY_SUNNAH_CATEGORIES.length} · Saved: ${favoriteIds.length}`}
+                      </p>
+                    </div>
+
+                    {/* Circular SVG Progress Gauge */}
+                    <div className="relative w-[74px] h-[74px] shrink-0 flex items-center justify-center">
+                      <svg className="w-[74px] h-[74px] -rotate-90" viewBox="0 0 74 74">
+                        <circle
+                          cx="37"
+                          cy="37"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="rgba(255,255,255,0.14)"
+                          strokeWidth="5.5"
+                        />
+                        <circle
+                          cx="37"
+                          cy="37"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="#fbbf24"
+                          strokeWidth="5.5"
+                          strokeLinecap="round"
+                          strokeDasharray={ringCircumference}
+                          strokeDashoffset={ringOffset}
+                          className="transition-all duration-300"
+                        />
+                      </svg>
+                      <span className="absolute text-sm font-black tabular-nums text-amber-200">
+                        {isBn ? `${toBnDigits(todayCompletionPct)}%` : `${todayCompletionPct}%`}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Quick Jump to Today's Morning-Evening & Saved */}
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setSelectedCategoryId('pdf_25');
+                      }}
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/18 border border-white/15 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                    >
+                      <Sunrise className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span className="truncate">{isBn ? 'সকাল-সন্ধ্যা ২১ যিকির' : 'Morning-Evening 21'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setActiveTab('saved');
+                      }}
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/18 border border-white/15 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                      <span className="truncate">
+                        {isBn
+                          ? `আজকের আমল (${toBnDigits(checkedIds.length)})`
+                          : `Tracker (${checkedIds.length})`}
+                      </span>
+                    </button>
+                  </div>
+                </section>
               </div>
-            )}
-          </section>
+
+              {/* 4-Column Crisp KPI & Formula Summary Strip */}
+              <div
+                className={`rounded-2xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${
+                  isDay
+                    ? 'bg-[#fffdf7] border-[#dfd6be] divide-[#e8e0c9]'
+                    : 'bg-[#071f24] border-[#194650] divide-[#153f48]'
+                }`}
+              >
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <span className={`text-xs font-bold ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                    {isBn ? 'পূর্ণাঙ্গ সুন্নাহ অধ্যায়' : 'Total Chapters'}
+                  </span>
+                  <span className={`text-base font-black tabular-nums ${isDay ? 'text-[#006A4E]' : 'text-emerald-300'}`}>
+                    {isBn ? `${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)}টি` : DAILY_SUNNAH_CATEGORIES.length}
+                  </span>
+                </div>
+
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <span className={`text-xs font-bold ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                    {isBn ? 'প্রামাণিক সুন্নাহ ও দোয়া' : 'Authentic Entries'}
+                  </span>
+                  <span className={`text-base font-black tabular-nums ${isDay ? 'text-[#006A4E]' : 'text-emerald-300'}`}>
+                    {isBn ? `${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}+` : `${TOTAL_DAILY_SUNNAH_COUNT}+`}
+                  </span>
+                </div>
+
+                <div className="px-4 py-3 flex items-center justify-between gap-2">
+                  <span className={`text-xs font-bold ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                    {isBn ? 'দিবা-রাত্রির লক্ষ্য (হুসাইনান)' : 'Daily Target'}
+                  </span>
+                  <span className={`text-base font-black tabular-nums ${isDay ? 'text-[#006A4E]' : 'text-emerald-300'}`}>
+                    {isBn ? '১,০০০+ সুনান' : '1,000+'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setSelectedCategoryId('pdf_34');
+                  }}
+                  className={`px-4 py-3 flex items-center justify-between gap-2 text-left transition cursor-pointer ${
+                    isDay ? 'hover:bg-emerald-50/50' : 'hover:bg-white/5'
+                  }`}
+                >
+                  <span className={`text-xs font-bold ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                    {isBn ? 'মাসিক কুরআন খতম' : 'Monthly Quran'}
+                  </span>
+                  <span className={`text-sm font-black tabular-nums ${isDay ? 'text-[#006A4E]' : 'text-amber-300'}`}>
+                    {isBn ? '১০ মিনিট / সালাত ›' : '10m / Salah ›'}
+                  </span>
+                </button>
+              </div>
+
+              {/* Expandable Scholarly Book Intro (Ch 01 + Ch 34 + Ch 36) */}
+              {showBookGuide && (
+                <section
+                  className={`rounded-3xl border p-5 sm:p-6 space-y-5 animate-in fade-in duration-150 ${
+                    isDay
+                      ? 'bg-[#fffdf7] border-[#dfd6be]'
+                      : 'bg-[#071f24] border-[#194650]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4 border-dashed border-emerald-700/25">
+                    <div className="space-y-1">
+                      <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                        {isBn ? '০১. লেখকের কথা ও গ্রন্থ পরিচিতি' : 'Author Foreword & Benefits'}
+                      </div>
+                      <h2 className={`text-lg sm:text-xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                        {DAILY_SUNNAH_BOOK_META.titleBn}
+                      </h2>
+                      <p className={`text-xs ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                        সংকলন: {DAILY_SUNNAH_BOOK_META.authorBn} · {DAILY_SUNNAH_BOOK_META.publisherBn}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowBookGuide(false)}
+                      className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                        isDay
+                          ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
+                          : 'bg-[#0b272d] border-[#1a4c56] text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {isBn ? 'বন্ধ করুন' : 'Close'}
+                    </button>
+                  </div>
+
+                  {/* Opening Verse & Hasan Al-Basri Quote */}
+                  <div
+                    className={`rounded-2xl border p-4 space-y-2 ${
+                      isDay
+                        ? 'bg-[#faf4e4]/65 border-[#e2d8be]'
+                        : 'bg-[#0b272d] border-[#184650]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={(e) => speakArabic(DAILY_SUNNAH_BOOK_META.openingVerseAr, e)}
+                        className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer ${
+                          isDay
+                            ? 'bg-white border-[#dfd6be] text-emerald-800'
+                            : 'bg-[#06181c] border-[#1b4e59] text-emerald-300'
+                        }`}
+                        aria-label="Play Verse"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                      <p dir="rtl" className="font-arabic text-lg sm:text-xl font-bold text-right leading-loose text-emerald-900 dark:text-emerald-200">
+                        {DAILY_SUNNAH_BOOK_META.openingVerseAr}
+                      </p>
+                    </div>
+                    <p className={`text-xs sm:text-sm leading-relaxed ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
+                      {DAILY_SUNNAH_BOOK_META.openingVerseBn}{' '}
+                      <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                        ({DAILY_SUNNAH_BOOK_META.openingVerseRefBn})
+                      </span>
+                    </p>
+                    <p className={`text-xs leading-relaxed pt-1 ${isDay ? 'text-slate-700' : 'text-slate-300'}`}>
+                      {DAILY_SUNNAH_BOOK_META.hasanBasriQuoteBn}
+                    </p>
+                    <p className={`text-xs leading-relaxed ${isDay ? 'text-slate-600' : 'text-slate-400'}`}>
+                      {DAILY_SUNNAH_BOOK_META.akhirahVerseBn} ({DAILY_SUNNAH_BOOK_META.akhirahVerseRefBn})
+                    </p>
+                  </div>
+
+                  {/* Two Columns: 4 Benefits of Sunnah + Monthly Quran Formula */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div
+                      className={`rounded-2xl border p-4 space-y-2.5 ${
+                        isDay ? 'bg-white border-[#e6dec8]' : 'bg-[#092228] border-[#17434d]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-300">
+                        <Award className="w-4 h-4 shrink-0" />
+                        <span>{DAILY_SUNNAH_BOOK_META.sunnahBenefitsTitleBn}</span>
+                      </div>
+                      <ul className="space-y-1.5 text-xs sm:text-[13px] leading-relaxed">
+                        {DAILY_SUNNAH_BOOK_META.sunnahBenefitsBn.map((item, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                              {toBnDigits(i + 1)}.
+                            </span>
+                            <span className={isDay ? 'text-slate-700' : 'text-slate-200'}>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div
+                      className={`rounded-2xl border p-4 space-y-2.5 ${
+                        isDay ? 'bg-white border-[#e6dec8]' : 'bg-[#092228] border-[#17434d]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-300">
+                          {DAILY_SUNNAH_BOOK_META.monthlyQuranFormulaBn.formulaTitleBn}
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                          {DAILY_SUNNAH_BOOK_META.monthlyQuranFormulaBn.refBn}
+                        </span>
+                      </div>
+                      <p className={`text-xs font-semibold ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
+                        {DAILY_SUNNAH_BOOK_META.monthlyQuranFormulaBn.hadithBn}
+                      </p>
+                      <ul className="space-y-1 text-xs leading-relaxed">
+                        {DAILY_SUNNAH_BOOK_META.monthlyQuranFormulaBn.stepsBn.map((st, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                              {toBnDigits(i + 1)}.
+                            </span>
+                            <span className={isDay ? 'text-slate-600' : 'text-slate-300'}>{st}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Closing Dua (Ch 36) */}
+                  <p className={`text-xs leading-relaxed pt-1 border-t border-dashed border-emerald-700/20 ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                    <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                      {DAILY_SUNNAH_BOOK_META.closingMessageTitleBn}:{' '}
+                    </span>
+                    {DAILY_SUNNAH_BOOK_META.closingMessageBn}
+                  </p>
+                </section>
+              )}
+            </div>
+          )}
 
           {/* Search Results View (Overrides tabs while searching) */}
           {searchQuery.trim().length > 0 ? (
@@ -885,7 +1536,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   isDay ? 'bg-[#faf4e4]/75 border-[#e6dec8]' : 'bg-[#0b272d] border-[#184650]'
                 }`}
               >
-                <h2 className="text-sm font-black">
+                <h2 className="text-sm font-black tabular-nums">
                   {isBn
                     ? `খুঁজে পাওয়া সুন্নাহ (${toBnDigits(searchResults.length)}টি)`
                     : `Matching Sunnahs (${searchResults.length})`}
@@ -900,10 +1551,16 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               </div>
               {searchResults.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                  {isBn ? 'আপনার অনুসন্ধানের সাথে মিলে এমন কোনো সুন্নাহ পাওয়া যায়নি।' : 'No matching Sunnahs found.'}
+                  {isBn
+                    ? 'আপনার অনুসন্ধানের সাথে মিলে এমন কোনো সুন্নাহ পাওয়া যায়নি।'
+                    : 'No matching Sunnahs found.'}
                 </div>
               ) : (
-                <div className={`divide-y divide-dashed ${isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'}`}>
+                <div
+                  className={`divide-y divide-dashed ${
+                    isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'
+                  }`}
+                >
                   {searchResults.map(({ cat, item }, idx) =>
                     renderSunnahFolioRow(cat, item, idx + 1, true)
                   )}
@@ -912,21 +1569,19 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
             </section>
           ) : (
             <>
-              {/* Creative Spotlight Card — Time-Aware Sunnah of the Moment */}
+              {/* Slim Spotlight Strip — Time-Aware Sunnah of the Moment */}
               {currentSpotlight && (
                 <section
-                  className={`rounded-3xl border shadow-sm p-4 sm:p-6 transition-colors ${
-                    isDay
-                      ? 'bg-[#fffdf7] border-[#dfd6be]'
-                      : 'bg-[#071f24] border-[#194650]'
+                  className={`rounded-3xl border p-4 sm:p-5 transition-colors space-y-3 ${
+                    isDay ? 'bg-[#fffdf7] border-[#dfd6be]' : 'bg-[#071f24] border-[#194650]'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-dashed border-emerald-700/20">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-dashed border-emerald-700/20">
                     <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
-                      <Clock className="w-4 h-4" />
+                      <Clock className="w-4 h-4 shrink-0" />
                       <span>
                         {isBn
-                          ? `এই মুহূর্তের সুন্নাহ · ${currentSpotlight.cat.titleBn}`
+                          ? `এই মুহূর্তের আমল · ${currentSpotlight.cat.titleBn}`
                           : `Sunnah for Now · ${currentSpotlight.cat.titleEn}`}
                       </span>
                     </div>
@@ -948,12 +1603,46 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     </button>
                   </div>
 
-                  <div className="space-y-2.5">
-                    <p className={`text-base sm:text-lg font-extrabold leading-relaxed ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                  <div className="space-y-2">
+                    <p
+                      className={`text-sm sm:text-base font-extrabold leading-relaxed ${
+                        isDay ? 'text-slate-900' : 'text-white'
+                      }`}
+                    >
                       {currentSpotlight.item.textBn}
                     </p>
+
+                    {currentSpotlight.item.arabicText && (
+                      <div className="flex items-center justify-between gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={(e) => speakArabic(currentSpotlight.item.arabicText!, e)}
+                          className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 cursor-pointer ${
+                            isDay
+                              ? 'bg-[#faf4e4] border-[#dfd6be] text-emerald-800'
+                              : 'bg-[#0b272d] border-[#1b4e59] text-emerald-300'
+                          }`}
+                          aria-label={isBn ? 'আরবি শুনুন' : 'Listen'}
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                        <p
+                          dir="rtl"
+                          className={`font-arabic text-lg font-bold text-right flex-1 leading-loose ${
+                            isDay ? 'text-emerald-900' : 'text-emerald-200'
+                          }`}
+                        >
+                          {currentSpotlight.item.arabicText}
+                        </p>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <span className={`text-xs font-bold ${isDay ? 'text-emerald-800' : 'text-emerald-300'}`}>
+                      <span
+                        className={`text-xs font-bold ${
+                          isDay ? 'text-emerald-800' : 'text-emerald-300'
+                        }`}
+                      >
                         {currentSpotlight.item.refBn
                           ? isBn
                             ? `হাদিস সূত্র: ${currentSpotlight.item.refBn}`
@@ -1006,268 +1695,379 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 </section>
               )}
 
-              {/* Unified Single-Line Mode & Domain Switcher */}
-              <div
-                className={`p-1.5 rounded-2xl border flex items-center gap-1.5 overflow-x-auto scrollbar-none ${
-                  isDay ? 'bg-white border-slate-200' : 'bg-[#082228] border-[#16444e]'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (soundEnabled) soundHaptics.playTap();
-                    setActiveTab('chapters');
-                    setSelectedDomain('all');
-                  }}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer ${
-                    activeTab === 'chapters' && selectedDomain === 'all'
-                      ? 'bg-emerald-700 text-white shadow-xs'
-                      : isDay
-                      ? 'text-slate-600 hover:bg-slate-100'
-                      : 'text-emerald-200 hover:bg-white/5'
+              {/* Unified Single-Line Mode, Domain & Status Switcher */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div
+                  className={`p-1.5 rounded-2xl border flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 ${
+                    isDay ? 'bg-white border-[#dfd6be]' : 'bg-[#082228] border-[#16444e]'
                   }`}
                 >
-                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {isBn
-                      ? `সকল অধ্যায় (${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)})`
-                      : `All Chapters (${DAILY_SUNNAH_CATEGORIES.length})`}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (soundEnabled) soundHaptics.playTap();
-                    setActiveTab('rhythm');
-                  }}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer ${
-                    activeTab === 'rhythm'
-                      ? 'bg-emerald-700 text-white shadow-xs'
-                      : isDay
-                      ? 'text-slate-600 hover:bg-slate-100'
-                      : 'text-emerald-200 hover:bg-white/5'
-                  }`}
-                >
-                  <Layers className="w-3.5 h-3.5 shrink-0" />
-                  <span>{isBn ? 'দিন-রাতের সুন্নাহ প্রবাহ' : 'Daily Rhythm Flow'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (soundEnabled) soundHaptics.playTap();
-                    setActiveTab('saved');
-                  }}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer ${
-                    activeTab === 'saved'
-                      ? 'bg-emerald-700 text-white shadow-xs'
-                      : isDay
-                      ? 'text-slate-600 hover:bg-slate-100'
-                      : 'text-emerald-200 hover:bg-white/5'
-                  }`}
-                >
-                  <Heart className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                  <span>
-                    {isBn
-                      ? `আমল ও প্রিয় (${toBnDigits(checkedIds.length + favoriteIds.length)})`
-                      : `Tracker & Saved (${checkedIds.length + favoriteIds.length})`}
-                  </span>
-                </button>
-
-                <div className={`w-px h-5 mx-0.5 shrink-0 ${isDay ? 'bg-slate-200' : 'bg-[#16444e]'}`} />
-
-                {SUNNAH_DOMAINS.filter((dom) => dom.id !== 'all').map((dom) => {
-                  const count = DAILY_SUNNAH_CATEGORIES.filter((c) => c.domain === dom.id).length;
-                  const isDomainActive = activeTab === 'chapters' && selectedDomain === dom.id;
-                  return (
-                    <button
-                      key={dom.id}
-                      type="button"
-                      onClick={() => {
-                        if (soundEnabled) soundHaptics.playTap();
-                        setActiveTab('chapters');
-                        setSelectedDomain(dom.id);
-                      }}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                        isDomainActive
-                          ? 'bg-emerald-700 text-white shadow-xs'
-                          : isDay
-                          ? 'text-slate-700 hover:bg-slate-100'
-                          : 'text-slate-300 hover:bg-white/5'
-                      }`}
-                    >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setActiveTab('chapters');
+                      setSelectedDomain('all');
+                    }}
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer tabular-nums ${
+                      activeTab === 'chapters' && selectedDomain === 'all'
+                        ? 'bg-emerald-700 text-white shadow-xs'
+                        : isDay
+                        ? 'text-slate-600 hover:bg-slate-100'
+                        : 'text-emerald-200 hover:bg-white/5'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span>
                       {isBn
-                        ? `${dom.labelBn} (${toBnDigits(count)})`
-                        : `${dom.labelEn} (${count})`}
-                    </button>
-                  );
-                })}
+                        ? `সকল অধ্যায় (${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)})`
+                        : `All Chapters (${DAILY_SUNNAH_CATEGORIES.length})`}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setActiveTab('rhythm');
+                    }}
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer ${
+                      activeTab === 'rhythm'
+                        ? 'bg-emerald-700 text-white shadow-xs'
+                        : isDay
+                        ? 'text-slate-600 hover:bg-slate-100'
+                        : 'text-emerald-200 hover:bg-white/5'
+                    }`}
+                  >
+                    <Layers className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isBn ? 'দিন-রাতের প্রবাহ' : 'Daily Rhythm'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setActiveTab('saved');
+                    }}
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer tabular-nums ${
+                      activeTab === 'saved'
+                        ? 'bg-emerald-700 text-white shadow-xs'
+                        : isDay
+                        ? 'text-slate-600 hover:bg-slate-100'
+                        : 'text-emerald-200 hover:bg-white/5'
+                    }`}
+                  >
+                    <Heart className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                    <span>
+                      {isBn
+                        ? `আমল ও প্রিয় (${toBnDigits(checkedIds.length + favoriteIds.length)})`
+                        : `Tracker & Saved (${checkedIds.length + favoriteIds.length})`}
+                    </span>
+                  </button>
+
+                  <div
+                    className={`w-px h-5 mx-0.5 shrink-0 ${
+                      isDay ? 'bg-slate-200' : 'bg-[#16444e]'
+                    }`}
+                  />
+
+                  {SUNNAH_DOMAINS.filter((dom) => dom.id !== 'all').map((dom) => {
+                    const count = DAILY_SUNNAH_CATEGORIES.filter((c) => c.domain === dom.id).length;
+                    const isDomainActive = activeTab === 'chapters' && selectedDomain === dom.id;
+                    return (
+                      <button
+                        key={dom.id}
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setActiveTab('chapters');
+                          setSelectedDomain(dom.id);
+                        }}
+                        className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer tabular-nums ${
+                          isDomainActive
+                            ? 'bg-emerald-700 text-white shadow-xs'
+                            : isDay
+                            ? 'text-slate-700 hover:bg-slate-100'
+                            : 'text-slate-300 hover:bg-white/5'
+                        }`}
+                      >
+                        {isBn
+                          ? `${dom.labelBn} (${toBnDigits(count)})`
+                          : `${dom.labelEn} (${count})`}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Chapter Completion Status Segmented Filter */}
+                {activeTab === 'chapters' && (
+                  <div
+                    className={`p-1 rounded-2xl border flex items-center gap-1 shrink-0 ${
+                      isDay ? 'bg-white border-[#dfd6be]' : 'bg-[#082228] border-[#16444e]'
+                    }`}
+                  >
+                    {(
+                      [
+                        { id: 'all', bn: 'সব', en: 'All' },
+                        { id: 'remaining', bn: 'বাকি', en: 'Remaining' },
+                        { id: 'done', bn: 'সম্পন্ন', en: 'Done' },
+                      ] as const
+                    ).map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setChapterStatusFilter(st.id);
+                        }}
+                        className={`min-h-[34px] px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                          chapterStatusFilter === st.id
+                            ? 'bg-emerald-700 text-white'
+                            : isDay
+                            ? 'text-slate-600 hover:bg-slate-100'
+                            : 'text-slate-300 hover:bg-white/5'
+                        }`}
+                      >
+                        {isBn ? st.bn : st.en}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* ============================================================= */}
-              {/* TAB 1: ALL 38 CHAPTER FOLIOS BY LIFE DOMAIN                   */}
+              {/* TAB 1: ALL 52 CHAPTER FOLIOS BY LIFE DOMAIN                   */}
               {/* ============================================================= */}
               {activeTab === 'chapters' && (
                 <div className="space-y-4">
                   {/* Special Prayer Posture Sequence Banner ("নামাজের ৫টি সুন্নাহ ধাপ") */}
-                  {(selectedDomain === 'all' || selectedDomain === 'prayer') && (
-                    <section
-                      className={`rounded-3xl border p-4 sm:p-5 space-y-3 ${
-                        isDay
-                          ? 'bg-[#fffdf7] border-[#dfd6be]'
-                          : 'bg-[#071f24] border-[#194650]'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <div>
-                          <h2 className={`text-sm sm:text-base font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                            {isBn ? 'নামাজের ধারাবাহিক ৫টি সুন্নাহ ধাপ' : '5 Sequential Sunnah Postures in Prayer'}
-                          </h2>
-                          <p className={`text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                            {isBn
-                              ? 'দাঁড়ানো থেকে কেরাত, রুকু, সিজদা ও বৈঠক পর্যন্ত ৫১টি সহিহ সুন্নাহ'
-                              : '51 Sunnahs from Standing to Sitting'}
-                          </p>
-                        </div>
-                        <span dir="rtl" className="font-arabic text-base font-bold text-emerald-700 dark:text-emerald-300">
-                          سنن الصلاة
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                        {namajSubCategories.map((sub, idx) => {
-                          const doneInCat = sub.items.filter((i) => checkedSet.has(i.id)).length;
-                          return (
-                            <button
-                              key={sub.id}
-                              type="button"
-                              onClick={() => {
-                                if (soundEnabled) soundHaptics.playTap();
-                                setSelectedCategoryId(sub.id);
-                              }}
-                              className={`text-left p-3 rounded-2xl border transition cursor-pointer group ${
-                                isDay
-                                  ? 'bg-white hover:bg-emerald-50/70 border-[#e4dbc3] hover:border-emerald-700'
-                                  : 'bg-[#0b272d] hover:bg-[#10363f] border-[#194a54] hover:border-emerald-400'
+                  {(selectedDomain === 'all' || selectedDomain === 'prayer') &&
+                    chapterStatusFilter === 'all' && (
+                      <section
+                        className={`rounded-3xl border p-4 sm:p-5 space-y-3 ${
+                          isDay
+                            ? 'bg-[#fffdf7] border-[#dfd6be]'
+                            : 'bg-[#071f24] border-[#194650]'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <div>
+                            <h2
+                              className={`text-sm sm:text-base font-black ${
+                                isDay ? 'text-slate-900' : 'text-white'
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-1 text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
-                                <span>{isBn ? `ধাপ ${toBnDigits(idx + 1)}` : `Step ${idx + 1}`}</span>
-                                <span>{isBn ? `${toBnDigits(sub.items.length)}টি` : sub.items.length}</span>
-                              </div>
-                              <div className={`text-xs sm:text-sm font-extrabold mt-1 leading-snug ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                                {isBn ? sub.titleBn : sub.titleEn}
-                              </div>
-                              <div className={`text-[10px] tabular-nums mt-1 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                                {isBn
-                                  ? `${toBnDigits(doneInCat)}/${toBnDigits(sub.items.length)} আমল`
-                                  : `${doneInCat}/${sub.items.length} done`}
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  )}
+                              {isBn
+                                ? 'নামাজের ধারাবাহিক ৫টি সুন্নাহ ধাপ'
+                                : '5 Sequential Sunnah Postures in Prayer'}
+                            </h2>
+                            <p className={`text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                              {isBn
+                                ? 'দাঁড়ানো থেকে কেরাত, রুকু, সিজদা ও বৈঠক পর্যন্ত ৫১টি সহিহ সুন্নাহ'
+                                : '51 Sunnahs from Standing to Sitting'}
+                            </p>
+                          </div>
+                          <span
+                            dir="rtl"
+                            className="font-arabic text-base font-bold text-emerald-700 dark:text-emerald-300"
+                          >
+                            سنن الصلاة
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                          {namajSubCategories.map((sub, idx) => {
+                            const doneInCat = sub.items.filter((i) => checkedSet.has(i.id)).length;
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                onClick={() => {
+                                  if (soundEnabled) soundHaptics.playTap();
+                                  setSelectedCategoryId(sub.id);
+                                }}
+                                className={`text-left p-3 rounded-2xl border transition cursor-pointer group ${
+                                  isDay
+                                    ? 'bg-white hover:bg-emerald-50/70 border-[#e4dbc3] hover:border-emerald-700'
+                                    : 'bg-[#0b272d] hover:bg-[#10363f] border-[#194a54] hover:border-emerald-400'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-1 text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                                  <span>
+                                    {isBn ? `ধাপ ${toBnDigits(idx + 1)}` : `Step ${idx + 1}`}
+                                  </span>
+                                  <span>
+                                    {isBn ? `${toBnDigits(sub.items.length)}টি` : sub.items.length}
+                                  </span>
+                                </div>
+                                <div
+                                  className={`text-xs sm:text-sm font-extrabold mt-1 leading-snug ${
+                                    isDay ? 'text-slate-900' : 'text-white'
+                                  }`}
+                                >
+                                  {isBn ? sub.titleBn : sub.titleEn}
+                                </div>
+                                <div
+                                  className={`text-[10px] tabular-nums mt-1 ${
+                                    isDay ? 'text-slate-500' : 'text-slate-400'
+                                  }`}
+                                >
+                                  {isBn
+                                    ? `${toBnDigits(doneInCat)}/${toBnDigits(sub.items.length)} আমল`
+                                    : `${doneInCat}/${sub.items.length} done`}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    )}
 
                   {/* Responsive Chapter Cards Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    {filteredCategories.map((cat, idx) => {
-                      const doneCount = cat.items.filter((i) => checkedSet.has(i.id)).length;
-                      const pct = Math.round((doneCount / Math.max(1, cat.items.length)) * 100);
-                      const firstPreview = cat.items[0]?.textBn || '';
+                  {filteredCategories.length === 0 ? (
+                    <div
+                      className={`rounded-3xl border p-8 text-center text-xs ${
+                        isDay
+                          ? 'bg-[#fffdf7] border-[#dfd6be] text-slate-600'
+                          : 'bg-[#071f24] border-[#194650] text-slate-300'
+                      }`}
+                    >
+                      {isBn
+                        ? 'এই ফিল্টারে কোনো অধ্যায় নেই। “সব” বা অন্য অধ্যায় নির্বাচন করুন।'
+                        : 'No chapters match this filter.'}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                      {filteredCategories.map((cat, idx) => {
+                        const doneCount = cat.items.filter((i) => checkedSet.has(i.id)).length;
+                        const pct = Math.round(
+                          (doneCount / Math.max(1, cat.items.length)) * 100
+                        );
+                        const firstPreview = cat.introBn || cat.items[0]?.textBn || '';
 
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => {
-                            if (soundEnabled) soundHaptics.playTap();
-                            setSelectedCategoryId(cat.id);
-                          }}
-                          className={`w-full text-left p-4 sm:p-5 rounded-3xl border transition-all cursor-pointer group flex flex-col justify-between gap-3 ${
-                            isDay
-                              ? 'bg-[#fffdf7] hover:bg-emerald-50/40 border-[#e2d9c2] hover:border-emerald-700'
-                              : 'bg-[#082126] hover:bg-[#0d2d34] border-[#184650] hover:border-emerald-400/60'
-                          }`}
-                        >
-                          <div className="space-y-2 w-full">
-                            <div className="flex items-start justify-between gap-2">
-                              <div
-                                className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
-                                  doneCount === cat.items.length && cat.items.length > 0
-                                    ? 'bg-emerald-700 border-emerald-700 text-white'
-                                    : isDay
-                                    ? 'bg-[#faf4e4] border-[#e4dbc2] text-emerald-800'
-                                    : 'bg-[#06181c] border-[#1a4b54] text-emerald-300'
-                                }`}
-                              >
-                                {getDomainIcon(cat.domain)}
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => {
+                              if (soundEnabled) soundHaptics.playTap();
+                              setSelectedCategoryId(cat.id);
+                            }}
+                            className={`w-full text-left p-4 sm:p-5 rounded-3xl border transition-all cursor-pointer group flex flex-col justify-between gap-3 ${
+                              isDay
+                                ? 'bg-[#fffdf7] hover:bg-emerald-50/40 border-[#e2d9c2] hover:border-emerald-700'
+                                : 'bg-[#082126] hover:bg-[#0d2d34] border-[#184650] hover:border-emerald-400/60'
+                            }`}
+                          >
+                            <div className="space-y-2 w-full">
+                              <div className="flex items-start justify-between gap-2">
+                                <div
+                                  className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                                    doneCount === cat.items.length && cat.items.length > 0
+                                      ? 'bg-emerald-700 border-emerald-700 text-white'
+                                      : isDay
+                                      ? 'bg-[#faf4e4] border-[#e4dbc2] text-emerald-800'
+                                      : 'bg-[#06181c] border-[#1a4b54] text-emerald-300'
+                                  }`}
+                                >
+                                  {getDomainIcon(cat.domain)}
+                                </div>
+
+                                <span
+                                  dir="rtl"
+                                  className={`font-arabic text-sm sm:text-base font-bold text-right ${
+                                    isDay ? 'text-emerald-800' : 'text-emerald-300'
+                                  }`}
+                                >
+                                  {cat.arabicTitle}
+                                </span>
                               </div>
 
-                              <span
-                                dir="rtl"
-                                className={`font-arabic text-sm sm:text-base font-bold text-right ${
-                                  isDay ? 'text-emerald-800' : 'text-emerald-300'
-                                }`}
-                              >
-                                {cat.arabicTitle}
-                              </span>
+                              <div>
+                                <h3
+                                  className={`text-sm sm:text-base font-black leading-snug ${
+                                    isDay ? 'text-slate-900' : 'text-white'
+                                  }`}
+                                >
+                                  {isBn
+                                    ? `${toBnDigits(idx + 1)}. ${cat.titleBn}`
+                                    : `${idx + 1}. ${cat.titleEn}`}
+                                </h3>
+                                <div
+                                  className={`text-[11px] font-semibold tabular-nums mt-0.5 flex flex-wrap items-center gap-x-1.5 ${
+                                    isDay ? 'text-slate-500' : 'text-slate-400'
+                                  }`}
+                                >
+                                  {cat.pdfChapterNum && (
+                                    <>
+                                      <span className="text-emerald-700 dark:text-emerald-300 font-bold">
+                                        {isBn
+                                          ? `১০০০+ সুনান (${cat.pdfChapterNum})`
+                                          : `1000+ Ch.${cat.pdfChapterNum}`}
+                                      </span>
+                                      <span aria-hidden="true">·</span>
+                                    </>
+                                  )}
+                                  {cat.parentGroupBn && !cat.pdfChapterNum && (
+                                    <>
+                                      <span className="text-emerald-700 dark:text-emerald-300 font-bold">
+                                        {isBn ? cat.parentGroupBn : cat.parentGroupEn}
+                                      </span>
+                                      <span aria-hidden="true">·</span>
+                                    </>
+                                  )}
+                                  <span>{isBn ? cat.timeContextBn : cat.timeContextEn}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>
+                                    {isBn
+                                      ? `${toBnDigits(cat.items.length)}টি সুন্নাহ`
+                                      : `${cat.items.length} Sunnahs`}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {firstPreview && (
+                                <p
+                                  className={`text-xs line-clamp-2 leading-relaxed ${
+                                    isDay ? 'text-slate-600' : 'text-slate-300/90'
+                                  }`}
+                                >
+                                  {firstPreview}
+                                </p>
+                              )}
                             </div>
 
-                            <div>
-                              <h3 className={`text-sm sm:text-base font-black leading-snug ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                                {isBn ? `${toBnDigits(idx + 1)}. ${cat.titleBn}` : `${idx + 1}. ${cat.titleEn}`}
-                              </h3>
-                              <div className={`text-[11px] font-semibold tabular-nums mt-0.5 flex flex-wrap items-center gap-x-1.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                                {cat.parentGroupBn && (
-                                  <>
-                                    <span className="text-emerald-700 dark:text-emerald-300 font-bold">
-                                      {isBn ? cat.parentGroupBn : cat.parentGroupEn}
-                                    </span>
-                                    <span aria-hidden="true">·</span>
-                                  </>
-                                )}
-                                <span>{isBn ? cat.timeContextBn : cat.timeContextEn}</span>
-                                <span aria-hidden="true">·</span>
-                                <span>
-                                  {isBn ? `${toBnDigits(cat.items.length)}টি সুন্নাহ` : `${cat.items.length} Sunnahs`}
+                            {/* Subtle Progress Footer */}
+                            <div className="w-full space-y-1.5 pt-1">
+                              <div
+                                className={`h-1.5 w-full rounded-full overflow-hidden ${
+                                  isDay ? 'bg-[#ebe4d0]' : 'bg-[#0f343b]'
+                                }`}
+                              >
+                                <div
+                                  className="h-full bg-emerald-700 dark:bg-emerald-400 transition-all duration-300"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                              <div className="flex items-center justify-between text-[11px] font-bold tabular-nums">
+                                <span className={isDay ? 'text-emerald-800' : 'text-emerald-300'}>
+                                  {isBn
+                                    ? `${toBnDigits(doneCount)}/${toBnDigits(
+                                        cat.items.length
+                                      )} আমল সম্পন্ন`
+                                    : `${doneCount}/${cat.items.length} practiced`}
+                                </span>
+                                <span className="inline-flex items-center gap-0.5 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
+                                  <span>{isBn ? 'খুলুন' : 'Read'}</span>
+                                  <ChevronRight className="w-3.5 h-3.5" />
                                 </span>
                               </div>
                             </div>
-
-                            {firstPreview && (
-                              <p className={`text-xs line-clamp-2 leading-relaxed ${isDay ? 'text-slate-600' : 'text-slate-300/90'}`}>
-                                {firstPreview}
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Subtle Progress Footer */}
-                          <div className="w-full space-y-1.5 pt-1">
-                            <div className={`h-1.5 w-full rounded-full overflow-hidden ${isDay ? 'bg-[#ebe4d0]' : 'bg-[#0f343b]'}`}>
-                              <div
-                                className="h-full bg-emerald-700 dark:bg-emerald-400 transition-all duration-300"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <div className="flex items-center justify-between text-[11px] font-bold tabular-nums">
-                              <span className={isDay ? 'text-emerald-800' : 'text-emerald-300'}>
-                                {isBn
-                                  ? `${toBnDigits(doneCount)}/${toBnDigits(cat.items.length)} আমল সম্পন্ন`
-                                  : `${doneCount}/${cat.items.length} practiced`}
-                              </span>
-                              <span className="inline-flex items-center gap-0.5 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
-                                <span>{isBn ? 'খুলুন' : 'Read'}</span>
-                                <ChevronRight className="w-3.5 h-3.5" />
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1320,7 +2120,9 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                             <span
                               dir="rtl"
                               className={`font-arabic text-sm font-bold ${
-                                isActive ? 'text-emerald-100' : 'text-emerald-700 dark:text-emerald-300'
+                                isActive
+                                  ? 'text-emerald-100'
+                                  : 'text-emerald-700 dark:text-emerald-300'
                               }`}
                             >
                               {st.arabicTitle}
@@ -1328,20 +2130,46 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                           </div>
 
                           <div>
-                            <div className={`text-[11px] font-bold tabular-nums ${isActive ? 'text-emerald-100' : 'text-emerald-700 dark:text-emerald-300'}`}>
-                              {isBn ? `পর্ব ${toBnDigits(idx + 1)} · ${st.timeWindowBn}` : `Stage ${idx + 1} · ${st.timeWindowEn}`}
+                            <div
+                              className={`text-[11px] font-bold tabular-nums ${
+                                isActive
+                                  ? 'text-emerald-100'
+                                  : 'text-emerald-700 dark:text-emerald-300'
+                              }`}
+                            >
+                              {isBn
+                                ? `পর্ব ${toBnDigits(idx + 1)} · ${st.timeWindowBn}`
+                                : `Stage ${idx + 1} · ${st.timeWindowEn}`}
                             </div>
                             <h3 className="text-sm font-black leading-snug mt-0.5">
                               {isBn ? st.titleBn : st.titleEn}
                             </h3>
-                            <p className={`text-[11px] mt-1 line-clamp-2 ${isActive ? 'text-white/85' : isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                            <p
+                              className={`text-[11px] mt-1 line-clamp-2 ${
+                                isActive
+                                  ? 'text-white/85'
+                                  : isDay
+                                  ? 'text-slate-500'
+                                  : 'text-slate-400'
+                              }`}
+                            >
                               {isBn ? st.descBn : st.descEn}
                             </p>
                           </div>
 
-                          <div className={`text-[11px] font-bold tabular-nums ${isActive ? 'text-emerald-100' : isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+                          <div
+                            className={`text-[11px] font-bold tabular-nums ${
+                              isActive
+                                ? 'text-emerald-100'
+                                : isDay
+                                ? 'text-slate-600'
+                                : 'text-slate-300'
+                            }`}
+                          >
                             {isBn
-                              ? `${toBnDigits(cats.length)} অধ্যায় · ${toBnDigits(doneInStage)}/${toBnDigits(totalInStage)} সম্পন্ন`
+                              ? `${toBnDigits(cats.length)} অধ্যায় · ${toBnDigits(
+                                  doneInStage
+                                )}/${toBnDigits(totalInStage)} সম্পন্ন`
                               : `${cats.length} topics · ${doneInStage}/${totalInStage} done`}
                           </div>
                         </button>
@@ -1349,26 +2177,37 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     })}
                   </div>
 
-                  {/* Active Stage Categories Inside a Unified Kitab Sheet */}
+                  {/* Active Stage Categories Inside Unified Kitab Sheets */}
                   <div className="space-y-4 pt-1">
                     {stageCategories.map((cat) => (
                       <section
                         key={cat.id}
                         className={`rounded-3xl border shadow-sm overflow-hidden ${
-                          isDay ? 'bg-[#fffdf7] border-[#dfd6be]' : 'bg-[#071f24] border-[#194650]'
+                          isDay
+                            ? 'bg-[#fffdf7] border-[#dfd6be]'
+                            : 'bg-[#071f24] border-[#194650]'
                         }`}
                       >
                         <div
                           className={`px-4 sm:px-7 py-3 sm:py-3.5 border-b flex items-center justify-between gap-2 ${
-                            isDay ? 'bg-[#faf4e4]/75 border-[#e6dec8]' : 'bg-[#0b272d] border-[#184650]'
+                            isDay
+                              ? 'bg-[#faf4e4]/75 border-[#e6dec8]'
+                              : 'bg-[#0b272d] border-[#184650]'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <h3 className={`text-sm sm:text-base font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                            <h3
+                              className={`text-sm sm:text-base font-black truncate ${
+                                isDay ? 'text-slate-900' : 'text-white'
+                              }`}
+                            >
                               {cat.parentGroupBn ? `${cat.parentGroupBn} · ` : ''}
                               {isBn ? cat.titleBn : cat.titleEn}
                             </h3>
-                            <span dir="rtl" className="font-arabic text-sm font-bold text-emerald-700 dark:text-emerald-300 hidden md:inline shrink-0">
+                            <span
+                              dir="rtl"
+                              className="font-arabic text-sm font-bold text-emerald-700 dark:text-emerald-300 hidden md:inline shrink-0"
+                            >
                               {cat.arabicTitle}
                             </span>
                           </div>
@@ -1381,14 +2220,22 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                             }}
                             className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
                           >
-                            <span className="hidden sm:inline">{isBn ? 'পূর্ণ পৃষ্ঠায় পড়ুন' : 'Open Full Page'}</span>
+                            <span className="hidden sm:inline">
+                              {isBn ? 'পূর্ণ পৃষ্ঠায় পড়ুন' : 'Open Full Page'}
+                            </span>
                             <span className="sm:hidden">{isBn ? 'পড়ুন' : 'Open'}</span>
                             <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
-                        <div className={`divide-y divide-dashed ${isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'}`}>
-                          {cat.items.map((item, idx) => renderSunnahFolioRow(cat, item, idx + 1, false))}
+                        <div
+                          className={`divide-y divide-dashed ${
+                            isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'
+                          }`}
+                        >
+                          {cat.items.map((item, idx) =>
+                            renderSunnahFolioRow(cat, item, idx + 1, false)
+                          )}
                         </div>
                       </section>
                     ))}
@@ -1409,12 +2256,22 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <h2 className={`text-base sm:text-lg font-black truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                        <h2
+                          className={`text-base sm:text-lg font-black truncate ${
+                            isDay ? 'text-slate-900' : 'text-white'
+                          }`}
+                        >
                           {isBn ? 'আজকের সুন্নাহ আমলের অগ্রগতি' : "Today's Sunnah Progress"}
                         </h2>
-                        <p className={`text-xs tabular-nums truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                        <p
+                          className={`text-xs tabular-nums truncate ${
+                            isDay ? 'text-slate-500' : 'text-slate-400'
+                          }`}
+                        >
                           {isBn
-                            ? `মোট ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি সুন্নাহর মধ্যে আজ ${toBnDigits(checkedIds.length)}টি সম্পন্ন হয়েছে`
+                            ? `মোট ${toBnDigits(TOTAL_DAILY_SUNNAH_COUNT)}টি সুন্নাহর মধ্যে আজ ${toBnDigits(
+                                checkedIds.length
+                              )}টি সম্পন্ন হয়েছে`
                             : `${checkedIds.length} of ${TOTAL_DAILY_SUNNAH_COUNT} Sunnahs practiced today`}
                         </p>
                       </div>
@@ -1438,14 +2295,15 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       )}
                     </div>
 
-                    <div className={`h-2 w-full rounded-full overflow-hidden ${isDay ? 'bg-[#ebe4d0]' : 'bg-[#0f343b]'}`}>
+                    <div
+                      className={`h-2 w-full rounded-full overflow-hidden ${
+                        isDay ? 'bg-[#ebe4d0]' : 'bg-[#0f343b]'
+                      }`}
+                    >
                       <div
                         className="h-full bg-emerald-700 dark:bg-emerald-400 transition-all duration-300"
                         style={{
-                          width: `${Math.min(
-                            100,
-                            Math.round((checkedIds.length / Math.max(1, TOTAL_DAILY_SUNNAH_COUNT)) * 100)
-                          )}%`,
+                          width: `${todayCompletionPct}%`,
                         }}
                       />
                     </div>
@@ -1459,12 +2317,14 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   >
                     <div
                       className={`px-5 sm:px-7 py-3.5 border-b flex items-center justify-between ${
-                        isDay ? 'bg-[#faf4e4]/75 border-[#e6dec8]' : 'bg-[#0b272d] border-[#184650]'
+                        isDay
+                          ? 'bg-[#faf4e4]/75 border-[#e6dec8]'
+                          : 'bg-[#0b272d] border-[#184650]'
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
-                        <h3 className="text-sm font-black">
+                        <h3 className="text-sm font-black tabular-nums">
                           {isBn
                             ? `পছন্দের সুন্নাহ (${toBnDigits(favoriteEntries.length)})`
                             : `Favorite Sunnahs (${favoriteEntries.length})`}
@@ -1478,7 +2338,11 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                           : 'Tap the heart icon on any Sunnah to keep it here.'}
                       </div>
                     ) : (
-                      <div className={`divide-y divide-dashed ${isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'}`}>
+                      <div
+                        className={`divide-y divide-dashed ${
+                          isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'
+                        }`}
+                      >
                         {favoriteEntries.map(({ cat, item }, idx) =>
                           renderSunnahFolioRow(cat, item, idx + 1, true)
                         )}
@@ -1490,22 +2354,30 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   {practicedEntries.length > 0 && (
                     <section
                       className={`rounded-3xl border shadow-sm overflow-hidden ${
-                        isDay ? 'bg-[#fffdf7] border-[#dfd6be]' : 'bg-[#071f24] border-[#194650]'
+                        isDay
+                          ? 'bg-[#fffdf7] border-[#dfd6be]'
+                          : 'bg-[#071f24] border-[#194650]'
                       }`}
                     >
                       <div
                         className={`px-5 sm:px-7 py-3.5 border-b flex items-center gap-2 ${
-                          isDay ? 'bg-[#faf4e4]/75 border-[#e6dec8]' : 'bg-[#0b272d] border-[#184650]'
+                          isDay
+                            ? 'bg-[#faf4e4]/75 border-[#e6dec8]'
+                            : 'bg-[#0b272d] border-[#184650]'
                         }`}
                       >
                         <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
-                        <h3 className="text-sm font-black">
+                        <h3 className="text-sm font-black tabular-nums">
                           {isBn
                             ? `আজ সম্পন্নকৃত সুন্নাহসমূহ (${toBnDigits(practicedEntries.length)})`
                             : `Practiced Today (${practicedEntries.length})`}
                         </h3>
                       </div>
-                      <div className={`divide-y divide-dashed ${isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'}`}>
+                      <div
+                        className={`divide-y divide-dashed ${
+                          isDay ? 'divide-[#e6dec8]' : 'divide-[#153f48]'
+                        }`}
+                      >
                         {practicedEntries.map(({ cat, item }, idx) =>
                           renderSunnahFolioRow(cat, item, idx + 1, true)
                         )}
