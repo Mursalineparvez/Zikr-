@@ -856,25 +856,21 @@ export const ZikrFocusMode: React.FC<ZikrFocusModeProps> = ({
               ))}
             </div>
           ) : (
-            /* Circle Hidden Minimalist Giant Count & Tap Anywhere Area */
+            /* Circle Hidden Full Screen Tap Area */
             <div
               onClick={(e) => {
                 e.stopPropagation();
                 triggerIncrement(e.clientX, e.clientY);
               }}
-              className={`w-full max-w-[280px] py-12 rounded-3xl flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95 border border-dashed ${
-                isDay
-                  ? 'bg-[var(--app-surface,#fafdfb)]/60 border-[var(--app-border,#cbe6d8)] shadow-sm'
-                  : 'bg-black/30 border-white/20 shadow-lg'
-              }`}
+              className="w-full h-full flex flex-col items-center justify-center cursor-pointer select-none py-6"
             >
-              <div className="text-xs font-bold text-amber-500 mb-1">
-                {selectedLanguage === 'bn' ? '👆 স্ক্রিনের যেকোনো স্থানে ট্যাপ করুন' : '👆 Tap anywhere to count'}
+              <div className="text-xs font-extrabold text-amber-400 mb-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 animate-pulse">
+                {selectedLanguage === 'bn' ? '✨ ফুল স্ক্রিন ট্যাপ মোড সক্রিয় • যেকোনো স্থানে ট্যাপ করুন' : '✨ Full Screen Tap Mode Active • Tap anywhere'}
               </div>
-              <div className="font-mono font-black text-6xl sm:text-7xl tracking-tight my-2">
+              <div className="font-mono font-black text-7xl sm:text-8xl tracking-tight my-4 drop-shadow-md">
                 {zikr.count.toLocaleString()}
               </div>
-              <div className="text-xs opacity-70 font-semibold">
+              <div className="text-sm font-bold opacity-80 px-3 py-1 rounded-full bg-black/20 border border-white/10">
                 {hasTarget ? `${zikr.count} / ${target}` : `${progressPercent}%`}
               </div>
             </div>
