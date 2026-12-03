@@ -232,7 +232,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     if (!arabic.trim()) return;
     if (soundEnabled) soundHaptics.playTap();
     setPlayingArabicText(arabic);
-    playArabicVoice(arabic, 'male', () => {
+    playArabicVoice(arabic, undefined, () => {
       setPlayingArabicText((cur) => (cur === arabic ? null : cur));
     });
   };

@@ -40,7 +40,7 @@ import {
   Feather,
   Info,
 } from 'lucide-react';
-import { soundHaptics } from '../utils/audioHaptics';
+import { playMayabiVoice, soundHaptics, stopAllVoicePlayback } from '../utils/audioHaptics';
 import { useHorizontalSwipe } from '../hooks/useHorizontalSwipe';
 import { SwipeFloatingFeedback, QuickReaderSwitcherStrip } from './SwipeNavigationOverlay';
 import {
@@ -559,19 +559,15 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
   // Scroll to top on changing chapter
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsNarrating(false);
-    }
+    stopAllVoicePlayback();
+    setIsNarrating(false);
     setReaderTab('biography');
   }, [selectedAge]);
 
   // Clean up audio on unmount
   useEffect(() => {
     return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllVoicePlayback();
     };
   }, []);
 
@@ -691,10 +687,10 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
   }, [searchQuery, filterOnlyBookmarked, bookmarkedAges]);
 
   const handleToggleAudio = () => {
-    if (!('speechSynthesis' in window) || !activeItem) return;
+    if (typeof window === 'undefined' || !activeItem) return;
 
     if (isNarrating) {
-      window.speechSynthesis.cancel();
+      stopAllVoicePlayback();
       setIsNarrating(false);
       return;
     }
@@ -705,22 +701,17 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
 
     const fullText = `${title}. ${narrative} ${emotional ? (isBn ? 'হৃদয়স্পর্শী ঘটনা: ' : 'Heart-Touching Moment: ') + emotional : ''}`;
 
-    const utterance = new SpeechSynthesisUtterance(fullText);
-    utterance.rate = speechRate;
-    utterance.lang = isBn ? 'bn-BD' : isAr ? 'ar-SA' : 'en-US';
-
-    utterance.onend = () => {
-      setIsNarrating(false);
-    };
-
-    utterance.onerror = () => {
-      setIsNarrating(false);
-    };
-
-    utteranceRef.current = utterance;
-    window.speechSynthesis.speak(utterance);
     setIsNarrating(true);
     if (soundEnabled) soundHaptics.playTap();
+    playMayabiVoice({
+      text: fullText,
+      lang: isBn ? 'bn' : isAr ? 'ar' : 'en',
+      mode: 'narration',
+      rate: speechRate,
+      onEnd: () => {
+        setIsNarrating(false);
+      },
+    });
   };
 
   const handleCopyChapter = () => {
@@ -1018,10 +1009,8 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
                 onClick={() => {
                   const nextRate = speechRate === 1.0 ? 1.25 : speechRate === 1.25 ? 1.5 : 0.8;
                   setSpeechRate(nextRate);
-                  if (utteranceRef.current && window.speechSynthesis) {
-                    window.speechSynthesis.cancel();
-                    setIsNarrating(false);
-                  }
+                  stopAllVoicePlayback();
+                  setIsNarrating(false);
                 }}
                 className={`px-2 py-1 rounded-lg border text-[10px] font-mono font-bold ${
                   isDay

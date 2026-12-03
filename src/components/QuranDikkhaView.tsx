@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -17,7 +17,14 @@ import {
   X,
 } from 'lucide-react';
 import { ThemeMode, ZikrLanguage } from '../types';
-import { playArabicVoice, soundHaptics, VoiceGender } from '../utils/audioHaptics';
+import {
+  getPreferredVoiceGender,
+  playArabicVoice,
+  setPreferredVoiceGender,
+  soundHaptics,
+  stopAllVoicePlayback,
+  VoiceGender,
+} from '../utils/audioHaptics';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
@@ -47,6 +54,8 @@ interface QuranDikkhaViewProps {
   themeMode?: ThemeMode;
   selectedLanguage?: ZikrLanguage;
   soundEnabled: boolean;
+  voiceGender?: VoiceGender;
+  onUpdateVoiceGender?: (gender: VoiceGender) => void;
 }
 
 type DikkhaCourseTrack = 'tajweed' | 'ortho' | 'arabi';
@@ -137,6 +146,8 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   themeMode = 'night',
   selectedLanguage = 'bn',
   soundEnabled,
+  voiceGender: propVoiceGender,
+  onUpdateVoiceGender,
 }) => {
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn';
@@ -160,8 +171,23 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showCourseGuide, setShowCourseGuide] = useState(false);
-  const [voiceGender, setVoiceGender] = useState<VoiceGender>('male');
+  const [localVoiceGender, setLocalVoiceGender] = useState<VoiceGender>(() =>
+    propVoiceGender || getPreferredVoiceGender()
+  );
+  const voiceGender: VoiceGender = propVoiceGender || localVoiceGender;
+  const selectVoiceGender = (nextGender: VoiceGender) => {
+    if (soundEnabled) soundHaptics.playTap();
+    setLocalVoiceGender(nextGender);
+    setPreferredVoiceGender(nextGender);
+    onUpdateVoiceGender?.(nextGender);
+  };
   const [activeAudioText, setActiveAudioText] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      stopAllVoicePlayback();
+    };
+  }, []);
 
   // Selected Lesson Detail View
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
@@ -215,9 +241,14 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
     if (!text) return;
     if (soundEnabled) soundHaptics.playTap();
     setActiveAudioText(text);
-    playArabicVoice(text, voiceGender, () => {
-      setActiveAudioText((prev) => (prev === text ? null : prev));
-    });
+    playArabicVoice(
+      text,
+      voiceGender,
+      () => {
+        setActiveAudioText((prev) => (prev === text ? null : prev));
+      },
+      { mode: 'tajweed' }
+    );
   };
 
   const filteredLessons = useMemo(() => {
@@ -941,21 +972,42 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
         </svg>
 
         <div className="relative grid grid-cols-[auto_1fr_auto] items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (soundEnabled) soundHaptics.playTap();
-              setVoiceGender((g) => (g === 'male' ? 'female' : 'male'));
-            }}
-            className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition active:scale-95 ${
-              isDay
-                ? 'bg-white border-slate-200 text-emerald-800 hover:border-emerald-400'
-                : 'bg-[#081b22] border-teal-800 text-emerald-300 hover:border-emerald-500'
+          <div
+            className={`inline-flex items-center p-0.5 rounded-xl border shrink-0 ${
+              isDay ? 'bg-white border-slate-200' : 'bg-[#081b22] border-teal-800/80'
             }`}
-            title="উচ্চারণের কণ্ঠ পরিবর্তন করুন"
+            role="group"
+            aria-label={isBn ? 'উচ্চারণের কণ্ঠ নির্বাচন' : 'Select pronunciation voice'}
           >
-            {voiceGender === 'male' ? '🎙️ পুরুষ কণ্ঠ' : '🎙️ নারী কণ্ঠ'}
-          </button>
+            <button
+              type="button"
+              onClick={() => selectVoiceGender('male')}
+              className={`px-2 py-1 rounded-[9px] text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                voiceGender === 'male'
+                  ? 'bg-[#006747] text-white'
+                  : isDay
+                  ? 'text-slate-600 hover:text-[#006747]'
+                  : 'text-slate-300 hover:text-emerald-300'
+              }`}
+              title={isBn ? 'পুরুষ কণ্ঠ (সুস্পষ্ট ও মায়াবী)' : 'Male Qari Voice'}
+            >
+              {isBn ? 'পুরুষ' : 'Male'}
+            </button>
+            <button
+              type="button"
+              onClick={() => selectVoiceGender('female')}
+              className={`px-2 py-1 rounded-[9px] text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                voiceGender === 'female'
+                  ? 'bg-teal-600 text-white'
+                  : isDay
+                  ? 'text-slate-600 hover:text-teal-700'
+                  : 'text-slate-300 hover:text-teal-300'
+              }`}
+              title={isBn ? 'নারী কণ্ঠ (সুমধুর ও মায়াবী)' : 'Female Melodious Voice'}
+            >
+              {isBn ? 'নারী' : 'Female'}
+            </button>
+          </div>
 
           <div className="text-center min-w-0 px-1">
             <h2 className="text-lg sm:text-xl font-extrabold text-[#5c260d] dark:text-amber-200 font-serif tracking-tight truncate flex items-center justify-center gap-1.5">

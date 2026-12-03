@@ -177,9 +177,14 @@ export const AlQuranArabiView: React.FC<AlQuranArabiViewProps> = ({
     if (!text) return;
     if (soundEnabled) soundHaptics.playTap();
     setActiveAudioText(text);
-    playArabicVoice(text, voiceGender, () => {
-      setActiveAudioText((prev) => (prev === text ? null : prev));
-    });
+    playArabicVoice(
+      text,
+      voiceGender,
+      () => {
+        setActiveAudioText((prev) => (prev === text ? null : prev));
+      },
+      { mode: 'tajweed' }
+    );
   };
 
   const toggleClassComplete = (num: number, forceTrue = false) => {

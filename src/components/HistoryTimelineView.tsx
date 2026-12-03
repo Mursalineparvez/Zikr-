@@ -11,7 +11,7 @@ import {
   HistoryEra,
 } from '../data/islamicHistoryData';
 import { ThemeMode, ZikrLanguage } from '../types';
-import { soundHaptics, playArabicVoice } from '../utils/audioHaptics';
+import { soundHaptics, playArabicVoice, stopAllVoicePlayback } from '../utils/audioHaptics';
 import { getEventReligiousDetails, getRichEventChronicle } from '../utils/historyEventDetails';
 import { AnimatedHistoryBanner } from './AnimatedHistoryBanner';
 import {
@@ -967,9 +967,7 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
   };
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopAllVoicePlayback();
     setIsPlayingAyatAudio(false);
   }, [currentIndex]);
 
@@ -2473,13 +2471,11 @@ export const HistoryTimelineView: React.FC<HistoryTimelineViewProps> = ({
                             type="button"
                             onClick={() => {
                               if (isPlayingAyatAudio) {
-                                if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                                  window.speechSynthesis.cancel();
-                                }
+                                stopAllVoicePlayback();
                                 setIsPlayingAyatAudio(false);
                               } else {
                                 setIsPlayingAyatAudio(true);
-                                playArabicVoice(religiousDetails.quranAyat.arabic, 'male', () => {
+                                playArabicVoice(religiousDetails.quranAyat.arabic, undefined, () => {
                                   setIsPlayingAyatAudio(false);
                                 });
                               }

@@ -54,7 +54,7 @@ import {
 import confetti from 'canvas-confetti';
 import { UserProfile, ThemeMode, ZikrLanguage, NavModule, ZikrItem, HistorySession, AppSettings, AppTheme } from '../types';
 import { APP_LIGHT_THEMES } from '../utils/appThemes';
-import { soundHaptics, playArabicVoice, VoiceGender } from '../utils/audioHaptics';
+import { soundHaptics, playArabicVoice, stopAllVoicePlayback, VoiceGender } from '../utils/audioHaptics';
 import { findSavedAccount, getAllSavedAccounts, saveAccountToRegistry, updateAccountPassword, normalizeIdentifier, SavedAccountRecord } from '../utils/accountRegistry';
 import { SUPPORTED_LANGUAGES } from '../utils/constants';
 import { SETTINGS_UI } from '../utils/appTranslations';
@@ -239,9 +239,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   const handlePlayVoiceSample = () => {
     if (isPlayingSample) {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllVoicePlayback();
       setIsPlayingSample(false);
       return;
     }

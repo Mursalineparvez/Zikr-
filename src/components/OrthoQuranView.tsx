@@ -197,9 +197,14 @@ export const OrthoQuranView: React.FC<OrthoQuranViewProps> = ({
     if (!text) return;
     if (soundEnabled) soundHaptics.playTap();
     setActiveAudioText(text);
-    playArabicVoice(text, voiceGender, () => {
-      setActiveAudioText((prev) => (prev === text ? null : prev));
-    });
+    playArabicVoice(
+      text,
+      voiceGender,
+      () => {
+        setActiveAudioText((prev) => (prev === text ? null : prev));
+      },
+      { mode: 'tajweed' }
+    );
   };
 
   const toggleMasteredRank = (rank: number, forceTrue = false) => {

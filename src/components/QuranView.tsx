@@ -160,6 +160,8 @@ interface QuranViewProps {
   themeMode?: ThemeMode;
   selectedLanguage?: ZikrLanguage;
   onSelectLanguage?: (lang: ZikrLanguage) => void;
+  voiceGender?: 'male' | 'female';
+  onUpdateVoiceGender?: (gender: 'male' | 'female') => void;
 }
 
 type TabType = 'all' | 'mushaf' | 'topics' | 'dikkha' | 'popular' | 'meccan' | 'medinan' | 'atlas' | 'bookmarks';
@@ -180,6 +182,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
   themeMode = 'night',
   selectedLanguage = 'bn',
   onSelectLanguage,
+  voiceGender = 'male',
+  onUpdateVoiceGender,
 }) => {
   const isDay = themeMode === 'day';
   const { byItemKey: highlightByItemKey } = useSavedHighlightsStore();
@@ -4237,6 +4241,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
               themeMode={themeMode}
               selectedLanguage={selectedLanguage}
               soundEnabled={soundEnabled}
+              voiceGender={voiceGender}
+              onUpdateVoiceGender={onUpdateVoiceGender}
             />
           ) : activeTab === 'bookmarks' ? (
             <div className="space-y-3">

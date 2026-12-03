@@ -52,6 +52,24 @@ function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
+let cachedTtsGeminiClient: GoogleGenAI | null = null;
+function getTtsGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  if (!cachedTtsGeminiClient) {
+    cachedTtsGeminiClient = new GoogleGenAI({
+      apiKey,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return cachedTtsGeminiClient;
+}
+
 
 // Initialize normalized database (users, profiles, sessions, user_data) on boot
 getDatabase();
@@ -2491,6 +2509,121 @@ ${englishText || '(N/A)'}`;
   } catch (err: any) {
     const status = extractErrorStatus(err);
     return res.status(status).json({ error: err?.message || 'Failed to translate Hadith' });
+  }
+});
+
+// ============================================================================
+// STUDIO NEURAL TTS ENDPOINT (/api/tts) — Male (Charon) & Female (Kore)
+// ============================================================================
+const ttsAudioCache = new Map<string, { audioBase64: string; mimeType: string; voiceName: string }>();
+
+function buildTtsStylePrompt(
+  gender: 'male' | 'female',
+  lang: 'ar' | 'bn' | 'en' | 'ur',
+  mode: 'tajweed' | 'arabic' | 'narration'
+): string {
+  if (lang === 'ar' || mode === 'tajweed' || mode === 'arabic') {
+    if (gender === 'female') {
+      return mode === 'tajweed'
+        ? 'Gentle, enchanting, crystal-clear feminine voice teaching Quranic Tajweed and Makhraj in Classical Arabic, with crisp precise letter articulation, soft spiritual warmth, unhurried graceful cadence, and serene clarity'
+        : 'Gentle, enchanting, soothing, crystal-clear feminine voice reciting Classical Arabic duas and sacred verses with accurate Makhraj articulation, soft spiritual warmth, graceful melody, and calm clarity';
+    }
+    return mode === 'tajweed'
+      ? 'Serene, soulful, deep warm baritone male Qari teaching Quranic Tajweed and Makhraj in Classical Arabic, with crystal-clear letter articulation, gentle warmth, measured unhurried rhythm, and deeply soothing spiritual resonance'
+      : 'Serene, soulful, warm resonant baritone male Qari reciting Classical Arabic duas and sacred verses with precise Makhraj articulation, tranquil cadence, gentle warmth, and deeply peaceful spiritual beauty';
+  }
+
+  if (gender === 'female') {
+    return 'Warm, enchanting, melodic, crystal-clear feminine spiritual narrator speaking gently with calm emotional grace, natural pronunciation, and soothing serene warmth';
+  }
+  return 'Warm, soulful, calm baritone male spiritual narrator speaking with gentle cadence, crystal-clear pronunciation, and peaceful emotional depth';
+}
+
+app.post('/api/tts', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const rawText = typeof body.text === 'string' ? body.text.replace(/[\n\r\t]+/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    if (!rawText) {
+      return res.status(400).json({ error: 'Text is required for speech synthesis.' });
+    }
+    const text = rawText.slice(0, 1200);
+    const gender: 'male' | 'female' = body.gender === 'female' ? 'female' : 'male';
+    const lang: 'ar' | 'bn' | 'en' | 'ur' =
+      body.lang === 'bn' || body.lang === 'en' || body.lang === 'ur' ? body.lang : 'ar';
+    const mode: 'tajweed' | 'arabic' | 'narration' =
+      body.mode === 'tajweed' || body.mode === 'narration' ? body.mode : 'arabic';
+
+    const voiceName = gender === 'female' ? 'Kore' : 'Charon';
+    const cacheKey = `${voiceName}::${lang}::${mode}::${text}`;
+    const cached = ttsAudioCache.get(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
+    const ttsAi = getTtsGeminiClient();
+    if (!ttsAi) {
+      return res.status(503).json({ error: 'Neural TTS unavailable without server Gemini key' });
+    }
+
+    const stylePrompt = buildTtsStylePrompt(gender, lang, mode);
+    const runTtsModel = async (modelName: 'gemini-3.8-flash-lite-tts' | 'gemini-3.8-flash-tts') => {
+      return ttsAi.models.generateContent({
+        model: modelName,
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text,
+                speechMetadata: {
+                  style: stylePrompt,
+                },
+              },
+            ],
+          },
+        ],
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName },
+            },
+          },
+        },
+      });
+    };
+
+    let response;
+    try {
+      response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-lite-tts'), 1);
+    } catch (primaryErr: any) {
+      const status = extractErrorStatus(primaryErr);
+      if (status === 404 || status === 400) {
+        response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-tts'), 1);
+      } else {
+        throw primaryErr;
+      }
+    }
+
+    const inlineData = response?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    const base64Audio = typeof inlineData?.data === 'string' ? inlineData.data : '';
+    const mimeType = typeof inlineData?.mimeType === 'string' && inlineData.mimeType ? inlineData.mimeType : 'audio/wav';
+
+    if (!base64Audio) {
+      return res.status(502).json({ error: 'Empty audio output returned' });
+    }
+
+    const payload = { audioBase64: base64Audio, mimeType, voiceName };
+    if (ttsAudioCache.size >= 400) {
+      const oldestKey = ttsAudioCache.keys().next().value;
+      if (oldestKey) ttsAudioCache.delete(oldestKey);
+    }
+    ttsAudioCache.set(cacheKey, payload);
+
+    return res.json(payload);
+  } catch (err: any) {
+    const status = extractErrorStatus(err);
+    return res.status(status).json({ error: err?.message || 'TTS generation failed' });
   }
 });
 

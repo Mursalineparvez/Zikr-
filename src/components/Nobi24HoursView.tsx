@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { ThemeMode, ZikrLanguage } from '../types';
 import { useBackLayer } from '../utils/backNavigation';
-import { soundHaptics } from '../utils/audioHaptics';
+import { playMayabiVoice, soundHaptics, stopAllVoicePlayback } from '../utils/audioHaptics';
 import {
   NOBI_24_TIME_SLOTS,
   NOBI_24_CHAPTERS,
@@ -339,14 +339,11 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
 
   // Audio speech synthesis state
   const [isPlayingAudio, setIsPlayingAudio] = useState<string | null>(null);
-  const synthRef = useRef<SpeechSynthesisUtterance | null>(null);
   const detailSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllVoicePlayback();
     };
   }, []);
 
@@ -568,36 +565,37 @@ export const Nobi24HoursView: React.FC<Nobi24HoursViewProps> = ({
     ];
   }, [strings.categories]);
 
-  // Audio reader using Web Speech API
+  // Audio reader using Studio Mayabi Voice Engine
   const handlePlaySpeech = (text: string, id: string, isArabic = false) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (typeof window === 'undefined') {
       showNotice(strings.common.audioNotSupported);
       return;
     }
 
     if (isPlayingAudio === id) {
-      window.speechSynthesis.cancel();
+      stopAllVoicePlayback();
       setIsPlayingAudio(null);
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    if (isArabic) {
-      utterance.lang = 'ar-SA';
-      utterance.rate = 0.85;
-    } else {
-      utterance.lang = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar-SA' : lang === 'ur' ? 'ur-PK' : 'en-US';
-      utterance.rate = 0.95;
-    }
+    const speechLang = isArabic
+      ? 'ar'
+      : lang === 'bn'
+      ? 'bn'
+      : lang === 'ar'
+      ? 'ar'
+      : lang === 'ur'
+      ? 'ur'
+      : 'en';
 
-    utterance.onend = () => setIsPlayingAudio(null);
-    utterance.onerror = () => setIsPlayingAudio(null);
-
-    synthRef.current = utterance;
     setIsPlayingAudio(id);
-    window.speechSynthesis.speak(utterance);
     if (soundEnabled) soundHaptics.playTap();
+    playMayabiVoice({
+      text,
+      lang: speechLang,
+      mode: isArabic ? 'arabic' : 'narration',
+      onEnd: () => setIsPlayingAudio((cur) => (cur === id ? null : cur)),
+    });
   };
 
   const handleCopyText = (text: string, id: string) => {

@@ -500,16 +500,12 @@ export const ArabianIllustratedMapView: React.FC<ArabianIllustratedMapViewProps>
     if (soundEnabled) soundHaptics.playTap();
   };
 
-  const playSpotAudio = async (text?: string) => {
+  const playSpotAudio = (text?: string) => {
     if (!text) return;
     setIsPlayingAudio(true);
-    try {
-      await playArabicVoice(text, 'male');
-    } catch {
-      // Ignored
-    } finally {
+    playArabicVoice(text, undefined, () => {
       setIsPlayingAudio(false);
-    }
+    });
   };
 
   return (

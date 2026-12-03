@@ -187,7 +187,7 @@ export const ZikrFocusMode: React.FC<ZikrFocusModeProps> = ({
     e.stopPropagation();
     if (voicePlaying) return;
     setVoicePlaying(true);
-    playArabicVoice(zikr.arabic || zikr.name, 'male', () => setVoicePlaying(false));
+    playArabicVoice(zikr.arabic || zikr.name, undefined, () => setVoicePlaying(false));
   };
 
   const handleNext = () => {

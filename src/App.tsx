@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { ZikrItem, HistorySession, AppSettings, DuaItem, NavModule, ThemeMode, ZikrLanguage, UserProfile, ZikrRefreshMode } from './types';
 import { DEFAULT_ZIKRS, SUPPORTED_LANGUAGES, getTargetForZikrMode } from './utils/constants';
 import { getLightThemePalette } from './utils/appThemes';
-import { soundHaptics } from './utils/audioHaptics';
+import { soundHaptics, setPreferredVoiceGender } from './utils/audioHaptics';
 import { NAV_TRANSLATIONS } from './utils/navTranslations';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
@@ -295,6 +295,7 @@ export default function App() {
 
   // Sync document theme classes & dynamic color theme attribute with settings
   useEffect(() => {
+    setPreferredVoiceGender(settings.voiceGender === 'female' ? 'female' : 'male');
     try {
       localStorage.setItem('noor_zikr_settings', JSON.stringify(settings));
     } catch {}
@@ -2602,6 +2603,8 @@ export default function App() {
                 themeMode={settings.themeMode}
                 selectedLanguage={selectedLanguage}
                 onSelectLanguage={setSelectedLanguage}
+                voiceGender={settings.voiceGender || 'male'}
+                onUpdateVoiceGender={(gender) => setSettings((prev) => ({ ...prev, voiceGender: gender }))}
               />
             </React.Suspense>
           </div>
