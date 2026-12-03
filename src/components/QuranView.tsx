@@ -3354,31 +3354,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
               <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
                 <button
                   onClick={() => {
-                    setIsNuraniMode(!isNuraniMode);
-                    if (soundEnabled) soundHaptics.playTap();
-                  }}
-                  className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg border text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
-                    isNuraniMode
-                      ? 'bg-amber-400 text-black border-amber-400'
-                      : isDay
-                      ? 'bg-white border-slate-200 text-[#006747] hover:bg-emerald-50'
-                      : 'bg-[#0e1c26] border-[#1a3342] text-emerald-300 hover:bg-[#132634]'
-                  }`}
-                  title={selectedLanguage === 'bn' ? 'শুধু আরবি মুসহাফ মোড চালু/বন্ধ' : 'Toggle Pure Arabic Mushaf Mode'}
-                >
-                  <span>📖</span>
-                  <span className="sm:hidden">
-                    {selectedLanguage === 'bn' ? (isNuraniMode ? 'আরবি ✓' : 'আরবি') : (isNuraniMode ? 'Mushaf ✓' : 'Arabic')}
-                  </span>
-                  <span className="hidden sm:inline">
-                    {selectedLanguage === 'bn'
-                      ? (isNuraniMode ? 'শুধু আরবি চালু ✓' : 'শুধু আরবি')
-                      : (isNuraniMode ? 'Mushaf ON ✓' : 'Pure Arabic')}
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => {
                     setActiveTab('topics');
                     if (soundEnabled) soundHaptics.playTap();
                   }}
