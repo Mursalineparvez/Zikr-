@@ -1904,41 +1904,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
               </div>
             </div>
 
-            {/* Right: Reciter, Language Picker & Search Icons */}
+            {/* Right: Search Icon */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={() => {
-                  setShowReciterPicker(!showReciterPicker);
-                  setShowLanguagePicker(false);
-                }}
-                className={`px-2.5 py-1.5 rounded-lg border active:scale-95 transition cursor-pointer flex items-center gap-1 text-xs font-bold ${
-                  isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:bg-emerald-50 hover:text-[#006747]'
-                    : 'bg-[#0e1c26] border-[#1a3342] text-emerald-200 hover:bg-[#132634]'
-                }`}
-                title={selectedLanguage === 'bn' ? 'ক্বারী পরিবর্তন করুন' : 'Change Reciter'}
-              >
-                <Volume2 className={`w-3.5 h-3.5 ${isDay ? 'text-amber-600' : 'text-amber-300'}`} />
-                <span className="text-[10px] sm:text-xs truncate max-w-[70px] sm:max-w-[110px]">
-                  {QURAN_RECITERS.find((r) => r.id === selectedReciterId)?.name.split(' ')[0] || 'Reciter'}
-                </span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowLanguagePicker(!showLanguagePicker);
-                  setShowReciterPicker(false);
-                }}
-                className={`px-2 py-1.5 rounded-lg border active:scale-95 transition cursor-pointer flex items-center gap-1 text-xs font-bold ${
-                  isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:bg-emerald-50 hover:text-[#006747]'
-                    : 'bg-[#0e1c26] border-[#1a3342] text-emerald-200 hover:bg-[#132634]'
-                }`}
-                title="Change Language"
-              >
-                <Globe className={`w-3.5 h-3.5 ${isDay ? 'text-[#006747]' : 'text-emerald-400'}`} />
-                <span className="text-[10px] sm:text-xs uppercase font-mono">{selectedLanguage}</span>
-              </button>
 
               <button
                 onClick={() => setIsSurahSearchOpen(!isSurahSearchOpen)}
