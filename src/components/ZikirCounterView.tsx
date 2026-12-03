@@ -3,7 +3,7 @@ import { ZikrItem, ThemeMode, ZikrLanguage, ZikrRefreshMode } from '../types';
 import { CircularCenterCounter } from './CircularCenterCounter';
 import { ZikrCard } from './ZikrCard';
 import { PortableFloatingCounter } from './PortableFloatingCounter';
-import { Plus, FileText, CheckCircle2, Target, RotateCcw, RotateCw, Clock, Sparkles, ChevronDown, ChevronUp, Eye, ChevronLeft, ChevronRight, LayoutGrid, Smartphone } from 'lucide-react';
+import { CheckCircle2, Target, RotateCcw, RotateCw, Clock, Sparkles, ChevronDown, ChevronUp, Eye, ChevronLeft, ChevronRight, LayoutGrid, Smartphone } from 'lucide-react';
 import { ZIKIR_UI } from '../utils/zikirTranslations';
 import { PrayerSegmentDetails } from '../utils/prayerTimes';
 import { soundHaptics } from '../utils/audioHaptics';
@@ -522,23 +522,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
               <span>{ZIKIR_UI.reset[selectedLanguage] || 'Reset'}</span>
             </button>
 
-            {/* History Charts & Export PDF Button */}
-            <button
-              onClick={onExportPdf}
-              disabled={isExportingPdf}
-              className={`flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border transition active:scale-95 disabled:opacity-50 cursor-pointer shadow-xs ${
-                isDay
-                  ? 'bg-[var(--app-surface,#fafdfb)] hover:bg-[var(--app-surface-soft,#e9f6ef)] text-slate-700 border-[var(--app-border,#cbe6d8)]'
-                  : 'bg-[var(--app-dark-surface,#062024)] hover:bg-[var(--app-dark-surface-soft,#0c3138)] text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5 text-[var(--app-primary,#006A4E)] dark:text-emerald-400" />
-              <span>
-                {selectedLanguage === 'bn'
-                  ? 'হিস্ট্রি ও চার্ট'
-                  : ZIKIR_UI.exportPdf[selectedLanguage] || 'History & Charts'}
-              </span>
-            </button>
+
 
             {/* Share & Download Active Zikr List */}
             <ShareDownloadButtons
@@ -613,14 +597,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
               </span>
             </button>
 
-            {/* + Zikr Add Button */}
-            <button
-              onClick={onOpenAddModal}
-              className="flex items-center gap-1.5 text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition active:scale-95 cursor-pointer bg-[var(--app-primary,#006A4E)] hover:bg-[var(--app-primary-dark,#00523c)] text-white"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>{ZIKIR_UI.addZikr[selectedLanguage] || '+ Add Zikr'}</span>
-            </button>
+
           </div>
         </div>
       </div>
