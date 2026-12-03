@@ -65,6 +65,28 @@ export const ZikrFocusMode: React.FC<ZikrFocusModeProps> = ({
   const [isBumping, setIsBumping] = useState(false);
   const [showLockNotice, setShowLockNotice] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [circleSize, setCircleSize] = useState<'small' | 'medium' | 'large'>('medium');
+  const [showCircle, setShowCircle] = useState(true);
+  const [sessionStarted, setSessionStarted] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    let interval: any = null;
+    if (sessionStarted) {
+      interval = setInterval(() => {
+        setElapsedSeconds((prev) => prev + 1);
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [sessionStarted]);
+
+  const formatTimer = (secs: number) => {
+    const mins = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(mins).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   const isDay = themeMode === 'day';
   const zikr = zikrs[currentIndex] || zikrs[0];
@@ -135,6 +157,9 @@ export const ZikrFocusMode: React.FC<ZikrFocusModeProps> = ({
   // Sound and haptic response on count change
   const triggerIncrement = useCallback(
     (clientX?: number, clientY?: number) => {
+      if (!sessionStarted) {
+        setSessionStarted(true);
+      }
       if (soundActive) {
         soundHaptics.playBeadClick();
       }
@@ -181,6 +206,8 @@ export const ZikrFocusMode: React.FC<ZikrFocusModeProps> = ({
     if (vibrationActive) soundHaptics.triggerVibration('reset');
     onReset(zikr);
     setShowResetConfirm(false);
+    setSessionStarted(false);
+    setElapsedSeconds(0);
   };
 
   const playRecitation = (e: React.MouseEvent) => {
@@ -318,10 +345,10 @@ export const ZikrFocusMode: React.FC<ZikrFocusModeProps> = ({
     }
   };
 
-  // Handle tap anywhere on container when locked or unlocked
+  // Handle tap anywhere on container when locked or when circle is hidden
   const handleContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isLocked) {
-      // Tap anywhere continues incrementing count safely without leaving the page!
+    if (isLocked || !showCircle) {
+      // Tap anywhere increments count when locked or when circle is hidden
       triggerIncrement(e.clientX, e.clientY);
     }
   };
@@ -634,144 +661,235 @@ export const ZikrFocusMode: React.FC<ZikrFocusModeProps> = ({
           )}
         </div>
 
-        {/* ================= 3. CIRCULAR SMART TASBEEH GAUGE (Centerpiece - Enlarged) ================= */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center py-1 px-2">
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerIncrement(e.clientX, e.clientY);
-            }}
-            className={`relative w-[260px] h-[260px] sm:w-[285px] sm:h-[285px] rounded-full flex flex-col items-center justify-center cursor-pointer transition-transform duration-100 active:scale-[0.97] group ${
-              isDay ? 'bg-[var(--app-surface,#fafdfb)] shadow-xl' : 'bg-[var(--app-dark-surface,#062024)] shadow-2xl shadow-black/70'
-            }`}
-          >
-            {/* SVG Circular Dial Arc */}
-            <svg
-              className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
-              viewBox="0 0 240 240"
+        {/* Circle Size & Visibility Controls Bar & Session Timer */}
+        <div className="relative z-20 flex items-center justify-center gap-2 px-3 py-1 text-xs shrink-0 flex-wrap">
+          <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl border ${
+            isDay ? 'bg-[var(--app-surface,#fafdfb)] border-[var(--app-border,#cbe6d8)]' : 'bg-black/20 border-white/10'
+          }`}>
+            <span className="text-[10px] font-bold opacity-75">{selectedLanguage === 'bn' ? 'বৃত্ত:' : 'Circle:'}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowCircle(!showCircle);
+              }}
+              className={`px-2 py-0.5 rounded-lg text-[10px] font-black transition cursor-pointer ${
+                showCircle
+                  ? 'bg-[var(--app-primary,#006A4E)] text-white'
+                  : 'bg-amber-500 text-slate-950'
+              }`}
             >
-              <defs>
-                {/* Arc Gradient */}
-                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#F59E0B" />
-                  <stop offset="50%" stopColor="var(--app-primary-mid, #10B981)" />
-                  <stop offset="100%" stopColor="var(--app-primary, #059669)" />
-                </linearGradient>
-                {/* Knob Glow Filter */}
-                <filter id="knobGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="3" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
+              {showCircle ? (selectedLanguage === 'bn' ? 'দৃশ্যমান (On)' : 'Show') : (selectedLanguage === 'bn' ? 'লুকানো (Off)' : 'Hidden')}
+            </button>
+            {showCircle && (
+              <div className="flex items-center gap-1 pl-1.5 border-l border-white/20">
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setCircleSize('small'); }}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${circleSize === 'small' ? 'bg-[var(--app-primary,#006A4E)] text-white' : 'opacity-70'}`}
+                >
+                  S
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setCircleSize('medium'); }}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${circleSize === 'medium' ? 'bg-[var(--app-primary,#006A4E)] text-white' : 'opacity-70'}`}
+                >
+                  M
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setCircleSize('large'); }}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${circleSize === 'large' ? 'bg-[var(--app-primary,#006A4E)] text-white' : 'opacity-70'}`}
+                >
+                  L
+                </button>
+              </div>
+            )}
+          </div>
 
-              {/* Background Guide Ring */}
-              <circle
-                cx={center}
-                cy={center}
-                r={radius}
-                fill="none"
-                stroke={isDay ? 'var(--app-border, #e2ece8)' : 'color-mix(in srgb, var(--app-primary-light, #14b8a6) 20%, transparent)'}
-                strokeWidth={strokeWidth}
-              />
+          {/* Session Timer Badge */}
+          {sessionStarted && (
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 text-[10px] font-black font-mono animate-in fade-in">
+              <span>⏱️</span>
+              <span>{formatTimer(elapsedSeconds)}</span>
+            </div>
+          )}
+        </div>
 
-              {/* Dynamic Progress Stroke */}
-              <circle
-                cx={center}
-                cy={center}
-                r={radius}
-                fill="none"
-                stroke="url(#gaugeGrad)"
-                strokeWidth={strokeWidth}
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-                strokeLinecap="round"
-                className="transition-all duration-300 ease-out"
-              />
+        {/* ================= 3. CIRCULAR SMART TASBEEH GAUGE OR HIDDEN TAP AREA ================= */}
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center py-1 px-2">
+          {showCircle ? (
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerIncrement(e.clientX, e.clientY);
+              }}
+              className={`relative rounded-full flex flex-col items-center justify-center cursor-pointer transition-transform duration-100 active:scale-[0.97] group ${
+                circleSize === 'small'
+                  ? 'w-[205px] h-[205px] sm:w-[225px] sm:h-[225px]'
+                  : circleSize === 'large'
+                  ? 'w-[310px] h-[310px] sm:w-[340px] sm:h-[340px]'
+                  : 'w-[260px] h-[260px] sm:w-[285px] sm:h-[285px]'
+              } ${
+                isDay ? 'bg-[var(--app-surface,#fafdfb)] shadow-xl' : 'bg-[var(--app-dark-surface,#062024)] shadow-2xl shadow-black/70'
+              }`}
+            >
+              {/* SVG Circular Dial Arc */}
+              <svg
+                className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
+                viewBox="0 0 240 240"
+              >
+                <defs>
+                  {/* Arc Gradient */}
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#F59E0B" />
+                    <stop offset="50%" stopColor="var(--app-primary-mid, #10B981)" />
+                    <stop offset="100%" stopColor="var(--app-primary, #059669)" />
+                  </linearGradient>
+                  {/* Knob Glow Filter */}
+                  <filter id="knobGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
 
-              {/* Glowing Bead Knob on Circumference */}
-              {zikr.count > 0 && (
-                <g filter="url(#knobGlow)">
-                  <circle
-                    cx={knobX}
-                    cy={knobY}
-                    r={7}
-                    fill="#F59E0B"
-                    stroke="#ffffff"
-                    strokeWidth={2}
-                    className="transition-all duration-300"
-                  />
-                  <circle
-                    cx={knobX}
-                    cy={knobY}
-                    r={12}
-                    fill="none"
-                    stroke="#F59E0B"
-                    strokeWidth={1}
-                    opacity={0.6}
-                  />
-                </g>
-              )}
-            </svg>
+                {/* Background Guide Ring */}
+                <circle
+                  cx={center}
+                  cy={center}
+                  r={radius}
+                  fill="none"
+                  stroke={isDay ? 'var(--app-border, #e2ece8)' : 'color-mix(in srgb, var(--app-primary-light, #14b8a6) 20%, transparent)'}
+                  strokeWidth={strokeWidth}
+                />
 
-            {/* Inner Dial Content */}
-            <div className="relative z-10 flex flex-col items-center justify-center text-center select-none space-y-0.5">
-              {/* Round / Cycle badge */}
-              <div className="flex items-center gap-1">
-                {isGoalMet ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.2 text-[9px] font-black rounded-full bg-[var(--app-primary-mid,#059669)]/20 text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] border border-[var(--app-primary-mid,#059669)]/40">
-                    <CheckCircle2 className="w-2.5 h-2.5" />
-                    <span>{selectedLanguage === 'bn' ? 'সম্পন্ন' : 'Completed'}</span>
-                  </span>
-                ) : (
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest opacity-60">
-                    {selectedLanguage === 'bn' ? `চক্র: ${rounds + 1}` : `Round: ${rounds + 1}`}
-                  </span>
+                {/* Dynamic Progress Stroke */}
+                <circle
+                  cx={center}
+                  cy={center}
+                  r={radius}
+                  fill="none"
+                  stroke="url(#gaugeGrad)"
+                  strokeWidth={strokeWidth}
+                  strokeDasharray={circumference}
+                  strokeDashoffset={strokeDashoffset}
+                  strokeLinecap="round"
+                  className="transition-all duration-300 ease-out"
+                />
+
+                {/* Glowing Bead Knob on Circumference */}
+                {zikr.count > 0 && (
+                  <g filter="url(#knobGlow)">
+                    <circle
+                      cx={knobX}
+                      cy={knobY}
+                      r={7}
+                      fill="#F59E0B"
+                      stroke="#ffffff"
+                      strokeWidth={2}
+                      className="transition-all duration-300"
+                    />
+                    <circle
+                      cx={knobX}
+                      cy={knobY}
+                      r={12}
+                      fill="none"
+                      stroke="#F59E0B"
+                      strokeWidth={1}
+                      opacity={0.6}
+                    />
+                  </g>
                 )}
+              </svg>
+
+              {/* Inner Dial Content */}
+              <div className="relative z-10 flex flex-col items-center justify-center text-center select-none space-y-0.5">
+                {/* Round / Cycle badge */}
+                <div className="flex items-center gap-1">
+                  {isGoalMet ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.2 text-[9px] font-black rounded-full bg-[var(--app-primary-mid,#059669)]/20 text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] border border-[var(--app-primary-mid,#059669)]/40">
+                      <CheckCircle2 className="w-2.5 h-2.5" />
+                      <span>{selectedLanguage === 'bn' ? 'সম্পন্ন' : 'Completed'}</span>
+                    </span>
+                  ) : (
+                    <span className="text-[9px] font-extrabold uppercase tracking-widest opacity-60">
+                      {selectedLanguage === 'bn' ? `চক্র: ${rounds + 1}` : `Round: ${rounds + 1}`}
+                    </span>
+                  )}
+                </div>
+
+                {/* Giant Digital Count Number */}
+                <div
+                  className={`font-mono font-black tracking-tight leading-none transition-all duration-150 drop-shadow-sm ${
+                    isBumping ? 'scale-110 text-amber-400' : isDay ? 'text-slate-900' : 'text-white'
+                  } ${
+                    zikr.count >= 10000
+                      ? 'text-3xl sm:text-4xl'
+                      : zikr.count >= 1000
+                      ? 'text-4xl sm:text-5xl'
+                      : 'text-5xl sm:text-6xl'
+                  }`}
+                >
+                  {zikr.count.toLocaleString()}
+                </div>
+
+                {/* Target / Progress Pill */}
+                <div
+                  className={`text-[10px] font-bold px-2 py-0.2 rounded-full border ${
+                    isDay
+                      ? 'bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-ink,#0d2e24)] border-[var(--app-border,#cbe6d8)]'
+                      : 'bg-black/30 text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
+                  }`}
+                >
+                  {hasTarget ? `${zikr.count} / ${target}` : `${progressPercent}%`}
+                </div>
               </div>
 
-              {/* Giant Digital Count Number */}
-              <div
-                className={`font-mono font-black tracking-tight leading-none transition-all duration-150 drop-shadow-sm ${
-                  isBumping ? 'scale-110 text-amber-400' : isDay ? 'text-slate-900' : 'text-white'
-                } ${
-                  zikr.count >= 10000
-                    ? 'text-3xl sm:text-4xl'
-                    : zikr.count >= 1000
-                    ? 'text-4xl sm:text-5xl'
-                    : 'text-5xl sm:text-6xl'
-                }`}
-              >
+              {/* Tap Ripple Effect Inside Dial */}
+              {ripples.map((ripple) => (
+                <span
+                  key={ripple.id}
+                  style={{ left: ripple.x, top: ripple.y }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-[var(--app-primary-mid,#059669)]/20 pointer-events-none animate-ripple"
+                />
+              ))}
+            </div>
+          ) : (
+            /* Circle Hidden Minimalist Giant Count & Tap Anywhere Area */
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerIncrement(e.clientX, e.clientY);
+              }}
+              className={`w-full max-w-[280px] py-12 rounded-3xl flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95 border border-dashed ${
+                isDay
+                  ? 'bg-[var(--app-surface,#fafdfb)]/60 border-[var(--app-border,#cbe6d8)] shadow-sm'
+                  : 'bg-black/30 border-white/20 shadow-lg'
+              }`}
+            >
+              <div className="text-xs font-bold text-amber-500 mb-1">
+                {selectedLanguage === 'bn' ? '👆 স্ক্রিনের যেকোনো স্থানে ট্যাপ করুন' : '👆 Tap anywhere to count'}
+              </div>
+              <div className="font-mono font-black text-6xl sm:text-7xl tracking-tight my-2">
                 {zikr.count.toLocaleString()}
               </div>
-
-              {/* Target / Progress Pill */}
-              <div
-                className={`text-[10px] font-bold px-2 py-0.2 rounded-full border ${
-                  isDay
-                    ? 'bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-ink,#0d2e24)] border-[var(--app-border,#cbe6d8)]'
-                    : 'bg-black/30 text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
-                }`}
-              >
+              <div className="text-xs opacity-70 font-semibold">
                 {hasTarget ? `${zikr.count} / ${target}` : `${progressPercent}%`}
               </div>
             </div>
-
-            {/* Tap Ripple Effect Inside Dial */}
-            {ripples.map((ripple) => (
-              <span
-                key={ripple.id}
-                style={{ left: ripple.x, top: ripple.y }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-[var(--app-primary-mid,#059669)]/20 pointer-events-none animate-ripple"
-              />
-            ))}
-          </div>
+          )}
 
           {/* Micro hint below dial */}
-          <p className="text-[9px] tracking-wider uppercase opacity-50 font-bold mt-1 select-none">
+          <p className="text-[9px] tracking-wider uppercase opacity-50 font-bold mt-2 select-none">
             {isLocked
               ? selectedLanguage === 'bn'
                 ? '🔒 লক সক্রিয় • যেকোনো স্থানে ট্যাপ করুন'
                 : '🔒 Locked • Tap anywhere to count'
+              : !showCircle
+              ? selectedLanguage === 'bn'
+                ? '✨ বৃত্ত লুকানো রয়েছে • যেকোনো জায়গায় ট্যাপ করুন'
+                : '✨ Circle hidden • Tap anywhere to count'
               : selectedLanguage === 'bn'
               ? 'চক্রে ট্যাপ করুন বা নিচের বাটনে চাপুন'
               : 'Tap ring or button to count'}
