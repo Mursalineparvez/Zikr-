@@ -207,19 +207,14 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
               {ZIKIR_UI.masterTasbeehCount[selectedLanguage] || 'Total Tasbeeh Count'}
             </span>
 
-            {/* Breakdown Indicators inside circle */}
-            <div className="mt-2 flex items-center justify-center gap-2 text-[10px] font-bold">
-              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--app-surface-soft,#e9f6ef)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] border border-[var(--app-border,#cbe6d8)] dark:border-[var(--app-dark-border,#184850)] text-slate-700 dark:text-slate-200">
+            {/* Breakdown Indicator inside circle (strictly user-earned, 0 when none) */}
+            <div className="mt-2 flex items-center justify-center text-[10px] font-bold">
+              <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[var(--app-surface-soft,#e9f6ef)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] border border-[var(--app-border,#cbe6d8)] dark:border-[var(--app-dark-border,#184850)] text-slate-700 dark:text-slate-200">
                 <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                 <span>{ZIKIR_UI.todayDhikr[selectedLanguage] || "Today's Dhikr:"}</span>
-                <span className="font-mono text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] font-extrabold">
+                <span className="font-mono tabular-nums text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] font-extrabold">
                   {effectiveDaily.toLocaleString()}
                 </span>
-              </div>
-              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--app-surface-soft,#e9f6ef)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] border border-[var(--app-border,#cbe6d8)] dark:border-[var(--app-dark-border,#184850)] text-slate-700 dark:text-slate-200">
-                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                <span>{ZIKIR_UI.goal200k[selectedLanguage] || '200k Goal'}</span>
-                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
               </div>
             </div>
           </div>
