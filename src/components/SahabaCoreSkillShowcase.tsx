@@ -1034,17 +1034,6 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
                           </p>
                         </div>
 
-                        <textarea
-                          rows={2}
-                          value={planState.notes[step.stepNo] || ''}
-                          onChange={(e) => handleNoteChange(step.stepNo, e.target.value)}
-                          placeholder={isBn ? step.promptPlaceholderBn : step.promptPlaceholderEn}
-                          className={`w-full px-3 py-2 rounded-lg border text-xs resize-none focus:outline-none transition ${
-                            isDay
-                              ? 'bg-[#FBF9F5] border-[#E5E0D5] text-[#1A1A1A] placeholder:text-[#8E897E] focus:border-[#006747]'
-                              : 'bg-[#05161a] border-teal-900/70 text-white placeholder:text-slate-500 focus:border-emerald-500'
-                          }`}
-                        />
                       </div>
                     );
                   })}
@@ -1052,23 +1041,6 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
               </div>
             </div>
           )}
-
-          {/* CLOSING THESIS FOOTER */}
-          <div
-            className={`pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
-              isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
-            }`}
-          >
-            <div className="flex items-start sm:items-center gap-2 font-bold">
-              <Sparkles className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${warmAccentText}`} />
-              <span>
-                “{isBn ? CORE_SKILL_INTRO.closingQuoteBn : CORE_SKILL_INTRO.closingQuoteEn}”
-              </span>
-            </div>
-            <span className={`text-[11px] shrink-0 ${mutedText}`}>
-              {isBn ? 'সূত্র: সীরাহ পড়ি (১০ বছরের সীরাহ গবেষণা)' : 'Source: Seerah Pori Research'}
-            </span>
-          </div>
         </div>
       )}
     </section>

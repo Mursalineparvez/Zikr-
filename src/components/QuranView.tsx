@@ -164,7 +164,7 @@ interface QuranViewProps {
   onUpdateVoiceGender?: (gender: 'male' | 'female') => void;
 }
 
-type TabType = 'all' | 'mushaf' | 'topics' | 'dikkha' | 'popular' | 'meccan' | 'medinan' | 'atlas' | 'bookmarks';
+type TabType = 'all' | 'topics' | 'dikkha' | 'popular' | 'meccan' | 'medinan' | 'atlas' | 'bookmarks';
 type FontSizeType = 'normal' | 'large' | 'xl' | '2xl';
 
 interface BookmarkItem {
@@ -3489,10 +3489,9 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
           {/* Category Filter Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {(['all', 'mushaf', 'topics', 'dikkha', 'popular', 'meccan', 'medinan', 'atlas', 'bookmarks'] as TabType[]).map((tab) => {
+            {(['all', 'topics', 'dikkha', 'popular', 'meccan', 'medinan', 'atlas', 'bookmarks'] as TabType[]).map((tab) => {
               const label = {
                 all: selectedLanguage === 'bn' ? 'সকল সূরা (১১৪)' : 'All Surahs (114)',
-                mushaf: selectedLanguage === 'bn' ? '📖 শুধু আরবি (মুসহাফ)' : '📖 Pure Arabic (Mushaf)',
                 topics: selectedLanguage === 'bn' ? '✨ বিষয়ভিত্তিক আয়াত' : '✨ Topic Verses',
                 dikkha: selectedLanguage === 'bn' ? '🎓 কুরআন শিক্ষা' : '🎓 Quran Shikkha',
                 popular: selectedLanguage === 'bn' ? 'জনপ্রিয় (১০)' : 'Popular (10)',
@@ -3509,9 +3508,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   key={tab}
                   onClick={() => {
                     setActiveTab(tab);
-                    if (tab === 'mushaf') {
-                      setIsNuraniMode(true);
-                    }
                     if (soundEnabled) soundHaptics.playTap();
                   }}
                   className={`px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition active:scale-95 cursor-pointer border ${
@@ -4265,59 +4261,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
             </div>
           ) : (
             <>
-              {activeTab === 'mushaf' && (
-            <div
-              className={`p-4 sm:p-5 rounded-2xl border shadow-lg space-y-3 mb-3 ${
-                isDay
-                  ? 'bg-gradient-to-r from-emerald-50 via-teal-50 to-green-50 border-emerald-200 text-[#062d23]'
-                  : 'bg-gradient-to-r from-[#06201b] via-[#092b23] to-[#041a15] border-emerald-700/50 text-emerald-100'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">📖</span>
-                  <h3 className="font-extrabold text-sm sm:text-base">
-                    {selectedLanguage === 'bn' ? 'শুধু আরবি মুসহাফ তিলাওয়াত (১১৪টি সূরা)' : 'Pure Arabic Mushaf Mode (114 Surahs)'}
-                  </h3>
-                </div>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
-                  {selectedLanguage === 'bn' ? 'স্ক্রিনশটের মতো খাতাসদৃশ দাগসহ' : 'Ruled Mushaf Pages'}
-                </span>
-              </div>
-              <p className="text-xs opacity-90 leading-relaxed">
-                {selectedLanguage === 'bn'
-                  ? 'কোনো অনুবাদ ও অতিরিক্ত তথ্য ছাড়া স্ক্রিনশটের মতো মার্জিত খাতাসদৃশ দাগ ও পৃষ্ঠা নম্বরে কেবল মূল আরবি হরফে পবিত্র কুরআনুল কারীম তিলাওয়াত করুন। যেকোনো সূরায় ক্লিক করলেই সরাসরি আরবি পৃষ্ঠায় ওপেন হবে।'
-                  : 'Recite the Holy Quran purely in authentic Arabic calligraphy with Madani page numbering and notebook ruled dividers.'}
-              </p>
-              {/* Quick Jump Chips */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-1 text-xs">
-                <span className="text-[11px] font-bold opacity-75">
-                  {selectedLanguage === 'bn' ? 'রেফারেন্স ও জনপ্রিয় সূরা:' : 'Popular Surahs:'}
-                </span>
-                {[
-                  { num: 1 },
-                  { num: 55 },
-                  { num: 36 },
-                  { num: 67 },
-                  { num: 18 },
-                  { num: 112 },
-                ].map((item) => (
-                  <button
-                    key={item.num}
-                    onClick={() => {
-                      setIsNuraniMode(true);
-                      loadSurah(item.num);
-                      if (soundEnabled) soundHaptics.playTap();
-                    }}
-                    className="py-1 px-2.5 rounded-xl bg-white dark:bg-black/40 border border-emerald-600/30 hover:border-emerald-500 font-bold text-[11px] transition active:scale-95 cursor-pointer shadow-xs"
-                  >
-                    {item.num}. {getBareSurahName(item.num, selectedLanguage)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Surah Card Directory Grid */}
           <div className="space-y-3 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:space-y-0 sm:gap-3.5">
             {filteredSurahs.map((surah) => {
@@ -4329,9 +4272,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 <div
                   key={surah.number}
                   onClick={() => {
-                    if (activeTab === 'mushaf') {
-                      setIsNuraniMode(true);
-                    }
                     loadSurah(surah.number);
                   }}
                   onMouseEnter={() => handleSurahHover(surah.number)}
