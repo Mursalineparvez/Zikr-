@@ -1199,14 +1199,24 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
             {/* 4 Interactive Slim Nafl Nodes along the Straight Line */}
             {naflNodes.map((nNode, idx) => {
               const isSelected = drawerOpen && activeFilter === nNode.filterKey;
+              // X positions: 95, 185, 275, 365 corresponding to NAFL_ORDER indices 0, 1, 2, 3
+              const nodeTValues = [0.0, 0.34, 0.70, 1.0];
+              const isPast = currentNaflT > nodeTValues[idx] + 0.05 && !nNode.isCurrent;
+
               const accentRing = isDay ? '#0d9488' : '#2dd4bf';
               const ringColor = isSelected || nNode.isCurrent
                 ? '#E5A900'
                 : nNode.isAllDone
                 ? 'var(--app-primary-mid, #10B981)'
+                : isPast
+                ? isDay ? '#0f766e' : '#14b8a6'
                 : isDay
                 ? '#9ed3be'
                 : '#1f5b4d';
+
+              const circleFill = isPast
+                ? isDay ? '#e6f4f1' : '#042f2b'
+                : nodeFill;
 
               // Distribute X evenly across the slim line (X: 95, 185, 275, 365)
               const lineX = 95 + idx * 90;
@@ -1244,7 +1254,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                   {/* Slim Node Circle */}
                   <circle
                     r="13.5"
-                    fill={nodeFill}
+                    fill={circleFill}
                     stroke={ringColor}
                     strokeWidth={isSelected || nNode.isCurrent ? '3.2' : '2.6'}
                     filter="url(#nodeSoftShadow)"
