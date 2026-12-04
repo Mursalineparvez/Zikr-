@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Award,
   BookMarked,
   BookOpen,
@@ -19,7 +20,6 @@ import {
   RotateCcw,
   Search,
   Shuffle,
-  Sparkles,
   Sun,
   Sunrise,
   Sunset,
@@ -82,20 +82,71 @@ function getCurrentRhythmStage(): DailyRhythmStage {
   return 'night';
 }
 
-function getDomainIcon(domain: DailySunnahCategory['domain']) {
-  switch (domain) {
-    case 'daily':
-      return <Sun className="w-4 h-4" />;
-    case 'purification':
-      return <Sparkles className="w-4 h-4" />;
-    case 'prayer':
-      return <Compass className="w-4 h-4" />;
-    case 'ramadan':
-      return <Moon className="w-4 h-4" />;
-    case 'social':
-      return <Users className="w-4 h-4" />;
-  }
-}
+const SunnahDomeCrestIcon: React.FC<{ className?: string }> = ({
+  className = 'w-7 h-7',
+}) => (
+  <svg
+    viewBox="0 0 36 36"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    {/* Crescent & Finial */}
+    <path
+      d="M18 3.2V6.2"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M19.8 3.3C18.7 3.5 18 4.4 18 5.4C18 6.4 18.7 7.2 19.8 7.4C18.5 7.8 16.9 7 16.9 5.4C16.9 3.8 18.5 2.9 19.8 3.3Z"
+      fill="currentColor"
+    />
+    {/* Main Dome */}
+    <path
+      d="M9.5 17C9.5 11.8 13.3 8.2 18 7.5C22.7 8.2 26.5 11.8 26.5 17H9.5Z"
+      fill="currentColor"
+      fillOpacity="0.16"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    {/* Side Minaret Pinnacles */}
+    <path
+      d="M5.5 18.5V29.5M30.5 18.5V29.5"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+    />
+    <circle cx="5.5" cy="16.5" r="1.4" fill="currentColor" />
+    <circle cx="30.5" cy="16.5" r="1.4" fill="currentColor" />
+    {/* Facade & Mihrab Arch */}
+    <rect
+      x="8.2"
+      y="17"
+      width="19.6"
+      height="12.5"
+      rx="1.5"
+      stroke="currentColor"
+      strokeWidth="1.75"
+    />
+    <path
+      d="M15 29.5V23.2C15 21.4 16.3 20.1 18 20.1C19.7 20.1 21 21.4 21 23.2V29.5"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="1.65"
+    />
+    {/* Stepped Base */}
+    <path
+      d="M3.5 30.2H32.5"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
 
 function getStageIcon(stage: DailyRhythmStage) {
   switch (stage) {
@@ -724,6 +775,206 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     );
   };
 
+  // Reusable Crisp Architectural Subpage Card (Matching Editorial Mockup UI)
+  const renderSunnahSubpageCard = (
+    cat: DailySunnahCategory,
+    badgeLabel: string,
+    indexNumber?: number
+  ) => {
+    const totalCount = cat.items.length;
+    const doneCount = cat.items.filter((i) => checkedSet.has(i.id)).length;
+    const remainingCount = Math.max(0, totalCount - doneCount);
+    const pct = Math.round((doneCount / Math.max(1, totalCount)) * 100);
+    const firstPreview = cat.introBn || cat.items[0]?.textBn || '';
+    const isCompleted = totalCount > 0 && doneCount === totalCount;
+
+    return (
+      <button
+        key={cat.id}
+        type="button"
+        onClick={() => {
+          if (soundEnabled) soundHaptics.playTap();
+          setSelectedCategoryId(cat.id);
+        }}
+        className={`w-full rounded-2xl border overflow-hidden flex flex-col justify-between text-left transition-all duration-200 cursor-pointer group hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+          isDay
+            ? 'bg-white border-[#e2e6df] hover:border-emerald-700/45 shadow-[0_2px_10px_-3px_rgba(6,78,59,0.08)] hover:shadow-[0_10px_24px_-6px_rgba(6,78,59,0.16)]'
+            : 'bg-[#072126] border-[#17464f] hover:border-emerald-400/55 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.45)]'
+        }`}
+      >
+        <div className="p-4 flex-1 flex flex-col w-full">
+          {/* Card Header: Green Mosque Crest (Left) + Warm Gold Badge (Right) */}
+          <div className="flex items-start justify-between gap-2">
+            <SunnahDomeCrestIcon
+              className={`w-7 h-7 sm:w-8 sm:h-8 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                isCompleted
+                  ? 'text-emerald-600 dark:text-emerald-300'
+                  : isDay
+                  ? 'text-[#0a5c3d]'
+                  : 'text-emerald-300'
+              }`}
+            />
+            <span
+              className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-tight tabular-nums shrink-0 ${
+                isDay
+                  ? 'bg-[#fef0b8] text-[#7c4d03]'
+                  : 'bg-amber-900/45 text-amber-200 border border-amber-700/40'
+              }`}
+            >
+              {badgeLabel}
+            </span>
+          </div>
+
+          {/* Hero Percentage Metric */}
+          <div className="mt-3">
+            <div
+              className={`text-[10px] font-bold tracking-tight ${
+                isDay ? 'text-slate-400' : 'text-emerald-200/65'
+              }`}
+            >
+              {isBn ? 'আজকের অগ্রগতি' : "Today's Progress"}
+            </div>
+            <div
+              className={`text-[26px] sm:text-[28px] font-black tabular-nums leading-none mt-1 ${
+                isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'
+              }`}
+            >
+              {isBn ? `${toBnDigits(pct)}%` : `${pct}%`}
+            </div>
+            <div
+              className={`text-[10.5px] font-semibold mt-1.5 truncate ${
+                isDay ? 'text-slate-500' : 'text-slate-400'
+              }`}
+            >
+              {isBn ? cat.timeContextBn : cat.timeContextEn}
+            </div>
+          </div>
+
+          {/* Bold Title & Muted Preview */}
+          <div className="mt-2.5 space-y-1 flex-1">
+            <h3
+              className={`text-[13.5px] sm:text-sm font-black leading-snug line-clamp-2 ${
+                isDay ? 'text-slate-900' : 'text-white'
+              }`}
+            >
+              {typeof indexNumber === 'number'
+                ? isBn
+                  ? `${toBnDigits(indexNumber)}. ${cat.titleBn}`
+                  : `${indexNumber}. ${cat.titleEn}`
+                : isBn
+                ? cat.titleBn
+                : cat.titleEn}
+            </h3>
+            {firstPreview && (
+              <p
+                className={`text-[11px] leading-relaxed line-clamp-2 ${
+                  isDay ? 'text-slate-500' : 'text-slate-300/85'
+                }`}
+              >
+                {firstPreview}
+              </p>
+            )}
+          </div>
+
+          {/* 3-Box Compact Stats Row */}
+          <div className="grid grid-cols-3 gap-1.5 mt-3.5 w-full">
+            <div
+              className={`rounded-lg px-1 py-1.5 text-center border ${
+                isDay
+                  ? 'bg-[#f1f6f3] border-[#e1ebe4]'
+                  : 'bg-[#0c2b31] border-[#17464f]'
+              }`}
+            >
+              <div
+                className={`text-[9.5px] font-semibold truncate ${
+                  isDay ? 'text-slate-500' : 'text-slate-400'
+                }`}
+              >
+                {isBn ? 'মোট সুন্নাহ' : 'Total'}
+              </div>
+              <div
+                className={`text-xs font-black tabular-nums mt-0.5 ${
+                  isDay ? 'text-slate-800' : 'text-emerald-100'
+                }`}
+              >
+                {isBn ? toBnDigits(totalCount) : totalCount}
+              </div>
+            </div>
+
+            <div
+              className={`rounded-lg px-1 py-1.5 text-center border ${
+                isDay
+                  ? 'bg-[#f1f6f3] border-[#e1ebe4]'
+                  : 'bg-[#0c2b31] border-[#17464f]'
+              }`}
+            >
+              <div
+                className={`text-[9.5px] font-semibold truncate ${
+                  isDay ? 'text-slate-500' : 'text-slate-400'
+                }`}
+              >
+                {isBn ? 'সম্পন্ন' : 'Done'}
+              </div>
+              <div
+                className={`text-xs font-black tabular-nums mt-0.5 ${
+                  isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'
+                }`}
+              >
+                {isBn ? toBnDigits(doneCount) : doneCount}
+              </div>
+            </div>
+
+            <div
+              className={`rounded-lg px-1 py-1.5 text-center border ${
+                isDay
+                  ? 'bg-[#f1f6f3] border-[#e1ebe4]'
+                  : 'bg-[#0c2b31] border-[#17464f]'
+              }`}
+            >
+              <div
+                className={`text-[9.5px] font-semibold truncate ${
+                  isDay ? 'text-slate-500' : 'text-slate-400'
+                }`}
+              >
+                {isBn ? 'বাকি' : 'Left'}
+              </div>
+              <div
+                className={`text-xs font-black tabular-nums mt-0.5 ${
+                  isDay ? 'text-slate-700' : 'text-amber-200'
+                }`}
+              >
+                {isBn ? toBnDigits(remainingCount) : remainingCount}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Full-Width Dark Forest-Emerald Bottom Footer Bar */}
+        <div
+          className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] font-extrabold text-white transition-colors ${
+            isCompleted
+              ? 'bg-emerald-700 group-hover:bg-emerald-800'
+              : 'bg-[#0a5c3d] group-hover:bg-[#07482f] dark:bg-[#0b5e43] dark:group-hover:bg-[#0f7655]'
+          }`}
+        >
+          <span className="truncate">
+            {isCompleted
+              ? isBn
+                ? 'অধ্যায় সম্পন্ন ✓'
+                : 'Completed ✓'
+              : isBn
+              ? 'বিস্তারিত দেখুন'
+              : 'Open Subpage'}
+          </span>
+          <span className="inline-flex items-center gap-1 shrink-0 opacity-95 group-hover:translate-x-0.5 transition-transform">
+            <span>{isBn ? 'প্রবেশ' : 'Read'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </div>
+      </button>
+    );
+  };
+
   // Progress Ring SVG Math
   const ringRadius = 30;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -856,6 +1107,11 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                 isDay ? 'border-[#ebe4d0]' : 'border-[#153f48]'
               }`}
             >
+              <div className="flex items-center justify-center">
+                <SunnahDomeCrestIcon
+                  className={`w-9 h-9 ${isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'}`}
+                />
+              </div>
               <div
                 dir="rtl"
                 className="font-arabic text-2xl sm:text-3xl font-bold text-emerald-800 dark:text-emerald-300"
@@ -884,6 +1140,74 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     : `${selectedCategory.items.length} Sunnahs`}
                 </span>
               </div>
+
+              {/* Harmonized Subpage Progress Summary Strip */}
+              {(() => {
+                const subDone = selectedCategory.items.filter((i) => checkedSet.has(i.id)).length;
+                const subTotal = selectedCategory.items.length;
+                const subLeft = Math.max(0, subTotal - subDone);
+                const subPct = Math.round((subDone / Math.max(1, subTotal)) * 100);
+                return (
+                  <div className="max-w-md mx-auto pt-1.5 grid grid-cols-4 gap-2">
+                    <div
+                      className={`rounded-xl px-2 py-2 border text-center ${
+                        isDay
+                          ? 'bg-[#f1f6f3] border-[#dce7e0]'
+                          : 'bg-[#0b272d] border-[#194650]'
+                      }`}
+                    >
+                      <div className="text-[10px] font-semibold opacity-70">
+                        {isBn ? 'অগ্রগতি' : 'Progress'}
+                      </div>
+                      <div className="text-sm font-black tabular-nums text-[#0a5c3d] dark:text-emerald-300">
+                        {isBn ? `${toBnDigits(subPct)}%` : `${subPct}%`}
+                      </div>
+                    </div>
+                    <div
+                      className={`rounded-xl px-2 py-2 border text-center ${
+                        isDay
+                          ? 'bg-[#f1f6f3] border-[#dce7e0]'
+                          : 'bg-[#0b272d] border-[#194650]'
+                      }`}
+                    >
+                      <div className="text-[10px] font-semibold opacity-70">
+                        {isBn ? 'মোট' : 'Total'}
+                      </div>
+                      <div className="text-sm font-black tabular-nums">
+                        {isBn ? toBnDigits(subTotal) : subTotal}
+                      </div>
+                    </div>
+                    <div
+                      className={`rounded-xl px-2 py-2 border text-center ${
+                        isDay
+                          ? 'bg-[#f1f6f3] border-[#dce7e0]'
+                          : 'bg-[#0b272d] border-[#194650]'
+                      }`}
+                    >
+                      <div className="text-[10px] font-semibold opacity-70">
+                        {isBn ? 'সম্পন্ন' : 'Done'}
+                      </div>
+                      <div className="text-sm font-black tabular-nums text-[#0a5c3d] dark:text-emerald-300">
+                        {isBn ? toBnDigits(subDone) : subDone}
+                      </div>
+                    </div>
+                    <div
+                      className={`rounded-xl px-2 py-2 border text-center ${
+                        isDay
+                          ? 'bg-[#f1f6f3] border-[#dce7e0]'
+                          : 'bg-[#0b272d] border-[#194650]'
+                      }`}
+                    >
+                      <div className="text-[10px] font-semibold opacity-70">
+                        {isBn ? 'বাকি' : 'Left'}
+                      </div>
+                      <div className="text-sm font-black tabular-nums text-amber-700 dark:text-amber-300">
+                        {isBn ? toBnDigits(subLeft) : subLeft}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {selectedCategory.introBn && (
                 <p
@@ -1844,13 +2168,13 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                   {(selectedDomain === 'all' || selectedDomain === 'prayer') &&
                     chapterStatusFilter === 'all' && (
                       <section
-                        className={`rounded-3xl border p-4 sm:p-5 space-y-3 ${
+                        className={`rounded-3xl border p-4 sm:p-5 space-y-3.5 ${
                           isDay
-                            ? 'bg-[#fffdf7] border-[#dfd6be]'
-                            : 'bg-[#071f24] border-[#194650]'
+                            ? 'bg-[#f8f5ec] border-[#e7dfd0]'
+                            : 'bg-[#051a1f] border-[#153f48]'
                         }`}
                       >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
                           <div>
                             <h2
                               className={`text-sm sm:text-base font-black ${
@@ -1875,55 +2199,18 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                          {namajSubCategories.map((sub, idx) => {
-                            const doneInCat = sub.items.filter((i) => checkedSet.has(i.id)).length;
-                            return (
-                              <button
-                                key={sub.id}
-                                type="button"
-                                onClick={() => {
-                                  if (soundEnabled) soundHaptics.playTap();
-                                  setSelectedCategoryId(sub.id);
-                                }}
-                                className={`text-left p-3 rounded-2xl border transition cursor-pointer group ${
-                                  isDay
-                                    ? 'bg-white hover:bg-emerald-50/70 border-[#e4dbc3] hover:border-emerald-700'
-                                    : 'bg-[#0b272d] hover:bg-[#10363f] border-[#194a54] hover:border-emerald-400'
-                                }`}
-                              >
-                                <div className="flex items-center justify-between gap-1 text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
-                                  <span>
-                                    {isBn ? `ধাপ ${toBnDigits(idx + 1)}` : `Step ${idx + 1}`}
-                                  </span>
-                                  <span>
-                                    {isBn ? `${toBnDigits(sub.items.length)}টি` : sub.items.length}
-                                  </span>
-                                </div>
-                                <div
-                                  className={`text-xs sm:text-sm font-extrabold mt-1 leading-snug ${
-                                    isDay ? 'text-slate-900' : 'text-white'
-                                  }`}
-                                >
-                                  {isBn ? sub.titleBn : sub.titleEn}
-                                </div>
-                                <div
-                                  className={`text-[10px] tabular-nums mt-1 ${
-                                    isDay ? 'text-slate-500' : 'text-slate-400'
-                                  }`}
-                                >
-                                  {isBn
-                                    ? `${toBnDigits(doneInCat)}/${toBnDigits(sub.items.length)} আমল`
-                                    : `${doneInCat}/${sub.items.length} done`}
-                                </div>
-                              </button>
-                            );
-                          })}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                          {namajSubCategories.map((sub, idx) =>
+                            renderSunnahSubpageCard(
+                              sub,
+                              isBn ? `ধাপ ${toBnDigits(idx + 1)}` : `Step ${idx + 1}`
+                            )
+                          )}
                         </div>
                       </section>
                     )}
 
-                  {/* Responsive Chapter Cards Grid */}
+                  {/* Responsive Chapter Subpages Grid (Matching Editorial Card Layout) */}
                   {filteredCategories.length === 0 ? (
                     <div
                       className={`rounded-3xl border p-8 text-center text-xs ${
@@ -1937,135 +2224,25 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                         : 'No chapters match this filter.'}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                      {filteredCategories.map((cat, idx) => {
-                        const doneCount = cat.items.filter((i) => checkedSet.has(i.id)).length;
-                        const pct = Math.round(
-                          (doneCount / Math.max(1, cat.items.length)) * 100
-                        );
-                        const firstPreview = cat.introBn || cat.items[0]?.textBn || '';
-
-                        return (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            onClick={() => {
-                              if (soundEnabled) soundHaptics.playTap();
-                              setSelectedCategoryId(cat.id);
-                            }}
-                            className={`w-full text-left p-4 sm:p-5 rounded-3xl border transition-all cursor-pointer group flex flex-col justify-between gap-3 ${
-                              isDay
-                                ? 'bg-[#fffdf7] hover:bg-emerald-50/40 border-[#e2d9c2] hover:border-emerald-700'
-                                : 'bg-[#082126] hover:bg-[#0d2d34] border-[#184650] hover:border-emerald-400/60'
-                            }`}
-                          >
-                            <div className="space-y-2 w-full">
-                              <div className="flex items-start justify-between gap-2">
-                                <div
-                                  className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
-                                    doneCount === cat.items.length && cat.items.length > 0
-                                      ? 'bg-emerald-700 border-emerald-700 text-white'
-                                      : isDay
-                                      ? 'bg-[#faf4e4] border-[#e4dbc2] text-emerald-800'
-                                      : 'bg-[#06181c] border-[#1a4b54] text-emerald-300'
-                                  }`}
-                                >
-                                  {getDomainIcon(cat.domain)}
-                                </div>
-
-                                <span
-                                  dir="rtl"
-                                  className={`font-arabic text-sm sm:text-base font-bold text-right ${
-                                    isDay ? 'text-emerald-800' : 'text-emerald-300'
-                                  }`}
-                                >
-                                  {cat.arabicTitle}
-                                </span>
-                              </div>
-
-                              <div>
-                                <h3
-                                  className={`text-sm sm:text-base font-black leading-snug ${
-                                    isDay ? 'text-slate-900' : 'text-white'
-                                  }`}
-                                >
-                                  {isBn
-                                    ? `${toBnDigits(idx + 1)}. ${cat.titleBn}`
-                                    : `${idx + 1}. ${cat.titleEn}`}
-                                </h3>
-                                <div
-                                  className={`text-[11px] font-semibold tabular-nums mt-0.5 flex flex-wrap items-center gap-x-1.5 ${
-                                    isDay ? 'text-slate-500' : 'text-slate-400'
-                                  }`}
-                                >
-                                  {cat.pdfChapterNum && (
-                                    <>
-                                      <span className="text-emerald-700 dark:text-emerald-300 font-bold">
-                                        {isBn
-                                          ? `১০০০+ সুনান (${cat.pdfChapterNum})`
-                                          : `1000+ Ch.${cat.pdfChapterNum}`}
-                                      </span>
-                                      <span aria-hidden="true">·</span>
-                                    </>
-                                  )}
-                                  {cat.parentGroupBn && !cat.pdfChapterNum && (
-                                    <>
-                                      <span className="text-emerald-700 dark:text-emerald-300 font-bold">
-                                        {isBn ? cat.parentGroupBn : cat.parentGroupEn}
-                                      </span>
-                                      <span aria-hidden="true">·</span>
-                                    </>
-                                  )}
-                                  <span>{isBn ? cat.timeContextBn : cat.timeContextEn}</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span>
-                                    {isBn
-                                      ? `${toBnDigits(cat.items.length)}টি সুন্নাহ`
-                                      : `${cat.items.length} Sunnahs`}
-                                  </span>
-                                </div>
-                              </div>
-
-                              {firstPreview && (
-                                <p
-                                  className={`text-xs line-clamp-2 leading-relaxed ${
-                                    isDay ? 'text-slate-600' : 'text-slate-300/90'
-                                  }`}
-                                >
-                                  {firstPreview}
-                                </p>
-                              )}
-                            </div>
-
-                            {/* Subtle Progress Footer */}
-                            <div className="w-full space-y-1.5 pt-1">
-                              <div
-                                className={`h-1.5 w-full rounded-full overflow-hidden ${
-                                  isDay ? 'bg-[#ebe4d0]' : 'bg-[#0f343b]'
-                                }`}
-                              >
-                                <div
-                                  className="h-full bg-emerald-700 dark:bg-emerald-400 transition-all duration-300"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                              <div className="flex items-center justify-between text-[11px] font-bold tabular-nums">
-                                <span className={isDay ? 'text-emerald-800' : 'text-emerald-300'}>
-                                  {isBn
-                                    ? `${toBnDigits(doneCount)}/${toBnDigits(
-                                        cat.items.length
-                                      )} আমল সম্পন্ন`
-                                    : `${doneCount}/${cat.items.length} practiced`}
-                                </span>
-                                <span className="inline-flex items-center gap-0.5 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
-                                  <span>{isBn ? 'খুলুন' : 'Read'}</span>
-                                  <ChevronRight className="w-3.5 h-3.5" />
-                                </span>
-                              </div>
-                            </div>
-                          </button>
-                        );
-                      })}
+                    <div
+                      className={`rounded-3xl border p-3 sm:p-4 ${
+                        isDay
+                          ? 'bg-[#f8f5ec] border-[#e7dfd0]'
+                          : 'bg-[#051a1f] border-[#153f48]'
+                      }`}
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3.5">
+                        {filteredCategories.map((cat, idx) => {
+                          const tag = cat.pdfChapterNum
+                            ? isBn
+                              ? `অধ্যায় ${cat.pdfChapterNum}`
+                              : `Ch. ${cat.pdfChapterNum}`
+                            : isBn
+                            ? `অধ্যায় ${toBnDigits(idx + 1)}`
+                            : `Ch. ${idx + 1}`;
+                          return renderSunnahSubpageCard(cat, tag, idx + 1);
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -2077,104 +2254,172 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               {activeTab === 'rhythm' && (
                 <div className="space-y-4">
                   {/* Interactive Stage Selector Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {DAILY_RHYTHM_STAGES.map((st, idx) => {
-                      const cats = DAILY_SUNNAH_CATEGORIES.filter((c) => c.stage === st.id);
-                      const totalInStage = cats.reduce((s, c) => s + c.items.length, 0);
-                      const doneInStage = cats.reduce(
-                        (s, c) => s + c.items.filter((i) => checkedSet.has(i.id)).length,
-                        0
-                      );
-                      const isActive = activeStageFilter === st.id;
+                  <div
+                    className={`rounded-3xl border p-3 sm:p-4 ${
+                      isDay
+                        ? 'bg-[#f8f5ec] border-[#e7dfd0]'
+                        : 'bg-[#051a1f] border-[#153f48]'
+                    }`}
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
+                      {DAILY_RHYTHM_STAGES.map((st, idx) => {
+                        const cats = DAILY_SUNNAH_CATEGORIES.filter((c) => c.stage === st.id);
+                        const totalInStage = cats.reduce((s, c) => s + c.items.length, 0);
+                        const doneInStage = cats.reduce(
+                          (s, c) => s + c.items.filter((i) => checkedSet.has(i.id)).length,
+                          0
+                        );
+                        const stagePct = Math.round(
+                          (doneInStage / Math.max(1, totalInStage)) * 100
+                        );
+                        const isActive = activeStageFilter === st.id;
 
-                      return (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => {
-                            if (soundEnabled) soundHaptics.playTap();
-                            setActiveStageFilter(st.id);
-                          }}
-                          className={`text-left p-4 rounded-3xl border transition cursor-pointer flex flex-col justify-between gap-2.5 ${
-                            isActive
-                              ? isDay
-                                ? 'bg-emerald-700 border-emerald-700 text-white shadow-sm'
-                                : 'bg-emerald-800 border-emerald-500 text-white shadow-sm'
-                              : isDay
-                              ? 'bg-[#fffdf7] hover:bg-emerald-50/50 border-[#e2d9c2] text-slate-900'
-                              : 'bg-[#082126] hover:bg-[#0d2d34] border-[#184650] text-white'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div
-                              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                                isActive
-                                  ? 'bg-white/15 text-white'
-                                  : isDay
-                                  ? 'bg-[#faf4e4] text-emerald-800'
-                                  : 'bg-[#06181c] text-emerald-300'
-                              }`}
-                            >
-                              {getStageIcon(st.id)}
-                            </div>
-                            <span
-                              dir="rtl"
-                              className={`font-arabic text-sm font-bold ${
-                                isActive
-                                  ? 'text-emerald-100'
-                                  : 'text-emerald-700 dark:text-emerald-300'
-                              }`}
-                            >
-                              {st.arabicTitle}
-                            </span>
-                          </div>
-
-                          <div>
-                            <div
-                              className={`text-[11px] font-bold tabular-nums ${
-                                isActive
-                                  ? 'text-emerald-100'
-                                  : 'text-emerald-700 dark:text-emerald-300'
-                              }`}
-                            >
-                              {isBn
-                                ? `পর্ব ${toBnDigits(idx + 1)} · ${st.timeWindowBn}`
-                                : `Stage ${idx + 1} · ${st.timeWindowEn}`}
-                            </div>
-                            <h3 className="text-sm font-black leading-snug mt-0.5">
-                              {isBn ? st.titleBn : st.titleEn}
-                            </h3>
-                            <p
-                              className={`text-[11px] mt-1 line-clamp-2 ${
-                                isActive
-                                  ? 'text-white/85'
-                                  : isDay
-                                  ? 'text-slate-500'
-                                  : 'text-slate-400'
-                              }`}
-                            >
-                              {isBn ? st.descBn : st.descEn}
-                            </p>
-                          </div>
-
-                          <div
-                            className={`text-[11px] font-bold tabular-nums ${
+                        return (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => {
+                              if (soundEnabled) soundHaptics.playTap();
+                              setActiveStageFilter(st.id);
+                            }}
+                            className={`w-full rounded-2xl border overflow-hidden flex flex-col justify-between text-left transition-all duration-200 cursor-pointer group hover:-translate-y-0.5 ${
                               isActive
-                                ? 'text-emerald-100'
+                                ? isDay
+                                  ? 'bg-white border-[#0a5c3d] ring-2 ring-[#0a5c3d]/25 shadow-md'
+                                  : 'bg-[#092930] border-emerald-400 ring-2 ring-emerald-400/25 shadow-md'
                                 : isDay
-                                ? 'text-slate-600'
-                                : 'text-slate-300'
+                                ? 'bg-white border-[#e2e6df] hover:border-emerald-700/45 shadow-2xs'
+                                : 'bg-[#072126] border-[#17464f] hover:border-emerald-400/55'
                             }`}
                           >
-                            {isBn
-                              ? `${toBnDigits(cats.length)} অধ্যায় · ${toBnDigits(
-                                  doneInStage
-                                )}/${toBnDigits(totalInStage)} সম্পন্ন`
-                              : `${cats.length} topics · ${doneInStage}/${totalInStage} done`}
-                          </div>
-                        </button>
-                      );
-                    })}
+                            <div className="p-4 flex-1 flex flex-col w-full">
+                              <div className="flex items-start justify-between gap-2">
+                                <div
+                                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                                    isActive
+                                      ? 'bg-[#0a5c3d] text-white'
+                                      : isDay
+                                      ? 'bg-[#f1f6f3] text-[#0a5c3d]'
+                                      : 'bg-[#0c2b31] text-emerald-300'
+                                  }`}
+                                >
+                                  {getStageIcon(st.id)}
+                                </div>
+                                <span
+                                  className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold tabular-nums shrink-0 ${
+                                    isDay
+                                      ? 'bg-[#fef0b8] text-[#7c4d03]'
+                                      : 'bg-amber-900/45 text-amber-200 border border-amber-700/40'
+                                  }`}
+                                >
+                                  {isBn ? `পর্ব ${toBnDigits(idx + 1)}` : `Stage ${idx + 1}`}
+                                </span>
+                              </div>
+
+                              <div className="mt-3">
+                                <div
+                                  className={`text-[10px] font-bold ${
+                                    isDay ? 'text-slate-400' : 'text-emerald-200/65'
+                                  }`}
+                                >
+                                  {isBn ? st.timeWindowBn : st.timeWindowEn}
+                                </div>
+                                <div
+                                  className={`text-[26px] font-black tabular-nums leading-none mt-1 ${
+                                    isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'
+                                  }`}
+                                >
+                                  {isBn ? `${toBnDigits(stagePct)}%` : `${stagePct}%`}
+                                </div>
+                              </div>
+
+                              <div className="mt-2.5 space-y-1 flex-1">
+                                <h3
+                                  className={`text-sm font-black leading-snug line-clamp-2 ${
+                                    isDay ? 'text-slate-900' : 'text-white'
+                                  }`}
+                                >
+                                  {isBn ? st.titleBn : st.titleEn}
+                                </h3>
+                                <p
+                                  className={`text-[11px] leading-relaxed line-clamp-2 ${
+                                    isDay ? 'text-slate-500' : 'text-slate-300/85'
+                                  }`}
+                                >
+                                  {isBn ? st.descBn : st.descEn}
+                                </p>
+                              </div>
+
+                              <div className="grid grid-cols-3 gap-1.5 mt-3.5 w-full">
+                                <div
+                                  className={`rounded-lg px-1 py-1.5 text-center border ${
+                                    isDay
+                                      ? 'bg-[#f1f6f3] border-[#e1ebe4]'
+                                      : 'bg-[#0c2b31] border-[#17464f]'
+                                  }`}
+                                >
+                                  <div className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400">
+                                    {isBn ? 'অধ্যায়' : 'Topics'}
+                                  </div>
+                                  <div className="text-xs font-black tabular-nums mt-0.5 text-slate-800 dark:text-emerald-100">
+                                    {isBn ? toBnDigits(cats.length) : cats.length}
+                                  </div>
+                                </div>
+
+                                <div
+                                  className={`rounded-lg px-1 py-1.5 text-center border ${
+                                    isDay
+                                      ? 'bg-[#f1f6f3] border-[#e1ebe4]'
+                                      : 'bg-[#0c2b31] border-[#17464f]'
+                                  }`}
+                                >
+                                  <div className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400">
+                                    {isBn ? 'মোট' : 'Total'}
+                                  </div>
+                                  <div className="text-xs font-black tabular-nums mt-0.5 text-slate-800 dark:text-emerald-100">
+                                    {isBn ? toBnDigits(totalInStage) : totalInStage}
+                                  </div>
+                                </div>
+
+                                <div
+                                  className={`rounded-lg px-1 py-1.5 text-center border ${
+                                    isDay
+                                      ? 'bg-[#f1f6f3] border-[#e1ebe4]'
+                                      : 'bg-[#0c2b31] border-[#17464f]'
+                                  }`}
+                                >
+                                  <div className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400">
+                                    {isBn ? 'সম্পন্ন' : 'Done'}
+                                  </div>
+                                  <div className="text-xs font-black tabular-nums mt-0.5 text-[#0a5c3d] dark:text-emerald-300">
+                                    {isBn ? toBnDigits(doneInStage) : doneInStage}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div
+                              className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] font-extrabold text-white transition-colors ${
+                                isActive
+                                  ? 'bg-[#07482f] dark:bg-emerald-700'
+                                  : 'bg-[#0a5c3d] group-hover:bg-[#07482f] dark:bg-[#0b5e43] dark:group-hover:bg-[#0f7655]'
+                              }`}
+                            >
+                              <span>
+                                {isActive
+                                  ? isBn
+                                    ? 'নির্বাচিত প্রবাহ ✓'
+                                    : 'Active Stage ✓'
+                                  : isBn
+                                  ? 'এই পর্ব দেখুন'
+                                  : 'View Stage'}
+                              </span>
+                              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Active Stage Categories Inside Unified Kitab Sheets */}
