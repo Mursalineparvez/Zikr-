@@ -556,6 +556,22 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         total,
         isAllDone: total > 0 && done === total,
         isCurrent: activeNaflKey === key,
+        rakatsLabel:
+          key === 'Ishraq'
+            ? isBn
+              ? '২-৪'
+              : '2-4'
+            : key === 'Chast'
+            ? isBn
+              ? '২-১২'
+              : '2-12'
+            : key === 'Awwabin'
+            ? isBn
+              ? '৬'
+              : '6'
+            : isBn
+            ? '২-১২'
+            : '2-12',
       };
     });
   }, [prayerData, lang, isBn, isAr, stats.perNafl, activeNaflKey]);
@@ -845,7 +861,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         }`}
       >
         <svg
-          viewBox="0 0 420 278"
+          viewBox="0 0 420 295"
           className="w-full h-auto block select-none overflow-visible"
           role="img"
           aria-label={
@@ -980,7 +996,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
             x="10"
             y={HORIZON_Y + 2}
             width="400"
-            height="148"
+            height="165"
             rx="18"
             fill={trayFill}
             stroke={isDay ? 'var(--app-border, #cde6da)' : 'var(--app-dark-border, #133a30)'}
@@ -1160,53 +1176,31 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           <g>
             {/* Slim Straight Horizontal Track Line */}
             <line
-              x1="52"
-              y1="184"
-              x2="368"
-              y2="184"
+              x1="24"
+              y1="205"
+              x2="396"
+              y2="205"
               stroke={isDay ? '#99cbb9' : '#1b5548'}
               strokeWidth="2.2"
               strokeDasharray="3 3"
               strokeLinecap="round"
             />
 
-            {/* Section Title Pill on the Left of the Track */}
-            <rect
-              x="16"
-              y="176.5"
-              width="40"
-              height="15"
-              rx="7.5"
-              fill={isDay ? '#0d9488' : '#115e59'}
-            />
-            <text
-              x="36"
-              y="186.8"
-              textAnchor="middle"
-              fill="#ffffff"
-              fontSize="7.5"
-              fontWeight="800"
-            >
-              {isBn ? 'নফল' : 'Nafl'}
-            </text>
-
             {/* 4 Interactive Slim Nafl Nodes along the Straight Line */}
             {naflNodes.map((nNode, idx) => {
               const isSelected = drawerOpen && activeFilter === nNode.filterKey;
               const accentRing = isDay ? '#0d9488' : '#2dd4bf';
-              const ringColor = isSelected
+              const ringColor = isSelected || nNode.isCurrent
                 ? '#E5A900'
                 : nNode.isAllDone
                 ? 'var(--app-primary-mid, #10B981)'
-                : nNode.isCurrent
-                ? accentRing
                 : isDay
                 ? '#9ed3be'
                 : '#1f5b4d';
 
               // Distribute X evenly across the slim line (X: 95, 185, 275, 365)
               const lineX = 95 + idx * 90;
-              const lineY = 184;
+              const lineY = 205;
               const fractionText = `${formatLocalizedNumber(nNode.done, lang)}/${formatLocalizedNumber(nNode.total, lang)}`;
 
               return (
@@ -1259,7 +1253,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                     />
                   )}
 
-                  {/* Fraction text inside node */}
+                  {/* Fraction / Hadith Rakat text inside node */}
                   <text
                     x="0"
                     y="3.2"
@@ -1271,11 +1265,11 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                           : '#5eead4'
                         : nodeTextColor
                     }
-                    fontSize="9.5"
+                    fontSize="8.5"
                     fontWeight="800"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
-                    {fractionText}
+                    {formatLocalizedNumber(nNode.rakatsLabel, lang)}
                   </text>
 
                   {/* Label Pill Backing */}
