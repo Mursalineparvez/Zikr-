@@ -82,70 +82,28 @@ function getCurrentRhythmStage(): DailyRhythmStage {
   return 'night';
 }
 
-const SunnahDomeCrestIcon: React.FC<{ className?: string }> = ({
-  className = 'w-7 h-7',
-}) => (
-  <svg
-    viewBox="0 0 36 36"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    aria-hidden="true"
-  >
-    {/* Crescent & Finial */}
-    <path
-      d="M18 3.2V6.2"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
+const ZikrPlusLogoBadge: React.FC<{
+  size?: 'sm' | 'md';
+  isDay: boolean;
+}> = ({ size = 'sm', isDay }) => (
+  <span className="inline-flex items-center gap-1 sm:gap-1.5 shrink-0">
+    <img
+      src="/icon.svg"
+      alt="Zikr+"
+      className={
+        size === 'md'
+          ? 'w-7 h-7 rounded-lg object-cover shadow-2xs shrink-0'
+          : 'w-4 h-4 sm:w-5 sm:h-5 rounded sm:rounded-md object-cover shadow-2xs shrink-0'
+      }
     />
-    <path
-      d="M19.8 3.3C18.7 3.5 18 4.4 18 5.4C18 6.4 18.7 7.2 19.8 7.4C18.5 7.8 16.9 7 16.9 5.4C16.9 3.8 18.5 2.9 19.8 3.3Z"
-      fill="currentColor"
-    />
-    {/* Main Dome */}
-    <path
-      d="M9.5 17C9.5 11.8 13.3 8.2 18 7.5C22.7 8.2 26.5 11.8 26.5 17H9.5Z"
-      fill="currentColor"
-      fillOpacity="0.16"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinejoin="round"
-    />
-    {/* Side Minaret Pinnacles */}
-    <path
-      d="M5.5 18.5V29.5M30.5 18.5V29.5"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-    />
-    <circle cx="5.5" cy="16.5" r="1.4" fill="currentColor" />
-    <circle cx="30.5" cy="16.5" r="1.4" fill="currentColor" />
-    {/* Facade & Mihrab Arch */}
-    <rect
-      x="8.2"
-      y="17"
-      width="19.6"
-      height="12.5"
-      rx="1.5"
-      stroke="currentColor"
-      strokeWidth="1.75"
-    />
-    <path
-      d="M15 29.5V23.2C15 21.4 16.3 20.1 18 20.1C19.7 20.1 21 21.4 21 23.2V29.5"
-      fill="currentColor"
-      fillOpacity="0.22"
-      stroke="currentColor"
-      strokeWidth="1.65"
-    />
-    {/* Stepped Base */}
-    <path
-      d="M3.5 30.2H32.5"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-  </svg>
+    <span
+      className={`font-black tracking-tight leading-none ${
+        size === 'md' ? 'text-xs' : 'text-[8.5px] sm:text-[10.5px]'
+      } ${isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'}`}
+    >
+      Zikr+
+    </span>
+  </span>
 );
 
 function getStageIcon(stage: DailyRhythmStage) {
@@ -775,7 +733,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
     );
   };
 
-  // Reusable Crisp Architectural Subpage Card (Matching Editorial Mockup UI)
+  // Reusable Crisp Slim Subpage Card with Zikr+ Logo
   const renderSunnahSubpageCard = (
     cat: DailySunnahCategory,
     badgeLabel: string,
@@ -796,26 +754,18 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
           if (soundEnabled) soundHaptics.playTap();
           setSelectedCategoryId(cat.id);
         }}
-        className={`w-full rounded-2xl border overflow-hidden flex flex-col justify-between text-left transition-all duration-200 cursor-pointer group hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+        className={`w-full rounded-xl border overflow-hidden flex flex-col justify-between text-left transition-all duration-200 cursor-pointer group hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
           isDay
-            ? 'bg-white border-[#e2e6df] hover:border-emerald-700/45 shadow-[0_2px_10px_-3px_rgba(6,78,59,0.08)] hover:shadow-[0_10px_24px_-6px_rgba(6,78,59,0.16)]'
-            : 'bg-[#072126] border-[#17464f] hover:border-emerald-400/55 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.45)]'
+            ? 'bg-white border-[#e2e6df] hover:border-emerald-700/45 shadow-[0_1px_6px_-2px_rgba(6,78,59,0.07)] hover:shadow-[0_8px_18px_-6px_rgba(6,78,59,0.14)]'
+            : 'bg-[#072126] border-[#17464f] hover:border-emerald-400/55 shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
         }`}
       >
-        <div className="p-4 flex-1 flex flex-col w-full">
-          {/* Card Header: Green Mosque Crest (Left) + Warm Gold Badge (Right) */}
-          <div className="flex items-start justify-between gap-2">
-            <SunnahDomeCrestIcon
-              className={`w-7 h-7 sm:w-8 sm:h-8 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-                isCompleted
-                  ? 'text-emerald-600 dark:text-emerald-300'
-                  : isDay
-                  ? 'text-[#0a5c3d]'
-                  : 'text-emerald-300'
-              }`}
-            />
+        <div className="px-2 pt-2 pb-2 sm:px-3 sm:pt-2.5 sm:pb-2.5 flex-1 flex flex-col w-full">
+          {/* Card Header: Zikr+ Logo (Left) + Warm Gold Badge (Right) */}
+          <div className="flex items-center justify-between gap-1">
+            <ZikrPlusLogoBadge size="sm" isDay={isDay} />
             <span
-              className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-tight tabular-nums shrink-0 ${
+              className={`rounded px-1 py-0.5 sm:rounded-md sm:px-1.5 text-[7.5px] sm:text-[9.5px] font-extrabold tracking-tight tabular-nums leading-none shrink-0 truncate max-w-[46px] sm:max-w-none ${
                 isDay
                   ? 'bg-[#fef0b8] text-[#7c4d03]'
                   : 'bg-amber-900/45 text-amber-200 border border-amber-700/40'
@@ -825,35 +775,28 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
             </span>
           </div>
 
-          {/* Hero Percentage Metric */}
-          <div className="mt-3">
+          {/* Slim Hero Percentage Metric */}
+          <div className="mt-1.5 sm:mt-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2">
             <div
-              className={`text-[10px] font-bold tracking-tight ${
-                isDay ? 'text-slate-400' : 'text-emerald-200/65'
-              }`}
-            >
-              {isBn ? 'আজকের অগ্রগতি' : "Today's Progress"}
-            </div>
-            <div
-              className={`text-[26px] sm:text-[28px] font-black tabular-nums leading-none mt-1 ${
+              className={`text-base sm:text-[22px] font-black tabular-nums leading-none ${
                 isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'
               }`}
             >
               {isBn ? `${toBnDigits(pct)}%` : `${pct}%`}
             </div>
             <div
-              className={`text-[10.5px] font-semibold mt-1.5 truncate ${
-                isDay ? 'text-slate-500' : 'text-slate-400'
+              className={`text-[8px] sm:text-[9.5px] font-semibold truncate ${
+                isDay ? 'text-slate-400' : 'text-emerald-200/65'
               }`}
             >
               {isBn ? cat.timeContextBn : cat.timeContextEn}
             </div>
           </div>
 
-          {/* Bold Title & Muted Preview */}
-          <div className="mt-2.5 space-y-1 flex-1">
+          {/* Bold Title & Compact 1-Line Preview */}
+          <div className="mt-1 sm:mt-1.5 space-y-0.5 flex-1">
             <h3
-              className={`text-[13.5px] sm:text-sm font-black leading-snug line-clamp-2 ${
+              className={`text-[10.5px] sm:text-[13px] font-black leading-tight line-clamp-2 ${
                 isDay ? 'text-slate-900' : 'text-white'
               }`}
             >
@@ -867,8 +810,8 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
             </h3>
             {firstPreview && (
               <p
-                className={`text-[11px] leading-relaxed line-clamp-2 ${
-                  isDay ? 'text-slate-500' : 'text-slate-300/85'
+                className={`text-[8.5px] sm:text-[10.5px] leading-snug line-clamp-1 ${
+                  isDay ? 'text-slate-500' : 'text-slate-300/80'
                 }`}
               >
                 {firstPreview}
@@ -876,24 +819,24 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
             )}
           </div>
 
-          {/* 3-Box Compact Stats Row */}
-          <div className="grid grid-cols-3 gap-1.5 mt-3.5 w-full">
+          {/* Slim 3-Box Compact Stats Row */}
+          <div className="grid grid-cols-3 gap-0.5 sm:gap-1 mt-1.5 sm:mt-2 w-full">
             <div
-              className={`rounded-lg px-1 py-1.5 text-center border ${
+              className={`rounded sm:rounded-md px-0.5 py-0.5 sm:px-1 sm:py-1 text-center border ${
                 isDay
                   ? 'bg-[#f1f6f3] border-[#e1ebe4]'
                   : 'bg-[#0c2b31] border-[#17464f]'
               }`}
             >
               <div
-                className={`text-[9.5px] font-semibold truncate ${
+                className={`text-[7.5px] sm:text-[9px] font-semibold tracking-tighter sm:tracking-normal truncate ${
                   isDay ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
-                {isBn ? 'মোট সুন্নাহ' : 'Total'}
+                {isBn ? 'মোট' : 'Total'}
               </div>
               <div
-                className={`text-xs font-black tabular-nums mt-0.5 ${
+                className={`text-[9.5px] sm:text-[11px] font-black tabular-nums leading-tight ${
                   isDay ? 'text-slate-800' : 'text-emerald-100'
                 }`}
               >
@@ -902,21 +845,21 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
             </div>
 
             <div
-              className={`rounded-lg px-1 py-1.5 text-center border ${
+              className={`rounded sm:rounded-md px-0.5 py-0.5 sm:px-1 sm:py-1 text-center border ${
                 isDay
                   ? 'bg-[#f1f6f3] border-[#e1ebe4]'
                   : 'bg-[#0c2b31] border-[#17464f]'
               }`}
             >
               <div
-                className={`text-[9.5px] font-semibold truncate ${
+                className={`text-[7.5px] sm:text-[9px] font-semibold tracking-tighter sm:tracking-normal truncate ${
                   isDay ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
                 {isBn ? 'সম্পন্ন' : 'Done'}
               </div>
               <div
-                className={`text-xs font-black tabular-nums mt-0.5 ${
+                className={`text-[9.5px] sm:text-[11px] font-black tabular-nums leading-tight ${
                   isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'
                 }`}
               >
@@ -925,21 +868,21 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
             </div>
 
             <div
-              className={`rounded-lg px-1 py-1.5 text-center border ${
+              className={`rounded sm:rounded-md px-0.5 py-0.5 sm:px-1 sm:py-1 text-center border ${
                 isDay
                   ? 'bg-[#f1f6f3] border-[#e1ebe4]'
                   : 'bg-[#0c2b31] border-[#17464f]'
               }`}
             >
               <div
-                className={`text-[9.5px] font-semibold truncate ${
+                className={`text-[7.5px] sm:text-[9px] font-semibold tracking-tighter sm:tracking-normal truncate ${
                   isDay ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
                 {isBn ? 'বাকি' : 'Left'}
               </div>
               <div
-                className={`text-xs font-black tabular-nums mt-0.5 ${
+                className={`text-[9.5px] sm:text-[11px] font-black tabular-nums leading-tight ${
                   isDay ? 'text-slate-700' : 'text-amber-200'
                 }`}
               >
@@ -949,26 +892,31 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
           </div>
         </div>
 
-        {/* Full-Width Dark Forest-Emerald Bottom Footer Bar */}
+        {/* Slim Dark Forest-Emerald Bottom Footer Bar */}
         <div
-          className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] font-extrabold text-white transition-colors ${
+          className={`w-full px-2 py-1 sm:px-3 sm:py-1.5 flex items-center justify-between gap-1 text-[8.5px] sm:text-[10.5px] font-extrabold text-white transition-colors ${
             isCompleted
               ? 'bg-emerald-700 group-hover:bg-emerald-800'
               : 'bg-[#0a5c3d] group-hover:bg-[#07482f] dark:bg-[#0b5e43] dark:group-hover:bg-[#0f7655]'
           }`}
         >
           <span className="truncate">
-            {isCompleted
-              ? isBn
-                ? 'অধ্যায় সম্পন্ন ✓'
-                : 'Completed ✓'
-              : isBn
-              ? 'বিস্তারিত দেখুন'
-              : 'Open Subpage'}
+            {isCompleted ? (
+              isBn ? (
+                'সম্পন্ন ✓'
+              ) : (
+                'Done ✓'
+              )
+            ) : (
+              <>
+                <span className="hidden sm:inline">{isBn ? 'বিস্তারিত দেখুন' : 'Open'}</span>
+                <span className="sm:hidden">{isBn ? 'বিস্তারিত' : 'Open'}</span>
+              </>
+            )}
           </span>
-          <span className="inline-flex items-center gap-1 shrink-0 opacity-95 group-hover:translate-x-0.5 transition-transform">
-            <span>{isBn ? 'প্রবেশ' : 'Read'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-0.5 shrink-0 opacity-95 group-hover:translate-x-0.5 transition-transform">
+            <span className="hidden sm:inline">{isBn ? 'প্রবেশ' : 'Read'}</span>
+            <ArrowRight className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
           </span>
         </div>
       </button>
@@ -1103,14 +1051,12 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
 
             {/* Centered Chapter Masthead */}
             <div
-              className={`px-5 sm:px-8 py-6 border-b text-center space-y-2.5 ${
+              className={`px-4 sm:px-6 py-4 border-b text-center space-y-2 ${
                 isDay ? 'border-[#ebe4d0]' : 'border-[#153f48]'
               }`}
             >
               <div className="flex items-center justify-center">
-                <SunnahDomeCrestIcon
-                  className={`w-9 h-9 ${isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'}`}
-                />
+                <ZikrPlusLogoBadge size="md" isDay={isDay} />
               </div>
               <div
                 dir="rtl"
@@ -2163,12 +2109,12 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               {/* TAB 1: ALL 52 CHAPTER FOLIOS BY LIFE DOMAIN                   */}
               {/* ============================================================= */}
               {activeTab === 'chapters' && (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {/* Special Prayer Posture Sequence Banner ("নামাজের ৫টি সুন্নাহ ধাপ") */}
                   {(selectedDomain === 'all' || selectedDomain === 'prayer') &&
                     chapterStatusFilter === 'all' && (
                       <section
-                        className={`rounded-3xl border p-4 sm:p-5 space-y-3.5 ${
+                        className={`rounded-2xl border p-2 sm:p-4 space-y-2.5 ${
                           isDay
                             ? 'bg-[#f8f5ec] border-[#e7dfd0]'
                             : 'bg-[#051a1f] border-[#153f48]'
@@ -2185,7 +2131,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                                 ? 'নামাজের ধারাবাহিক ৫টি সুন্নাহ ধাপ'
                                 : '5 Sequential Sunnah Postures in Prayer'}
                             </h2>
-                            <p className={`text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                            <p className={`text-[11px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                               {isBn
                                 ? 'দাঁড়ানো থেকে কেরাত, রুকু, সিজদা ও বৈঠক পর্যন্ত ৫১টি সহিহ সুন্নাহ'
                                 : '51 Sunnahs from Standing to Sitting'}
@@ -2193,13 +2139,13 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                           </div>
                           <span
                             dir="rtl"
-                            className="font-arabic text-base font-bold text-emerald-700 dark:text-emerald-300"
+                            className="font-arabic text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-300"
                           >
                             سنن الصلاة
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div className="grid grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2.5">
                           {namajSubCategories.map((sub, idx) =>
                             renderSunnahSubpageCard(
                               sub,
@@ -2210,10 +2156,10 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                       </section>
                     )}
 
-                  {/* Responsive Chapter Subpages Grid (Matching Editorial Card Layout) */}
+                  {/* Responsive Chapter Subpages Grid (App: 3 per line, Web: 5 per line) */}
                   {filteredCategories.length === 0 ? (
                     <div
-                      className={`rounded-3xl border p-8 text-center text-xs ${
+                      className={`rounded-2xl border p-6 text-center text-xs ${
                         isDay
                           ? 'bg-[#fffdf7] border-[#dfd6be] text-slate-600'
                           : 'bg-[#071f24] border-[#194650] text-slate-300'
@@ -2225,13 +2171,13 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                     </div>
                   ) : (
                     <div
-                      className={`rounded-3xl border p-3 sm:p-4 ${
+                      className={`rounded-2xl border p-1.5 sm:p-3.5 ${
                         isDay
                           ? 'bg-[#f8f5ec] border-[#e7dfd0]'
                           : 'bg-[#051a1f] border-[#153f48]'
                       }`}
                     >
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3.5">
+                      <div className="grid grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-3">
                         {filteredCategories.map((cat, idx) => {
                           const tag = cat.pdfChapterNum
                             ? isBn
@@ -2252,16 +2198,16 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
               {/* TAB 2: 6-STAGE DAILY RHYTHM FLOW ("দিন-রাতের সুন্নাহ প্রবাহ")     */}
               {/* ============================================================= */}
               {activeTab === 'rhythm' && (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {/* Interactive Stage Selector Cards */}
                   <div
-                    className={`rounded-3xl border p-3 sm:p-4 ${
+                    className={`rounded-2xl border p-2.5 sm:p-3.5 ${
                       isDay
                         ? 'bg-[#f8f5ec] border-[#e7dfd0]'
                         : 'bg-[#051a1f] border-[#153f48]'
                     }`}
                   >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                       {DAILY_RHYTHM_STAGES.map((st, idx) => {
                         const cats = DAILY_SUNNAH_CATEGORIES.filter((c) => c.stage === st.id);
                         const totalInStage = cats.reduce((s, c) => s + c.items.length, 0);
@@ -2282,7 +2228,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                               if (soundEnabled) soundHaptics.playTap();
                               setActiveStageFilter(st.id);
                             }}
-                            className={`w-full rounded-2xl border overflow-hidden flex flex-col justify-between text-left transition-all duration-200 cursor-pointer group hover:-translate-y-0.5 ${
+                            className={`w-full rounded-xl border overflow-hidden flex flex-col justify-between text-left transition-all duration-200 cursor-pointer group hover:-translate-y-0.5 ${
                               isActive
                                 ? isDay
                                   ? 'bg-white border-[#0a5c3d] ring-2 ring-[#0a5c3d]/25 shadow-md'
@@ -2292,21 +2238,24 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                                 : 'bg-[#072126] border-[#17464f] hover:border-emerald-400/55'
                             }`}
                           >
-                            <div className="p-4 flex-1 flex flex-col w-full">
-                              <div className="flex items-start justify-between gap-2">
-                                <div
-                                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                    isActive
-                                      ? 'bg-[#0a5c3d] text-white'
-                                      : isDay
-                                      ? 'bg-[#f1f6f3] text-[#0a5c3d]'
-                                      : 'bg-[#0c2b31] text-emerald-300'
-                                  }`}
-                                >
-                                  {getStageIcon(st.id)}
+                            <div className="px-3 pt-2.5 pb-2.5 flex-1 flex flex-col w-full">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <ZikrPlusLogoBadge size="sm" isDay={isDay} />
+                                  <span
+                                    className={`inline-flex items-center justify-center w-5 h-5 rounded-md ${
+                                      isActive
+                                        ? 'bg-[#0a5c3d] text-white'
+                                        : isDay
+                                        ? 'bg-[#f1f6f3] text-[#0a5c3d]'
+                                        : 'bg-[#0c2b31] text-emerald-300'
+                                    }`}
+                                  >
+                                    {getStageIcon(st.id)}
+                                  </span>
                                 </div>
                                 <span
-                                  className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold tabular-nums shrink-0 ${
+                                  className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold tabular-nums shrink-0 ${
                                     isDay
                                       ? 'bg-[#fef0b8] text-[#7c4d03]'
                                       : 'bg-amber-900/45 text-amber-200 border border-amber-700/40'
@@ -2316,82 +2265,82 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                                 </span>
                               </div>
 
-                              <div className="mt-3">
+                              <div className="mt-2 flex items-baseline justify-between gap-2">
                                 <div
-                                  className={`text-[10px] font-bold ${
-                                    isDay ? 'text-slate-400' : 'text-emerald-200/65'
-                                  }`}
-                                >
-                                  {isBn ? st.timeWindowBn : st.timeWindowEn}
-                                </div>
-                                <div
-                                  className={`text-[26px] font-black tabular-nums leading-none mt-1 ${
+                                  className={`text-[21px] sm:text-[22px] font-black tabular-nums leading-none ${
                                     isDay ? 'text-[#0a5c3d]' : 'text-emerald-300'
                                   }`}
                                 >
                                   {isBn ? `${toBnDigits(stagePct)}%` : `${stagePct}%`}
                                 </div>
+                                <div
+                                  className={`text-[9.5px] font-semibold truncate ${
+                                    isDay ? 'text-slate-400' : 'text-emerald-200/65'
+                                  }`}
+                                >
+                                  {isBn ? st.timeWindowBn : st.timeWindowEn}
+                                </div>
                               </div>
 
-                              <div className="mt-2.5 space-y-1 flex-1">
+                              <div className="mt-1.5 space-y-0.5 flex-1">
                                 <h3
-                                  className={`text-sm font-black leading-snug line-clamp-2 ${
+                                  className={`text-[13px] font-black leading-tight line-clamp-1 ${
                                     isDay ? 'text-slate-900' : 'text-white'
                                   }`}
                                 >
                                   {isBn ? st.titleBn : st.titleEn}
                                 </h3>
                                 <p
-                                  className={`text-[11px] leading-relaxed line-clamp-2 ${
-                                    isDay ? 'text-slate-500' : 'text-slate-300/85'
+                                  className={`text-[10.5px] leading-snug line-clamp-1 ${
+                                    isDay ? 'text-slate-500' : 'text-slate-300/80'
                                   }`}
                                 >
                                   {isBn ? st.descBn : st.descEn}
                                 </p>
                               </div>
 
-                              <div className="grid grid-cols-3 gap-1.5 mt-3.5 w-full">
+                              <div className="grid grid-cols-3 gap-1 mt-2 w-full">
                                 <div
-                                  className={`rounded-lg px-1 py-1.5 text-center border ${
+                                  className={`rounded-md px-1 py-1 text-center border ${
                                     isDay
                                       ? 'bg-[#f1f6f3] border-[#e1ebe4]'
                                       : 'bg-[#0c2b31] border-[#17464f]'
                                   }`}
                                 >
-                                  <div className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400">
+                                  <div className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">
                                     {isBn ? 'অধ্যায়' : 'Topics'}
                                   </div>
-                                  <div className="text-xs font-black tabular-nums mt-0.5 text-slate-800 dark:text-emerald-100">
+                                  <div className="text-[11px] font-black tabular-nums leading-tight text-slate-800 dark:text-emerald-100">
                                     {isBn ? toBnDigits(cats.length) : cats.length}
                                   </div>
                                 </div>
 
                                 <div
-                                  className={`rounded-lg px-1 py-1.5 text-center border ${
+                                  className={`rounded-md px-1 py-1 text-center border ${
                                     isDay
                                       ? 'bg-[#f1f6f3] border-[#e1ebe4]'
                                       : 'bg-[#0c2b31] border-[#17464f]'
                                   }`}
                                 >
-                                  <div className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400">
+                                  <div className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">
                                     {isBn ? 'মোট' : 'Total'}
                                   </div>
-                                  <div className="text-xs font-black tabular-nums mt-0.5 text-slate-800 dark:text-emerald-100">
+                                  <div className="text-[11px] font-black tabular-nums leading-tight text-slate-800 dark:text-emerald-100">
                                     {isBn ? toBnDigits(totalInStage) : totalInStage}
                                   </div>
                                 </div>
 
                                 <div
-                                  className={`rounded-lg px-1 py-1.5 text-center border ${
+                                  className={`rounded-md px-1 py-1 text-center border ${
                                     isDay
                                       ? 'bg-[#f1f6f3] border-[#e1ebe4]'
                                       : 'bg-[#0c2b31] border-[#17464f]'
                                   }`}
                                 >
-                                  <div className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400">
+                                  <div className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">
                                     {isBn ? 'সম্পন্ন' : 'Done'}
                                   </div>
-                                  <div className="text-xs font-black tabular-nums mt-0.5 text-[#0a5c3d] dark:text-emerald-300">
+                                  <div className="text-[11px] font-black tabular-nums leading-tight text-[#0a5c3d] dark:text-emerald-300">
                                     {isBn ? toBnDigits(doneInStage) : doneInStage}
                                   </div>
                                 </div>
@@ -2399,7 +2348,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                             </div>
 
                             <div
-                              className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] font-extrabold text-white transition-colors ${
+                              className={`w-full px-3 py-1.5 flex items-center justify-between gap-2 text-[10.5px] font-extrabold text-white transition-colors ${
                                 isActive
                                   ? 'bg-[#07482f] dark:bg-emerald-700'
                                   : 'bg-[#0a5c3d] group-hover:bg-[#07482f] dark:bg-[#0b5e43] dark:group-hover:bg-[#0f7655]'
@@ -2414,7 +2363,7 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                                   ? 'এই পর্ব দেখুন'
                                   : 'View Stage'}
                               </span>
-                              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                              <ArrowRight className="w-3 h-3 shrink-0" />
                             </div>
                           </button>
                         );
