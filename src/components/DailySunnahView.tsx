@@ -1274,223 +1274,167 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
         /* VIEW A: ILLUMINATED DAILY SUNNAH DASHBOARD & ALL 52 CHAPTERS      */
         /* ================================================================= */
         <>
-          {/* Compact Top Navigation & Utility Bar */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              {onBackToHub && (
+          {/* UNIFIED HEADER (Matching Hadith Library Clean Header) */}
+          <section
+            className={`pb-3.5 border-b space-y-2.5 ${
+              isDay ? 'border-[#dcebe8]' : 'border-[#163640]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                {onBackToHub && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      onBackToHub();
+                    }}
+                    aria-label={isBn ? 'পিছনে যান' : 'Back'}
+                    className={`min-h-[34px] min-w-[34px] sm:min-h-[36px] sm:px-2.5 px-2 py-1.5 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap ${
+                      isDay
+                        ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                        : 'bg-[#0a2329] hover:bg-[#10323a] border-[#1a4c56] text-emerald-200'
+                    }`}
+                  >
+                    <ArrowLeft className="w-4 h-4 shrink-0" />
+                    <span className="hidden sm:inline">{isBn ? 'আরও' : 'More'}</span>
+                  </button>
+                )}
+
+                <BookOpen
+                  className={`w-5 h-5 shrink-0 ${
+                    isDay ? 'text-[#006747]' : 'text-emerald-400'
+                  }`}
+                />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h1
+                      className={`text-base sm:text-xl font-black tracking-tight leading-tight truncate ${
+                        isDay ? 'text-[#006747]' : 'text-white'
+                      }`}
+                    >
+                      {isBn ? 'দৈনন্দিন সুন্নাহ' : 'Daily Sunnah'}
+                    </h1>
+                    <span
+                      dir="rtl"
+                      className={`text-xs font-semibold font-arabic hidden md:inline shrink-0 ${
+                        isDay ? 'text-emerald-700/80' : 'text-emerald-300/80'
+                      }`}
+                    >
+                      أكثر من ألف سنة في اليوم والليلة
+                    </span>
+                  </div>
+                  <p
+                    className={`text-[11px] leading-tight mt-0.5 truncate tabular-nums ${
+                      isDay ? 'text-slate-500' : 'text-slate-400'
+                    }`}
+                  >
+                    {isBn
+                      ? `${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)}টি অধ্যায় • ${toBnDigits(
+                          TOTAL_DAILY_SUNNAH_COUNT
+                        )}+ সুন্নাহ • আজকের আমল: ${toBnDigits(
+                          checkedIds.length
+                        )}টি (${toBnDigits(todayCompletionPct)}%)`
+                      : `${DAILY_SUNNAH_CATEGORIES.length} Chapters • ${TOTAL_DAILY_SUNNAH_COUNT}+ Sunnahs • Practiced: ${checkedIds.length} (${todayCompletionPct}%)`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     if (soundEnabled) soundHaptics.playTap();
-                    onBackToHub();
+                    setShowBookGuide((prev) => !prev);
                   }}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shrink-0 whitespace-nowrap ${
-                    isDay
-                      ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
-                      : 'bg-[#0a2329] hover:bg-[#10323a] border-[#1a4c56] text-emerald-200'
+                  className={`min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg border text-[11px] font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer active:scale-95 ${
+                    showBookGuide
+                      ? 'bg-emerald-700 border-emerald-700 text-white'
+                      : isDay
+                      ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
+                      : 'bg-emerald-950/60 hover:bg-emerald-900/60 border-emerald-700/60 text-emerald-300'
                   }`}
                 >
-                  <ArrowLeft className="w-4 h-4 shrink-0" />
-                  <span>{isBn ? 'আরও' : 'More'}</span>
+                  <BookMarked className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">{isBn ? 'ভূমিকা' : 'Intro'}</span>
+                  <span className="hidden sm:inline">
+                    {isBn ? 'গ্রন্থের ভূমিকা ও ৪ ফযীলত' : 'Book Intro & 4 Benefits'}
+                  </span>
+                  {showBookGuide ? (
+                    <ChevronUp className="w-3 h-3 shrink-0 hidden sm:inline" />
+                  ) : (
+                    <ChevronDown className="w-3 h-3 shrink-0 hidden sm:inline" />
+                  )}
                 </button>
-              )}
 
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className={`text-sm sm:text-base font-black tracking-tight truncate ${
-                      isDay ? 'text-[#006A4E]' : 'text-white'
-                    }`}
-                  >
-                    {isBn ? 'দৈনন্দিন সুন্নাহ' : 'Daily Sunnah'}
-                  </span>
-                  <span className="text-xs opacity-40 hidden sm:inline">·</span>
-                  <span
-                    dir="rtl"
-                    className={`text-xs sm:text-sm font-arabic font-bold hidden sm:inline shrink-0 ${
-                      isDay ? 'text-emerald-800/80' : 'text-emerald-300/80'
-                    }`}
-                  >
-                    أكثر من ألف سنة في اليوم والليلة
-                  </span>
-                </div>
-              </div>
-            </div>
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => openSunnahFullShare('share')}
+                  onDownload={() => openSunnahFullShare('download')}
+                />
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <ShareDownloadButtons
-                variant="compact"
-                selectedLanguage={selectedLanguage}
-                themeMode={themeMode}
-                onShare={() => openSunnahFullShare('share')}
-                onDownload={() => openSunnahFullShare('download')}
-              />
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (soundEnabled) soundHaptics.playTap();
-                  setIsSearchOpen((prev) => {
-                    if (prev) setSearchQuery('');
-                    return !prev;
-                  });
-                }}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
-                  isSearchOpen || searchQuery.trim().length > 0
-                    ? 'bg-emerald-700 border-emerald-700 text-white'
-                    : isDay
-                    ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-800'
-                    : 'bg-[#0a2329] border-[#1a4c56] text-emerald-200 hover:border-emerald-400'
-                }`}
-                aria-label={isBn ? 'সুন্নাহ খুঁজুন' : 'Search Sunnahs'}
-              >
-                {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
-                <span className="hidden sm:inline">{isBn ? 'খুঁজুন' : 'Search'}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Expandable Search Bar */}
-          {(isSearchOpen || searchQuery.trim().length > 0) && (
-            <div className="relative animate-in fade-in duration-150">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                autoFocus={isSearchOpen}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  isBn
-                    ? 'যেকোনো সুন্নাহ, দোয়া, অধ্যায় বা হাদিস সূত্র (যেমন: বুখারী, মিসওয়াক, সুতরাহ, সকাল-সন্ধ্যা) লিখে খুঁজুন...'
-                    : 'Search across all 52 chapters, Arabic duas or Hadith references...'
-                }
-                className={`w-full min-h-[44px] rounded-2xl pl-10 pr-10 py-2.5 border text-xs sm:text-sm focus:outline-none ${
-                  isDay
-                    ? 'bg-white border-[#dfd6be] text-slate-900 focus:border-emerald-700'
-                    : 'bg-[#071f24] border-[#194650] text-white focus:border-emerald-400'
-                }`}
-              />
-              {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setIsSearchOpen((prev) => {
+                      if (prev) setSearchQuery('');
+                      return !prev;
+                    });
+                  }}
+                  className={`min-h-[34px] min-w-[34px] sm:min-h-[38px] sm:min-w-[38px] p-2 rounded-xl border text-xs font-extrabold flex items-center justify-center transition cursor-pointer shrink-0 ${
+                    isSearchOpen || searchQuery.trim().length > 0
+                      ? 'bg-emerald-700 border-emerald-700 text-white'
+                      : isDay
+                      ? 'bg-white border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-800'
+                      : 'bg-[#0a2329] border-[#1a4c56] text-emerald-200 hover:border-emerald-400'
+                  }`}
+                  aria-label={isBn ? 'সুন্নাহ খুঁজুন' : 'Search Sunnahs'}
                 >
-                  <X className="w-4 h-4" />
+                  {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
                 </button>
-              )}
+              </div>
             </div>
-          )}
 
-          {/* ================================================================= */}
-          {/* SINGLE-LINE COMPACT TITLE BAR                                     */}
-          {/* ================================================================= */}
+            {/* Expandable Search Bar */}
+            {(isSearchOpen || searchQuery.trim().length > 0) && (
+              <div className="relative animate-in fade-in duration-150">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  autoFocus={isSearchOpen}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    isBn
+                      ? 'যেকোনো সুন্নাহ, দোয়া, অধ্যায় বা হাদিস সূত্র (যেমন: বুখারী, মিসওয়াক, সুতরাহ, সকাল-সন্ধ্যা) লিখে খুঁজুন...'
+                      : 'Search across all 52 chapters, Arabic duas or Hadith references...'
+                  }
+                  className={`w-full min-h-[44px] rounded-2xl pl-10 pr-10 py-2.5 border text-xs sm:text-sm focus:outline-none ${
+                    isDay
+                      ? 'bg-white border-[#dfd6be] text-slate-900 focus:border-emerald-700'
+                      : 'bg-[#071f24] border-[#194650] text-white focus:border-emerald-400'
+                  }`}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+
           {searchQuery.trim().length === 0 && (
             <div className="space-y-3">
-              <div
-                className={`rounded-2xl border px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2.5 overflow-x-auto scrollbar-none ${
-                  isDay
-                    ? 'bg-[#fffdf7] border-[#dfd6be]'
-                    : 'bg-[#071f24] border-[#194650]'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <h1
-                    className={`text-xs sm:text-sm font-black tracking-tight truncate ${
-                      isDay ? 'text-slate-900' : 'text-white'
-                    }`}
-                  >
-                    {isBn
-                      ? 'প্রিয় নবী ﷺ-এর পবিত্র সুন্নাহয় ভোর থেকে ঘুম পর্যন্ত পূর্ণাঙ্গ দিন-রাত'
-                      : "Living the Prophet's (ﷺ) Sunnah From Dawn Until Sleep"}
-                  </h1>
-                  <span
-                    className={`hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold tabular-nums shrink-0 ${
-                      isDay ? 'text-[#006A4E]' : 'text-emerald-300'
-                    }`}
-                  >
-                    <span aria-hidden="true" className="opacity-40">
-                      ·
-                    </span>
-                    <span>
-                      {isBn
-                        ? `${toBnDigits(DAILY_SUNNAH_CATEGORIES.length)} অধ্যায় · ${toBnDigits(
-                            TOTAL_DAILY_SUNNAH_COUNT
-                          )}+ আমল`
-                        : `${DAILY_SUNNAH_CATEGORIES.length} Ch. · ${TOTAL_DAILY_SUNNAH_COUNT}+ Sunnahs`}
-                    </span>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (soundEnabled) soundHaptics.playTap();
-                      setActiveTab('saved');
-                    }}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-xl border text-[11px] font-extrabold tabular-nums flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                      isDay
-                        ? 'bg-[#f1f6f3] hover:bg-emerald-50 border-[#d4e5db] text-[#006A4E]'
-                        : 'bg-[#0c2b31] hover:bg-[#113740] border-[#1a4c56] text-emerald-300'
-                    }`}
-                    title={isBn ? 'আজকের আমলের অগ্রগতি' : "Today's Progress"}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      {isBn
-                        ? `${toBnDigits(checkedIds.length)}/${toBnDigits(
-                            TOTAL_DAILY_SUNNAH_COUNT
-                          )} (${toBnDigits(todayCompletionPct)}%)`
-                        : `${checkedIds.length}/${TOTAL_DAILY_SUNNAH_COUNT} (${todayCompletionPct}%)`}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (soundEnabled) soundHaptics.playTap();
-                      setShowBookGuide((prev) => !prev);
-                    }}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-xl border text-[11px] font-extrabold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                      showBookGuide
-                        ? 'bg-emerald-700 border-emerald-700 text-white'
-                        : isDay
-                        ? 'bg-[#faf4e4] hover:bg-[#f2ebd4] border-[#dfd6be] text-emerald-900'
-                        : 'bg-[#0b272d] hover:bg-[#10363f] border-[#1a4c56] text-emerald-200'
-                    }`}
-                  >
-                    <BookMarked className="w-3.5 h-3.5 shrink-0" />
-                    <span className="hidden sm:inline">
-                      {isBn ? 'গ্রন্থ ভূমিকা' : 'Book Intro'}
-                    </span>
-                    {showBookGuide ? (
-                      <ChevronUp className="w-3 h-3 shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-3 h-3 shrink-0" />
-                    )}
-                  </button>
-
-                  {resumeCategory && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (soundEnabled) soundHaptics.playTap();
-                        setSelectedCategoryId(resumeCategory.id);
-                      }}
-                      className="hidden sm:inline-flex min-h-[30px] px-2.5 py-1 rounded-xl bg-[#006A4E] hover:bg-[#005840] text-white text-[11px] font-extrabold items-center gap-1 transition cursor-pointer whitespace-nowrap"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate max-w-[140px]">
-                        {isBn ? resumeCategory.titleBn : resumeCategory.titleEn}
-                      </span>
-                      <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
               {/* Expandable Scholarly Book Intro (Ch 01 + Ch 34 + Ch 36) */}
               {showBookGuide && (
                 <section
@@ -1512,17 +1456,32 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
                         সংকলন: {DAILY_SUNNAH_BOOK_META.authorBn} · {DAILY_SUNNAH_BOOK_META.publisherBn}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowBookGuide(false)}
-                      className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
-                        isDay
-                          ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
-                          : 'bg-[#0b272d] border-[#1a4c56] text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      {isBn ? 'বন্ধ করুন' : 'Close'}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {resumeCategory && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (soundEnabled) soundHaptics.playTap();
+                            setSelectedCategoryId(resumeCategory.id);
+                          }}
+                          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#006A4E] hover:bg-[#005840] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span>{isBn ? `পড়ুন: ${resumeCategory.titleBn}` : resumeCategory.titleEn}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowBookGuide(false)}
+                        className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                          isDay
+                            ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
+                            : 'bg-[#0b272d] border-[#1a4c56] text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {isBn ? 'বন্ধ করুন' : 'Close'}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Opening Verse & Hasan Al-Basri Quote */}
