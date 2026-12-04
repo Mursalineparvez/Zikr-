@@ -522,6 +522,8 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
   const kaabaDialX = 80 + 52 * Math.cos(qiblaAngleRad);
   const kaabaDialY = 80 + 52 * Math.sin(qiblaAngleRad);
 
+  const isFriday = currentDate.getDay() === 5;
+
   // 5 Daily Prayers with comprehensive metadata and localized text
   const fiveDailyPrayers = useMemo(() => {
     const now = new Date();
@@ -542,13 +544,31 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
       },
       {
         id: 'Dhuhr',
-        name: (SALAT_TEXTS.prayerNames.Dhuhr as any)[lang] || 'Dhuhr',
+        name: isFriday
+          ? (SALAT_TEXTS.prayerNames.Jummah as any)?.[lang] || "Jumu'ah"
+          : (SALAT_TEXTS.prayerNames.Dhuhr as any)[lang] || 'Dhuhr',
         icon: Sun,
         time: prayerData.dhuhr,
         iconColor: 'text-emerald-500',
-        rakatsSummary: lang === 'bn' ? '৪ সুন্নাত, ৪ ফরজ, ২ সুন্নাত, ২ নফল' : lang === 'ar' ? '٤ سنة، ٤ فرض، ٢ سنة، ٢ نفل' : '4 Sunnah, 4 Fard, 2 Sunnah, 2 Nafl',
+        rakatsSummary: isFriday
+          ? lang === 'bn'
+            ? '৪ কাবলাল জুম্মা, ২ ফরজ, ৪ বাদাল জুম্মা, ২ নফল'
+            : lang === 'ar'
+            ? '٤ قبلية، ٢ فرض، ٤ بعدية، ٢ نفل'
+            : "4 Qablal Jumu'ah, 2 Fard, 4 Ba'dal Jumu'ah, 2 Nafl"
+          : lang === 'bn'
+          ? '৪ সুন্নাত, ৪ ফরজ, ২ সুন্নাত, ২ নফল'
+          : lang === 'ar'
+          ? '٤ سنة، ٤ فرض، ٢ سنة، ٢ نفل'
+          : '4 Sunnah, 4 Fard, 2 Sunnah, 2 Nafl',
         totalRakats: '12',
-        virtue: lang === 'bn'
+        virtue: isFriday
+          ? lang === 'bn'
+            ? 'সূর্য উদিত হওয়া দিনগুলোর মধ্যে শ্রেষ্ঠ দিন হলো জুম্মার দিন। যে সুন্দরভাবে অজু করে জুম্মায় আসে ও চুপচাপ খুতবা শোনে, তার এক জুম্মা থেকে পরবর্তী জুম্মা ও অতিরিক্ত ৩ দিনের গুনাহ মাফ হয়ে যায়। (সহিহ মুসলিম ৮৫৪, ৮৫৭)'
+            : lang === 'ar'
+            ? 'خير يوم طلعت عليه الشمس يوم الجمعة؛ من توضأ فأحسن الوضوء ثم أتى الجمعة فاستمع وأنصت غفر له ما بينه وبين الجمعة وزيادة ثلاثة أيام. (صحيح مسلم ٨٥٤، ٨٥٧)'
+            : "The best day the sun rises over is Friday; whoever performs ablution well, attends Jumu'ah, and listens quietly to the Khutbah is forgiven until the next Friday plus three days. (Sahih Muslim 854, 857)"
+          : lang === 'bn'
           ? 'সূর্য ঢলে পড়ার পর আসমানের দরজাসমূহ উন্মুক্ত করা হয় এবং সৎ আমল গৃহীত হয়। (তিরমিজি ৪৭৮)'
           : lang === 'ar'
           ? 'إنها ساعة تفتح فيها أبواب السماء، فأحب أن يصعد لي فيها عمل صالح. (الترمذي ٤٧٨)'
@@ -604,7 +624,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
       const isPast = fard ? now > fard.endDate && !isActive : false;
       return { ...cfg, fard, isActive, isPast };
     });
-  }, [prayerData, lang, liveTick]);
+  }, [prayerData, lang, liveTick, isFriday]);
 
   // Weather icon renderer
   const renderWeatherIcon = () => {
@@ -627,8 +647,10 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     }
   };
 
-  const activePrayerNameLocalized = (SALAT_TEXTS.prayerNames as any)[activeFard.id]?.[lang] || activeFard.name;
-  const nextPrayerNameLocalized = (SALAT_TEXTS.prayerNames as any)[prayerData.nextPrayerName]?.[lang] || prayerData.nextPrayerName;
+  const activePrayerLookupKey = isFriday && activeFard.id === 'Dhuhr' ? 'Jummah' : activeFard.id;
+  const nextPrayerLookupKey = isFriday && prayerData.nextPrayerName === 'Dhuhr' ? 'Jummah' : prayerData.nextPrayerName;
+  const activePrayerNameLocalized = (SALAT_TEXTS.prayerNames as any)[activePrayerLookupKey]?.[lang] || activeFard.name;
+  const nextPrayerNameLocalized = (SALAT_TEXTS.prayerNames as any)[nextPrayerLookupKey]?.[lang] || prayerData.nextPrayerName;
 
   const getProhibitedMeta = (iconType: string, fallbackName: string) => {
     if (iconType === 'sunrise') {
@@ -866,6 +888,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             playAdhanLabel={(SALAT_TEXTS.hero.playAdhan as any)[lang] || 'Play Adhan'}
             playingAdhanLabel={(SALAT_TEXTS.hero.playingAdhan as any)[lang] || 'Playing Adhan'}
             onTogglePlayAdhan={() => togglePlayAdhan(`${activePrayerNameLocalized} Adhan`)}
+            isFriday={isFriday}
           />
 
           {/* Location, Auto GPS & Qibla Compass Control Dock (directly below Hero Arc Card) */}

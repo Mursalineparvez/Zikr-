@@ -26,6 +26,7 @@ import { formatLocalizedNumber, SALAT_TEXTS } from '../utils/salatTranslations';
 import { soundHaptics } from '../utils/audioHaptics';
 
 export type WaqtNodeKey = 'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
+export type NaflNodeKey = 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud';
 
 interface SalatAmalArcCardProps {
   prayerData: FormattedPrayerTimes;
@@ -46,9 +47,11 @@ interface SalatAmalArcCardProps {
   playAdhanLabel?: string;
   playingAdhanLabel?: string;
   onTogglePlayAdhan?: () => void;
+  isFriday?: boolean;
 }
 
-type ActiveFilterMode = 'all' | 'anytime' | WaqtNodeKey;
+type NaflFilterMode = 'nafl_all' | `nafl_${NaflNodeKey}`;
+type ActiveFilterMode = 'all' | 'anytime' | WaqtNodeKey | NaflFilterMode;
 
 interface Point2D {
   x: number;
@@ -62,6 +65,12 @@ const ARC_C2: Point2D = { x: 316, y: 6 };    // Upper-right descent control poin
 const ARC_P3: Point2D = { x: 380, y: 146 };  // Isha (inside shaded below-horizon band on right)
 const HORIZON_Y = 118;
 
+// Parallel Nafl arc directly beneath the main prayer arc (after Fajr -> Tahajjud)
+const NAFL_P0: Point2D = { x: 66, y: 214 };  // Ishraq (after Fajr / post-sunrise)
+const NAFL_C1: Point2D = { x: 146, y: 126 }; // Parallel lower-left climb
+const NAFL_C2: Point2D = { x: 296, y: 134 }; // Parallel lower-right descent
+const NAFL_P3: Point2D = { x: 352, y: 222 }; // Tahajjud (last third of night before Fajr)
+
 const NODE_T_MAP: Record<WaqtNodeKey, number> = {
   Fajr: 0.0,
   Dhuhr: 0.45,
@@ -70,7 +79,22 @@ const NODE_T_MAP: Record<WaqtNodeKey, number> = {
   Isha: 1.0,
 };
 
+const NAFL_NODE_T_MAP: Record<NaflNodeKey, number> = {
+  Ishraq: 0.0,
+  Chast: 0.34,
+  Awwabin: 0.70,
+  Tahajjud: 1.0,
+};
+
 const WAQT_ORDER: WaqtNodeKey[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+const NAFL_ORDER: NaflNodeKey[] = ['Ishraq', 'Chast', 'Awwabin', 'Tahajjud'];
+
+const NAFL_ITEM_ID_BY_KEY: Record<NaflNodeKey, string> = {
+  Ishraq: 'ishraq',
+  Chast: 'duha',
+  Awwabin: 'awwabin',
+  Tahajjud: 'tahajjud',
+};
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -80,33 +104,54 @@ function lerpPoint(p1: Point2D, p2: Point2D, t: number): Point2D {
   return { x: lerp(p1.x, p2.x, t), y: lerp(p1.y, p2.y, t) };
 }
 
-function evalCubicBezier(t: number): Point2D {
+function evalCubicBezierOn(
+  p0: Point2D,
+  c1: Point2D,
+  c2: Point2D,
+  p3: Point2D,
+  t: number
+): Point2D {
   const u = 1 - t;
   const tt = t * t;
   const uu = u * u;
   const uuu = uu * u;
   const ttt = tt * t;
   return {
-    x: uuu * ARC_P0.x + 3 * uu * t * ARC_C1.x + 3 * u * tt * ARC_C2.x + ttt * ARC_P3.x,
-    y: uuu * ARC_P0.y + 3 * uu * t * ARC_C1.y + 3 * u * tt * ARC_C2.y + ttt * ARC_P3.y,
+    x: uuu * p0.x + 3 * uu * t * c1.x + 3 * u * tt * c2.x + ttt * p3.x,
+    y: uuu * p0.y + 3 * uu * t * c1.y + 3 * u * tt * c2.y + ttt * p3.y,
   };
 }
 
-// De Casteljau split for exact golden progress sub-curve from t = 0 to t = currentT
-function getSubCubicBezierPath(t: number): { path: string; endPoint: Point2D } {
+function evalCubicBezier(t: number): Point2D {
+  return evalCubicBezierOn(ARC_P0, ARC_C1, ARC_C2, ARC_P3, t);
+}
+
+// De Casteljau split for exact progress sub-curve from t = 0 to t = currentT
+function getSubCubicBezierPathOn(
+  p0: Point2D,
+  c1: Point2D,
+  c2: Point2D,
+  p3: Point2D,
+  t: number
+): { path: string; endPoint: Point2D } {
   const clampedT = Math.max(0, Math.min(1, t));
-  const p01 = lerpPoint(ARC_P0, ARC_C1, clampedT);
-  const p12 = lerpPoint(ARC_C1, ARC_C2, clampedT);
-  const p23 = lerpPoint(ARC_C2, ARC_P3, clampedT);
+  const p01 = lerpPoint(p0, c1, clampedT);
+  const p12 = lerpPoint(c1, c2, clampedT);
+  const p23 = lerpPoint(c2, p3, clampedT);
   const p012 = lerpPoint(p01, p12, clampedT);
   const p123 = lerpPoint(p12, p23, clampedT);
   const endPoint = lerpPoint(p012, p123, clampedT);
 
-  const path = `M ${ARC_P0.x.toFixed(2)} ${ARC_P0.y.toFixed(2)} C ${p01.x.toFixed(2)} ${p01.y.toFixed(2)}, ${p012.x.toFixed(2)} ${p012.y.toFixed(2)}, ${endPoint.x.toFixed(2)} ${endPoint.y.toFixed(2)}`;
+  const path = `M ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} C ${p01.x.toFixed(2)} ${p01.y.toFixed(2)}, ${p012.x.toFixed(2)} ${p012.y.toFixed(2)}, ${endPoint.x.toFixed(2)} ${endPoint.y.toFixed(2)}`;
   return { path, endPoint };
 }
 
+function getSubCubicBezierPath(t: number): { path: string; endPoint: Point2D } {
+  return getSubCubicBezierPathOn(ARC_P0, ARC_C1, ARC_C2, ARC_P3, t);
+}
+
 const FULL_ARC_PATH = `M ${ARC_P0.x} ${ARC_P0.y} C ${ARC_C1.x} ${ARC_C1.y}, ${ARC_C2.x} ${ARC_C2.y}, ${ARC_P3.x} ${ARC_P3.y}`;
+const FULL_NAFL_ARC_PATH = `M ${NAFL_P0.x} ${NAFL_P0.y} C ${NAFL_C1.x} ${NAFL_C1.y}, ${NAFL_C2.x} ${NAFL_C2.y}, ${NAFL_P3.x} ${NAFL_P3.y}`;
 
 const FARDH_ID_BY_WAQT = (isFriday: boolean): Record<WaqtNodeKey, string> => ({
   Fajr: 'fajr',
@@ -135,12 +180,13 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
   playAdhanLabel,
   playingAdhanLabel,
   onTogglePlayAdhan,
+  isFriday: isFridayProp,
 }) => {
   const isDay = themeMode === 'day';
   const lang = selectedLanguage || 'bn';
   const isBn = lang === 'bn';
   const isAr = lang === 'ar';
-  const isFriday = new Date().getDay() === 5;
+  const isFriday = isFridayProp ?? new Date().getDay() === 5;
   const todayKey = getTodayDateKey();
 
   const [dayLog, setDayLog] = useState<AamalDayLog>(() => getAamalLogForDate(todayKey));
@@ -176,8 +222,8 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     });
   }, [completedPrayers, isFriday, todayKey]);
 
-  // Build item-ID lookup for each of the 5 waqts and for "Any time"
-  const { waqtItemIds, anytimeItemIds, itemById } = useMemo(() => {
+  // Build item-ID lookup for each of the 5 waqts, the 4 parallel Nafl prayers, and "Any time"
+  const { waqtItemIds, naflItemIds, anytimeItemIds, itemById } = useMemo(() => {
     const map = new Map(dayLog.items.map((it) => [it.id, it]));
     const dhuhrPlanId = isFriday ? 'jummah' : 'dhuhr';
     const planLookup: Record<WaqtNodeKey, string> = {
@@ -206,19 +252,34 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
       }
     }
 
+    const nIds: Record<NaflNodeKey, string[]> = {
+      Ishraq: [],
+      Chast: [],
+      Awwabin: [],
+      Tahajjud: [],
+    };
+    const allNaflSet = new Set<string>();
+    for (const nk of NAFL_ORDER) {
+      const targetId = NAFL_ITEM_ID_BY_KEY[nk];
+      if (map.has(targetId)) {
+        nIds[nk] = [targetId];
+        allNaflSet.add(targetId);
+      }
+    }
+
     // Exclude alternate Friday/regular Dhuhr items from anytime list
     const excludedAltPlanId = isFriday ? 'dhuhr' : 'jummah';
     const altPlan = WAQT_SALAH_PLANS.find((p) => p.waqtId === excludedAltPlanId);
     const altSet = new Set<string>(altPlan ? altPlan.items.map((i) => i.id) : []);
 
     const anyIds = dayLog.items
-      .filter((item) => !allWaqtSet.has(item.id) && !altSet.has(item.id))
+      .filter((item) => !allWaqtSet.has(item.id) && !allNaflSet.has(item.id) && !altSet.has(item.id))
       .map((item) => item.id);
 
-    return { waqtItemIds: wIds, anytimeItemIds: anyIds, itemById: map };
+    return { waqtItemIds: wIds, naflItemIds: nIds, anytimeItemIds: anyIds, itemById: map };
   }, [dayLog.items, isFriday]);
 
-  // Compute completion counts per waqt, anytime, and overall
+  // Compute completion counts per waqt, per nafl, anytime, and overall
   const stats = useMemo(() => {
     const perWaqt: Record<WaqtNodeKey, { done: number; total: number }> = {
       Fajr: { done: 0, total: 0 },
@@ -239,20 +300,39 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
       waqtTotalAll += ids.length;
     }
 
+    const perNafl: Record<NaflNodeKey, { done: number; total: number }> = {
+      Ishraq: { done: 0, total: 0 },
+      Chast: { done: 0, total: 0 },
+      Awwabin: { done: 0, total: 0 },
+      Tahajjud: { done: 0, total: 0 },
+    };
+    let naflDoneTotal = 0;
+    let naflTotalAll = 0;
+    for (const nk of NAFL_ORDER) {
+      const ids = naflItemIds[nk];
+      const done = ids.filter((id) => itemById.get(id)?.completed).length;
+      perNafl[nk] = { done, total: ids.length };
+      naflDoneTotal += done;
+      naflTotalAll += ids.length;
+    }
+
     const anytimeDone = anytimeItemIds.filter((id) => itemById.get(id)?.completed).length;
     const anytimeTotal = anytimeItemIds.length;
 
     return {
       perWaqt,
+      perNafl,
+      naflDoneTotal,
+      naflTotalAll,
       anytimeDone,
       anytimeTotal,
-      totalDone: waqtDoneTotal + anytimeDone,
-      totalAll: waqtTotalAll + anytimeTotal,
+      totalDone: waqtDoneTotal + naflDoneTotal + anytimeDone,
+      totalAll: waqtTotalAll + naflTotalAll + anytimeTotal,
     };
-  }, [waqtItemIds, anytimeItemIds, itemById]);
+  }, [waqtItemIds, naflItemIds, anytimeItemIds, itemById]);
 
-  // Live current time formatted + exact piecewise sun position along the arc
-  const { nowFormatted, currentT, activeWaqtKey } = useMemo(() => {
+  // Live current time formatted + exact piecewise sun position along Fard arc & parallel Nafl arc
+  const { nowFormatted, currentT, activeWaqtKey, currentNaflT, activeNaflKey } = useMemo(() => {
     const now = new Date();
     const nowMs = now.getTime();
     const formatted = formatTime12h(now);
@@ -290,13 +370,64 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
       active = 'Isha';
     }
 
-    return { nowFormatted: formatted, currentT: t, activeWaqtKey: active };
+    // Parallel Nafl Timeline: After Fajr (Sunrise + 15m) -> Chast -> Awwabin -> Tahajjud
+    const sunriseMs = prayerData.sunriseDate.getTime();
+    const ishraqStartMs = sunriseMs + 15 * 60000;
+    const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
+    const zawalStartMs = dhuhrMs - 7 * 60000;
+    const awwabinStartMs = maghribMs + 10 * 60000;
+    const tahajjudStartMs = prayerData.tahajjudDate.getTime();
+    const prevTahajjudMs = tahajjudStartMs - 86400000;
+
+    let naflT = 0;
+    let naflActive: NaflNodeKey | null = null;
+
+    if (nowMs < fajrMs) {
+      if (nowMs >= prevTahajjudMs) {
+        naflT = 1;
+        naflActive = 'Tahajjud';
+      } else {
+        naflT = 0;
+        naflActive = null;
+      }
+    } else if (nowMs < ishraqStartMs) {
+      naflT = 0;
+      naflActive = null;
+    } else if (nowMs < chastStartMs) {
+      const ratio = (nowMs - ishraqStartMs) / Math.max(1, chastStartMs - ishraqStartMs);
+      naflT = lerp(NAFL_NODE_T_MAP.Ishraq, NAFL_NODE_T_MAP.Chast, ratio);
+      naflActive = 'Ishraq';
+    } else if (nowMs < awwabinStartMs) {
+      const ratio = (nowMs - chastStartMs) / Math.max(1, awwabinStartMs - chastStartMs);
+      naflT = lerp(NAFL_NODE_T_MAP.Chast, NAFL_NODE_T_MAP.Awwabin, ratio);
+      naflActive = nowMs < zawalStartMs ? 'Chast' : null;
+    } else if (nowMs < tahajjudStartMs) {
+      const ratio = (nowMs - awwabinStartMs) / Math.max(1, tahajjudStartMs - awwabinStartMs);
+      naflT = lerp(NAFL_NODE_T_MAP.Awwabin, NAFL_NODE_T_MAP.Tahajjud, ratio);
+      naflActive = nowMs < ishaMs ? 'Awwabin' : null;
+    } else {
+      naflT = 1;
+      naflActive = 'Tahajjud';
+    }
+
+    return {
+      nowFormatted: formatted,
+      currentT: t,
+      activeWaqtKey: active,
+      currentNaflT: naflT,
+      activeNaflKey: naflActive,
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prayerData, liveTick]);
 
   const { path: goldenProgressPath, endPoint: sunPoint } = useMemo(
     () => getSubCubicBezierPath(currentT),
     [currentT]
+  );
+
+  const { path: naflProgressPath, endPoint: naflDotPoint } = useMemo(
+    () => getSubCubicBezierPathOn(NAFL_P0, NAFL_C1, NAFL_C2, NAFL_P3, currentNaflT),
+    [currentNaflT]
   );
 
   // Live permissible vs prohibited (Makruh) solar window check (Sunrise, Zawal, Sunset)
@@ -350,8 +481,10 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
 
     return WAQT_ORDER.map((key) => {
       const pt = evalCubicBezier(NODE_T_MAP[key]);
+      const lookupKey = isFriday && key === 'Dhuhr' ? 'Jummah' : key;
       const localizedName =
-        (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[key]?.[lang] || key;
+        (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[lookupKey]?.[lang] ||
+        lookupKey;
       const { done, total } = stats.perWaqt[key];
       return {
         key,
@@ -365,7 +498,67 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         isCurrent: activeWaqtKey === key,
       };
     });
-  }, [prayerData, lang, stats.perWaqt, activeWaqtKey]);
+  }, [prayerData, lang, stats.perWaqt, activeWaqtKey, isFriday]);
+
+  // Precompute the 4 parallel Nafl node coordinates and timing windows (aligned vertically under Fajr, Dhuhr, Maghrib, Isha)
+  const naflNodes = useMemo(() => {
+    const ishraqInfo = prayerData.nafalPrayers.find((n) => n.id === 'ishraq');
+    const chastInfo = prayerData.nafalPrayers.find((n) => n.id === 'chast');
+    const awwabinInfo = prayerData.nafalPrayers.find((n) => n.id === 'awwabin');
+
+    const timeRangeByKey: Record<NaflNodeKey, string> = {
+      Ishraq: ishraqInfo ? `${ishraqInfo.startTime} - ${ishraqInfo.endTime}` : prayerData.sunrise,
+      Chast: chastInfo ? `${chastInfo.startTime} - ${chastInfo.endTime}` : prayerData.sunrise,
+      Awwabin: awwabinInfo ? `${awwabinInfo.startTime} - ${awwabinInfo.endTime}` : prayerData.maghrib,
+      Tahajjud: `${prayerData.tahajjud} - ${prayerData.fajr}`,
+    };
+
+    // Align vertically below Fajr, Dhuhr, Maghrib, and Isha X positions
+    const fajrPt = evalCubicBezier(NODE_T_MAP.Fajr);
+    const dhuhrPt = evalCubicBezier(NODE_T_MAP.Dhuhr);
+    const maghribPt = evalCubicBezier(NODE_T_MAP.Maghrib);
+    const ishaPt = evalCubicBezier(NODE_T_MAP.Isha);
+
+    const verticalY = 168; // Neat horizontal row directly underneath the 5-waqt arc
+
+    const coords: Record<NaflNodeKey, Point2D> = {
+      Ishraq: { x: fajrPt.x + 8, y: verticalY },
+      Chast: { x: dhuhrPt.x - 14, y: verticalY },
+      Awwabin: { x: maghribPt.x - 6, y: verticalY },
+      Tahajjud: { x: ishaPt.x - 12, y: verticalY },
+    };
+
+    return NAFL_ORDER.map((key) => {
+      const pt = coords[key];
+      const shortName =
+        key === 'Chast'
+          ? isBn
+            ? 'চাশত'
+            : isAr
+            ? 'الضحى'
+            : lang === 'en'
+            ? 'Duha'
+            : (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>).Chast?.[lang] || 'Duha'
+          : (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[key]?.[lang] || key;
+
+      const { done, total } = stats.perNafl[key];
+      return {
+        key,
+        filterKey: `nafl_${key}` as NaflFilterMode,
+        name: shortName,
+        fullName:
+          (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[key]?.[lang] ||
+          shortName,
+        timeRange: timeRangeByKey[key],
+        x: pt.x,
+        y: pt.y,
+        done,
+        total,
+        isAllDone: total > 0 && done === total,
+        isCurrent: activeNaflKey === key,
+      };
+    });
+  }, [prayerData, lang, isBn, isAr, stats.perNafl, activeNaflKey]);
 
   const toggleItemCompleted = useCallback(
     (itemId: string) => {
@@ -424,19 +617,31 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         .map((id) => itemById.get(id))
         .filter((x): x is NonNullable<typeof x> => Boolean(x));
     }
+    if (activeFilter === 'nafl_all') {
+      return NAFL_ORDER.flatMap((nk) => naflItemIds[nk])
+        .map((id) => itemById.get(id))
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+    }
+    if (activeFilter.startsWith('nafl_')) {
+      const nk = activeFilter.replace('nafl_', '') as NaflNodeKey;
+      return (naflItemIds[nk] || [])
+        .map((id) => itemById.get(id))
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+    }
     if (activeFilter === 'all') {
       const orderedIds = [
         ...WAQT_ORDER.flatMap((w) => waqtItemIds[w]),
+        ...NAFL_ORDER.flatMap((nk) => naflItemIds[nk]),
         ...anytimeItemIds,
       ];
       return orderedIds
         .map((id) => itemById.get(id))
         .filter((x): x is NonNullable<typeof x> => Boolean(x));
     }
-    return waqtItemIds[activeFilter]
+    return (waqtItemIds[activeFilter as WaqtNodeKey] || [])
       .map((id) => itemById.get(id))
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
-  }, [activeFilter, waqtItemIds, anytimeItemIds, itemById]);
+  }, [activeFilter, waqtItemIds, naflItemIds, anytimeItemIds, itemById]);
 
   const activeFilterTitle = useMemo(() => {
     if (activeFilter === 'all') {
@@ -445,15 +650,33 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     if (activeFilter === 'anytime') {
       return isBn ? 'যেকোনো সময়ের আমল' : isAr ? 'أعمال في أي وقت' : 'Any Time Amals';
     }
+    if (activeFilter === 'nafl_all') {
+      return isBn
+        ? 'দৈনিক নফল সালাত (ইশরাক → তাহাজ্জুদ)'
+        : isAr
+        ? 'النوافل اليومية (الإشراق ← التهجد)'
+        : 'Daily Nafl Prayers (Ishraq → Tahajjud)';
+    }
+    if (activeFilter.startsWith('nafl_')) {
+      const nk = activeFilter.replace('nafl_', '') as NaflNodeKey;
+      const localizedNafl =
+        (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[nk]?.[lang] || nk;
+      return isBn
+        ? `${localizedNafl} নফল সালাত`
+        : isAr
+        ? `نافلة ${localizedNafl}`
+        : `${localizedNafl} Nafl Prayer`;
+    }
+    const lookupKey = isFriday && activeFilter === 'Dhuhr' ? 'Jummah' : activeFilter;
     const localizedWaqt =
-      (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[activeFilter]?.[lang] ||
-      activeFilter;
+      (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[lookupKey]?.[lang] ||
+      lookupKey;
     return isBn
       ? `${localizedWaqt} ওয়াক্তের আমল`
       : isAr
       ? `أعمال وقت ${localizedWaqt}`
       : `${localizedWaqt} Amals`;
-  }, [activeFilter, isAr, isBn, lang]);
+  }, [activeFilter, isAr, isBn, isFriday, lang]);
 
   // Localized labels matching the reference design
   const amalDoneText = isBn
@@ -469,6 +692,11 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     : `Now - ${nowFormatted}`;
 
   const allAmalLabel = isBn ? 'সব আমল' : isAr ? 'كل الأعمال' : 'All amal';
+  const naflGroupLabel = isBn
+    ? `নফল - ${formatLocalizedNumber(stats.naflDoneTotal, lang)}/${formatLocalizedNumber(stats.naflTotalAll, lang)}`
+    : isAr
+    ? `النوافل - ${formatLocalizedNumber(stats.naflDoneTotal, lang)}/${formatLocalizedNumber(stats.naflTotalAll, lang)}`
+    : `Nafl - ${stats.naflDoneTotal}/${stats.naflTotalAll}`;
   const anyTimeLabel = isBn
     ? `যেকোনো সময় - ${formatLocalizedNumber(stats.anytimeDone, lang)}/${formatLocalizedNumber(stats.anytimeTotal, lang)}`
     : isAr
@@ -617,13 +845,13 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         }`}
       >
         <svg
-          viewBox="0 0 420 208"
+          viewBox="0 0 420 278"
           className="w-full h-auto block select-none overflow-visible"
           role="img"
           aria-label={
             isBn
-              ? 'ফজর থেকে এশা পর্যন্ত নামাজের সময় ও আমলের বক্ররেখা'
-              : 'Prayer schedule and daily amal arc from Fajr to Isha'
+              ? 'ফজর থেকে এশা এবং সমান্তরাল নফল নামাজের সময় ও আমলের বক্ররেখা'
+              : 'Prayer schedule and parallel Nafl prayer arc from post-Fajr to Tahajjud'
           }
         >
           <defs>
@@ -679,6 +907,13 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
               <stop offset="0%" stopColor="#f59e0b" />
               <stop offset="55%" stopColor="#eab308" />
               <stop offset="100%" stopColor="#d97706" />
+            </linearGradient>
+
+            {/* Parallel Nafl Arc Progress Gradient (Serene Teal-Emerald) */}
+            <linearGradient id="naflArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor={isDay ? '#0d9488' : '#2dd4bf'} />
+              <stop offset="55%" stopColor={isDay ? '#059669' : '#34d399'} />
+              <stop offset="100%" stopColor={isDay ? '#047857' : '#10b981'} />
             </linearGradient>
           </defs>
 
@@ -740,12 +975,12 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
             </g>
           </g>
 
-          {/* Shaded Below-Horizon Band (Night / Pre-Sunrise & Post-Sunset zone) */}
+          {/* Shaded Below-Horizon Band (Houses the Parallel Nafl Prayer Arc: Post-Fajr -> Tahajjud) */}
           <rect
             x="10"
             y={HORIZON_Y + 2}
             width="400"
-            height="78"
+            height="148"
             rx="18"
             fill={trayFill}
             stroke={isDay ? 'var(--app-border, #cde6da)' : 'var(--app-dark-border, #133a30)'}
@@ -895,9 +1130,9 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
 
                 {/* Subtle Label Backing for Crisp Readability over Horizon & Skyline */}
                 <rect
-                  x={node.key === 'Maghrib' ? -27 : -22}
+                  x={node.key === 'Maghrib' || (isFriday && node.key === 'Dhuhr') ? -27 : -22}
                   y={labelY - node.y - 10}
-                  width={node.key === 'Maghrib' ? 54 : 44}
+                  width={node.key === 'Maghrib' || (isFriday && node.key === 'Dhuhr') ? 54 : 44}
                   height="15.5"
                   rx="7.5"
                   fill={isBelowHorizon ? labelPillTrayFill : labelPillFill}
@@ -918,6 +1153,167 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
               </g>
             );
           })}
+
+          {/* =============================================================== */}
+          {/* SLIM HORIZONTAL LINE NAFL SALAH STRIP (Ishraq → Chast → Awwabin → Tahajjud) */}
+          {/* =============================================================== */}
+          <g>
+            {/* Slim Straight Horizontal Track Line */}
+            <line
+              x1="52"
+              y1="184"
+              x2="368"
+              y2="184"
+              stroke={isDay ? '#99cbb9' : '#1b5548'}
+              strokeWidth="2.2"
+              strokeDasharray="3 3"
+              strokeLinecap="round"
+            />
+
+            {/* Section Title Pill on the Left of the Track */}
+            <rect
+              x="16"
+              y="176.5"
+              width="40"
+              height="15"
+              rx="7.5"
+              fill={isDay ? '#0d9488' : '#115e59'}
+            />
+            <text
+              x="36"
+              y="186.8"
+              textAnchor="middle"
+              fill="#ffffff"
+              fontSize="7.5"
+              fontWeight="800"
+            >
+              {isBn ? 'নফল' : 'Nafl'}
+            </text>
+
+            {/* 4 Interactive Slim Nafl Nodes along the Straight Line */}
+            {naflNodes.map((nNode, idx) => {
+              const isSelected = drawerOpen && activeFilter === nNode.filterKey;
+              const accentRing = isDay ? '#0d9488' : '#2dd4bf';
+              const ringColor = isSelected
+                ? '#E5A900'
+                : nNode.isAllDone
+                ? 'var(--app-primary-mid, #10B981)'
+                : nNode.isCurrent
+                ? accentRing
+                : isDay
+                ? '#9ed3be'
+                : '#1f5b4d';
+
+              // Distribute X evenly across the slim line (X: 95, 185, 275, 365)
+              const lineX = 95 + idx * 90;
+              const lineY = 184;
+              const fractionText = `${formatLocalizedNumber(nNode.done, lang)}/${formatLocalizedNumber(nNode.total, lang)}`;
+
+              return (
+                <g
+                  key={nNode.key}
+                  transform={`translate(${lineX.toFixed(1)}, ${lineY.toFixed(1)})`}
+                  onClick={() => handleSelectFilter(nNode.filterKey)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectFilter(nNode.filterKey);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${nNode.fullName} ${nNode.done}/${nNode.total} (${nNode.timeRange})`}
+                  className="cursor-pointer outline-none group"
+                >
+                  {/* Touch Target */}
+                  <circle r="22" fill="transparent" />
+
+                  {/* Active/Selection Glow */}
+                  {(isSelected || nNode.isCurrent) && (
+                    <circle
+                      r="18"
+                      fill={isSelected ? '#E5A900' : accentRing}
+                      fillOpacity={isSelected ? '0.22' : '0.16'}
+                    />
+                  )}
+
+                  {/* Slim Node Circle */}
+                  <circle
+                    r="13.5"
+                    fill={nodeFill}
+                    stroke={ringColor}
+                    strokeWidth={isSelected || nNode.isCurrent ? '3.2' : '2.6'}
+                    filter="url(#nodeSoftShadow)"
+                    className="transition-all duration-200"
+                  />
+
+                  {/* Completed Checkmark Indicator */}
+                  {nNode.isAllDone && (
+                    <circle
+                      cx="9.5"
+                      cy="-9.5"
+                      r="4.2"
+                      fill={accentRing}
+                      stroke={nodeFill}
+                      strokeWidth="1.2"
+                    />
+                  )}
+
+                  {/* Fraction text inside node */}
+                  <text
+                    x="0"
+                    y="3.2"
+                    textAnchor="middle"
+                    fill={
+                      nNode.isAllDone
+                        ? isDay
+                          ? '#0f766e'
+                          : '#5eead4'
+                        : nodeTextColor
+                    }
+                    fontSize="9.5"
+                    fontWeight="800"
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {fractionText}
+                  </text>
+
+                  {/* Label Pill Backing */}
+                  <rect
+                    x="-24"
+                    y="17"
+                    width="48"
+                    height="14"
+                    rx="7"
+                    fill={labelPillTrayFill}
+                    fillOpacity="0.95"
+                  />
+
+                  {/* Nafl Name directly beneath */}
+                  <text
+                    x="0"
+                    y="27"
+                    textAnchor="middle"
+                    fill={
+                      isSelected
+                        ? isDay
+                          ? '#B47600'
+                          : '#FCD34D'
+                        : nNode.isCurrent
+                        ? isDay
+                          ? '#0f766e'
+                          : '#5eead4'
+                        : nodeLabelColor
+                    }
+                    fontSize="9.5"
+                    fontWeight={isSelected || nNode.isCurrent ? '800' : '700'}
+                  >
+                    {nNode.name}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
         </svg>
       </div>
 
@@ -972,7 +1368,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         </div>
       </div>
 
-      {/* 4. Bottom Action Row: [All amal] [∞ Any time - X/Y] [Expand Chevron] */}
+      {/* 4. Bottom Action Row: [All amal] [Nafl - X/4] [∞ Any time - X/Y] [Expand Chevron] */}
       <div className="flex items-center justify-between gap-2 px-3.5 sm:px-4 pb-3.5 pt-0.5 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -988,6 +1384,21 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           >
             <List className="w-4 h-4 shrink-0" />
             <span>{allAmalLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelectFilter('nafl_all')}
+            className={`min-h-[42px] px-3.5 py-2 rounded-full text-[12.5px] font-bold flex items-center gap-1.5 tabular-nums transition-all active:scale-95 cursor-pointer ${
+              activeFilter === 'nafl_all' || activeFilter.startsWith('nafl_')
+                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-sm shadow-teal-600/25'
+                : isDay
+                ? 'bg-[var(--app-surface-soft,#f1f8f4)] text-teal-800 border border-[var(--app-border,#cbe6d8)] hover:border-teal-500/60'
+                : 'bg-[var(--app-dark-surface-soft,#0e2d26)] text-teal-200 border border-[var(--app-dark-border,#184850)] hover:border-teal-400/50'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>{naflGroupLabel}</span>
           </button>
 
           <button
@@ -1056,35 +1467,69 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
             </div>
 
             {/* If a specific waqt is selected, show its live time & details button */}
-            {activeFilter !== 'all' && activeFilter !== 'anytime' && (
+            {activeFilter !== 'all' &&
+              activeFilter !== 'anytime' &&
+              activeFilter !== 'nafl_all' &&
+              !activeFilter.startsWith('nafl_') && (
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-[11px] font-mono font-bold flex items-center gap-1 ${
+                      isDay ? 'text-[#555B57]' : 'text-emerald-300/80'
+                    }`}
+                  >
+                    <Clock className="w-3 h-3" />
+                    {formatLocalizedNumber(
+                      nodes.find((n) => n.key === activeFilter)?.time || '',
+                      lang
+                    )}
+                  </span>
+                  {onOpenPrayerDetails && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        onOpenPrayerDetails(activeFilter as WaqtNodeKey);
+                      }}
+                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full transition cursor-pointer ${
+                        isDay
+                          ? 'bg-[#E5A900]/15 text-[#9A6E00] hover:bg-[#E5A900]/25'
+                          : 'bg-amber-400/15 text-amber-300 hover:bg-amber-400/25'
+                      }`}
+                    >
+                      {isBn ? 'বিস্তারিত' : isAr ? 'التفاصيل' : 'Details'}
+                    </button>
+                  )}
+                </div>
+              )}
+
+            {/* If a specific parallel Nafl node is selected, show its live time window & "All Nafl" toggle */}
+            {activeFilter.startsWith('nafl_') && activeFilter !== 'nafl_all' && (
               <div className="flex items-center gap-2">
                 <span
                   className={`text-[11px] font-mono font-bold flex items-center gap-1 ${
-                    isDay ? 'text-[#555B57]' : 'text-emerald-300/80'
+                    isDay ? 'text-teal-800' : 'text-teal-300/85'
                   }`}
                 >
                   <Clock className="w-3 h-3" />
                   {formatLocalizedNumber(
-                    nodes.find((n) => n.key === activeFilter)?.time || '',
+                    naflNodes.find((n) => n.filterKey === activeFilter)?.timeRange || '',
                     lang
                   )}
                 </span>
-                {onOpenPrayerDetails && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (soundEnabled) soundHaptics.playTap();
-                      onOpenPrayerDetails(activeFilter);
-                    }}
-                    className={`text-[11px] font-bold px-2.5 py-1 rounded-full transition cursor-pointer ${
-                      isDay
-                        ? 'bg-[#E5A900]/15 text-[#9A6E00] hover:bg-[#E5A900]/25'
-                        : 'bg-amber-400/15 text-amber-300 hover:bg-amber-400/25'
-                    }`}
-                  >
-                    {isBn ? 'বিস্তারিত' : isAr ? 'التفاصيل' : 'Details'}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) soundHaptics.playTap();
+                    setActiveFilter('nafl_all');
+                  }}
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-full transition cursor-pointer ${
+                    isDay
+                      ? 'bg-teal-500/15 text-teal-800 hover:bg-teal-500/25'
+                      : 'bg-teal-400/15 text-teal-300 hover:bg-teal-400/25'
+                  }`}
+                >
+                  {isBn ? 'সব নফল' : isAr ? 'كل النوافل' : 'All Nafl'}
+                </button>
               </div>
             )}
           </div>

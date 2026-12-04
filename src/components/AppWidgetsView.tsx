@@ -32,7 +32,7 @@ import {
   FormattedPrayerTimes,
   POPULAR_CITIES,
 } from '../utils/prayerTimes';
-import { formatLocalizedNumber, getLocalizedHijriAndGregorian } from '../utils/salatTranslations';
+import { formatLocalizedNumber, getLocalizedHijriAndGregorian, SALAT_TEXTS } from '../utils/salatTranslations';
 import { PRAYER_NAMES } from '../utils/appTranslations';
 import { getBanglaDate, getLiveSunnahOrMakruhWindow } from '../utils/bengaliCalendar';
 import { NavModule, ThemeMode, ZikrItem, ZikrLanguage } from '../types';
@@ -186,9 +186,18 @@ export const SlimLiveWidgetCard: React.FC<SlimLiveWidgetProps> = ({
 
   // Compute exact 5 waqt list + active waqt elapsed & remaining
   const { waqts, activeIdx, elapsedStr, remainingStr, progressPct } = useMemo(() => {
+    const isFriday = now.getDay() === 5;
     const list = [
       { id: 'Fajr', label: PRAYER_NAMES.Fajr?.[lang] || 'ফজর', startMs: prayerData.fajrDate.getTime(), time: prayerData.fajr.replace(/ AM| PM/g, ''), icon: 'dawn' },
-      { id: 'Dhuhr', label: PRAYER_NAMES.Dhuhr?.[lang] || 'যুহর', startMs: prayerData.dhuhrDate.getTime(), time: prayerData.dhuhr.replace(/ AM| PM/g, ''), icon: 'sun' },
+      {
+        id: 'Dhuhr',
+        label: isFriday
+          ? (SALAT_TEXTS.prayerNames.Jummah as Record<string, string>)?.[lang] || 'জুম্মা'
+          : PRAYER_NAMES.Dhuhr?.[lang] || 'যুহর',
+        startMs: prayerData.dhuhrDate.getTime(),
+        time: prayerData.dhuhr.replace(/ AM| PM/g, ''),
+        icon: 'sun',
+      },
       { id: 'Asr', label: PRAYER_NAMES.Asr?.[lang] || 'আসর', startMs: prayerData.asrDate.getTime(), time: prayerData.asr.replace(/ AM| PM/g, ''), icon: 'asr' },
       { id: 'Maghrib', label: PRAYER_NAMES.Maghrib?.[lang] || 'মাগরিব', startMs: prayerData.maghribDate.getTime(), time: prayerData.maghrib.replace(/ AM| PM/g, ''), icon: 'sunset' },
       { id: 'Isha', label: PRAYER_NAMES.Isha?.[lang] || 'ইশা', startMs: prayerData.ishaDate.getTime(), time: prayerData.isha.replace(/ AM| PM/g, ''), icon: 'night' },

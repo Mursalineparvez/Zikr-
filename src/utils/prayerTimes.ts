@@ -860,6 +860,7 @@ export function getCurrentPrayerSegmentDetails(date: Date = new Date()): PrayerS
     };
   } else if (nowMs >= sunriseMs && nowMs < dhuhrMs) {
     // Post-Fajr: Sunrise to Dhuhr (Duha / Ishraq period)
+    const isFriday = now.getDay() === 5;
     return {
       segmentKey: `${todayDateKey}_duha`,
       currentPrayer: 'Duha',
@@ -868,23 +869,24 @@ export function getCurrentPrayerSegmentDetails(date: Date = new Date()): PrayerS
       prayerNameEn: 'Duha',
       segmentStart: times.sunriseDate,
       segmentEnd: times.dhuhrDate,
-      nextTransitionNameBn: 'যোহর ওয়াক্ত শুরু',
-      nextTransitionNameEn: 'Dhuhr Start',
+      nextTransitionNameBn: isFriday ? 'জুম্মা ওয়াক্ত শুরু' : 'যোহর ওয়াক্ত শুরু',
+      nextTransitionNameEn: isFriday ? "Jumu'ah Start" : 'Dhuhr Start',
       islamicDayKey,
       calendarDateKey: todayDateKey,
     };
   } else if (nowMs >= dhuhrMs && nowMs < asrMs) {
-    // Dhuhr active window: ends at Asr
+    // Dhuhr / Friday Jummah active window: ends at Asr
+    const isFriday = now.getDay() === 5;
     return {
       segmentKey: `${todayDateKey}_dhuhr`,
       currentPrayer: 'Dhuhr',
       isFardActive: true,
-      prayerNameBn: 'যোহর',
-      prayerNameEn: 'Dhuhr',
+      prayerNameBn: isFriday ? 'জুম্মা' : 'যোহর',
+      prayerNameEn: isFriday ? "Jumu'ah" : 'Dhuhr',
       segmentStart: times.dhuhrDate,
       segmentEnd: times.asrDate,
-      nextTransitionNameBn: 'আসর ওয়াক্ত শুরু (যোহর শেষ)',
-      nextTransitionNameEn: 'Asr Start (Dhuhr End)',
+      nextTransitionNameBn: isFriday ? 'আসর ওয়াক্ত শুরু (জুম্মা শেষ)' : 'আসর ওয়াক্ত শুরু (যোহর শেষ)',
+      nextTransitionNameEn: isFriday ? "Asr Start (Jumu'ah End)" : 'Asr Start (Dhuhr End)',
       islamicDayKey,
       calendarDateKey: todayDateKey,
     };
