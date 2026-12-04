@@ -1174,9 +1174,19 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           {/* SLIM HORIZONTAL LINE NAFL SALAH STRIP (Ishraq → Chast → Awwabin → Tahajjud) */}
           {/* =============================================================== */}
           <g>
-            {/* Slim Straight Horizontal Track Line */}
+            {/* Nafl Track Segments: Passed (Solid Emerald) vs Upcoming (Dashed Muted) */}
+            {/* Segment 1: Ishraq to Chast (idx 0 -> 1, X: 95 -> 185) */}
             <line
               x1="24"
+              y1="205"
+              x2={Math.max(24, Math.min(396, 95 + currentNaflT * 270))}
+              y2="205"
+              stroke={isDay ? '#0d9488' : '#2dd4bf'}
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1={Math.max(24, Math.min(396, 95 + currentNaflT * 270))}
               y1="205"
               x2="396"
               y2="205"
