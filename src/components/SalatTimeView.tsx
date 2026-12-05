@@ -884,10 +884,6 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             activeTimeRange={activeFard.timeRange}
             nextPrayerLabel={`${(SALAT_TEXTS.hero.nextPrayerPrefix as any)[lang] || 'Next'}: ${nextPrayerNameLocalized} ${formatLocalizedNumber(prayerData.nextPrayerFormattedTime, lang)}`}
             remainingLabel={(SALAT_TEXTS.hero.remaining as any)[lang] || 'remaining'}
-            isPlayingAdhan={isPlayingAdhan}
-            playAdhanLabel={(SALAT_TEXTS.hero.playAdhan as any)[lang] || 'Play Adhan'}
-            playingAdhanLabel={(SALAT_TEXTS.hero.playingAdhan as any)[lang] || 'Playing Adhan'}
-            onTogglePlayAdhan={() => togglePlayAdhan(`${activePrayerNameLocalized} Adhan`)}
             isFriday={isFriday}
           />
 

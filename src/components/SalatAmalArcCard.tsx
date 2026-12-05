@@ -12,7 +12,6 @@ import {
   Sun,
   Sunrise as SunriseIcon,
   Sunset as SunsetIcon,
-  Volume2,
 } from 'lucide-react';
 import { FormattedPrayerTimes, formatTime12h } from '../utils/prayerTimes';
 import { AamalDayLog, ThemeMode, ZikrLanguage } from '../types';
@@ -43,10 +42,6 @@ interface SalatAmalArcCardProps {
   activeTimeRange?: string;
   nextPrayerLabel?: string;
   remainingLabel?: string;
-  isPlayingAdhan?: boolean;
-  playAdhanLabel?: string;
-  playingAdhanLabel?: string;
-  onTogglePlayAdhan?: () => void;
   isFriday?: boolean;
 }
 
@@ -176,10 +171,6 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
   activeTimeRange,
   nextPrayerLabel,
   remainingLabel,
-  isPlayingAdhan = false,
-  playAdhanLabel,
-  playingAdhanLabel,
-  onTogglePlayAdhan,
   isFriday: isFridayProp,
 }) => {
   const isDay = themeMode === 'day';
@@ -419,6 +410,106 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prayerData, liveTick]);
+
+  // Live Nafl prayer countdown (matches Fard countdown format HH:MM:SS)
+  const naflCountdown = useMemo(() => {
+    const nowMs = Date.now();
+    const fajrMs = prayerData.fajrDate.getTime();
+    const sunriseMs = prayerData.sunriseDate.getTime();
+    const dhuhrMs = prayerData.dhuhrDate.getTime();
+    const maghribMs = prayerData.maghribDate.getTime();
+    const ishaMs = prayerData.ishaDate.getTime();
+
+    const ishaFard = prayerData.fardPrayers.find((f) => f.id === 'Isha');
+    const tomorrowFajrMs = ishaFard ? ishaFard.endDate.getTime() : fajrMs + 86400000;
+
+    const ishraqStartMs = sunriseMs + 15 * 60000;
+    const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
+    const zawalStartMs = dhuhrMs - 7 * 60000;
+    const awwabinStartMs = maghribMs + 10 * 60000;
+    const tahajjudStartMs = prayerData.tahajjudDate.getTime();
+    const prevTahajjudMs = tahajjudStartMs - 86400000;
+
+    let key: NaflNodeKey = 'Tahajjud';
+    let targetMs = tahajjudStartMs;
+    let isActive = false;
+
+    if (nowMs < fajrMs) {
+      if (nowMs >= prevTahajjudMs) {
+        key = 'Tahajjud';
+        targetMs = fajrMs;
+        isActive = true;
+      } else {
+        key = 'Tahajjud';
+        targetMs = prevTahajjudMs;
+        isActive = false;
+      }
+    } else if (nowMs < ishraqStartMs) {
+      key = 'Ishraq';
+      targetMs = ishraqStartMs;
+      isActive = false;
+    } else if (nowMs < chastStartMs) {
+      key = 'Ishraq';
+      targetMs = chastStartMs;
+      isActive = true;
+    } else if (nowMs < zawalStartMs) {
+      key = 'Chast';
+      targetMs = zawalStartMs;
+      isActive = true;
+    } else if (nowMs < awwabinStartMs) {
+      key = 'Awwabin';
+      targetMs = awwabinStartMs;
+      isActive = false;
+    } else if (nowMs < ishaMs) {
+      key = 'Awwabin';
+      targetMs = ishaMs;
+      isActive = true;
+    } else if (nowMs < tahajjudStartMs) {
+      key = 'Tahajjud';
+      targetMs = tahajjudStartMs;
+      isActive = false;
+    } else {
+      key = 'Tahajjud';
+      targetMs = tomorrowFajrMs;
+      isActive = true;
+    }
+
+    const diffMs = Math.max(0, targetMs - nowMs);
+    const totalSecs = Math.floor(diffMs / 1000);
+    const hrs = Math.floor(totalSecs / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+    const timeStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    const name =
+      key === 'Chast'
+        ? isBn
+          ? 'চাশত'
+          : isAr
+          ? 'الضحى'
+          : lang === 'en'
+          ? 'Duha'
+          : (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>).Chast?.[lang] || 'Duha'
+        : (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[key]?.[lang] || key;
+
+    const statusLabel = isActive
+      ? remainingLabel || (isBn ? 'বাকি' : isAr ? 'متبقي' : 'left')
+      : isBn
+      ? 'শুরু'
+      : isAr
+      ? 'يبدأ'
+      : 'starts';
+
+    return {
+      key,
+      filterKey: `nafl_${key}` as NaflFilterMode,
+      name,
+      timeStr,
+      statusLabel,
+      isActive,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prayerData, liveTick, lang, isBn, isAr, remainingLabel]);
 
   const { path: goldenProgressPath, endPoint: sunPoint } = useMemo(
     () => getSubCubicBezierPath(currentT),
@@ -770,42 +861,48 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           <span className="font-mono text-emerald-100/90">{nowText}</span>
         </div>
 
-        {/* Active Waqt + Live Countdown + Play Adhan Control */}
+        {/* Active Waqt + Live Countdown & Live Nafl Countdown */}
         {activePrayerName && liveCountdownStr && (
           <div className="relative z-10 mt-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-baseline gap-2.5 min-w-0 flex-wrap">
-                <span className="text-xl sm:text-2xl font-black tracking-tight leading-none text-amber-300">
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-1.5 sm:gap-2.5 min-w-0">
+                <span className="text-[16px] sm:text-2xl font-black tracking-tight leading-none text-amber-300 shrink-0">
                   {activePrayerName}
                 </span>
 
-                <span className="text-xl sm:text-[26px] font-mono font-black tracking-tight tabular-nums leading-none text-white">
+                <span className="text-[17px] sm:text-[26px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
                   {formatLocalizedNumber(liveCountdownStr, lang)}
                 </span>
 
                 {remainingLabel && (
-                  <span className="text-[11px] font-semibold leading-none text-emerald-200/80">
+                  <span className="text-[10px] sm:text-[11px] font-semibold leading-none text-emerald-200/80 shrink-0">
                     {remainingLabel}
                   </span>
                 )}
               </div>
 
-              {onTogglePlayAdhan && (
-                <button
-                  type="button"
-                  onClick={onTogglePlayAdhan}
-                  className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-[11.5px] sm:text-xs font-bold border flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
-                    isPlayingAdhan
-                      ? 'bg-amber-400 text-emerald-950 border-amber-200 shadow-sm shadow-amber-400/30'
-                      : 'bg-white/12 hover:bg-white/20 text-amber-100 border-amber-300/35 backdrop-blur-xs'
-                  }`}
-                >
-                  <Volume2 className={`w-3.5 h-3.5 shrink-0 ${isPlayingAdhan ? 'animate-bounce' : 'text-amber-300'}`} />
-                  <span className="whitespace-nowrap">
-                    {isPlayingAdhan ? playingAdhanLabel || 'Playing Adhan' : playAdhanLabel || 'Play Adhan'}
-                  </span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => handleSelectFilter(naflCountdown.filterKey)}
+                title={
+                  isBn
+                    ? `নফল সালাত: ${naflCountdown.name} (${naflCountdown.isActive ? 'সময় বাকি' : 'শুরু হতে বাকি'})`
+                    : `Nafl Prayer: ${naflCountdown.name}`
+                }
+                className="flex items-baseline gap-1.5 sm:gap-2 min-w-0 shrink-0 text-right cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
+              >
+                <span className="text-[14px] sm:text-xl font-black tracking-tight leading-none text-teal-300 truncate">
+                  {naflCountdown.name}
+                </span>
+
+                <span className="text-[16px] sm:text-[24px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+                  {formatLocalizedNumber(naflCountdown.timeStr, lang)}
+                </span>
+
+                <span className="text-[10px] sm:text-[11px] font-semibold leading-none text-emerald-200/80 shrink-0">
+                  {naflCountdown.statusLabel}
+                </span>
+              </button>
             </div>
 
             {/* Luminous Waqt Progress Bar */}
