@@ -41,7 +41,6 @@ import { stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { ProphetsFamilyTreeView } from './ProphetsFamilyTreeView';
 import { ProphetsInteractiveExhibition } from './ProphetsInteractiveExhibition';
 import prophetsHeroImg from '../assets/images/prophets_archive_hero_1796211371817.jpg';
-import prophetsTreeImg from '../assets/images/prophets_tree_manuscript_1796211373359.jpg';
 import {
   PROPHETS_25_DATABASE,
   PROPHETS_25_FILTERS,
@@ -648,54 +647,6 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
         ? 'আল-কুরআনুল কারীম · ছহীহ বুখারী ও মুসলিম · নবীদের কাহিনী ১ম ও ২য় খণ্ড (ড. মুহাম্মাদ আসাদুল্লাহ আল-গালিব)'
         : 'The Holy Quran · Sahih al-Bukhari & Muslim · Nobider Kahini Vols. 1–2',
       fileNamePrefix: 'ZikrPlus-25-Prophets-Messengers-Quran',
-    };
-  }, [isBn]);
-
-  const buildFamilyTreeOverviewShareContent = useCallback((): ShareableContent => {
-    const prophetLines = PROPHETS_25_DATABASE.map((p) => {
-      const rankStr = formatNum(p.rank, isBn);
-      return `${rankStr}. ${isBn ? p.nameBn : p.nameEn} (${p.nameAr})\n   ${
-        isBn ? 'বংশধারা' : 'Lineage'
-      }: ${isBn ? p.lineageBn : p.lineageEn}\n   ${
-        isBn ? 'অঞ্চল' : 'Region'
-      }: ${isBn ? p.nationRegionBn : p.nationRegionEn}`;
-    });
-
-    const otherLines = OTHER_PROPHETS_HISTORY_LIST.map(
-      (o) =>
-        `• ${isBn ? o.nameBn : o.nameEn} (${o.nameAr}) — ${isBn ? o.statusBn : o.statusEn}\n  ${
-          isBn ? o.lineageOrContextBn : o.lineageOrContextEn
-        }`
-    );
-
-    return {
-      id: 'prophets-family-tree-guide',
-      badge: isBn ? 'বংশলতিকা ও মানবজাতির ধারা' : 'Prophets Family Tree',
-      title: isBn
-        ? 'সকল নবী ও রাসূলের বংশলতিকা (আদম আ. থেকে মুহাম্মাদ ﷺ)'
-        : 'Sacred Family Tree of All Prophets (Adam AS to Muhammad SAW)',
-      subtitle: 'شَجَرَةُ الْأَنْبِيَاءِ وَالرُّسُلِ',
-      arabic: 'ذُرِّيَّةً بَعْضُهَا مِن بَعْضٍ',
-      body: isBn
-        ? 'হযরত আদম (আ.) ও হযরত নূহ (আ.)-এর বংশধর হতে আবুল আম্বিয়া ইবরাহীম (আ.), অতঃপর ইসমাঈলী-কুরাইশ ধারা (মুহাম্মাদ ﷺ) এবং ইসহাক্ব-ইয়াকূব-বনী ইসরাঈল ধারার (মূসা, দাঊদ, সুলায়মান, ঈসা আ.) পূর্ণাঙ্গ বংশলতিকা ও মানবজাতির শাখাসমূহ।'
-        : 'Complete prophetic genealogy from Adam (AS) and Nuh (AS) through Ibrahim (AS) into the Ishmaelite-Quraysh branch (Muhammad SAW) and Banu Israil branch (Musa, Dawud, Sulayman, Isa AS).',
-      meta: [
-        { label: isBn ? 'কুরআনে বর্ণিত নবী' : 'Quranic Prophets', value: formatNum(25, isBn) },
-        { label: isBn ? 'মূল নবী ধারা' : 'Main Branches', value: isBn ? 'ইসমাঈলী ও বনী ইসরাঈল' : 'Ishmaelite & Israelite' },
-        { label: isBn ? 'বর্ণিত অন্যান্য নবী' : 'Narrated Prophets', value: formatNum(OTHER_PROPHETS_HISTORY_LIST.length, isBn) },
-        { label: isBn ? 'মোট নবী সংখ্যা' : 'Total Prophets', value: isBn ? '১,২৪,০০০ (৩১৫ রাসূল)' : '124,000 (315 Messengers)' },
-      ],
-      fullDocumentText: [
-        isBn ? '═══ ২৫ জন কুরআনী নবীর বংশলতিকা ═══' : '═══ GENEALOGY OF THE 25 QURANIC PROPHETS ═══',
-        prophetLines.join('\n\n'),
-        '',
-        isBn ? '═══ হাদীস, তাফসীর ও ইতিহাসে বর্ণিত অন্যান্য নবীগণ ═══' : '═══ OTHER PROPHETS IN HADITH & TAFSIR ═══',
-        otherLines.join('\n\n'),
-      ].join('\n\n'),
-      reference: isBn
-        ? 'আল-কুরআন · আর-রাহীকুল মাখতূম · আল-বিদায়া ওয়ান নিহায়া · নবীদের কাহিনী'
-        : 'The Holy Quran · Ar-Raheeq Al-Makhtum · Al-Bidayah wan-Nihayah',
-      fileNamePrefix: 'ZikrPlus-Prophets-Family-Tree',
     };
   }, [isBn]);
 
@@ -2361,7 +2312,6 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
   if (subPage === 'hub') {
     const resumeProphet =
       PROPHETS_25_DATABASE.find((p) => p.id === lastProphetId) || PROPHETS_25_DATABASE[0];
-    const ululAzmList = PROPHETS_25_DATABASE.filter((p) => p.isUlulAzm);
 
     return (
       <div
@@ -2515,235 +2465,67 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
           onOpenProphetDetail={openProphetDetail}
         />
 
-        {/* Two Elevated Sub-Page Gateway Exhibitions */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-          {/* Gateway 1: 25 Prophets & Messengers Biographies */}
-          <div
-            role="button"
-            tabIndex={0}
+        {/* Compact One-Line Quick Gateway Icons (Identical on Web & App) */}
+        <section className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
             onClick={() => openSubPage('biographies')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openSubPage('biographies');
-              }
-            }}
-            className={`group rounded-2xl border p-5 sm:p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 ${
+            className={`group min-h-[44px] px-3 py-2 rounded-xl border transition-all duration-150 cursor-pointer active:scale-[0.98] flex items-center justify-between gap-2 ${
               isDay
-                ? 'bg-[#FBF9F5] border-[#E5E0D5] hover:border-[#006747] hover:shadow-md'
-                : 'bg-[#082026] border-teal-900/60 hover:border-emerald-400/60 hover:bg-[#0a262e]'
+                ? 'bg-[#FBF9F5] border-[#E5E0D5] text-slate-900 hover:border-[#006747]'
+                : 'bg-[#082026] border-teal-900/60 text-white hover:border-emerald-400/60'
             }`}
           >
-            <div className="space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div
-                    className={`text-[11px] font-extrabold uppercase tracking-wider tabular-nums ${
-                      isDay ? 'text-[#9A3412]' : 'text-amber-300'
-                    }`}
-                  >
-                    {isBn
-                      ? `প্রদর্শনী ০১  ·  ২৫ কুরআনী নবী  ·  পঠিত ${toBnDigits(readIds.length)}/${toBnDigits(25)}`
-                      : `GALLERY 01  ·  25 PROPHETS  ·  READ ${readIds.length}/25`}
-                  </div>
-                  <h2
-                    className={`text-lg sm:text-xl font-black tracking-tight transition-colors ${
-                      isDay
-                        ? 'text-slate-900 group-hover:text-[#006747]'
-                        : 'text-white group-hover:text-emerald-300'
-                    }`}
-                  >
-                    {isBn
-                      ? 'কুরআনে বর্ণিত ২৫ জন নবী ও রাসূলের জীবনী'
-                      : '25 Prophets & Messengers Biographies'}
-                  </h2>
-                </div>
-                <span
-                  dir="rtl"
-                  className={`font-arabic text-lg font-bold shrink-0 ${
-                    isDay ? 'text-[#006747]' : 'text-emerald-300'
-                  }`}
-                >
-                  قَصَصُ الْأَنْبِيَاءِ
-                </span>
-              </div>
-
-              <p
-                className={`text-xs sm:text-sm leading-relaxed ${
-                  isDay ? 'text-slate-600' : 'text-slate-300'
-                }`}
-              >
-                {isBn
-                  ? 'আদম (আ.) থেকে শেষনবী মুহাম্মাদ (ﷺ) পর্যন্ত ২৫ জন নবী-রাসূলের বিস্তারিত জীবনী, দাওয়াতী সংগ্রাম, ঘটনাপ্রবাহ, মু‘জিযা, কুরআনী পরিসংখ্যান, দোয়া, সংশয় নিরসন ও প্রামাণিক তথ্যসূত্র।'
-                  : 'Complete dossiers featuring chronological timelines, prophetic miracles, Quranic verse frequency stats, supplications, scholarly Tahqiq clarifications, and authentic citations.'}
-              </p>
-
-              {/* Interactive Ulul Azm Quick Jump Strip inside Gateway */}
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className={`pt-3 border-t space-y-2 ${
-                  isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
-                }`}
-              >
-                <div
-                  className={`text-[11px] font-bold uppercase tracking-wider ${
-                    isDay ? 'text-slate-500' : 'text-emerald-300/75'
-                  }`}
-                >
-                  {isBn ? 'সরাসরি প্রবেশ: ৫ উলুল আযম রাসূল' : 'Quick Access: 5 Ulul ‘Azm Messengers'}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {ululAzmList.map((u) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => openProphetDetail(u.id)}
-                      className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
-                        isDay
-                          ? 'bg-white border-[#E5E0D5] text-slate-800 hover:border-[#006747] hover:text-[#006747]'
-                          : 'bg-[#06181d] border-teal-900/60 text-slate-200 hover:border-emerald-400'
-                      }`}
-                    >
-                      {isBn ? u.nameBn.replace('হযরত ', '') : u.nameEn.replace('Prophet ', '')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div
-              className={`pt-3.5 border-t flex items-center justify-between gap-2 ${
-                isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
-              }`}
-            >
+            <div className="flex items-center gap-2 min-w-0">
               <span
-                className={`text-[11px] font-bold tabular-nums ${
-                  isDay ? 'text-slate-500' : 'text-slate-400'
+                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isDay
+                    ? 'bg-[#006747]/10 text-[#006747]'
+                    : 'bg-emerald-500/15 text-emerald-300'
                 }`}
               >
-                {isBn
-                  ? `সাব-পেজ ১ · পূর্ণাঙ্গ জীবনী গ্যালারি`
-                  : `Sub-Page 1 · Complete Archive`}
+                <BookOpen className="w-3.5 h-3.5" />
               </span>
-              <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                <ShareDownloadButtons
-                  variant="compact"
-                  selectedLanguage={selectedLanguage}
-                  themeMode={themeMode}
-                  onShare={() => openShareModal(buildAll25IndexShareContent(), 'share')}
-                  onDownload={() => openShareModal(buildAll25IndexShareContent(), 'download')}
-                />
-                <span
-                  onClick={() => openSubPage('biographies')}
-                  className={`text-xs sm:text-sm font-black flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                    isDay ? 'text-[#006747]' : 'text-emerald-300'
-                  }`}
-                >
-                  <span>{isBn ? 'আর্কাইভ খুলুন' : 'Open Archive'}</span>
-                  <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </div>
+              <span className="text-xs font-extrabold truncate whitespace-nowrap">
+                {isBn ? '২৫ নবীর জীবনী' : isAr ? 'سير ٢٥ نبياً' : '25 Biographies'}
+              </span>
             </div>
-          </div>
+            <ChevronRight
+              className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                isDay ? 'text-[#006747]' : 'text-emerald-300'
+              }`}
+            />
+          </button>
 
-          {/* Gateway 2: Interactive Prophets Family Tree (with Bespoke Manuscript Banner) */}
-          <div
-            role="button"
-            tabIndex={0}
+          <button
+            type="button"
             onClick={() => openSubPage('tree')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openSubPage('tree');
-              }
-            }}
-            className={`group rounded-2xl border overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+            className={`group min-h-[44px] px-3 py-2 rounded-xl border transition-all duration-150 cursor-pointer active:scale-[0.98] flex items-center justify-between gap-2 ${
               isDay
-                ? 'bg-[#FBF9F5] border-[#E6D5B8] hover:border-[#9A3412] hover:shadow-md'
-                : 'bg-[#082026] border-amber-500/35 hover:border-amber-400 hover:bg-[#0c272f]'
+                ? 'bg-[#FBF9F5] border-[#E6D5B8] text-slate-900 hover:border-[#9A3412]'
+                : 'bg-[#082026] border-amber-500/35 text-white hover:border-amber-400'
             }`}
           >
-            {/* Top Artwork Banner */}
-            <div className="relative h-36 sm:h-40 overflow-hidden bg-[#06241B]">
-              <img
-                src={prophetsTreeImg}
-                alt={
-                  isBn
-                    ? 'সকল নবী ও রাসূলের বংশলতিকা পাণ্ডুলিপি চিত্র'
-                    : 'Illuminated manuscript tree of prophetic genealogy'
-                }
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#031612]/90 via-[#031612]/35 to-transparent" />
-              <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2 text-white">
-                <div>
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-                    {isBn
-                      ? 'প্রদর্শনী ০২  ·  ইন্টারেক্টিভ বংশলতিকা'
-                      : 'GALLERY 02  ·  INTERACTIVE LINEAGE'}
-                  </div>
-                  <h2 className="text-base sm:text-xl font-black tracking-tight">
-                    {isBn
-                      ? 'সকল নবী ও রাসূলের বংশলতিকা (ট্রি চার্ট)'
-                      : 'Prophets & Messengers Family Tree'}
-                  </h2>
-                </div>
-                <span
-                  dir="rtl"
-                  className="font-arabic text-base sm:text-lg font-bold text-amber-200 shrink-0"
-                >
-                  شَجَرَةُ الْأَنْبِيَاءِ
-                </span>
-              </div>
-            </div>
-
-            <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
-              <p
-                className={`text-xs sm:text-sm leading-relaxed ${
-                  isDay ? 'text-slate-600' : 'text-slate-300'
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isDay
+                    ? 'bg-[#9A3412]/10 text-[#9A3412]'
+                    : 'bg-amber-500/15 text-amber-300'
                 }`}
               >
-                {isBn
-                  ? 'হযরত আদম (আ.) ও নূহ (আ.) থেকে ইবরাহীম (আ.), অতঃপর ইসমাঈলী-কুরাইশ ধারা (মুহাম্মাদ ﷺ) ও ইসহাক্ব-বনী ইসরাঈল ধারার (মূসা, দাঊদ, ঈসা আ.) সংযুক্ত ইন্টারেক্টিভ ট্রি চার্ট এবং অবশিষ্ট নবীগণের বংশপরিচয়।'
-                  : 'Interactive genealogical chart tracing Adam and Nuh through Ibrahim into the Ishmaelite-Quraysh (Muhammad SAW) and Banu Israil prophetic branches.'}
-              </p>
-
-              <div
-                className={`pt-3.5 border-t flex items-center justify-between gap-2 ${
-                  isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
-                }`}
-              >
-                <span
-                  className={`text-[11px] font-bold ${
-                    isDay ? 'text-slate-500' : 'text-slate-400'
-                  }`}
-                >
-                  {isBn
-                    ? 'ইসমাঈলী · বনী ইসরাঈল · মানবজাতির শাখা'
-                    : 'Ishmaelite · Banu Israil · Branches'}
-                </span>
-                <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <ShareDownloadButtons
-                    variant="compact"
-                    selectedLanguage={selectedLanguage}
-                    themeMode={themeMode}
-                    onShare={() => openShareModal(buildFamilyTreeOverviewShareContent(), 'share')}
-                    onDownload={() => openShareModal(buildFamilyTreeOverviewShareContent(), 'download')}
-                  />
-                  <span
-                    onClick={() => openSubPage('tree')}
-                    className={`text-xs sm:text-sm font-black flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                      isDay ? 'text-[#9A3412]' : 'text-amber-300'
-                    }`}
-                  >
-                    <span>{isBn ? 'ট্রি দেখুন' : 'Explore Tree'}</span>
-                    <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </div>
+                <GitBranch className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs font-extrabold truncate whitespace-nowrap">
+                {isBn ? 'বংশলতিকা (ট্রি)' : isAr ? 'شجرة الأنبياء' : 'Family Tree'}
+              </span>
             </div>
-          </div>
+            <ChevronRight
+              className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                isDay ? 'text-[#9A3412]' : 'text-amber-300'
+              }`}
+            />
+          </button>
         </section>
 
         {/* Architectural Index Matrix 1: All 25 Quranic Prophets */}
