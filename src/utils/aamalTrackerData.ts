@@ -758,6 +758,14 @@ export const DEFAULT_AAMAL_ITEMS: Omit<AamalCheckItem, 'completed'>[] = [
     details: 'সূর্যোদয়ের পর চাশতের নফল নামাজ (৩৬০ জোড়ার সদকা)',
   },
   {
+    id: 'jawwal',
+    label: 'Salatuz Zawal / Jawwal (জাওয়াল নামাজ)',
+    category: 'sunnah',
+    arabicLabel: 'صلاة الزوال',
+    points: 10,
+    details: 'সূর্য পশ্চিম আকাশে হেলে পড়ার পর যোহরের ওয়াক্তে ২ বা ৪ রাকাত নফল সালাত',
+  },
+  {
     id: 'awwabin',
     label: 'Awwabin Prayer (আওয়াবিনের নামাজ)',
     category: 'sunnah',

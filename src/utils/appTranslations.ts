@@ -1822,6 +1822,14 @@ export const AAMAL_ITEM_TRANSLATIONS: Record<string, Record<string, { label: str
     id: { label: 'Sholat Dhuha (صلاة الضحى)', details: '2 atau 4 rakaat di waktu dhuha sebagai sedekah bagi 360 persendian' },
     tr: { label: 'Duha / Kuşluk Namazı (صلاة الضحى)', details: '360 eklemin sadakası niyetine sabah kılınan 2 veya 4 rekat nafile namaz' },
   },
+  jawwal: {
+    bn: { label: 'জাওয়াল / সালাতুয যাওয়াল (صلاة الزوال)', details: 'সূর্য পশ্চিম আকাশে হেলে পড়ার পর ২ বা ৪ রাকাত নফল সালাত' },
+    en: { label: 'Jawwal / Salatuz Zawal (صلاة الزوال)', details: '2 or 4 rak\'ahs voluntary prayer after solar noon' },
+    ur: { label: 'نماز زوال (صلاة الزوال)', details: 'زوال آفتاب کے بعد ۲ یا ۴ رکعت نفل نماز' },
+    hi: { label: 'ज़वाल नमाज़ (صلاة الزوال)', details: 'सूर्य ढलने के बाद 2 या 4 रकात नफ़्ल नमाज़' },
+    id: { label: 'Sholat Zawal (صلاة الزوال)', details: '2 atau 4 rakaat sunnah setelah matahari tergelincir' },
+    tr: { label: 'Zeval Namazı (صلاة الزوال)', details: 'Güneş tepe noktasını geçtikten sonra kılınan 2 veya 4 rekat nafile' },
+  },
   awwabin: {
     bn: { label: 'আওয়াবিন সালাত (صلاة الأوابين)', details: 'মাগরিবের পর ৬ রাকাত নফল নামাজ আদায়' },
     en: { label: 'Awwabin Prayer (صلاة الأوابين)', details: 'Voluntary 6 rak\'ahs offered between Maghrib and Isha' },

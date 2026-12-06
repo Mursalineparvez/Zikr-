@@ -25,7 +25,7 @@ import { formatLocalizedNumber, SALAT_TEXTS } from '../utils/salatTranslations';
 import { soundHaptics } from '../utils/audioHaptics';
 
 export type WaqtNodeKey = 'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
-export type NaflNodeKey = 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud';
+export type NaflNodeKey = 'Ishraq' | 'Chast' | 'Jawwal' | 'Awwabin' | 'Tahajjud';
 
 interface SalatAmalArcCardProps {
   prayerData: FormattedPrayerTimes;
@@ -77,17 +77,19 @@ const NODE_T_MAP: Record<WaqtNodeKey, number> = {
 
 const NAFL_NODE_T_MAP: Record<NaflNodeKey, number> = {
   Ishraq: 0.0,
-  Chast: 0.34,
-  Awwabin: 0.70,
+  Chast: 0.25,
+  Jawwal: 0.50,
+  Awwabin: 0.75,
   Tahajjud: 1.0,
 };
 
 const WAQT_ORDER: WaqtNodeKey[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const NAFL_ORDER: NaflNodeKey[] = ['Ishraq', 'Chast', 'Awwabin', 'Tahajjud'];
+const NAFL_ORDER: NaflNodeKey[] = ['Ishraq', 'Chast', 'Jawwal', 'Awwabin', 'Tahajjud'];
 
 const NAFL_ITEM_ID_BY_KEY: Record<NaflNodeKey, string> = {
   Ishraq: 'ishraq',
   Chast: 'duha',
+  Jawwal: 'jawwal',
   Awwabin: 'awwabin',
   Tahajjud: 'tahajjud',
 };
@@ -248,6 +250,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     const nIds: Record<NaflNodeKey, string[]> = {
       Ishraq: [],
       Chast: [],
+      Jawwal: [],
       Awwabin: [],
       Tahajjud: [],
     };
@@ -296,6 +299,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     const perNafl: Record<NaflNodeKey, { done: number; total: number }> = {
       Ishraq: { done: 0, total: 0 },
       Chast: { done: 0, total: 0 },
+      Jawwal: { done: 0, total: 0 },
       Awwabin: { done: 0, total: 0 },
       Tahajjud: { done: 0, total: 0 },
     };
@@ -368,10 +372,11 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
       active = 'Isha';
     }
 
-    // Parallel Nafl Timeline: After Fajr (Sunrise + 15m) -> Chast -> Awwabin -> Tahajjud
+    // Parallel Nafl Timeline: Ishraq -> Chast -> Jawwal -> Awwabin -> Tahajjud
     const ishraqStartMs = sunriseMs + 15 * 60000;
     const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
     const zawalStartMs = dhuhrMs - 7 * 60000;
+    const jawwalStartMs = prayerData.withCaution ? dhuhrMs + 2 * 60000 : dhuhrMs;
     const awwabinStartMs = maghribMs + 10 * 60000;
     const tahajjudStartMs = prayerData.tahajjudDate.getTime();
 
@@ -393,14 +398,30 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
       const ratio = (nowMs - ishraqStartMs) / Math.max(1, chastStartMs - ishraqStartMs);
       naflT = lerp(NAFL_NODE_T_MAP.Ishraq, NAFL_NODE_T_MAP.Chast, ratio);
       naflActive = 'Ishraq';
+    } else if (nowMs < zawalStartMs) {
+      const ratio = (nowMs - chastStartMs) / Math.max(1, zawalStartMs - chastStartMs);
+      naflT = lerp(NAFL_NODE_T_MAP.Chast, 0.46, ratio);
+      naflActive = 'Chast';
+    } else if (nowMs < jawwalStartMs) {
+      const ratio = (nowMs - zawalStartMs) / Math.max(1, jawwalStartMs - zawalStartMs);
+      naflT = lerp(0.46, NAFL_NODE_T_MAP.Jawwal, ratio);
+      naflActive = null;
+    } else if (nowMs < asrMs) {
+      const ratio = (nowMs - jawwalStartMs) / Math.max(1, asrMs - jawwalStartMs);
+      naflT = lerp(NAFL_NODE_T_MAP.Jawwal, 0.65, ratio);
+      naflActive = 'Jawwal';
     } else if (nowMs < awwabinStartMs) {
-      const ratio = (nowMs - chastStartMs) / Math.max(1, awwabinStartMs - chastStartMs);
-      naflT = lerp(NAFL_NODE_T_MAP.Chast, NAFL_NODE_T_MAP.Awwabin, ratio);
-      naflActive = nowMs < zawalStartMs ? 'Chast' : null;
+      const ratio = (nowMs - asrMs) / Math.max(1, awwabinStartMs - asrMs);
+      naflT = lerp(0.65, NAFL_NODE_T_MAP.Awwabin, ratio);
+      naflActive = null;
+    } else if (nowMs < ishaMs) {
+      const ratio = (nowMs - awwabinStartMs) / Math.max(1, ishaMs - awwabinStartMs);
+      naflT = lerp(NAFL_NODE_T_MAP.Awwabin, 0.88, ratio);
+      naflActive = 'Awwabin';
     } else if (nowMs < tahajjudStartMs) {
-      const ratio = (nowMs - awwabinStartMs) / Math.max(1, tahajjudStartMs - awwabinStartMs);
-      naflT = lerp(NAFL_NODE_T_MAP.Awwabin, NAFL_NODE_T_MAP.Tahajjud, ratio);
-      naflActive = nowMs < ishaMs ? 'Awwabin' : null;
+      const ratio = (nowMs - ishaMs) / Math.max(1, tahajjudStartMs - ishaMs);
+      naflT = lerp(0.88, NAFL_NODE_T_MAP.Tahajjud, ratio);
+      naflActive = null;
     } else {
       naflT = 1;
       naflActive = 'Tahajjud';
@@ -440,7 +461,11 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
       : 'starts';
 
     const filterKey: NaflFilterMode =
-      key === 'Ishraq' || key === 'Chast' || key === 'Awwabin' || key === 'Tahajjud'
+      key === 'Ishraq' ||
+      key === 'Chast' ||
+      key === 'Jawwal' ||
+      key === 'Awwabin' ||
+      key === 'Tahajjud'
         ? (`nafl_${key}` as NaflFilterMode)
         : 'nafl_all';
 
@@ -535,33 +560,29 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     });
   }, [prayerData, lang, stats.perWaqt, activeWaqtKey, isFriday]);
 
-  // Precompute the 4 parallel Nafl node coordinates and timing windows (aligned vertically under Fajr, Dhuhr, Maghrib, Isha)
+  // Precompute the 5 parallel Nafl node coordinates and timing windows (Ishraq -> Chast -> Jawwal -> Awwabin -> Tahajjud)
   const naflNodes = useMemo(() => {
     const ishraqInfo = prayerData.nafalPrayers.find((n) => n.id === 'ishraq');
     const chastInfo = prayerData.nafalPrayers.find((n) => n.id === 'chast');
+    const jawwalInfo = prayerData.nafalPrayers.find((n) => n.id === 'jawwal');
     const awwabinInfo = prayerData.nafalPrayers.find((n) => n.id === 'awwabin');
     const tahajjudInfo = prayerData.nafalPrayers.find((n) => n.id === 'tahajjud');
 
     const timeRangeByKey: Record<NaflNodeKey, string> = {
       Ishraq: ishraqInfo ? `${ishraqInfo.startTime} - ${ishraqInfo.endTime}` : prayerData.sunrise,
       Chast: chastInfo ? `${chastInfo.startTime} - ${chastInfo.endTime}` : prayerData.sunrise,
+      Jawwal: jawwalInfo ? `${jawwalInfo.startTime} - ${jawwalInfo.endTime}` : `${prayerData.dhuhr} - ${prayerData.asr}`,
       Awwabin: awwabinInfo ? `${awwabinInfo.startTime} - ${awwabinInfo.endTime}` : prayerData.maghrib,
       Tahajjud: tahajjudInfo ? `${tahajjudInfo.startTime} - ${tahajjudInfo.endTime}` : `${prayerData.tahajjud} - ${prayerData.fajr}`,
     };
 
-    // Align vertically below Fajr, Dhuhr, Maghrib, and Isha X positions
-    const fajrPt = evalCubicBezier(NODE_T_MAP.Fajr);
-    const dhuhrPt = evalCubicBezier(NODE_T_MAP.Dhuhr);
-    const maghribPt = evalCubicBezier(NODE_T_MAP.Maghrib);
-    const ishaPt = evalCubicBezier(NODE_T_MAP.Isha);
-
-    const verticalY = 168; // Neat horizontal row directly underneath the 5-waqt arc
-
+    const verticalY = 205;
     const coords: Record<NaflNodeKey, Point2D> = {
-      Ishraq: { x: fajrPt.x + 8, y: verticalY },
-      Chast: { x: dhuhrPt.x - 14, y: verticalY },
-      Awwabin: { x: maghribPt.x - 6, y: verticalY },
-      Tahajjud: { x: ishaPt.x - 12, y: verticalY },
+      Ishraq: { x: 62, y: verticalY },
+      Chast: { x: 136, y: verticalY },
+      Jawwal: { x: 210, y: verticalY },
+      Awwabin: { x: 284, y: verticalY },
+      Tahajjud: { x: 358, y: verticalY },
     };
 
     return NAFL_ORDER.map((key) => {
@@ -593,14 +614,10 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         isAllDone: total > 0 && done === total,
         isCurrent: activeNaflKey === key,
         rakatsLabel:
-          key === 'Ishraq'
+          key === 'Ishraq' || key === 'Jawwal'
             ? isBn
               ? '২-৪'
               : '2-4'
-            : key === 'Chast'
-            ? isBn
-              ? '২-১২'
-              : '2-12'
             : key === 'Awwabin'
             ? isBn
               ? '৬'
@@ -1213,22 +1230,21 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           })}
 
           {/* =============================================================== */}
-          {/* SLIM HORIZONTAL LINE NAFL SALAH STRIP (Ishraq → Chast → Awwabin → Tahajjud) */}
+          {/* SLIM HORIZONTAL LINE NAFL SALAH STRIP (Ishraq → Chast → Jawwal → Awwabin → Tahajjud) */}
           {/* =============================================================== */}
           <g>
             {/* Nafl Track Segments: Passed (Solid Emerald) vs Upcoming (Dashed Muted) */}
-            {/* Segment 1: Ishraq to Chast (idx 0 -> 1, X: 95 -> 185) */}
             <line
               x1="24"
               y1="205"
-              x2={Math.max(24, Math.min(396, 95 + currentNaflT * 270))}
+              x2={Math.max(24, Math.min(396, 62 + currentNaflT * 296))}
               y2="205"
               stroke={isDay ? '#0d9488' : '#2dd4bf'}
               strokeWidth="3.2"
               strokeLinecap="round"
             />
             <line
-              x1={Math.max(24, Math.min(396, 95 + currentNaflT * 270))}
+              x1={Math.max(24, Math.min(396, 62 + currentNaflT * 296))}
               y1="205"
               x2="396"
               y2="205"
@@ -1238,11 +1254,11 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
               strokeLinecap="round"
             />
 
-            {/* 4 Interactive Slim Nafl Nodes along the Straight Line */}
+            {/* 5 Interactive Slim Nafl Nodes along the Straight Line */}
             {naflNodes.map((nNode, idx) => {
               const isSelected = drawerOpen && activeFilter === nNode.filterKey;
-              // X positions: 95, 185, 275, 365 corresponding to NAFL_ORDER indices 0, 1, 2, 3
-              const nodeTValues = [0.0, 0.34, 0.70, 1.0];
+              // X positions: 62, 136, 210, 284, 358 corresponding to NAFL_ORDER indices 0..4
+              const nodeTValues = [0.0, 0.25, 0.50, 0.75, 1.0];
               const isPast = currentNaflT > nodeTValues[idx] + 0.05 && !nNode.isCurrent;
 
               const accentRing = isDay ? '#0d9488' : '#2dd4bf';
@@ -1260,10 +1276,9 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                 ? isDay ? '#e6f4f1' : '#042f2b'
                 : nodeFill;
 
-              // Distribute X evenly across the slim line (X: 95, 185, 275, 365)
-              const lineX = 95 + idx * 90;
+              // Distribute X evenly across the slim line (X: 62, 136, 210, 284, 358)
+              const lineX = 62 + idx * 74;
               const lineY = 205;
-              const fractionText = `${formatLocalizedNumber(nNode.done, lang)}/${formatLocalizedNumber(nNode.total, lang)}`;
 
               return (
                 <g
@@ -1336,9 +1351,9 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
 
                   {/* Label Pill Backing */}
                   <rect
-                    x="-24"
+                    x="-26"
                     y="17"
-                    width="48"
+                    width="52"
                     height="14"
                     rx="7"
                     fill={labelPillTrayFill}

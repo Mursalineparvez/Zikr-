@@ -692,7 +692,7 @@ export function calculatePrayerTimes(
       name: 'Jawwal',
       arabic: 'الزوال',
       startTime: dhuhrStartHMM,
-      endTime: formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() + 15 * 60000), cityTimeZone),
+      endTime: formatTimeHMM(prayerTimes.asr, cityTimeZone),
       iconType: 'jawwal',
       description: 'Voluntary prayer after sun crosses the meridian',
       info: 'The gates of the heavens are opened at this hour',
