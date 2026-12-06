@@ -42,8 +42,8 @@ if (typeof window !== 'undefined') {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || reloading) return;
         try {
-          if (sessionStorage.getItem('zikrmate_sw_reloaded_v46') === '1') return;
-          sessionStorage.setItem('zikrmate_sw_reloaded_v46', '1');
+          if (sessionStorage.getItem('zikrmate_sw_reloaded_v47') === '1') return;
+          sessionStorage.setItem('zikrmate_sw_reloaded_v47', '1');
         } catch {}
         reloading = true;
         window.location.reload();
