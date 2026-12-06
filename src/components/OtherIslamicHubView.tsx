@@ -19,6 +19,7 @@ import type { CloudZikrState } from '../services/firebase';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
+import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
 
 // Code-split sub-views to keep initial app bundle small and startup instantaneous
 const SavedView = React.lazy(() => import('./SavedView').then((m) => ({ default: m.SavedView })));
@@ -177,6 +178,11 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
   onQuickIncrementZikr,
 }) => {
   const isDay = themeMode === 'day';
+  const {
+    src: hubPhotoSrc,
+    hasPhoto: hubPhotoHas,
+    onError: handleHubPhotoError,
+  } = useOfflineSafePhoto(userProfile?.photoUrl);
   const [activeSub, setActiveSub] = useState<OtherSubSection>(initialSubSection);
   const [accountTab, setAccountTab] = useState<'profile' | 'settings'>(initialAccountTab);
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
@@ -421,11 +427,12 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
         : selectedLanguage === 'ar'
         ? 'الملف الشخصي والمزامنة وإعدادات التطبيق'
         : 'Profile, Cloud Sync & App Settings',
-      icon: userProfile?.photoUrl ? (
+      icon: hubPhotoHas ? (
         <img
-          src={userProfile.photoUrl}
+          src={hubPhotoSrc}
           alt={userProfile.name || (selectedLanguage === 'bn' ? 'আমার অ্যাকাউন্ট' : 'My Account')}
           className="w-full h-full object-cover rounded-2xl"
+          onError={handleHubPhotoError}
         />
       ) : (
         <User className="w-6 h-6 text-[#006A4E] dark:text-emerald-300" />

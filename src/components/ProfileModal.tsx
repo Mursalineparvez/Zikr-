@@ -70,6 +70,7 @@ import { getAllAamalLogs, exportAamalHistoryToCsv } from '../utils/aamalTrackerD
 import { sanitizeClonedDocForHtml2Canvas } from '../utils/html2canvasSanitizer';
 
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
 import { InstallAppModal } from './InstallAppModal';
 import { useBackLayer } from '../utils/backNavigation';
 import {
@@ -232,6 +233,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     return isBn ? toBnDigits(s) : isAr ? toArDigits(s) : s;
   };
   const t = (bn: string, ar: string, en: string) => (isBn ? bn : isAr ? ar : en);
+  const {
+    src: offlineSafePhotoSrc,
+    hasPhoto: hasOfflineSafePhoto,
+    onError: handleOfflinePhotoError,
+  } = useOfflineSafePhoto(userProfile?.photoUrl);
 
   const [activeTab, setActiveTab] = useState<'profile' | 'settings'>(initialTab || 'profile');
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -1341,17 +1347,19 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         : 'border-[var(--app-dark-border,#154550)] bg-[var(--app-dark-canvas)] ring-1 ring-emerald-500/30'
                     }`}
                   >
-                    {userProfile.isSignedIn && userProfile.photoUrl ? (
+                    {userProfile.isSignedIn && hasOfflineSafePhoto ? (
                       <img
-                        src={userProfile.photoUrl}
+                        src={offlineSafePhotoSrc}
                         alt={userProfile.name}
                         className="w-full h-full object-cover"
+                        onError={handleOfflinePhotoError}
                       />
-                    ) : userProfile.photoUrl ? (
+                    ) : hasOfflineSafePhoto ? (
                       <img
-                        src={userProfile.photoUrl}
+                        src={offlineSafePhotoSrc}
                         alt={userProfile.name || 'User'}
                         className="w-full h-full object-cover opacity-90"
+                        onError={handleOfflinePhotoError}
                       />
                     ) : (
                       <User className="w-11 h-11 text-[var(--app-primary,#006A4E)] dark:text-emerald-300" />
@@ -2039,8 +2047,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[var(--app-primary,#006A4E)] shadow-xs shrink-0 bg-[var(--app-surface-soft,#e9f6ef)] dark:bg-emerald-950 flex items-center justify-center">
-                    {userProfile?.isSignedIn && userProfile?.photoUrl ? (
-                      <img src={userProfile.photoUrl} alt={userProfile.name} className="w-full h-full object-cover" />
+                    {userProfile?.isSignedIn && hasOfflineSafePhoto ? (
+                      <img
+                        src={offlineSafePhotoSrc}
+                        alt={userProfile.name}
+                        className="w-full h-full object-cover"
+                        onError={handleOfflinePhotoError}
+                      />
                     ) : (
                       <User className="w-5 h-5 text-[var(--app-primary,#006A4E)] dark:text-emerald-300" />
                     )}

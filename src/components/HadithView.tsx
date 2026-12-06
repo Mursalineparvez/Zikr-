@@ -1459,23 +1459,6 @@ export const HadithView: React.FC<HadithViewProps> = ({
             </div>
           </div>
 
-          {!isOnline && (
-            <div
-              className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
-                isDay
-                  ? 'bg-amber-50 border-amber-200 text-amber-900'
-                  : 'bg-amber-950/35 border-amber-700/50 text-amber-200'
-              }`}
-            >
-              <WifiOff className="w-4 h-4 shrink-0" />
-              <span>
-                {isBn
-                  ? 'অফলাইন মোড: চল্লিশ হাদিস, সকল কিতাবের সূচিপত্র, শুরুর অধ্যায়, বিষয়ভিত্তিক বাছাই ও সেভ করা হাদিস ইন্টারনেট ছাড়াই পড়তে পারবেন।'
-                  : 'Offline Mode: 40 Hadith collections, all 17 book indexes, starter chapters, curated topics, and saved books are ready offline.'}
-              </span>
-            </div>
-          )}
-
           {/* Expandable Global Hadith Number & Keyword Jump */}
           {(isGlobalSearchOpen || globalQuery.trim().length > 0 || globalSearchResults !== null) && (
             <form onSubmit={handleGlobalSearchSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">

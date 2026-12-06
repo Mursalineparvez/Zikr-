@@ -1,11 +1,12 @@
 // ========================================================
 // Zikr+ PWA Bulletproof Offline-First Service Worker
-// Version: zikrmate-v47-salat-live-fix
+// Version: zikrmate-v48-offline-ui-avatar
 // ========================================================
 
-const CACHE_NAME = 'zikrmate-v47-salat-live-fix';
+const CACHE_NAME = 'zikrmate-v48-offline-ui-avatar';
 const AUDIO_CACHE_NAME = 'zikrmate-audio-v6';
 const HADIS_OFFLINE_CACHE = 'zikrmate-hadis-static-v1';
+const AVATAR_CACHE_NAME = 'zikrmate-media-v1';
 
 // Core assets to precache on installation (Lightweight App Shell < 500KB)
 const ESSENTIAL_PRECACHE_URLS = [
@@ -176,7 +177,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME && key !== AUDIO_CACHE_NAME && key !== HADIS_OFFLINE_CACHE) {
+          if (key !== CACHE_NAME && key !== AUDIO_CACHE_NAME && key !== HADIS_OFFLINE_CACHE && key !== AVATAR_CACHE_NAME) {
             console.log('[SW] Purging outdated cache:', key);
             return caches.delete(key);
           }
@@ -231,15 +232,63 @@ function isImmutableAsset(pathname) {
   return pathname.startsWith('/assets/') && !pathname.endsWith('.html');
 }
 
+// Helper: Check if cross-origin request is an image/avatar worth caching offline
+function isExternalCacheableImage(request, url) {
+  if (url.origin === self.location.origin) return false;
+  return (
+    request.destination === 'image' ||
+    url.hostname.includes('googleusercontent.com') ||
+    url.hostname.includes('gravatar.com') ||
+    url.hostname.includes('unsplash.com') ||
+    /\.(png|jpe?g|webp|gif|svg|avif)(\?|$)/i.test(url.pathname)
+  );
+}
+
 // 3. Fetch Event: Instant Cache-First for immutable assets & offline-hadis + Fast Network-First for HTML
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const requestUrl = new URL(event.request.url);
   const isMedia = isAudioOrMedia(event.request);
+  const isExternalImg = isExternalCacheableImage(event.request, requestUrl);
   const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
-  // A. Skip cross-origin requests (except explicitly cached audio media), Firebase auth handlers, API routes, and Vite dev internals
+  // A0. External Images (e.g. Google profile photos): Cache-First for guaranteed offline display
+  if (isExternalImg) {
+    event.respondWith(
+      (async () => {
+        const mediaCache = await caches.open(AVATAR_CACHE_NAME);
+        const cached = await mediaCache.match(event.request, { ignoreSearch: false });
+        if (cached) {
+          if (!isOffline) {
+            fetch(event.request)
+              .then((fresh) => {
+                if (fresh && (fresh.status === 200 || fresh.type === 'opaque')) {
+                  mediaCache.put(event.request, fresh).catch(() => {});
+                }
+              })
+              .catch(() => {});
+          }
+          return cached;
+        }
+        if (isOffline) {
+          return new Response(null, { status: 404, statusText: 'Offline Image Not Cached' });
+        }
+        try {
+          const networkRes = await fetch(event.request);
+          if (networkRes && (networkRes.status === 200 || networkRes.type === 'opaque')) {
+            mediaCache.put(event.request, networkRes.clone()).catch(() => {});
+          }
+          return networkRes;
+        } catch {
+          return new Response(null, { status: 404, statusText: 'Image Fetch Failed' });
+        }
+      })()
+    );
+    return;
+  }
+
+  // A. Skip cross-origin requests (except explicitly cached audio/image media), Firebase auth handlers, API routes, and Vite dev internals
   if (
     (requestUrl.origin !== self.location.origin && !isMedia) ||
     requestUrl.pathname.startsWith('/__/') ||

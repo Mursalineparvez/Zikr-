@@ -10,7 +10,6 @@ import {
   Check,
   MessageSquarePlus,
   AlertCircle,
-  WifiOff,
   BookOpen,
   Mail,
   MessageCircle,
@@ -928,13 +927,6 @@ export const AppAssistantModal: React.FC<AppAssistantModalProps> = ({
                       : 'bg-[#072228] border border-[#164752] text-slate-100 rounded-bl-md'
                   }`}
                 >
-                  {typeof navigator !== 'undefined' && !navigator.onLine && msg.role === 'model' && (
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-300 mb-1.5 pb-1.5 border-b border-amber-500/20">
-                      <WifiOff className="w-3.5 h-3.5 shrink-0" />
-                      <span>{isBn ? 'অফলাইন সার্চ ফলাফল' : 'Offline Search Result'}</span>
-                    </div>
-                  )}
-
                   {msg.role === 'model' && msg.foundOnWeb && (
                     <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-sky-700 dark:text-sky-300 mb-1.5 pb-1.5 border-b border-sky-500/20">
                       <Globe className="w-3.5 h-3.5 shrink-0" />

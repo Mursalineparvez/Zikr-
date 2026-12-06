@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { User, WifiOff } from 'lucide-react';
-import { useOnlineStatus } from '../hooks/usePWAInstall';
+import React from 'react';
+import { User } from 'lucide-react';
+import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
 import { NavModule, ThemeMode, ZikrLanguage, UserProfile } from '../types';
 
 interface HeaderProps {
@@ -25,14 +25,11 @@ export const Header: React.FC<HeaderProps> = ({
   userProfile,
   onOpenProfile,
 }) => {
-  const isOnline = useOnlineStatus();
-  const [photoLoadError, setPhotoLoadError] = useState(false);
-
-  useEffect(() => {
-    setPhotoLoadError(false);
-  }, [userProfile?.photoUrl]);
-
-  const hasProfilePhoto = Boolean(userProfile?.photoUrl && !photoLoadError);
+  const {
+    src: profilePhotoSrc,
+    hasPhoto: hasProfilePhoto,
+    onError: handlePhotoError,
+  } = useOfflineSafePhoto(userProfile?.photoUrl);
 
   return (
     <header className="sticky top-0 z-40 transition-all duration-300">
@@ -62,10 +59,10 @@ export const Header: React.FC<HeaderProps> = ({
             >
               {hasProfilePhoto ? (
                 <img
-                  src={userProfile?.photoUrl}
+                  src={profilePhotoSrc}
                   alt={userProfile?.name || 'User Profile'}
                   className="w-full h-full object-cover rounded-full"
-                  onError={() => setPhotoLoadError(true)}
+                  onError={handlePhotoError}
                 />
               ) : (
                 <User className="w-5 h-5 text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)]" />
@@ -90,19 +87,8 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Right Offline Badge (if offline) + Live Gregorian Date */}
+          {/* Right Live Gregorian Date */}
           <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-            {!isOnline && (
-              <div
-                className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold"
-                title={selectedLanguage === 'bn' ? 'অফলাইন মোড সক্রিয়' : 'Offline mode active'}
-              >
-                <WifiOff className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                <span className="hidden sm:inline">
-                  {selectedLanguage === 'bn' ? 'অফলাইন' : selectedLanguage === 'ar' ? 'غير متصل' : 'Offline'}
-                </span>
-              </div>
-            )}
             <div className="text-slate-500 dark:text-slate-300 font-semibold text-xs">
               {new Date().toLocaleDateString(
                 selectedLanguage === 'bn'
