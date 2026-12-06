@@ -1035,7 +1035,7 @@ export function getSavedSalatConfig(): SavedSalatConfig {
 }
 
 export interface LiveNaflWindow {
-  key: 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud';
+  key: 'Ishraq' | 'Chast' | 'Jawwal' | 'Awwabin' | 'QiyamulLail' | 'Tahajjud';
   isActive: boolean;
   targetMs: number;
   timeStr: string;
@@ -1048,6 +1048,7 @@ export function getLiveNaflCountdown(
   const fajrMs = prayerData.fajrDate.getTime();
   const sunriseMs = prayerData.sunriseDate.getTime();
   const dhuhrMs = prayerData.dhuhrDate.getTime();
+  const asrMs = prayerData.asrDate.getTime();
   const maghribMs = prayerData.maghribDate.getTime();
   const ishaMs = prayerData.ishaDate.getTime();
   const ishaFard = prayerData.fardPrayers.find((f) => f.id === 'Isha');
@@ -1056,10 +1057,11 @@ export function getLiveNaflCountdown(
   const ishraqStartMs = sunriseMs + 15 * 60000;
   const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
   const zawalStartMs = dhuhrMs - 7 * 60000;
+  const jawwalStartMs = prayerData.withCaution ? dhuhrMs + 2 * 60000 : dhuhrMs;
   const awwabinStartMs = maghribMs + 10 * 60000;
   const tahajjudStartMs = prayerData.tahajjudDate.getTime();
 
-  let key: 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud' = 'Tahajjud';
+  let key: LiveNaflWindow['key'] = 'Tahajjud';
   let targetMs = tahajjudStartMs;
   let isActive = false;
 
@@ -1069,9 +1071,9 @@ export function getLiveNaflCountdown(
       targetMs = fajrMs;
       isActive = true;
     } else {
-      key = 'Tahajjud';
+      key = 'QiyamulLail';
       targetMs = tahajjudStartMs;
-      isActive = false;
+      isActive = true;
     }
   } else if (nowMs < ishraqStartMs) {
     key = 'Ishraq';
@@ -1085,6 +1087,14 @@ export function getLiveNaflCountdown(
     key = 'Chast';
     targetMs = zawalStartMs;
     isActive = true;
+  } else if (nowMs < jawwalStartMs) {
+    key = 'Jawwal';
+    targetMs = jawwalStartMs;
+    isActive = false;
+  } else if (nowMs < asrMs) {
+    key = 'Jawwal';
+    targetMs = asrMs;
+    isActive = true;
   } else if (nowMs < awwabinStartMs) {
     key = 'Awwabin';
     targetMs = awwabinStartMs;
@@ -1094,9 +1104,9 @@ export function getLiveNaflCountdown(
     targetMs = ishaMs;
     isActive = true;
   } else if (nowMs < tahajjudStartMs) {
-    key = 'Tahajjud';
+    key = 'QiyamulLail';
     targetMs = tahajjudStartMs;
-    isActive = false;
+    isActive = true;
   } else {
     key = 'Tahajjud';
     targetMs = nextFajrMs;

@@ -439,9 +439,14 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
       ? 'يبدأ'
       : 'starts';
 
+    const filterKey: NaflFilterMode =
+      key === 'Ishraq' || key === 'Chast' || key === 'Awwabin' || key === 'Tahajjud'
+        ? (`nafl_${key}` as NaflFilterMode)
+        : 'nafl_all';
+
     return {
       key,
-      filterKey: `nafl_${key}` as NaflFilterMode,
+      filterKey,
       name,
       timeStr,
       statusLabel,
@@ -829,13 +834,13 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                     ? `নফল সালাত: ${naflCountdown.name} (${naflCountdown.isActive ? 'সময় বাকি' : 'শুরু হতে বাকি'})`
                     : `Nafl Prayer: ${naflCountdown.name}`
                 }
-                className="flex items-baseline gap-1.5 sm:gap-2 min-w-0 shrink-0 text-right cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
+                className="flex items-baseline gap-1 sm:gap-2 min-w-0 shrink-0 text-right cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
               >
-                <span className="text-[14px] sm:text-xl font-black tracking-tight leading-none text-teal-300 truncate">
+                <span className="text-[13px] sm:text-xl font-black tracking-tight leading-none text-teal-300 whitespace-nowrap">
                   {naflCountdown.name}
                 </span>
 
-                <span className="text-[16px] sm:text-[24px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+                <span className="text-[15px] sm:text-[24px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
                   {formatLocalizedNumber(naflCountdown.timeStr, lang)}
                 </span>
 

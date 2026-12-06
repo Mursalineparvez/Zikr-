@@ -184,12 +184,12 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
             : 'bg-gradient-to-r from-[#03261c] via-[#06382a] to-[#084c39] border border-teal-800/60'
         }`}
       >
-        <div className="px-3.5 py-2 flex items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-1.5 sm:gap-2 min-w-0">
-            <span className="text-[14px] sm:text-base font-black tracking-tight leading-none text-amber-300 shrink-0">
+        <div className="px-3 sm:px-3.5 py-2 flex items-baseline justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-baseline gap-1 sm:gap-2 min-w-0">
+            <span className="text-[13px] sm:text-base font-black tracking-tight leading-none text-amber-300 shrink-0">
               {slimSalatInfo.activeName}
             </span>
-            <span className="text-[15px] sm:text-[18px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+            <span className="text-[14px] sm:text-[18px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
               {formatLocalizedNumber(slimSalatInfo.fardCountdown, lang)}
             </span>
             <span className="text-[10px] font-semibold leading-none text-emerald-200/80 shrink-0">
@@ -197,11 +197,11 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
             </span>
           </div>
 
-          <div className="flex items-baseline gap-1.5 sm:gap-2 min-w-0 shrink-0">
-            <span className="text-[13px] sm:text-[15px] font-black tracking-tight leading-none text-teal-300 truncate">
+          <div className="flex items-baseline gap-1 sm:gap-2 min-w-0 shrink-0">
+            <span className="text-[12px] sm:text-[15px] font-black tracking-tight leading-none text-teal-300 whitespace-nowrap">
               {slimSalatInfo.naflName}
             </span>
-            <span className="text-[14px] sm:text-[17px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+            <span className="text-[13.5px] sm:text-[17px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
               {formatLocalizedNumber(slimSalatInfo.naflCountdown, lang)}
             </span>
             <span className="text-[10px] font-semibold leading-none text-emerald-200/80 shrink-0">
