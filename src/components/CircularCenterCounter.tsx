@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { RotateCcw, BookmarkPlus, Sparkles, ChevronRight } from 'lucide-react';
 import { ThemeMode, ZikrLanguage } from '../types';
 import { ZIKIR_UI } from '../utils/zikirTranslations';
-import { calculatePrayerTimes, POPULAR_CITIES } from '../utils/prayerTimes';
+import { calculatePrayerTimes, getLiveNaflCountdown, getSavedSalatConfig, isFridayInTimeZone } from '../utils/prayerTimes';
 import { formatLocalizedNumber, SALAT_TEXTS } from '../utils/salatTranslations';
 
 interface CircularCenterCounterProps {
@@ -45,122 +45,54 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
   }, []);
 
   const slimSalatInfo = useMemo(() => {
-    let lat = POPULAR_CITIES[3].lat;
-    let lng = POPULAR_CITIES[3].lng;
-    let cityName = POPULAR_CITIES[3].name;
-    let method: 'MuslimWorldLeague' | 'ISNA' | 'UmmAlQura' | 'Karachi' | 'Egyptian' = 'Karachi';
-    let isHanafi = true;
-    let hijriOffset = 0;
-    let withCaution = true;
-
-    try {
-      const savedCity = localStorage.getItem('zikrmate_salat_city');
-      if (savedCity) {
-        const parsed = JSON.parse(savedCity);
-        if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
-          lat = parsed.lat;
-          lng = parsed.lng;
-          cityName = parsed.name || cityName;
-        }
-      }
-      const savedMethod = localStorage.getItem('zikrmate_salat_method');
-      if (savedMethod) method = JSON.parse(savedMethod);
-      const savedHanafi = localStorage.getItem('zikrmate_salat_hanafi');
-      if (savedHanafi !== null) isHanafi = JSON.parse(savedHanafi);
-      const savedOffset = localStorage.getItem('zikrmate_hijri_offset');
-      if (savedOffset) hijriOffset = Number(savedOffset) || 0;
-      const savedCaution = localStorage.getItem('zikrmate_salat_caution');
-      if (savedCaution !== null) withCaution = JSON.parse(savedCaution);
-    } catch {}
-
+    const cfg = getSavedSalatConfig();
     const now = new Date();
     const nowMs = now.getTime();
-    const isFriday = now.getDay() === 5;
-    const prayerData = calculatePrayerTimes(lat, lng, cityName, method, isHanafi, hijriOffset, withCaution, now);
+    const prayerData = calculatePrayerTimes(
+      cfg.lat,
+      cfg.lng,
+      cfg.cityName,
+      cfg.method,
+      cfg.isHanafi,
+      cfg.hijriOffset,
+      cfg.withCaution,
+      now
+    );
+    const isFriday = isFridayInTimeZone(now, prayerData.cityTimeZone);
 
+    const isDuhaWindow = prayerData.currentPrayerName === 'Duha';
     const activeFard =
       prayerData.fardPrayers.find((p) => p.isActive) ||
       prayerData.fardPrayers[prayerData.fardPrayers.length - 1];
 
-    const activeLookupKey = isFriday && activeFard.id === 'Dhuhr' ? 'Jummah' : activeFard.id;
+    const activeLookupKey = isDuhaWindow
+      ? isFriday
+        ? 'Jummah'
+        : 'Dhuhr'
+      : isFriday && activeFard.id === 'Dhuhr'
+      ? 'Jummah'
+      : activeFard.id;
     const activeName =
       (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[activeLookupKey]?.[lang] ||
-      activeFard.name;
+      (isDuhaWindow ? (isFriday ? "Jumu'ah" : 'Dhuhr') : activeFard.name);
 
-    const targetFardMs = prayerData.nextPrayerDate ? prayerData.nextPrayerDate.getTime() : activeFard.endDate.getTime();
+    const targetFardMs = prayerData.nextPrayerDate
+      ? prayerData.nextPrayerDate.getTime()
+      : isDuhaWindow
+      ? prayerData.dhuhrDate.getTime()
+      : activeFard.endDate.getTime();
     const diffFardSecs = Math.max(0, Math.floor((targetFardMs - nowMs) / 1000));
     const fH = Math.floor(diffFardSecs / 3600);
     const fM = Math.floor((diffFardSecs % 3600) / 60);
     const fS = diffFardSecs % 60;
     const fardCountdown = `${String(fH).padStart(2, '0')}:${String(fM).padStart(2, '0')}:${String(fS).padStart(2, '0')}`;
 
-    const startMs = activeFard.startDate.getTime();
-    const endMs = activeFard.endDate.getTime();
+    const startMs = isDuhaWindow ? prayerData.sunriseDate.getTime() : activeFard.startDate.getTime();
+    const endMs = isDuhaWindow ? prayerData.dhuhrDate.getTime() : activeFard.endDate.getTime();
     const progress =
       nowMs <= startMs ? 0 : nowMs >= endMs ? 100 : Math.min(100, Math.max(0, ((nowMs - startMs) / Math.max(1, endMs - startMs)) * 100));
 
-    // Nafl countdown
-    const fajrMs = prayerData.fajrDate.getTime();
-    const sunriseMs = prayerData.sunriseDate.getTime();
-    const dhuhrMs = prayerData.dhuhrDate.getTime();
-    const maghribMs = prayerData.maghribDate.getTime();
-    const ishaMs = prayerData.ishaDate.getTime();
-    const ishaFard = prayerData.fardPrayers.find((f) => f.id === 'Isha');
-    const tomorrowFajrMs = ishaFard ? ishaFard.endDate.getTime() : fajrMs + 86400000;
-
-    const ishraqStartMs = sunriseMs + 15 * 60000;
-    const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
-    const zawalStartMs = dhuhrMs - 7 * 60000;
-    const awwabinStartMs = maghribMs + 10 * 60000;
-    const tahajjudStartMs = prayerData.tahajjudDate.getTime();
-    const prevTahajjudMs = tahajjudStartMs - 86400000;
-
-    let naflKey: 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud' = 'Tahajjud';
-    let naflTargetMs = tahajjudStartMs;
-    let isNaflActive = false;
-
-    if (nowMs < fajrMs) {
-      if (nowMs >= prevTahajjudMs) {
-        naflKey = 'Tahajjud';
-        naflTargetMs = fajrMs;
-        isNaflActive = true;
-      } else {
-        naflKey = 'Tahajjud';
-        naflTargetMs = prevTahajjudMs;
-        isNaflActive = false;
-      }
-    } else if (nowMs < ishraqStartMs) {
-      naflKey = 'Ishraq';
-      naflTargetMs = ishraqStartMs;
-    } else if (nowMs < chastStartMs) {
-      naflKey = 'Ishraq';
-      naflTargetMs = chastStartMs;
-      isNaflActive = true;
-    } else if (nowMs < zawalStartMs) {
-      naflKey = 'Chast';
-      naflTargetMs = zawalStartMs;
-      isNaflActive = true;
-    } else if (nowMs < awwabinStartMs) {
-      naflKey = 'Awwabin';
-      naflTargetMs = awwabinStartMs;
-    } else if (nowMs < ishaMs) {
-      naflKey = 'Awwabin';
-      naflTargetMs = ishaMs;
-      isNaflActive = true;
-    } else if (nowMs < tahajjudStartMs) {
-      naflKey = 'Tahajjud';
-      naflTargetMs = tahajjudStartMs;
-    } else {
-      naflKey = 'Tahajjud';
-      naflTargetMs = tomorrowFajrMs;
-      isNaflActive = true;
-    }
-
-    const diffNaflSecs = Math.max(0, Math.floor((naflTargetMs - nowMs) / 1000));
-    const nH = Math.floor(diffNaflSecs / 3600);
-    const nM = Math.floor((diffNaflSecs % 3600) / 60);
-    const nS = diffNaflSecs % 60;
-    const naflCountdown = `${String(nH).padStart(2, '0')}:${String(nM).padStart(2, '0')}:${String(nS).padStart(2, '0')}`;
+    const { key: naflKey, isActive: isNaflActive, timeStr: naflCountdown } = getLiveNaflCountdown(prayerData, nowMs);
 
     const naflName =
       naflKey === 'Chast'
@@ -174,6 +106,13 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
         : (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[naflKey]?.[lang] || naflKey;
 
     const remainingText = (SALAT_TEXTS.hero.remaining as Record<string, string>)?.[lang] || (isBn ? 'বাকি' : 'left');
+    const fardStatusText = isDuhaWindow
+      ? isBn
+        ? 'শুরু'
+        : isAr
+        ? 'يبدأ'
+        : 'starts'
+      : remainingText;
     const naflStatusText = isNaflActive
       ? remainingText
       : isBn
@@ -185,7 +124,7 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
     return {
       activeName,
       fardCountdown,
-      remainingText,
+      fardStatusText,
       progress,
       naflName,
       naflCountdown,
@@ -254,7 +193,7 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
               {formatLocalizedNumber(slimSalatInfo.fardCountdown, lang)}
             </span>
             <span className="text-[10px] font-semibold leading-none text-emerald-200/80 shrink-0">
-              {slimSalatInfo.remainingText}
+              {slimSalatInfo.fardStatusText}
             </span>
           </div>
 

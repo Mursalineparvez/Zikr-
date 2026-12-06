@@ -13,7 +13,7 @@ import {
   Sunrise as SunriseIcon,
   Sunset as SunsetIcon,
 } from 'lucide-react';
-import { FormattedPrayerTimes, formatTime12h } from '../utils/prayerTimes';
+import { FormattedPrayerTimes, formatTime12h, getLiveNaflCountdown, isFridayInTimeZone } from '../utils/prayerTimes';
 import { AamalDayLog, ThemeMode, ZikrLanguage } from '../types';
 import {
   WAQT_SALAH_PLANS,
@@ -42,6 +42,7 @@ interface SalatAmalArcCardProps {
   activeTimeRange?: string;
   nextPrayerLabel?: string;
   remainingLabel?: string;
+  fardStatusLabel?: string;
   isFriday?: boolean;
 }
 
@@ -171,13 +172,14 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
   activeTimeRange,
   nextPrayerLabel,
   remainingLabel,
+  fardStatusLabel,
   isFriday: isFridayProp,
 }) => {
   const isDay = themeMode === 'day';
   const lang = selectedLanguage || 'bn';
   const isBn = lang === 'bn';
   const isAr = lang === 'ar';
-  const isFriday = isFridayProp ?? new Date().getDay() === 5;
+  const isFriday = isFridayProp ?? isFridayInTimeZone(new Date(), prayerData.cityTimeZone);
   const todayKey = getTodayDateKey();
 
   const [dayLog, setDayLog] = useState<AamalDayLog>(() => getAamalLogForDate(todayKey));
@@ -326,24 +328,29 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
   const { nowFormatted, currentT, activeWaqtKey, currentNaflT, activeNaflKey } = useMemo(() => {
     const now = new Date();
     const nowMs = now.getTime();
-    const formatted = formatTime12h(now);
+    const formatted = formatTime12h(now, prayerData.cityTimeZone);
 
     const fajrMs = prayerData.fajrDate.getTime();
+    const sunriseMs = prayerData.sunriseDate.getTime();
     const dhuhrMs = prayerData.dhuhrDate.getTime();
     const asrMs = prayerData.asrDate.getTime();
     const maghribMs = prayerData.maghribDate.getTime();
     const ishaMs = prayerData.ishaDate.getTime();
 
     let t = 0;
-    let active: WaqtNodeKey = 'Fajr';
+    let active: WaqtNodeKey | null = 'Fajr';
 
-    if (nowMs <= fajrMs) {
+    if (nowMs < fajrMs) {
       t = 0;
       active = 'Isha';
-    } else if (nowMs < dhuhrMs) {
-      const ratio = (nowMs - fajrMs) / Math.max(1, dhuhrMs - fajrMs);
-      t = lerp(NODE_T_MAP.Fajr, NODE_T_MAP.Dhuhr, ratio);
+    } else if (nowMs < sunriseMs) {
+      const ratio = (nowMs - fajrMs) / Math.max(1, sunriseMs - fajrMs);
+      t = lerp(NODE_T_MAP.Fajr, 0.08, ratio);
       active = 'Fajr';
+    } else if (nowMs < dhuhrMs) {
+      const ratio = (nowMs - sunriseMs) / Math.max(1, dhuhrMs - sunriseMs);
+      t = lerp(0.08, NODE_T_MAP.Dhuhr, ratio);
+      active = null;
     } else if (nowMs < asrMs) {
       const ratio = (nowMs - dhuhrMs) / Math.max(1, asrMs - dhuhrMs);
       t = lerp(NODE_T_MAP.Dhuhr, NODE_T_MAP.Asr, ratio);
@@ -362,19 +369,17 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     }
 
     // Parallel Nafl Timeline: After Fajr (Sunrise + 15m) -> Chast -> Awwabin -> Tahajjud
-    const sunriseMs = prayerData.sunriseDate.getTime();
     const ishraqStartMs = sunriseMs + 15 * 60000;
     const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
     const zawalStartMs = dhuhrMs - 7 * 60000;
     const awwabinStartMs = maghribMs + 10 * 60000;
     const tahajjudStartMs = prayerData.tahajjudDate.getTime();
-    const prevTahajjudMs = tahajjudStartMs - 86400000;
 
     let naflT = 0;
     let naflActive: NaflNodeKey | null = null;
 
     if (nowMs < fajrMs) {
-      if (nowMs >= prevTahajjudMs) {
+      if (nowMs >= tahajjudStartMs) {
         naflT = 1;
         naflActive = 'Tahajjud';
       } else {
@@ -413,73 +418,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
 
   // Live Nafl prayer countdown (matches Fard countdown format HH:MM:SS)
   const naflCountdown = useMemo(() => {
-    const nowMs = Date.now();
-    const fajrMs = prayerData.fajrDate.getTime();
-    const sunriseMs = prayerData.sunriseDate.getTime();
-    const dhuhrMs = prayerData.dhuhrDate.getTime();
-    const maghribMs = prayerData.maghribDate.getTime();
-    const ishaMs = prayerData.ishaDate.getTime();
-
-    const ishaFard = prayerData.fardPrayers.find((f) => f.id === 'Isha');
-    const tomorrowFajrMs = ishaFard ? ishaFard.endDate.getTime() : fajrMs + 86400000;
-
-    const ishraqStartMs = sunriseMs + 15 * 60000;
-    const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
-    const zawalStartMs = dhuhrMs - 7 * 60000;
-    const awwabinStartMs = maghribMs + 10 * 60000;
-    const tahajjudStartMs = prayerData.tahajjudDate.getTime();
-    const prevTahajjudMs = tahajjudStartMs - 86400000;
-
-    let key: NaflNodeKey = 'Tahajjud';
-    let targetMs = tahajjudStartMs;
-    let isActive = false;
-
-    if (nowMs < fajrMs) {
-      if (nowMs >= prevTahajjudMs) {
-        key = 'Tahajjud';
-        targetMs = fajrMs;
-        isActive = true;
-      } else {
-        key = 'Tahajjud';
-        targetMs = prevTahajjudMs;
-        isActive = false;
-      }
-    } else if (nowMs < ishraqStartMs) {
-      key = 'Ishraq';
-      targetMs = ishraqStartMs;
-      isActive = false;
-    } else if (nowMs < chastStartMs) {
-      key = 'Ishraq';
-      targetMs = chastStartMs;
-      isActive = true;
-    } else if (nowMs < zawalStartMs) {
-      key = 'Chast';
-      targetMs = zawalStartMs;
-      isActive = true;
-    } else if (nowMs < awwabinStartMs) {
-      key = 'Awwabin';
-      targetMs = awwabinStartMs;
-      isActive = false;
-    } else if (nowMs < ishaMs) {
-      key = 'Awwabin';
-      targetMs = ishaMs;
-      isActive = true;
-    } else if (nowMs < tahajjudStartMs) {
-      key = 'Tahajjud';
-      targetMs = tahajjudStartMs;
-      isActive = false;
-    } else {
-      key = 'Tahajjud';
-      targetMs = tomorrowFajrMs;
-      isActive = true;
-    }
-
-    const diffMs = Math.max(0, targetMs - nowMs);
-    const totalSecs = Math.floor(diffMs / 1000);
-    const hrs = Math.floor(totalSecs / 3600);
-    const mins = Math.floor((totalSecs % 3600) / 60);
-    const secs = totalSecs % 60;
-    const timeStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    const { key, isActive, timeStr } = getLiveNaflCountdown(prayerData, Date.now());
 
     const name =
       key === 'Chast'
@@ -521,14 +460,14 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     [currentNaflT]
   );
 
-  // Live permissible vs prohibited (Makruh) solar window check (Sunrise, Zawal, Sunset)
+  // Live permissible vs prohibited (Makruh) solar window check (Sunrise +15m, Zawal -7m, Sunset -15m)
   const waqtValidity = useMemo(() => {
     const nowMs = Date.now();
     const { sunriseDate, solarNoonDate, sunsetDate } = prayerData.solar;
 
     if (sunriseDate) {
       const ms = sunriseDate.getTime();
-      if (nowMs >= ms - 2 * 60000 && nowMs <= ms + 16 * 60000) {
+      if (nowMs >= ms && nowMs < ms + 15 * 60000) {
         return {
           isProhibited: true,
           label: isBn ? 'মাকরূহ ওয়াক্ত: সূর্যোদয়' : isAr ? 'وقت كراهة: الشروق' : 'Makruh: Sunrise',
@@ -537,7 +476,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     }
     if (solarNoonDate) {
       const ms = solarNoonDate.getTime();
-      if (nowMs >= ms - 10 * 60000 && nowMs <= ms + 2 * 60000) {
+      if (nowMs >= ms - 7 * 60000 && nowMs < ms) {
         return {
           isProhibited: true,
           label: isBn ? 'মাকরূহ ওয়াক্ত: যাওয়াল' : isAr ? 'وقت كراهة: الزوال' : 'Makruh: Zawal',
@@ -546,7 +485,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     }
     if (sunsetDate) {
       const ms = sunsetDate.getTime();
-      if (nowMs >= ms - 16 * 60000 && nowMs <= ms + 2 * 60000) {
+      if (nowMs >= ms - 15 * 60000 && nowMs < ms) {
         return {
           isProhibited: true,
           label: isBn ? 'মাকরূহ ওয়াক্ত: সূর্যাস্ত' : isAr ? 'وقت كراهة: الغروب' : 'Makruh: Sunset',
@@ -596,12 +535,13 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
     const ishraqInfo = prayerData.nafalPrayers.find((n) => n.id === 'ishraq');
     const chastInfo = prayerData.nafalPrayers.find((n) => n.id === 'chast');
     const awwabinInfo = prayerData.nafalPrayers.find((n) => n.id === 'awwabin');
+    const tahajjudInfo = prayerData.nafalPrayers.find((n) => n.id === 'tahajjud');
 
     const timeRangeByKey: Record<NaflNodeKey, string> = {
       Ishraq: ishraqInfo ? `${ishraqInfo.startTime} - ${ishraqInfo.endTime}` : prayerData.sunrise,
       Chast: chastInfo ? `${chastInfo.startTime} - ${chastInfo.endTime}` : prayerData.sunrise,
       Awwabin: awwabinInfo ? `${awwabinInfo.startTime} - ${awwabinInfo.endTime}` : prayerData.maghrib,
-      Tahajjud: `${prayerData.tahajjud} - ${prayerData.fajr}`,
+      Tahajjud: tahajjudInfo ? `${tahajjudInfo.startTime} - ${tahajjudInfo.endTime}` : `${prayerData.tahajjud} - ${prayerData.fajr}`,
     };
 
     // Align vertically below Fajr, Dhuhr, Maghrib, and Isha X positions
@@ -874,9 +814,9 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                   {formatLocalizedNumber(liveCountdownStr, lang)}
                 </span>
 
-                {remainingLabel && (
+                {(fardStatusLabel || remainingLabel) && (
                   <span className="text-[10px] sm:text-[11px] font-semibold leading-none text-emerald-200/80 shrink-0">
-                    {remainingLabel}
+                    {fardStatusLabel || remainingLabel}
                   </span>
                 )}
               </div>

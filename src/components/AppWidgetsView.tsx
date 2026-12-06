@@ -30,6 +30,8 @@ import {
   calculatePrayerTimes,
   CityOption,
   FormattedPrayerTimes,
+  getSavedSalatConfig,
+  isFridayInTimeZone,
   POPULAR_CITIES,
 } from '../utils/prayerTimes';
 import { formatLocalizedNumber, getLocalizedHijriAndGregorian, SALAT_TEXTS } from '../utils/salatTranslations';
@@ -186,7 +188,7 @@ export const SlimLiveWidgetCard: React.FC<SlimLiveWidgetProps> = ({
 
   // Compute exact 5 waqt list + active waqt elapsed & remaining
   const { waqts, activeIdx, elapsedStr, remainingStr, progressPct } = useMemo(() => {
-    const isFriday = now.getDay() === 5;
+    const isFriday = isFridayInTimeZone(now, prayerData.cityTimeZone);
     const list = [
       { id: 'Fajr', label: PRAYER_NAMES.Fajr?.[lang] || 'ফজর', startMs: prayerData.fajrDate.getTime(), time: prayerData.fajr.replace(/ AM| PM/g, ''), icon: 'dawn' },
       {
@@ -651,17 +653,18 @@ export const AppWidgetsView: React.FC<AppWidgetsViewProps> = ({
   }, []);
 
   const prayerData = useMemo(() => {
+    const cfg = getSavedSalatConfig();
     return calculatePrayerTimes(
       selectedCity.lat,
       selectedCity.lng,
       selectedCity.name,
-      'Karachi',
-      true,
-      0,
-      true,
+      cfg.method,
+      cfg.isHanafi,
+      cfg.hijriOffset,
+      cfg.withCaution,
       now
     );
-  }, [selectedCity, now.getDate(), now.getMonth(), now.getFullYear()]);
+  }, [selectedCity, now]);
 
   const presetMeta: Array<{
     id: WidgetPresetId;

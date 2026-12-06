@@ -4,6 +4,9 @@ import {
   FormattedPrayerTimes,
   POPULAR_CITIES,
   CityOption,
+  PrayerCalculationMethodId,
+  formatTimeHMM,
+  isFridayInTimeZone,
 } from '../utils/prayerTimes';
 import { useBackLayer } from '../utils/backNavigation';
 import {
@@ -43,6 +46,7 @@ import {
   Layers,
   Check,
   Smartphone,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
 import { NavModule, ThemeMode, ZikrLanguage } from '../types';
@@ -244,7 +248,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     return POPULAR_CITIES[3]; // Default: Dhaka, Bangladesh
   });
 
-  const [method, setMethod] = useState<'MuslimWorldLeague' | 'ISNA' | 'UmmAlQura' | 'Karachi' | 'Egyptian'>(() => {
+  const [method, setMethod] = useState<PrayerCalculationMethodId>(() => {
     try {
       const saved = localStorage.getItem('zikrmate_salat_method');
       if (saved) return JSON.parse(saved);
@@ -276,7 +280,23 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     return true;
   });
 
-  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const currentDate = useMemo(() => new Date(), [liveTick]);
+
+  // Persist all Salat location & calculation settings and notify sibling widgets
+  useEffect(() => {
+    try {
+      localStorage.setItem('zikrmate_salat_city', JSON.stringify(selectedCity));
+      localStorage.setItem('salat_city_lat', String(selectedCity.lat));
+      localStorage.setItem('salat_city_lng', String(selectedCity.lng));
+      localStorage.setItem('zikrmate_salat_method', JSON.stringify(method));
+      localStorage.setItem('salat_method', method);
+      localStorage.setItem('zikrmate_salat_hanafi', JSON.stringify(isHanafi));
+      localStorage.setItem('salat_madhab', isHanafi ? 'Hanafi' : 'Shafi');
+      localStorage.setItem('zikrmate_hijri_offset', String(hijriOffset));
+      localStorage.setItem('zikrmate_salat_caution', JSON.stringify(withCaution));
+      window.dispatchEvent(new Event('zikrmate_salat_config_updated'));
+    } catch {}
+  }, [selectedCity, method, isHanafi, hijriOffset, withCaution]);
 
   // Daily Completed Prayers Tracker
   const [completedPrayers, setCompletedPrayers] = useState<Record<string, boolean>>(() => {
@@ -475,17 +495,21 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
   }, [showQiblaModal]);
 
   // Localized Hijri & Gregorian strings
+  const currentDayKey = currentDate.toDateString();
   const hijriGregorian = useMemo(() => {
     return getLocalizedHijriAndGregorian(currentDate, hijriOffset, lang);
-  }, [currentDate, hijriOffset, lang]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentDayKey, hijriOffset, lang]);
 
-  // Active Fard prayer calculation
+  // Active Fard vs Duha window calculation
+  const isDuhaWindow = prayerData.currentPrayerName === 'Duha';
   const activeFard = useMemo(() => {
+    if (isDuhaWindow) return null;
     return (
       prayerData.fardPrayers.find((p) => p.isActive) ||
       prayerData.fardPrayers[prayerData.fardPrayers.length - 1]
     );
-  }, [prayerData]);
+  }, [prayerData, isDuhaWindow]);
 
   // Live Monospace countdown string (HH:MM:SS)
   const liveCountdownStr = useMemo(() => {
@@ -502,14 +526,21 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
 
   // Active waqt progress bar (0 to 100%)
   const activeWaqtProgress = useMemo(() => {
+    const now = currentDate.getTime();
+    if (isDuhaWindow) {
+      const start = prayerData.sunriseDate.getTime();
+      const end = prayerData.dhuhrDate.getTime();
+      if (now <= start) return 0;
+      if (now >= end) return 100;
+      return Math.min(100, Math.max(0, ((now - start) / Math.max(1, end - start)) * 100));
+    }
     if (!activeFard) return 50;
     const start = activeFard.startDate.getTime();
     const end = activeFard.endDate.getTime();
-    const now = new Date().getTime();
     if (now <= start) return 0;
     if (now >= end) return 100;
-    return Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
-  }, [activeFard, liveTick]);
+    return Math.min(100, Math.max(0, ((now - start) / Math.max(1, end - start)) * 100));
+  }, [activeFard, isDuhaWindow, prayerData.sunriseDate, prayerData.dhuhrDate, currentDate]);
 
   // Qibla angles & alignment
   const qiblaDeg = Math.round(prayerData.qiblaBearing || 278);
@@ -522,7 +553,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
   const kaabaDialX = 80 + 52 * Math.cos(qiblaAngleRad);
   const kaabaDialY = 80 + 52 * Math.sin(qiblaAngleRad);
 
-  const isFriday = currentDate.getDay() === 5;
+  const isFriday = isFridayInTimeZone(currentDate, prayerData.cityTimeZone);
 
   // 5 Daily Prayers with comprehensive metadata and localized text
   const fiveDailyPrayers = useMemo(() => {
@@ -647,10 +678,29 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     }
   };
 
-  const activePrayerLookupKey = isFriday && activeFard.id === 'Dhuhr' ? 'Jummah' : activeFard.id;
+  const dhuhrFard = prayerData.fardPrayers.find((p) => p.id === 'Dhuhr');
+  const activePrayerLookupKey = isDuhaWindow
+    ? isFriday
+      ? 'Jummah'
+      : 'Dhuhr'
+    : isFriday && activeFard?.id === 'Dhuhr'
+    ? 'Jummah'
+    : activeFard?.id || 'Isha';
   const nextPrayerLookupKey = isFriday && prayerData.nextPrayerName === 'Dhuhr' ? 'Jummah' : prayerData.nextPrayerName;
-  const activePrayerNameLocalized = (SALAT_TEXTS.prayerNames as any)[activePrayerLookupKey]?.[lang] || activeFard.name;
+  const activePrayerNameLocalized =
+    (SALAT_TEXTS.prayerNames as any)[activePrayerLookupKey]?.[lang] ||
+    (isDuhaWindow ? (isFriday ? "Jumu'ah" : 'Dhuhr') : activeFard?.name || 'Isha');
   const nextPrayerNameLocalized = (SALAT_TEXTS.prayerNames as any)[nextPrayerLookupKey]?.[lang] || prayerData.nextPrayerName;
+  const activeTimeRangeStr = isDuhaWindow
+    ? dhuhrFard?.timeRange || `${formatTimeHMM(prayerData.dhuhrDate, prayerData.cityTimeZone)} - ${formatTimeHMM(prayerData.asrDate, prayerData.cityTimeZone)}`
+    : activeFard?.timeRange || `${prayerData.isha} - ${prayerData.fajr}`;
+  const fardStatusLabelStr = isDuhaWindow
+    ? lang === 'bn'
+      ? 'শুরু'
+      : lang === 'ar'
+      ? 'يبدأ'
+      : 'starts'
+    : (SALAT_TEXTS.hero.remaining as any)[lang] || 'remaining';
 
   const getProhibitedMeta = (iconType: string, fallbackName: string) => {
     if (iconType === 'sunrise') {
@@ -881,9 +931,10 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             activePrayerName={activePrayerNameLocalized}
             liveCountdownStr={liveCountdownStr}
             activeWaqtProgress={activeWaqtProgress}
-            activeTimeRange={activeFard.timeRange}
+            activeTimeRange={activeTimeRangeStr}
             nextPrayerLabel={`${(SALAT_TEXTS.hero.nextPrayerPrefix as any)[lang] || 'Next'}: ${nextPrayerNameLocalized} ${formatLocalizedNumber(prayerData.nextPrayerFormattedTime, lang)}`}
             remainingLabel={(SALAT_TEXTS.hero.remaining as any)[lang] || 'remaining'}
+            fardStatusLabel={fardStatusLabelStr}
             isFriday={isFriday}
           />
 
@@ -892,7 +943,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 dark:via-amber-300/35 to-transparent" />
 
             <div className="flex items-center justify-between gap-1.5 sm:gap-2.5">
-              {/* Left: Tappable Current Location Selector */}
+              {/* Left: Tappable Current Location & Calculation Settings Selector */}
               <button
                 type="button"
                 onClick={() => {
@@ -900,7 +951,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                   if (soundEnabled) soundHaptics.playTap();
                 }}
                 className="min-h-[40px] sm:min-h-[44px] flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1 sm:px-1.5 py-1 hover:bg-emerald-50/75 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer group"
-                title={lang === 'bn' ? 'শহর পরিবর্তন করুন' : 'Change city'}
+                title={lang === 'bn' ? 'শহর ও হিসাব পদ্ধতি পরিবর্তন করুন' : 'Change city & calculation settings'}
               >
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/90 dark:from-emerald-900/60 dark:to-emerald-950/90 border border-emerald-200/75 dark:border-emerald-700/45 flex items-center justify-center shrink-0 shadow-2xs">
                   <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 dark:text-emerald-300" />
@@ -908,11 +959,25 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-emerald-300/70 leading-none truncate">
                     <span className="truncate">
-                      {lang === 'bn' ? 'অবস্থান' : lang === 'ar' ? 'الموقع' : 'Location'}
+                      {isHanafi
+                        ? lang === 'bn'
+                          ? 'হানাফি'
+                          : 'Hanafi'
+                        : lang === 'bn'
+                        ? 'শাফেয়ী'
+                        : 'Shafi'}
+                      {' · '}
+                      {method === 'Karachi'
+                        ? lang === 'bn'
+                          ? 'করাচি'
+                          : 'Karachi'
+                        : method === 'MuslimWorldLeague'
+                        ? 'MWL'
+                        : method}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="text-emerald-700 dark:text-amber-300/90 shrink-0">
-                      {lang === 'bn' ? 'পরিবর্তন' : lang === 'ar' ? 'تغيير' : 'Change'}
+                      {lang === 'bn' ? 'সেটিংস' : lang === 'ar' ? 'الإعدادات' : 'Settings'}
                     </span>
                   </div>
                   <div className="text-[11px] sm:text-[13.5px] font-black text-slate-900 dark:text-emerald-50 truncate mt-0.5 sm:mt-1 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-200 transition-colors">
@@ -921,8 +986,20 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                 </div>
               </button>
 
-              {/* Right: Auto GPS & Qibla Compass Action Buttons */}
+              {/* Right: Settings, Auto GPS & Qibla Compass Action Buttons */}
               <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSettingsDrawer(true);
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                  className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 border border-slate-200/80 dark:border-emerald-700/45 text-slate-700 dark:text-emerald-200 text-[10px] sm:text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer shrink-0"
+                  title={lang === 'bn' ? 'নামাজের হিসাব পদ্ধতি ও মাযহাব' : 'Calculation method & madhab'}
+                  aria-label={lang === 'bn' ? 'নামাজের হিসাব সেটিংস' : 'Prayer calculation settings'}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                </button>
                 <button
                   type="button"
                   onClick={handleDetectLocation}
@@ -1480,16 +1557,20 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* CITY SELECTION DRAWER                                                     */}
+      {/* CITY & CALCULATION ACCURACY SETTINGS DRAWER                               */}
       {/* ========================================================================= */}
       {showSettingsDrawer && (
         <div className="fixed inset-0 z-50 w-full h-[100dvh] bg-white dark:bg-[#092226] flex flex-col overflow-hidden animate-in fade-in">
           <div className="w-full h-full flex flex-col overflow-hidden">
             <div className="px-4 py-3.5 sm:px-6 border-b border-slate-100 dark:border-emerald-900/40 flex items-center justify-between shrink-0 bg-emerald-50/40 dark:bg-emerald-950/30">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-600" />
+                <SlidersHorizontal className="w-4 h-4 text-emerald-600" />
                 <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white">
-                  {(SALAT_TEXTS.tracker.changeCity as any)[lang] || 'Select City'}
+                  {lang === 'bn'
+                    ? 'শহর ও নামাজের হিসাব সেটিংস'
+                    : lang === 'ar'
+                    ? 'إعدادات الموقع وحساب المواقيت'
+                    : 'City & Prayer Calculation Settings'}
                 </h3>
               </div>
               <button
@@ -1501,52 +1582,233 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
               </button>
             </div>
 
-            {/* City Search Bar */}
-            <div className="px-4 py-3 sm:px-6 border-b border-slate-100 dark:border-emerald-900/40 shrink-0">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder={lang === 'bn' ? 'শহরের নাম লিখুন...' : 'Search city or country...'}
-                  value={citySearchQuery}
-                  onChange={(e) => setCitySearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-900/60 bg-slate-50 dark:bg-[#071f1a] text-xs font-semibold focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-            </div>
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+              {/* Calculation Accuracy Settings */}
+              <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-800/50 bg-emerald-50/35 dark:bg-[#071f1a] p-3.5 sm:p-4 space-y-4">
+                {/* Asr Madhab */}
+                <div className="space-y-1.5">
+                  <div className="text-xs font-extrabold text-slate-700 dark:text-emerald-200">
+                    {lang === 'bn' ? 'আসর ওয়াক্তের মাযহাব' : lang === 'ar' ? 'مذهب صلاة العصر' : 'Asr Juristic Method (Madhab)'}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsHanafi(true);
+                        if (soundEnabled) soundHaptics.playTap();
+                      }}
+                      className={`px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                        isHanafi
+                          ? 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-xs'
+                          : 'bg-white dark:bg-[#09241e] border-slate-200 dark:border-emerald-900/50 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">
+                        {lang === 'bn' ? 'হানাফি (২× ছায়া)' : lang === 'ar' ? 'الحنفي (المثلين)' : 'Hanafi (2× Shadow)'}
+                      </div>
+                      <div className={`text-[10px] mt-0.5 ${isHanafi ? 'text-emerald-100' : 'text-slate-400'}`}>
+                        {lang === 'bn' ? 'বাংলাদেশ ও উপমহাদেশের মান' : 'South Asia & Turkey Standard'}
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsHanafi(false);
+                        if (soundEnabled) soundHaptics.playTap();
+                      }}
+                      className={`px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                        !isHanafi
+                          ? 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-xs'
+                          : 'bg-white dark:bg-[#09241e] border-slate-200 dark:border-emerald-900/50 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">
+                        {lang === 'bn' ? 'শাফেয়ী / জুমহুর (১×)' : lang === 'ar' ? 'الجمهور / الشافعي' : 'Shafi / Jumhur (1×)'}
+                      </div>
+                      <div className={`text-[10px] mt-0.5 ${!isHanafi ? 'text-emerald-100' : 'text-slate-400'}`}>
+                        {lang === 'bn' ? 'মক্কা-মদিনা ও বিশ্ব মান' : 'Maliki, Hanbali & Global'}
+                      </div>
+                    </button>
+                  </div>
+                </div>
 
-            {/* Popular Cities List */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-2 content-start">
-              {POPULAR_CITIES.filter((c) =>
-                c.name.toLowerCase().includes(citySearchQuery.toLowerCase()) ||
-                c.country.toLowerCase().includes(citySearchQuery.toLowerCase())
-              ).map((city) => {
-                const isSelected = selectedCity.name === city.name;
-                return (
+                {/* Calculation Method Selector */}
+                <div className="space-y-1.5">
+                  <div className="text-xs font-extrabold text-slate-700 dark:text-emerald-200">
+                    {lang === 'bn' ? 'ফজর ও এশার হিসাব পদ্ধতি' : lang === 'ar' ? 'طريقة الحساب' : 'Calculation Method'}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        { id: 'Karachi', titleBn: 'করাচি (বাংলাদেশ / উপমহাদেশ)', titleEn: 'Karachi (BD / South Asia)', angle: '18° / 18°' },
+                        { id: 'MuslimWorldLeague', titleBn: 'মুসলিম ওয়ার্ল্ড লিগ (MWL)', titleEn: 'Muslim World League', angle: '18° / 17°' },
+                        { id: 'UmmAlQura', titleBn: 'উম্মুল কুরা (মক্কা)', titleEn: 'Umm al-Qura (Makkah)', angle: '18.5° / 90m' },
+                        { id: 'ISNA', titleBn: 'ISNA (উত্তর আমেরিকা)', titleEn: 'ISNA (North America)', angle: '15° / 15°' },
+                        { id: 'Egyptian', titleBn: 'মিশরীয় জরিপ কর্তৃপক্ষ', titleEn: 'Egyptian General Authority', angle: '19.5° / 17.5°' },
+                        { id: 'MoonsightingCommittee', titleBn: 'মুনসাইটিং কমিটি', titleEn: 'Moonsighting Committee', angle: '18° / Seasonal' },
+                        { id: 'Singapore', titleBn: 'সিঙ্গাপুর / দক্ষিণ-পূর্ব এশিয়া', titleEn: 'Singapore / MUIS', angle: '20° / 18°' },
+                        { id: 'Turkey', titleBn: 'দিয়ানেত (তুরস্ক)', titleEn: 'Diyanet (Turkey)', angle: '18° / 17°' },
+                        { id: 'Dubai', titleBn: 'দুবাই (UAE)', titleEn: 'Dubai (UAE)', angle: '18.2° / 18.2°' },
+                        { id: 'Kuwait', titleBn: 'কুয়েত', titleEn: 'Kuwait', angle: '18° / 17.5°' },
+                        { id: 'Qatar', titleBn: 'কাতার', titleEn: 'Qatar', angle: '18° / 90m' },
+                        { id: 'Tehran', titleBn: 'তেহরান', titleEn: 'Tehran (IGUT)', angle: '17.7° / 14°' },
+                      ] as const
+                    ).map((m) => {
+                      const active = method === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setMethod(m.id);
+                            if (soundEnabled) soundHaptics.playTap();
+                          }}
+                          className={`px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
+                            active
+                              ? 'bg-emerald-600 text-white border-emerald-600 font-bold'
+                              : 'bg-white dark:bg-[#09241e] border-slate-200 dark:border-emerald-900/50 text-slate-700 dark:text-slate-200 hover:border-emerald-400'
+                          }`}
+                        >
+                          <span className="text-[11.5px] font-bold truncate">
+                            {lang === 'bn' ? m.titleBn : m.titleEn}
+                          </span>
+                          <span className={`text-[10px] font-mono shrink-0 ${active ? 'text-amber-200' : 'text-slate-400'}`}>
+                            {m.angle}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Caution Time (Ihtiyat) & Hijri Moon Offset */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <button
-                    key={`${city.name}-${city.country}`}
+                    type="button"
                     onClick={() => {
-                      setSelectedCity(city);
-                      updateWeatherForLocation(city.lat, city.lng, city.name);
-                      setShowSettingsDrawer(false);
-                      if (soundEnabled) soundHaptics.playMilestone();
+                      setWithCaution((c) => !c);
+                      if (soundEnabled) soundHaptics.playTap();
                     }}
-                    className={`w-full p-3 rounded-xl text-left flex items-center justify-between transition cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-600 text-white font-bold'
-                        : 'hover:bg-slate-100 dark:hover:bg-emerald-950/40 text-slate-800 dark:text-slate-200'
+                    className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
+                      withCaution
+                        ? 'bg-emerald-600/10 dark:bg-emerald-500/15 border-emerald-500/50 text-emerald-900 dark:text-emerald-100'
+                        : 'bg-white dark:bg-[#09241e] border-slate-200 dark:border-emerald-900/50 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <div>
-                      <div className="text-xs font-bold">{city.name}</div>
-                      <div className={`text-[10px] ${isSelected ? 'text-emerald-100' : 'text-slate-400'}`}>
-                        {city.country}
+                      <div className="text-xs font-extrabold">
+                        {lang === 'bn' ? 'সতর্কতা মিনিট (ইহতিয়াত)' : 'Caution Time (Ihtiyat)'}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-emerald-300/70 mt-0.5">
+                        {withCaution
+                          ? lang === 'bn'
+                            ? 'চালু · শুরু +১–২মি ও শেষ −১–২মি নিরাপদ'
+                            : 'On · Safe +1–2m start / −1–2m end'
+                          : lang === 'bn'
+                          ? 'বন্ধ · সরাসরি জ্যোতির্বৈজ্ঞানিক সময়'
+                          : 'Off · Exact astronomical time'}
                       </div>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-white" />}
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-black shrink-0 ${
+                        withCaution
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {withCaution ? (lang === 'bn' ? 'চালু' : 'ON') : lang === 'bn' ? 'বন্ধ' : 'OFF'}
+                    </span>
                   </button>
-                );
-              })}
+
+                  <div className="p-3 rounded-xl border border-slate-200 dark:border-emerald-900/50 bg-white dark:bg-[#09241e] flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-800 dark:text-emerald-100">
+                        {lang === 'bn' ? 'হিজরি চাঁদ সমন্বয়' : 'Hijri Date Offset'}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-emerald-300/70 mt-0.5">
+                        {hijriOffset === 0
+                          ? lang === 'bn'
+                            ? 'স্বাভাবিক (০ দিন)'
+                            : 'Default (0 day)'
+                          : `${hijriOffset > 0 ? `+${hijriOffset}` : hijriOffset} ${lang === 'bn' ? 'দিন' : 'day(s)'}`}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {[-2, -1, 0, 1, 2].map((off) => (
+                        <button
+                          key={off}
+                          type="button"
+                          onClick={() => {
+                            setHijriOffset(off);
+                            if (soundEnabled) soundHaptics.playTap();
+                          }}
+                          className={`w-7 h-7 rounded-lg text-[11px] font-mono font-bold transition cursor-pointer ${
+                            hijriOffset === off
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-slate-100 dark:bg-emerald-950/60 text-slate-600 dark:text-emerald-200 hover:bg-emerald-100'
+                          }`}
+                        >
+                          {off > 0 ? `+${off}` : off}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* City Search & List */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700 dark:text-emerald-200">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>{(SALAT_TEXTS.tracker.changeCity as any)[lang] || 'Select City'}</span>
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder={lang === 'bn' ? 'শহরের নাম লিখুন...' : 'Search city or country...'}
+                    value={citySearchQuery}
+                    onChange={(e) => setCitySearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-900/60 bg-slate-50 dark:bg-[#071f1a] text-xs font-semibold focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 content-start">
+                  {POPULAR_CITIES.filter((c) =>
+                    c.name.toLowerCase().includes(citySearchQuery.toLowerCase()) ||
+                    c.country.toLowerCase().includes(citySearchQuery.toLowerCase())
+                  ).map((city) => {
+                    const isSelected = selectedCity.name === city.name;
+                    return (
+                      <button
+                        key={`${city.name}-${city.country}`}
+                        onClick={() => {
+                          setSelectedCity(city);
+                          updateWeatherForLocation(city.lat, city.lng, city.name);
+                          setShowSettingsDrawer(false);
+                          if (soundEnabled) soundHaptics.playMilestone();
+                        }}
+                        className={`w-full p-3 rounded-xl text-left flex items-center justify-between transition cursor-pointer ${
+                          isSelected
+                            ? 'bg-emerald-600 text-white font-bold'
+                            : 'hover:bg-slate-100 dark:hover:bg-emerald-950/40 text-slate-800 dark:text-slate-200 border border-slate-100 dark:border-emerald-900/30'
+                        }`}
+                      >
+                        <div>
+                          <div className="text-xs font-bold">{city.name}</div>
+                          <div className={`text-[10px] ${isSelected ? 'text-emerald-100' : 'text-slate-400'}`}>
+                            {city.country}
+                          </div>
+                        </div>
+                        {isSelected && <Check className="w-4 h-4 text-white" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>

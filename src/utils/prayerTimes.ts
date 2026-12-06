@@ -1,4 +1,18 @@
-import { Coordinates, CalculationMethod, PrayerTimes as AdhanPrayerTimes, Madhab } from 'adhan';
+import { Coordinates, CalculationMethod, PrayerTimes as AdhanPrayerTimes, Madhab, HighLatitudeRule } from 'adhan';
+
+export type PrayerCalculationMethodId =
+  | 'Karachi'
+  | 'MuslimWorldLeague'
+  | 'UmmAlQura'
+  | 'ISNA'
+  | 'Egyptian'
+  | 'Dubai'
+  | 'MoonsightingCommittee'
+  | 'Kuwait'
+  | 'Qatar'
+  | 'Singapore'
+  | 'Tehran'
+  | 'Turkey';
 
 export interface FardPrayerItem {
   id: string;
@@ -75,6 +89,7 @@ export interface SolarDetails {
 export interface FormattedPrayerTimes {
   cityName: string;
   country: string;
+  cityTimeZone?: string;
   latitude: number;
   longitude: number;
   fajr: string;
@@ -134,48 +149,148 @@ export interface CityOption {
   country: string;
   lat: number;
   lng: number;
+  timeZone?: string;
 }
 
 export const KAABA_LAT = 21.422487;
 export const KAABA_LNG = 39.826206;
 
 export const POPULAR_CITIES: CityOption[] = [
-  { name: 'Makkah al-Mukarramah', country: 'Saudi Arabia', lat: 21.4225, lng: 39.8262 },
-  { name: 'Madinah al-Munawwarah', country: 'Saudi Arabia', lat: 24.4672, lng: 39.6111 },
-  { name: 'Jerusalem (Al-Quds)', country: 'Palestine', lat: 31.7683, lng: 35.2137 },
-  { name: 'Dhaka', country: 'Bangladesh', lat: 23.8103, lng: 90.4125 },
-  { name: 'Chittagong', country: 'Bangladesh', lat: 22.3569, lng: 91.7832 },
-  { name: 'Sylhet', country: 'Bangladesh', lat: 24.8949, lng: 91.8687 },
-  { name: 'Cairo', country: 'Egypt', lat: 30.0444, lng: 31.2357 },
-  { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lng: 28.9784 },
-  { name: 'Dubai', country: 'UAE', lat: 25.2048, lng: 55.2708 },
-  { name: 'Riyadh', country: 'Saudi Arabia', lat: 24.7136, lng: 46.6753 },
-  { name: 'Karachi', country: 'Pakistan', lat: 24.8607, lng: 67.0011 },
-  { name: 'Lahore', country: 'Pakistan', lat: 31.5204, lng: 74.3587 },
-  { name: 'Islamabad', country: 'Pakistan', lat: 33.6844, lng: 73.0479 },
-  { name: 'Jakarta', country: 'Indonesia', lat: -6.2088, lng: 106.8456 },
-  { name: 'Kuala Lumpur', country: 'Malaysia', lat: 3.139, lng: 101.6869 },
-  { name: 'London', country: 'United Kingdom', lat: 51.5074, lng: -0.1278 },
-  { name: 'Birmingham', country: 'United Kingdom', lat: 52.4862, lng: -1.8904 },
-  { name: 'New York', country: 'United States', lat: 40.7128, lng: -74.006 },
-  { name: 'Chicago', country: 'United States', lat: 41.8781, lng: -87.6298 },
-  { name: 'Los Angeles', country: 'United States', lat: 34.0522, lng: -118.2437 },
-  { name: 'Toronto', country: 'Canada', lat: 43.6532, lng: -79.3832 },
-  { name: 'Paris', country: 'France', lat: 48.8566, lng: 2.3522 },
-  { name: 'Sydney', country: 'Australia', lat: -33.8688, lng: 151.2093 },
-  { name: 'Casablanca', country: 'Morocco', lat: 33.5731, lng: -7.5898 },
-  { name: 'Singapore', country: 'Singapore', lat: 1.3521, lng: 103.8198 },
+  { name: 'Makkah al-Mukarramah', country: 'Saudi Arabia', lat: 21.4225, lng: 39.8262, timeZone: 'Asia/Riyadh' },
+  { name: 'Madinah al-Munawwarah', country: 'Saudi Arabia', lat: 24.4672, lng: 39.6111, timeZone: 'Asia/Riyadh' },
+  { name: 'Jerusalem (Al-Quds)', country: 'Palestine', lat: 31.7683, lng: 35.2137, timeZone: 'Asia/Jerusalem' },
+  { name: 'Dhaka', country: 'Bangladesh', lat: 23.8103, lng: 90.4125, timeZone: 'Asia/Dhaka' },
+  { name: 'Chittagong', country: 'Bangladesh', lat: 22.3569, lng: 91.7832, timeZone: 'Asia/Dhaka' },
+  { name: 'Sylhet', country: 'Bangladesh', lat: 24.8949, lng: 91.8687, timeZone: 'Asia/Dhaka' },
+  { name: 'Cairo', country: 'Egypt', lat: 30.0444, lng: 31.2357, timeZone: 'Africa/Cairo' },
+  { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lng: 28.9784, timeZone: 'Europe/Istanbul' },
+  { name: 'Dubai', country: 'UAE', lat: 25.2048, lng: 55.2708, timeZone: 'Asia/Dubai' },
+  { name: 'Riyadh', country: 'Saudi Arabia', lat: 24.7136, lng: 46.6753, timeZone: 'Asia/Riyadh' },
+  { name: 'Karachi', country: 'Pakistan', lat: 24.8607, lng: 67.0011, timeZone: 'Asia/Karachi' },
+  { name: 'Lahore', country: 'Pakistan', lat: 31.5204, lng: 74.3587, timeZone: 'Asia/Karachi' },
+  { name: 'Islamabad', country: 'Pakistan', lat: 33.6844, lng: 73.0479, timeZone: 'Asia/Karachi' },
+  { name: 'Jakarta', country: 'Indonesia', lat: -6.2088, lng: 106.8456, timeZone: 'Asia/Jakarta' },
+  { name: 'Kuala Lumpur', country: 'Malaysia', lat: 3.139, lng: 101.6869, timeZone: 'Asia/Kuala_Lumpur' },
+  { name: 'London', country: 'United Kingdom', lat: 51.5074, lng: -0.1278, timeZone: 'Europe/London' },
+  { name: 'Birmingham', country: 'United Kingdom', lat: 52.4862, lng: -1.8904, timeZone: 'Europe/London' },
+  { name: 'New York', country: 'United States', lat: 40.7128, lng: -74.006, timeZone: 'America/New_York' },
+  { name: 'Chicago', country: 'United States', lat: 41.8781, lng: -87.6298, timeZone: 'America/Chicago' },
+  { name: 'Los Angeles', country: 'United States', lat: 34.0522, lng: -118.2437, timeZone: 'America/Los_Angeles' },
+  { name: 'Toronto', country: 'Canada', lat: 43.6532, lng: -79.3832, timeZone: 'America/Toronto' },
+  { name: 'Paris', country: 'France', lat: 48.8566, lng: 2.3522, timeZone: 'Europe/Paris' },
+  { name: 'Sydney', country: 'Australia', lat: -33.8688, lng: 151.2093, timeZone: 'Australia/Sydney' },
+  { name: 'Casablanca', country: 'Morocco', lat: 33.5731, lng: -7.5898, timeZone: 'Africa/Casablanca' },
+  { name: 'Singapore', country: 'Singapore', lat: 1.3521, lng: 103.8198, timeZone: 'Asia/Singapore' },
+  { name: 'Rajshahi', country: 'Bangladesh', lat: 24.3745, lng: 88.6042, timeZone: 'Asia/Dhaka' },
+  { name: 'Khulna', country: 'Bangladesh', lat: 22.8456, lng: 89.5403, timeZone: 'Asia/Dhaka' },
+  { name: 'Barishal', country: 'Bangladesh', lat: 22.7010, lng: 90.3535, timeZone: 'Asia/Dhaka' },
+  { name: 'Rangpur', country: 'Bangladesh', lat: 25.7439, lng: 89.2752, timeZone: 'Asia/Dhaka' },
+  { name: 'Mymensingh', country: 'Bangladesh', lat: 24.7471, lng: 90.4203, timeZone: 'Asia/Dhaka' },
+  { name: 'Comilla', country: 'Bangladesh', lat: 23.4607, lng: 91.1809, timeZone: 'Asia/Dhaka' },
+  { name: 'Doha', country: 'Qatar', lat: 25.2854, lng: 51.5310, timeZone: 'Asia/Qatar' },
+  { name: 'Kuwait City', country: 'Kuwait', lat: 29.3759, lng: 47.9774, timeZone: 'Asia/Kuwait' },
+  { name: 'Abu Dhabi', country: 'UAE', lat: 24.4539, lng: 54.3773, timeZone: 'Asia/Dubai' },
+  { name: 'Amman', country: 'Jordan', lat: 31.9454, lng: 35.9284, timeZone: 'Asia/Amman' },
+  { name: 'Baghdad', country: 'Iraq', lat: 33.3152, lng: 44.3661, timeZone: 'Asia/Baghdad' },
+  { name: 'Tehran', country: 'Iran', lat: 35.6892, lng: 51.3890, timeZone: 'Asia/Tehran' },
+  { name: 'Tashkent', country: 'Uzbekistan', lat: 41.2995, lng: 69.2401, timeZone: 'Asia/Tashkent' },
+  { name: 'Berlin', country: 'Germany', lat: 52.5200, lng: 13.4050, timeZone: 'Europe/Berlin' },
+  { name: 'Tokyo', country: 'Japan', lat: 35.6762, lng: 139.6503, timeZone: 'Asia/Tokyo' },
 ];
 
-export function formatTime12h(date: Date): string {
-  return date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
+export function getCityTimeZone(cityName?: string): string | undefined {
+  if (!cityName) return undefined;
+  const matched = POPULAR_CITIES.find(
+    (c) => c.name.toLowerCase() === cityName.trim().toLowerCase()
+  );
+  if (matched?.timeZone) return matched.timeZone;
+  if (
+    cityName === 'Current Location' ||
+    cityName === 'বর্তমান অবস্থান' ||
+    cityName === 'الموقع الحالي'
+  ) {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
 }
 
-export function formatTimeHMM(date: Date): string {
+function getYMDInTimeZone(date: Date, timeZone?: string): { year: number; month: number; day: number } {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+      }).formatToParts(date);
+      const y = Number(parts.find((p) => p.type === 'year')?.value);
+      const m = Number(parts.find((p) => p.type === 'month')?.value);
+      const d = Number(parts.find((p) => p.type === 'day')?.value);
+      if (Number.isFinite(y) && Number.isFinite(m) && Number.isFinite(d)) {
+        return { year: y, month: m, day: d };
+      }
+    } catch {}
+  }
+  return {
+    year: date.getFullYear(),
+    month: date.getMonth() + 1,
+    day: date.getDate(),
+  };
+}
+
+export function isFridayInTimeZone(date: Date, timeZone?: string): boolean {
+  if (timeZone) {
+    try {
+      const wk = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        weekday: 'short',
+      }).format(date);
+      return wk === 'Fri';
+    } catch {}
+  }
+  return date.getDay() === 5;
+}
+
+export function getDateKeyInTimeZone(date: Date, timeZone?: string): string {
+  const { year, month, day } = getYMDInTimeZone(date, timeZone);
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function formatTime12h(date: Date, timeZone?: string): string {
+  try {
+    return date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      ...(timeZone ? { timeZone } : {}),
+    });
+  } catch {
+    return date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+  }
+}
+
+export function formatTimeHMM(date: Date, timeZone?: string): string {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        timeZone,
+      }).formatToParts(date);
+      const h = parts.find((p) => p.type === 'hour')?.value;
+      const m = parts.find((p) => p.type === 'minute')?.value;
+      if (h && m) return `${h}:${m}`;
+    } catch {}
+  }
   const h = date.getHours() % 12 || 12;
   const m = date.getMinutes().toString().padStart(2, '0');
   return `${h}:${m}`;
@@ -241,7 +356,7 @@ export function calculatePrayerTimes(
   latitude: number = 23.8103,
   longitude: number = 90.4125,
   cityName: string = 'Dhaka',
-  methodName: 'MuslimWorldLeague' | 'ISNA' | 'UmmAlQura' | 'Karachi' | 'Egyptian' = 'Karachi',
+  methodName: PrayerCalculationMethodId = 'Karachi',
   isHanafi: boolean = true,
   hijriOffset: number = 0,
   withCaution: boolean = true,
@@ -264,42 +379,104 @@ export function calculatePrayerTimes(
     case 'Egyptian':
       params = CalculationMethod.Egyptian();
       break;
+    case 'Dubai':
+      params = CalculationMethod.Dubai();
+      break;
+    case 'MoonsightingCommittee':
+      params = CalculationMethod.MoonsightingCommittee();
+      break;
+    case 'Kuwait':
+      params = CalculationMethod.Kuwait();
+      break;
+    case 'Qatar':
+      params = CalculationMethod.Qatar();
+      break;
+    case 'Singapore':
+      params = CalculationMethod.Singapore();
+      break;
+    case 'Tehran':
+      params = CalculationMethod.Tehran();
+      break;
+    case 'Turkey':
+      params = CalculationMethod.Turkey();
+      break;
     default:
       params = CalculationMethod.MuslimWorldLeague();
   }
 
-  if (isHanafi) {
-    params.madhab = Madhab.Hanafi;
-  } else {
-    params.madhab = Madhab.Shafi;
+  params.madhab = isHanafi ? Madhab.Hanafi : Madhab.Shafi;
+  params.highLatitudeRule = HighLatitudeRule.recommended(coordinates);
+
+  const cityObj = POPULAR_CITIES.find((c) => c.name === cityName);
+  const cityTimeZone = cityObj?.timeZone || getCityTimeZone(cityName);
+
+  // Resolve exact calendar date in the selected city's timezone (never fall behind when browser TZ differs!)
+  const cityYMD = getYMDInTimeZone(now, cityTimeZone);
+  let baseDayOffset = 0;
+  let prayerTimes = new AdhanPrayerTimes(
+    coordinates,
+    new Date(cityYMD.year, cityYMD.month - 1, cityYMD.day, 12, 0, 0),
+    params
+  );
+  let yesterdayPrayers = new AdhanPrayerTimes(
+    coordinates,
+    new Date(cityYMD.year, cityYMD.month - 1, cityYMD.day - 1, 12, 0, 0),
+    params
+  );
+  let tomorrowPrayers = new AdhanPrayerTimes(
+    coordinates,
+    new Date(cityYMD.year, cityYMD.month - 1, cityYMD.day + 1, 12, 0, 0),
+    params
+  );
+
+  // Solar-day containment fallback in case cityTimeZone wasn't known (e.g. custom coords in foreign TZ)
+  if (now.getTime() >= tomorrowPrayers.fajr.getTime()) {
+    baseDayOffset = 1;
+  } else if (now.getTime() < yesterdayPrayers.fajr.getTime()) {
+    baseDayOffset = -1;
+  }
+  if (baseDayOffset !== 0) {
+    prayerTimes = new AdhanPrayerTimes(
+      coordinates,
+      new Date(cityYMD.year, cityYMD.month - 1, cityYMD.day + baseDayOffset, 12, 0, 0),
+      params
+    );
+    yesterdayPrayers = new AdhanPrayerTimes(
+      coordinates,
+      new Date(cityYMD.year, cityYMD.month - 1, cityYMD.day + baseDayOffset - 1, 12, 0, 0),
+      params
+    );
+    tomorrowPrayers = new AdhanPrayerTimes(
+      coordinates,
+      new Date(cityYMD.year, cityYMD.month - 1, cityYMD.day + baseDayOffset + 1, 12, 0, 0),
+      params
+    );
   }
 
-  const prayerTimes = new AdhanPrayerTimes(coordinates, now, params);
+  const fajrStr = formatTime12h(prayerTimes.fajr, cityTimeZone);
+  const sunriseStr = formatTime12h(prayerTimes.sunrise, cityTimeZone);
+  const dhuhrStr = formatTime12h(prayerTimes.dhuhr, cityTimeZone);
+  const asrStr = formatTime12h(prayerTimes.asr, cityTimeZone);
+  const maghribStr = formatTime12h(prayerTimes.maghrib, cityTimeZone);
+  const ishaStr = formatTime12h(prayerTimes.isha, cityTimeZone);
 
-  const fajrStr = formatTime12h(prayerTimes.fajr);
-  const sunriseStr = formatTime12h(prayerTimes.sunrise);
-  const dhuhrStr = formatTime12h(prayerTimes.dhuhr);
-  const asrStr = formatTime12h(prayerTimes.asr);
-  const maghribStr = formatTime12h(prayerTimes.maghrib);
-  const ishaStr = formatTime12h(prayerTimes.isha);
+  // Sunset range (15 mins Makruh pre-sunset window up to exact Maghrib)
+  const sunsetMakruhStart = new Date(prayerTimes.maghrib.getTime() - 15 * 60 * 1000);
+  const sunsetRange = `${formatTime12h(sunsetMakruhStart, cityTimeZone)} - ${formatTime12h(prayerTimes.maghrib, cityTimeZone)}`;
 
-  // Sunset range (Maghrib start to +15 mins twilight period, as in photo 5:50 PM - 6:05 PM)
-  const sunsetEndTime = new Date(prayerTimes.maghrib.getTime() + 15 * 60 * 1000);
-  const sunsetRange = `${formatTime12h(prayerTimes.maghrib)} - ${formatTime12h(sunsetEndTime)}`;
+  const isBeforeFajr = now < prayerTimes.fajr;
+  const activeNightStart = isBeforeFajr ? yesterdayPrayers.maghrib : prayerTimes.maghrib;
+  const activeNightEnd = isBeforeFajr ? prayerTimes.fajr : tomorrowPrayers.fajr;
+  const nightDurationMs = Math.max(1, activeNightEnd.getTime() - activeNightStart.getTime());
 
-  // Midnight & Tahajjud calculation
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowPrayers = new AdhanPrayerTimes(coordinates, tomorrow, params);
-  const nightDurationMs = tomorrowPrayers.fajr.getTime() - prayerTimes.maghrib.getTime();
-  const midnightDate = new Date(prayerTimes.maghrib.getTime() + nightDurationMs / 2);
-  const tahajjudStartDate = new Date(prayerTimes.maghrib.getTime() + (nightDurationMs * 2) / 3);
+  const midnightDate = new Date(activeNightStart.getTime() + nightDurationMs / 2);
+  const tahajjudStartDate = new Date(activeNightStart.getTime() + (nightDurationMs * 2) / 3);
 
-  const midnightStr = formatTime12h(midnightDate);
-  const tahajjudStr = formatTime12h(tahajjudStartDate);
+  const midnightStr = formatTime12h(midnightDate, cityTimeZone);
+  const tahajjudStr = formatTime12h(tahajjudStartDate, cityTimeZone);
 
-  // Next prayer resolution
-  const nextPrayer = prayerTimes.nextPrayer();
+  // Next prayer resolution (pass explicit `now`)
+  const nextPrayer = prayerTimes.nextPrayer(now);
   let nextPrayerName = 'Fajr';
   let nextPrayerArabic = 'الفجر';
   let nextPrayerTime = prayerTimes.fajr;
@@ -350,37 +527,53 @@ export function calculatePrayerTimes(
     currentPrayerName = 'Isha';
   }
 
-  // 1. Faraj (Fardh) Prayers with Start and End window
-  const fajrStartHMM = formatTimeHMM(prayerTimes.fajr);
-  const fajrEndHMM = withCaution
-    ? formatTimeHMM(new Date(prayerTimes.sunrise.getTime() - 2 * 60000))
-    : formatTimeHMM(prayerTimes.sunrise);
+  // 1. Fard Prayers with Caution-Adjusted Start & End windows
+  const fajrStartDate = prayerTimes.fajr;
+  const fajrEndDate = withCaution
+    ? new Date(prayerTimes.sunrise.getTime() - 2 * 60000)
+    : prayerTimes.sunrise;
 
-  const dhuhrStartHMM = withCaution
-    ? formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() + 2 * 60000))
-    : formatTimeHMM(prayerTimes.dhuhr);
-  const dhuhrEndHMM = withCaution
-    ? formatTimeHMM(new Date(prayerTimes.asr.getTime() - 1 * 60000))
-    : formatTimeHMM(prayerTimes.asr);
+  const dhuhrStartDate = withCaution
+    ? new Date(prayerTimes.dhuhr.getTime() + 2 * 60000)
+    : prayerTimes.dhuhr;
+  const dhuhrEndDate = withCaution
+    ? new Date(prayerTimes.asr.getTime() - 1 * 60000)
+    : prayerTimes.asr;
 
-  const asrStartHMM = withCaution
-    ? formatTimeHMM(new Date(prayerTimes.asr.getTime() + 1 * 60000))
-    : formatTimeHMM(prayerTimes.asr);
-  const asrEndHMM = withCaution
-    ? formatTimeHMM(new Date(prayerTimes.maghrib.getTime() - 3 * 60000))
-    : formatTimeHMM(prayerTimes.maghrib);
+  const asrStartDate = withCaution
+    ? new Date(prayerTimes.asr.getTime() + 1 * 60000)
+    : prayerTimes.asr;
+  const asrEndDate = withCaution
+    ? new Date(prayerTimes.maghrib.getTime() - 2 * 60000)
+    : prayerTimes.maghrib;
 
-  const maghribStartHMM = withCaution
-    ? formatTimeHMM(new Date(prayerTimes.maghrib.getTime() + 2 * 60000))
-    : formatTimeHMM(prayerTimes.maghrib);
-  const maghribEndHMM = formatTimeHMM(prayerTimes.isha);
+  const maghribStartDate = withCaution
+    ? new Date(prayerTimes.maghrib.getTime() + 2 * 60000)
+    : prayerTimes.maghrib;
+  const maghribEndDate = withCaution
+    ? new Date(prayerTimes.isha.getTime() - 1 * 60000)
+    : prayerTimes.isha;
 
-  const ishaStartHMM = withCaution
-    ? formatTimeHMM(new Date(prayerTimes.isha.getTime() + 1 * 60000))
-    : formatTimeHMM(prayerTimes.isha);
-  const ishaEndHMM = withCaution
-    ? formatTimeHMM(new Date(tomorrowPrayers.fajr.getTime() - 2 * 60000))
-    : formatTimeHMM(tomorrowPrayers.fajr);
+  const activeIshaRawStart = isBeforeFajr ? yesterdayPrayers.isha : prayerTimes.isha;
+  const activeIshaRawEnd = isBeforeFajr ? prayerTimes.fajr : tomorrowPrayers.fajr;
+
+  const ishaStartDate = withCaution
+    ? new Date(activeIshaRawStart.getTime() + 1 * 60000)
+    : activeIshaRawStart;
+  const ishaEndDate = withCaution
+    ? new Date(activeIshaRawEnd.getTime() - 2 * 60000)
+    : activeIshaRawEnd;
+
+  const fajrStartHMM = formatTimeHMM(fajrStartDate, cityTimeZone);
+  const fajrEndHMM = formatTimeHMM(fajrEndDate, cityTimeZone);
+  const dhuhrStartHMM = formatTimeHMM(dhuhrStartDate, cityTimeZone);
+  const dhuhrEndHMM = formatTimeHMM(dhuhrEndDate, cityTimeZone);
+  const asrStartHMM = formatTimeHMM(asrStartDate, cityTimeZone);
+  const asrEndHMM = formatTimeHMM(asrEndDate, cityTimeZone);
+  const maghribStartHMM = formatTimeHMM(maghribStartDate, cityTimeZone);
+  const maghribEndHMM = formatTimeHMM(maghribEndDate, cityTimeZone);
+  const ishaStartHMM = formatTimeHMM(ishaStartDate, cityTimeZone);
+  const ishaEndHMM = formatTimeHMM(ishaEndDate, cityTimeZone);
 
   const fardPrayers: FardPrayerItem[] = [
     {
@@ -390,7 +583,7 @@ export function calculatePrayerTimes(
       startHMM: fajrStartHMM,
       endHMM: fajrEndHMM,
       timeRange: `${fajrStartHMM} - ${fajrEndHMM}`,
-      startDate: prayerTimes.fajr,
+      startDate: fajrStartDate,
       endDate: prayerTimes.sunrise,
       isActive: currentPrayerName === 'Fajr',
       isNext: nextPrayerName === 'Fajr',
@@ -433,7 +626,7 @@ export function calculatePrayerTimes(
       endDate: prayerTimes.isha,
       isActive: currentPrayerName === 'Maghrib',
       isNext: nextPrayerName === 'Maghrib',
-      hasCaution: true,
+      hasCaution: withCaution,
     },
     {
       id: 'Isha',
@@ -442,8 +635,8 @@ export function calculatePrayerTimes(
       startHMM: ishaStartHMM,
       endHMM: ishaEndHMM,
       timeRange: `${ishaStartHMM} - ${ishaEndHMM}`,
-      startDate: prayerTimes.isha,
-      endDate: tomorrowPrayers.fajr,
+      startDate: activeIshaRawStart,
+      endDate: activeIshaRawEnd,
       isActive: currentPrayerName === 'Isha',
       isNext: nextPrayerName === 'Isha',
       hasCaution: withCaution,
@@ -451,21 +644,22 @@ export function calculatePrayerTimes(
   ];
 
   // 2. Nafal Prayers (Tahajjud, Ishraq, Chast, Jawwal, Awwabin)
-  const ishraqStartTime = formatTimeHMM(new Date(prayerTimes.sunrise.getTime() + 15 * 60000));
-  const ishraqEndTime = formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() - 7 * 60000));
+  const ishraqStartTime = formatTimeHMM(new Date(prayerTimes.sunrise.getTime() + 15 * 60000), cityTimeZone);
+  const ishraqEndTime = formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() - 7 * 60000), cityTimeZone);
 
   const chastStartTime = formatTimeHMM(
-    new Date(prayerTimes.sunrise.getTime() + Math.round((prayerTimes.dhuhr.getTime() - prayerTimes.sunrise.getTime()) * 0.45))
+    new Date(prayerTimes.sunrise.getTime() + Math.round((prayerTimes.dhuhr.getTime() - prayerTimes.sunrise.getTime()) * 0.45)),
+    cityTimeZone
   );
-  const chastEndTime = formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() - 7 * 60000));
+  const chastEndTime = formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() - 7 * 60000), cityTimeZone);
 
   const nafalPrayers: NafalPrayerItem[] = [
     {
       id: 'tahajjud',
       name: 'Tahajjud',
       arabic: 'التهجد',
-      startTime: '--:--',
-      endTime: formatTimeHMM(prayerTimes.fajr),
+      startTime: formatTimeHMM(tahajjudStartDate, cityTimeZone),
+      endTime: formatTimeHMM(activeNightEnd, cityTimeZone),
       iconType: 'tahajjud',
       description: 'Performed in the last third of the night before Fajr',
       info: 'Voluntary night prayer with immense spiritual reward',
@@ -498,7 +692,7 @@ export function calculatePrayerTimes(
       name: 'Jawwal',
       arabic: 'الزوال',
       startTime: dhuhrStartHMM,
-      endTime: '--:--',
+      endTime: formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() + 15 * 60000), cityTimeZone),
       iconType: 'jawwal',
       description: 'Voluntary prayer after sun crosses the meridian',
       info: 'The gates of the heavens are opened at this hour',
@@ -508,8 +702,8 @@ export function calculatePrayerTimes(
       id: 'awwabin',
       name: 'Awwabin',
       arabic: 'الأوابين',
-      startTime: formatTimeHMM(new Date(prayerTimes.maghrib.getTime() + 10 * 60000)),
-      endTime: formatTimeHMM(prayerTimes.isha),
+      startTime: formatTimeHMM(new Date(prayerTimes.maghrib.getTime() + 10 * 60000), cityTimeZone),
+      endTime: formatTimeHMM(prayerTimes.isha, cityTimeZone),
       iconType: 'awwabin',
       description: 'Performed between Maghrib and Isha prayers',
       info: 'Prayer of the oft-returning and penitent believers',
@@ -517,15 +711,15 @@ export function calculatePrayerTimes(
     },
   ];
 
-  // 3. Prohibited Prayer Time (Sunrise, Noon, Sunset)
-  const sunriseProhibitedStart = formatTimeHMM(prayerTimes.sunrise);
-  const sunriseProhibitedEnd = formatTimeHMM(new Date(prayerTimes.sunrise.getTime() + 14 * 60000));
+  // 3. Prohibited Prayer Time (Unified with Makruh Solar Windows: Sunrise +15m, Zawal -7m, Sunset -15m)
+  const sunriseProhibitedStart = formatTimeHMM(prayerTimes.sunrise, cityTimeZone);
+  const sunriseProhibitedEnd = formatTimeHMM(new Date(prayerTimes.sunrise.getTime() + 15 * 60000), cityTimeZone);
 
-  const noonProhibitedStart = formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() - 6 * 60000));
-  const noonProhibitedEnd = formatTimeHMM(prayerTimes.dhuhr);
+  const noonProhibitedStart = formatTimeHMM(new Date(prayerTimes.dhuhr.getTime() - 7 * 60000), cityTimeZone);
+  const noonProhibitedEnd = formatTimeHMM(prayerTimes.dhuhr, cityTimeZone);
 
-  const sunsetProhibitedStart = formatTimeHMM(new Date(prayerTimes.maghrib.getTime() - 15 * 60000));
-  const sunsetProhibitedEnd = formatTimeHMM(prayerTimes.maghrib);
+  const sunsetProhibitedStart = formatTimeHMM(new Date(prayerTimes.maghrib.getTime() - 15 * 60000), cityTimeZone);
+  const sunsetProhibitedEnd = formatTimeHMM(prayerTimes.maghrib, cityTimeZone);
 
   const prohibitedPrayers: ProhibitedPrayerItem[] = [
     {
@@ -536,7 +730,7 @@ export function calculatePrayerTimes(
       endTime: sunriseProhibitedEnd,
       timeRange: `${sunriseProhibitedStart} - ${sunriseProhibitedEnd}`,
       iconType: 'sunrise',
-      reason: 'From the beginning of sunrise until the sun has risen above a spear’s length (~15 mins). Any prayer is strictly prohibited.',
+      reason: 'From the beginning of sunrise until the sun has risen above a spear’s length (15 mins). Any prayer is strictly prohibited.',
     },
     {
       id: 'noon',
@@ -546,7 +740,7 @@ export function calculatePrayerTimes(
       endTime: noonProhibitedEnd,
       timeRange: `${noonProhibitedStart} - ${noonProhibitedEnd}`,
       iconType: 'noon',
-      reason: 'When the sun is at its absolute zenith (meridian) until it begins to decline at Dhuhr (~5-10 mins). Haram to pray.',
+      reason: 'When the sun is at its absolute zenith (meridian) until it begins to decline at Dhuhr (~7 mins). Haram to pray.',
     },
     {
       id: 'sunset',
@@ -556,7 +750,7 @@ export function calculatePrayerTimes(
       endTime: sunsetProhibitedEnd,
       timeRange: `${sunsetProhibitedStart} - ${sunsetProhibitedEnd}`,
       iconType: 'sunset',
-      reason: 'When the sun becomes dull yellow/reddish before sinking until Maghrib (~15 mins). Haram to pray except current day\'s missed Asr.',
+      reason: 'When the sun becomes dull yellow/reddish before sinking until Maghrib (15 mins). Haram to pray except current day\'s missed Asr.',
     },
   ];
 
@@ -600,8 +794,8 @@ export function calculatePrayerTimes(
     daylightRemainingFormatted = remHours > 0 ? `${remHours}h ${remMins}m` : `${remMins}m`;
   }
 
-  // Night progress
-  const nightTotalMs = Math.max(1, tomorrowPrayers.fajr.getTime() - prayerTimes.maghrib.getTime());
+  // Night progress (accurate both before Fajr using yesterday's Maghrib and after Maghrib using tomorrow's Fajr)
+  const nightTotalMs = Math.max(1, activeNightEnd.getTime() - activeNightStart.getTime());
   const nightTotalHours = Math.floor(nightTotalMs / 3600000);
   const nightTotalMins = Math.floor((nightTotalMs % 3600000) / 60000);
   const nightTotalFormatted = `${nightTotalHours}h ${nightTotalMins}m`;
@@ -609,17 +803,10 @@ export function calculatePrayerTimes(
   let nightProgressPercent = 0;
   let nightRemainingFormatted = '0m';
 
-  if (nowMs >= sunsetMs && nowMs <= tomorrowPrayers.fajr.getTime()) {
-    const elapsedNight = nowMs - sunsetMs;
+  if (nowMs >= activeNightStart.getTime() && nowMs <= activeNightEnd.getTime()) {
+    const elapsedNight = nowMs - activeNightStart.getTime();
     nightProgressPercent = Math.min(100, Math.max(0, (elapsedNight / nightTotalMs) * 100));
-    const remNightMs = Math.max(0, tomorrowPrayers.fajr.getTime() - nowMs);
-    const remNHours = Math.floor(remNightMs / 3600000);
-    const remNMins = Math.floor((remNightMs % 3600000) / 60000);
-    nightRemainingFormatted = remNHours > 0 ? `${remNHours}h ${remNMins}m` : `${remNMins}m`;
-  } else if (nowMs < sunriseMs) {
-    // Early morning before sunrise (continuation from yesterday's night)
-    nightProgressPercent = 85;
-    const remNightMs = Math.max(0, prayerTimes.sunrise.getTime() - nowMs);
+    const remNightMs = Math.max(0, activeNightEnd.getTime() - nowMs);
     const remNHours = Math.floor(remNightMs / 3600000);
     const remNMins = Math.floor((remNightMs % 3600000) / 60000);
     nightRemainingFormatted = remNHours > 0 ? `${remNHours}h ${remNMins}m` : `${remNMins}m`;
@@ -691,11 +878,11 @@ export function calculatePrayerTimes(
     daylightRemainingFormatted,
     nightTotalFormatted,
     nightRemainingFormatted,
-    solarNoonTime: formatTime12h(prayerTimes.dhuhr),
+    solarNoonTime: formatTime12h(prayerTimes.dhuhr, cityTimeZone),
     solarNoonDate: prayerTimes.dhuhr,
-    sunriseTime: formatTime12h(prayerTimes.sunrise),
+    sunriseTime: formatTime12h(prayerTimes.sunrise, cityTimeZone),
     sunriseDate: prayerTimes.sunrise,
-    sunsetTime: formatTime12h(prayerTimes.maghrib),
+    sunsetTime: formatTime12h(prayerTimes.maghrib, cityTimeZone),
     sunsetRange,
     sunsetDate: prayerTimes.maghrib,
   };
@@ -705,22 +892,22 @@ export function calculatePrayerTimes(
   const qiblaCardinal = bearingToCardinal(qiblaBearing);
   const kaabaDistanceKm = calculateKaabaDistance(latitude, longitude);
 
-  // Matched city object
-  const cityObj = POPULAR_CITIES.find((c) => c.name === cityName);
   const country = cityObj ? cityObj.country : 'World';
 
-  // Dates
+  // Dates (formatted in city's timezone)
   const gregorianFormatted = now.toLocaleDateString('en-US', {
     weekday: 'long',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    ...(cityTimeZone ? { timeZone: cityTimeZone } : {}),
   });
   const hijriFormatted = getHijriDate(now, hijriOffset);
 
   return {
     cityName,
     country,
+    cityTimeZone,
     latitude,
     longitude,
     fajr: fajrStr,
@@ -746,7 +933,7 @@ export function calculatePrayerTimes(
     tahajjudDate: tahajjudStartDate,
     nextPrayerName,
     nextPrayerArabic,
-    nextPrayerFormattedTime: formatTime12h(nextPrayerTime),
+    nextPrayerFormattedTime: formatTime12h(nextPrayerTime, cityTimeZone),
     nextPrayerDate: nextPrayerTime,
     timeRemainingFormatted,
     secondsRemaining: totalSeconds,
@@ -781,42 +968,172 @@ export interface PrayerSegmentDetails {
   calendarDateKey: string; // YYYY-MM-DD
 }
 
-export function getCurrentPrayerSegmentDetails(date: Date = new Date()): PrayerSegmentDetails {
-  let lat = 23.8103;
-  let lng = 90.4125;
-  let method = 'Karachi';
-  let madhab = 'Hanafi';
+export interface SavedSalatConfig {
+  lat: number;
+  lng: number;
+  cityName: string;
+  country: string;
+  method: PrayerCalculationMethodId;
+  isHanafi: boolean;
+  hijriOffset: number;
+  withCaution: boolean;
+}
+
+export function getSavedSalatConfig(): SavedSalatConfig {
+  let lat = POPULAR_CITIES[3].lat;
+  let lng = POPULAR_CITIES[3].lng;
+  let cityName = POPULAR_CITIES[3].name;
+  let country = POPULAR_CITIES[3].country;
+  let method: PrayerCalculationMethodId = 'Karachi';
+  let isHanafi = true;
+  let hijriOffset = 0;
+  let withCaution = true;
+
   try {
-    const sLat = localStorage.getItem('salat_city_lat');
-    const sLng = localStorage.getItem('salat_city_lng');
-    const sMethod = localStorage.getItem('salat_method');
-    const sMadhab = localStorage.getItem('salat_madhab');
-    if (sLat && sLng) {
-      lat = parseFloat(sLat);
-      lng = parseFloat(sLng);
+    const savedCity = localStorage.getItem('zikrmate_salat_city');
+    if (savedCity) {
+      const parsed = JSON.parse(savedCity);
+      if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
+        lat = parsed.lat;
+        lng = parsed.lng;
+        cityName = parsed.name || cityName;
+        country = parsed.country || country;
+      }
+    } else {
+      const sLat = localStorage.getItem('salat_city_lat');
+      const sLng = localStorage.getItem('salat_city_lng');
+      if (sLat && sLng) {
+        lat = parseFloat(sLat);
+        lng = parseFloat(sLng);
+      }
     }
-    if (sMethod) method = sMethod;
-    if (sMadhab) madhab = sMadhab;
+
+    const savedMethod = localStorage.getItem('zikrmate_salat_method');
+    if (savedMethod) {
+      method = JSON.parse(savedMethod);
+    } else {
+      const legacyMethod = localStorage.getItem('salat_method');
+      if (legacyMethod) method = legacyMethod as PrayerCalculationMethodId;
+    }
+
+    const savedHanafi = localStorage.getItem('zikrmate_salat_hanafi');
+    if (savedHanafi !== null) {
+      isHanafi = JSON.parse(savedHanafi);
+    } else {
+      const legacyMadhab = localStorage.getItem('salat_madhab');
+      if (legacyMadhab) isHanafi = legacyMadhab !== 'Shafi';
+    }
+
+    const savedOffset = localStorage.getItem('zikrmate_hijri_offset');
+    if (savedOffset) hijriOffset = Number(savedOffset) || 0;
+
+    const savedCaution = localStorage.getItem('zikrmate_salat_caution');
+    if (savedCaution !== null) withCaution = JSON.parse(savedCaution);
   } catch {}
 
+  return { lat, lng, cityName, country, method, isHanafi, hijriOffset, withCaution };
+}
+
+export interface LiveNaflWindow {
+  key: 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud';
+  isActive: boolean;
+  targetMs: number;
+  timeStr: string;
+}
+
+export function getLiveNaflCountdown(
+  prayerData: FormattedPrayerTimes,
+  nowMs: number = Date.now()
+): LiveNaflWindow {
+  const fajrMs = prayerData.fajrDate.getTime();
+  const sunriseMs = prayerData.sunriseDate.getTime();
+  const dhuhrMs = prayerData.dhuhrDate.getTime();
+  const maghribMs = prayerData.maghribDate.getTime();
+  const ishaMs = prayerData.ishaDate.getTime();
+  const ishaFard = prayerData.fardPrayers.find((f) => f.id === 'Isha');
+  const nextFajrMs = ishaFard ? ishaFard.endDate.getTime() : fajrMs + 86400000;
+
+  const ishraqStartMs = sunriseMs + 15 * 60000;
+  const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
+  const zawalStartMs = dhuhrMs - 7 * 60000;
+  const awwabinStartMs = maghribMs + 10 * 60000;
+  const tahajjudStartMs = prayerData.tahajjudDate.getTime();
+
+  let key: 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud' = 'Tahajjud';
+  let targetMs = tahajjudStartMs;
+  let isActive = false;
+
+  if (nowMs < fajrMs) {
+    if (nowMs >= tahajjudStartMs) {
+      key = 'Tahajjud';
+      targetMs = fajrMs;
+      isActive = true;
+    } else {
+      key = 'Tahajjud';
+      targetMs = tahajjudStartMs;
+      isActive = false;
+    }
+  } else if (nowMs < ishraqStartMs) {
+    key = 'Ishraq';
+    targetMs = ishraqStartMs;
+    isActive = false;
+  } else if (nowMs < chastStartMs) {
+    key = 'Ishraq';
+    targetMs = chastStartMs;
+    isActive = true;
+  } else if (nowMs < zawalStartMs) {
+    key = 'Chast';
+    targetMs = zawalStartMs;
+    isActive = true;
+  } else if (nowMs < awwabinStartMs) {
+    key = 'Awwabin';
+    targetMs = awwabinStartMs;
+    isActive = false;
+  } else if (nowMs < ishaMs) {
+    key = 'Awwabin';
+    targetMs = ishaMs;
+    isActive = true;
+  } else if (nowMs < tahajjudStartMs) {
+    key = 'Tahajjud';
+    targetMs = tahajjudStartMs;
+    isActive = false;
+  } else {
+    key = 'Tahajjud';
+    targetMs = nextFajrMs;
+    isActive = true;
+  }
+
+  const diffSecs = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  const hrs = Math.floor(diffSecs / 3600);
+  const mins = Math.floor((diffSecs % 3600) / 60);
+  const secs = diffSecs % 60;
+  const timeStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  return { key, isActive, targetMs, timeStr };
+}
+
+export function getCurrentPrayerSegmentDetails(date: Date = new Date()): PrayerSegmentDetails {
+  const cfg = getSavedSalatConfig();
+
   const times = calculatePrayerTimes(
-    lat,
-    lng,
-    'Dhaka',
-    (method as any) || 'Karachi',
-    madhab !== 'Shafi',
-    0,
-    true,
+    cfg.lat,
+    cfg.lng,
+    cfg.cityName,
+    cfg.method,
+    cfg.isHanafi,
+    cfg.hijriOffset,
+    cfg.withCaution,
     date
   );
 
   const now = date;
   const nowMs = now.getTime();
-  const todayDateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const cityTimeZone = times.cityTimeZone;
+  const todayDateKey = getDateKeyInTimeZone(now, cityTimeZone);
 
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayDateKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+  const yesterday = new Date(nowMs - 86400000);
+  const yesterdayDateKey = getDateKeyInTimeZone(yesterday, cityTimeZone);
+  const isFriday = isFridayInTimeZone(now, cityTimeZone);
 
   const fajrMs = times.fajrDate.getTime();
   const sunriseMs = times.sunriseDate.getTime();
@@ -860,7 +1177,6 @@ export function getCurrentPrayerSegmentDetails(date: Date = new Date()): PrayerS
     };
   } else if (nowMs >= sunriseMs && nowMs < dhuhrMs) {
     // Post-Fajr: Sunrise to Dhuhr (Duha / Ishraq period)
-    const isFriday = now.getDay() === 5;
     return {
       segmentKey: `${todayDateKey}_duha`,
       currentPrayer: 'Duha',
@@ -876,7 +1192,6 @@ export function getCurrentPrayerSegmentDetails(date: Date = new Date()): PrayerS
     };
   } else if (nowMs >= dhuhrMs && nowMs < asrMs) {
     // Dhuhr / Friday Jummah active window: ends at Asr
-    const isFriday = now.getDay() === 5;
     return {
       segmentKey: `${todayDateKey}_dhuhr`,
       currentPrayer: 'Dhuhr',
@@ -924,7 +1239,16 @@ export function getCurrentPrayerSegmentDetails(date: Date = new Date()): PrayerS
     // nowMs >= ishaMs: Isha active window until tomorrow's Fajr
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowTimes = calculatePrayerTimes(lat, lng, 'Dhaka', (method as any) || 'Karachi', madhab !== 'Shafi', 0, true, tomorrow);
+    const tomorrowTimes = calculatePrayerTimes(
+      cfg.lat,
+      cfg.lng,
+      cfg.cityName,
+      cfg.method,
+      cfg.isHanafi,
+      cfg.hijriOffset,
+      cfg.withCaution,
+      tomorrow
+    );
     return {
       segmentKey: `${todayDateKey}_isha`,
       currentPrayer: 'Isha',
@@ -945,31 +1269,16 @@ export function getQuickCurrentPrayerInfo(date: Date = new Date()): {
   currentPrayer: string;
   maghribDate: Date;
 } {
-  let lat = 23.8103;
-  let lng = 90.4125;
-  let method = 'Karachi';
-  let madhab = 'Hanafi';
-  try {
-    const sLat = localStorage.getItem('salat_city_lat');
-    const sLng = localStorage.getItem('salat_city_lng');
-    const sMethod = localStorage.getItem('salat_method');
-    const sMadhab = localStorage.getItem('salat_madhab');
-    if (sLat && sLng) {
-      lat = parseFloat(sLat);
-      lng = parseFloat(sLng);
-    }
-    if (sMethod) method = sMethod;
-    if (sMadhab) madhab = sMadhab;
-  } catch {}
+  const cfg = getSavedSalatConfig();
 
   const times = calculatePrayerTimes(
-    lat,
-    lng,
-    'Dhaka',
-    (method as any) || 'Karachi',
-    madhab !== 'Shafi',
-    0,
-    true,
+    cfg.lat,
+    cfg.lng,
+    cfg.cityName,
+    cfg.method,
+    cfg.isHanafi,
+    cfg.hijriOffset,
+    cfg.withCaution,
     date
   );
   return {
