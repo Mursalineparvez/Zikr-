@@ -1,7 +1,9 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { RotateCcw, BookmarkPlus, Sparkles } from 'lucide-react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
+import { RotateCcw, BookmarkPlus, Sparkles, ChevronRight } from 'lucide-react';
 import { ThemeMode, ZikrLanguage } from '../types';
 import { ZIKIR_UI } from '../utils/zikirTranslations';
+import { calculatePrayerTimes, POPULAR_CITIES } from '../utils/prayerTimes';
+import { formatLocalizedNumber, SALAT_TEXTS } from '../utils/salatTranslations';
 
 interface CircularCenterCounterProps {
   totalCount: number;
@@ -10,6 +12,7 @@ interface CircularCenterCounterProps {
   completedGoals: number;
   onGlobalReset: () => void;
   onSaveSession: () => void;
+  onOpenSalat?: () => void;
   themeMode?: ThemeMode;
   selectedLanguage?: ZikrLanguage;
 }
@@ -21,15 +24,175 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
   completedGoals,
   onGlobalReset,
   onSaveSession,
+  onOpenSalat,
   themeMode = 'day',
   selectedLanguage = 'bn',
 }) => {
   const isDay = themeMode === 'day';
+  const lang = selectedLanguage || 'bn';
+  const isBn = lang === 'bn';
+  const isAr = lang === 'ar';
   const effectiveDaily = typeof dailyCount === 'number' ? dailyCount : totalCount;
 
   const [isPopping, setIsPopping] = useState(false);
   const [popParticles, setPopParticles] = useState<{ id: number; text: string }[]>([]);
   const prevCountRef = useRef(totalCount);
+  const [liveTick, setLiveTick] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setLiveTick((t) => t + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const slimSalatInfo = useMemo(() => {
+    let lat = POPULAR_CITIES[3].lat;
+    let lng = POPULAR_CITIES[3].lng;
+    let cityName = POPULAR_CITIES[3].name;
+    let method: 'MuslimWorldLeague' | 'ISNA' | 'UmmAlQura' | 'Karachi' | 'Egyptian' = 'Karachi';
+    let isHanafi = true;
+    let hijriOffset = 0;
+    let withCaution = true;
+
+    try {
+      const savedCity = localStorage.getItem('zikrmate_salat_city');
+      if (savedCity) {
+        const parsed = JSON.parse(savedCity);
+        if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
+          lat = parsed.lat;
+          lng = parsed.lng;
+          cityName = parsed.name || cityName;
+        }
+      }
+      const savedMethod = localStorage.getItem('zikrmate_salat_method');
+      if (savedMethod) method = JSON.parse(savedMethod);
+      const savedHanafi = localStorage.getItem('zikrmate_salat_hanafi');
+      if (savedHanafi !== null) isHanafi = JSON.parse(savedHanafi);
+      const savedOffset = localStorage.getItem('zikrmate_hijri_offset');
+      if (savedOffset) hijriOffset = Number(savedOffset) || 0;
+      const savedCaution = localStorage.getItem('zikrmate_salat_caution');
+      if (savedCaution !== null) withCaution = JSON.parse(savedCaution);
+    } catch {}
+
+    const now = new Date();
+    const nowMs = now.getTime();
+    const isFriday = now.getDay() === 5;
+    const prayerData = calculatePrayerTimes(lat, lng, cityName, method, isHanafi, hijriOffset, withCaution, now);
+
+    const activeFard =
+      prayerData.fardPrayers.find((p) => p.isActive) ||
+      prayerData.fardPrayers[prayerData.fardPrayers.length - 1];
+
+    const activeLookupKey = isFriday && activeFard.id === 'Dhuhr' ? 'Jummah' : activeFard.id;
+    const activeName =
+      (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[activeLookupKey]?.[lang] ||
+      activeFard.name;
+
+    const targetFardMs = prayerData.nextPrayerDate ? prayerData.nextPrayerDate.getTime() : activeFard.endDate.getTime();
+    const diffFardSecs = Math.max(0, Math.floor((targetFardMs - nowMs) / 1000));
+    const fH = Math.floor(diffFardSecs / 3600);
+    const fM = Math.floor((diffFardSecs % 3600) / 60);
+    const fS = diffFardSecs % 60;
+    const fardCountdown = `${String(fH).padStart(2, '0')}:${String(fM).padStart(2, '0')}:${String(fS).padStart(2, '0')}`;
+
+    const startMs = activeFard.startDate.getTime();
+    const endMs = activeFard.endDate.getTime();
+    const progress =
+      nowMs <= startMs ? 0 : nowMs >= endMs ? 100 : Math.min(100, Math.max(0, ((nowMs - startMs) / Math.max(1, endMs - startMs)) * 100));
+
+    // Nafl countdown
+    const fajrMs = prayerData.fajrDate.getTime();
+    const sunriseMs = prayerData.sunriseDate.getTime();
+    const dhuhrMs = prayerData.dhuhrDate.getTime();
+    const maghribMs = prayerData.maghribDate.getTime();
+    const ishaMs = prayerData.ishaDate.getTime();
+    const ishaFard = prayerData.fardPrayers.find((f) => f.id === 'Isha');
+    const tomorrowFajrMs = ishaFard ? ishaFard.endDate.getTime() : fajrMs + 86400000;
+
+    const ishraqStartMs = sunriseMs + 15 * 60000;
+    const chastStartMs = sunriseMs + Math.round((dhuhrMs - sunriseMs) * 0.45);
+    const zawalStartMs = dhuhrMs - 7 * 60000;
+    const awwabinStartMs = maghribMs + 10 * 60000;
+    const tahajjudStartMs = prayerData.tahajjudDate.getTime();
+    const prevTahajjudMs = tahajjudStartMs - 86400000;
+
+    let naflKey: 'Ishraq' | 'Chast' | 'Awwabin' | 'Tahajjud' = 'Tahajjud';
+    let naflTargetMs = tahajjudStartMs;
+    let isNaflActive = false;
+
+    if (nowMs < fajrMs) {
+      if (nowMs >= prevTahajjudMs) {
+        naflKey = 'Tahajjud';
+        naflTargetMs = fajrMs;
+        isNaflActive = true;
+      } else {
+        naflKey = 'Tahajjud';
+        naflTargetMs = prevTahajjudMs;
+        isNaflActive = false;
+      }
+    } else if (nowMs < ishraqStartMs) {
+      naflKey = 'Ishraq';
+      naflTargetMs = ishraqStartMs;
+    } else if (nowMs < chastStartMs) {
+      naflKey = 'Ishraq';
+      naflTargetMs = chastStartMs;
+      isNaflActive = true;
+    } else if (nowMs < zawalStartMs) {
+      naflKey = 'Chast';
+      naflTargetMs = zawalStartMs;
+      isNaflActive = true;
+    } else if (nowMs < awwabinStartMs) {
+      naflKey = 'Awwabin';
+      naflTargetMs = awwabinStartMs;
+    } else if (nowMs < ishaMs) {
+      naflKey = 'Awwabin';
+      naflTargetMs = ishaMs;
+      isNaflActive = true;
+    } else if (nowMs < tahajjudStartMs) {
+      naflKey = 'Tahajjud';
+      naflTargetMs = tahajjudStartMs;
+    } else {
+      naflKey = 'Tahajjud';
+      naflTargetMs = tomorrowFajrMs;
+      isNaflActive = true;
+    }
+
+    const diffNaflSecs = Math.max(0, Math.floor((naflTargetMs - nowMs) / 1000));
+    const nH = Math.floor(diffNaflSecs / 3600);
+    const nM = Math.floor((diffNaflSecs % 3600) / 60);
+    const nS = diffNaflSecs % 60;
+    const naflCountdown = `${String(nH).padStart(2, '0')}:${String(nM).padStart(2, '0')}:${String(nS).padStart(2, '0')}`;
+
+    const naflName =
+      naflKey === 'Chast'
+        ? isBn
+          ? 'চাশত'
+          : isAr
+          ? 'الضحى'
+          : lang === 'en'
+          ? 'Duha'
+          : (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>).Chast?.[lang] || 'Duha'
+        : (SALAT_TEXTS.prayerNames as Record<string, Record<string, string>>)[naflKey]?.[lang] || naflKey;
+
+    const remainingText = (SALAT_TEXTS.hero.remaining as Record<string, string>)?.[lang] || (isBn ? 'বাকি' : 'left');
+    const naflStatusText = isNaflActive
+      ? remainingText
+      : isBn
+      ? 'শুরু'
+      : isAr
+      ? 'يبدأ'
+      : 'starts';
+
+    return {
+      activeName,
+      fardCountdown,
+      remainingText,
+      progress,
+      naflName,
+      naflCountdown,
+      naflStatusText,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveTick, lang, isBn, isAr]);
 
   // Pop-up trigger when totalCount increments
   useEffect(() => {
@@ -58,7 +221,7 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
   return (
     <section
       id="main-circular-center-counter"
-      className={`relative overflow-hidden rounded-[28px] transition-all duration-300 p-5 sm:p-7 flex flex-col items-center justify-center text-center border shadow-sm ${
+      className={`relative overflow-hidden rounded-[28px] transition-all duration-300 pt-3.5 pb-5 px-4 sm:pt-4 sm:pb-6 sm:px-6 flex flex-col items-center justify-center text-center border shadow-sm ${
         isDay
           ? 'bg-[var(--app-surface,#fafdfb)] border-[var(--app-border,#cbe6d8)] shadow-[0_4px_20px_-2px_rgba(0,0,0,0.06)]'
           : 'bg-[var(--app-dark-surface,#062024)] border-[var(--app-dark-border,#184850)] shadow-black/80'
@@ -71,43 +234,51 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
         }`}
       />
 
-      {/* Top Header Pill Badge & Bismillah Calligraphy */}
-      <div className="relative z-10 mb-3 space-y-1.5 flex flex-col items-center">
-        {/* Badge Pill: CENTRAL MASTER COUNTER / সর্বমোট তাসবীহ */}
-        <div
-          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-transform ${
-            isPopping ? 'scale-105' : 'scale-100'
-          } ${
-            isDay
-              ? 'bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-primary,#006A4E)] border border-[var(--app-border,#cbe6d8)] shadow-xs'
-              : 'bg-[var(--app-dark-surface-soft,#0c3138)] text-[var(--app-primary-light,#6ee7b7)] border border-[var(--app-dark-border,#184850)]'
-          }`}
-        >
-          <span
-            className={`w-2 h-2 rounded-full ${
-              isPopping
-                ? 'bg-[var(--app-primary-mid,#059669)] animate-ping'
-                : 'bg-[var(--app-primary,#006A4E)] dark:bg-[var(--app-primary-light,#6ee7b7)]'
-            }`}
+      {/* Ultra-Slim Live Salat Countdown Card */}
+      <button
+        type="button"
+        onClick={onOpenSalat}
+        aria-label={isBn ? 'সালাতের সময়সূচি দেখুন' : 'View Salat Times'}
+        className={`relative z-10 w-full max-w-xl mb-3 overflow-hidden rounded-2xl text-white text-left transition-all active:scale-[0.99] cursor-pointer shadow-xs ${
+          isDay
+            ? 'bg-gradient-to-r from-[var(--app-primary-dark,#043b2c)] via-[var(--app-primary,#06523d)] to-[var(--app-primary-mid,#08674c)]'
+            : 'bg-gradient-to-r from-[#03261c] via-[#06382a] to-[#084c39] border border-teal-800/60'
+        }`}
+      >
+        <div className="px-3.5 py-2 flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 sm:gap-2 min-w-0">
+            <span className="text-[14px] sm:text-base font-black tracking-tight leading-none text-amber-300 shrink-0">
+              {slimSalatInfo.activeName}
+            </span>
+            <span className="text-[15px] sm:text-[18px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+              {formatLocalizedNumber(slimSalatInfo.fardCountdown, lang)}
+            </span>
+            <span className="text-[10px] font-semibold leading-none text-emerald-200/80 shrink-0">
+              {slimSalatInfo.remainingText}
+            </span>
+          </div>
+
+          <div className="flex items-baseline gap-1.5 sm:gap-2 min-w-0 shrink-0">
+            <span className="text-[13px] sm:text-[15px] font-black tracking-tight leading-none text-teal-300 truncate">
+              {slimSalatInfo.naflName}
+            </span>
+            <span className="text-[14px] sm:text-[17px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+              {formatLocalizedNumber(slimSalatInfo.naflCountdown, lang)}
+            </span>
+            <span className="text-[10px] font-semibold leading-none text-emerald-200/80 shrink-0">
+              {slimSalatInfo.naflStatusText}
+            </span>
+            <ChevronRight className="w-3.5 h-3.5 text-emerald-200/70 shrink-0 self-center" />
+          </div>
+        </div>
+
+        <div className="w-full h-[3px] bg-black/25">
+          <div
+            className="h-full bg-gradient-to-r from-emerald-300 via-amber-300 to-amber-400 transition-all duration-1000"
+            style={{ width: `${slimSalatInfo.progress}%` }}
           />
-          <span>● {ZIKIR_UI.centralMasterCounter[selectedLanguage] || 'Central Master Counter'}</span>
         </div>
-
-        {/* Arabic Bismillah Calligraphy */}
-        <div
-          dir="rtl"
-          className={`font-arabic text-2xl sm:text-3xl font-bold tracking-wide select-none ${
-            isDay ? 'text-[var(--app-primary,#006A4E)]' : 'text-[var(--app-primary-light,#6ee7b7)]'
-          }`}
-        >
-          بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
-        </div>
-
-        {/* Subtitle */}
-        <p className={`text-xs ${isDay ? 'text-slate-600 font-medium' : 'text-slate-300'}`}>
-          {selectedLanguage === 'bn' ? 'সকল সক্রিয় যিকিরের তাৎক্ষণিক সর্বমোট সমষ্টি' : ZIKIR_UI.realtimeSubtitle[selectedLanguage]}
-        </p>
-      </div>
+      </button>
 
       {/* Large Circular Center Counter Gauge */}
       <div className="relative z-10 my-2 flex items-center justify-center">

@@ -41,6 +41,7 @@ interface ZikirCounterViewProps {
   selectedLanguage?: ZikrLanguage;
   soundEnabled?: boolean;
   onOpenInstallModal?: () => void;
+  onOpenSalat?: () => void;
 }
 
 export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
@@ -69,6 +70,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
   selectedLanguage = 'bn',
   soundEnabled = true,
   onOpenInstallModal,
+  onOpenSalat,
 }) => {
   const isDay = themeMode === 'day';
   const [filterMode, setFilterMode] = useState<'all' | 'targets' | 'completed'>('all');
@@ -179,6 +181,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
         completedGoals={completedGoals}
         onGlobalReset={onGlobalReset}
         onSaveSession={onSaveSession}
+        onOpenSalat={onOpenSalat}
         themeMode={themeMode}
         selectedLanguage={selectedLanguage}
       />

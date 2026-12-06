@@ -2590,6 +2590,7 @@ export default function App() {
               selectedLanguage={selectedLanguage}
               soundEnabled={settings.soundEnabled}
               onOpenInstallModal={() => setIsStandaloneModalOpen(true)}
+              onOpenSalat={() => handleNavigate('salat_time')}
             />
           </div>
         )}
