@@ -2983,8 +2983,8 @@ export default function App() {
             <div
               className={`fixed right-3.5 sm:right-6 z-[66] transition-all duration-300 ${
                 activeModule === 'zikir_counter'
-                  ? 'bottom-[140px] sm:bottom-[142px]'
-                  : 'bottom-[76px] sm:bottom-[76px]'
+                  ? 'bottom-[8.75rem] sm:bottom-[8.875rem]'
+                  : 'bottom-[4.75rem] sm:bottom-[4.75rem]'
               }`}
             >
               <button

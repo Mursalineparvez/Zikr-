@@ -135,7 +135,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={onOpenAddModal}
-          className="fixed bottom-[74px] right-4 sm:right-8 z-[64] w-13 h-13 sm:w-14 sm:h-14 rounded-2xl active:scale-95 text-white shadow-2xl flex items-center justify-center transition-all cursor-pointer bg-[var(--app-primary,#006A4E)] hover:bg-[var(--app-primary-dark,#005439)] border border-white/25"
+          className="fixed bottom-[4.625rem] right-4 sm:right-8 z-[64] w-13 h-13 sm:w-14 sm:h-14 rounded-2xl active:scale-95 text-white shadow-2xl flex items-center justify-center transition-all cursor-pointer bg-[var(--app-primary,#006A4E)] hover:bg-[var(--app-primary-dark,#005439)] border border-white/25"
           aria-label="Add New Zikr"
           title="Add New Custom Zikr"
         >
@@ -160,7 +160,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => navigateToModule(item.id)}
-                className={`min-h-[48px] flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer relative ${
+                className={`min-h-[3rem] flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer relative ${
                   isActive
                     ? 'text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] font-bold'
                     : isDay
@@ -171,13 +171,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <div className="relative flex items-center justify-center">
                   {item.icon(isActive)}
                   {item.badge !== undefined && (
-                    <span className="absolute -top-1.5 -right-3 text-[9px] min-w-[16px] h-4 px-1 rounded-full font-mono font-bold flex items-center justify-center bg-[var(--app-primary,#006A4E)] text-white shadow-xs">
+                    <span className="absolute -top-1.5 -right-3 text-[0.5625rem] min-w-[1rem] h-4 px-1 rounded-full font-mono font-bold flex items-center justify-center bg-[var(--app-primary,#006A4E)] text-white shadow-xs">
                       {item.badge > 999 ? '999+' : item.badge}
                     </span>
                   )}
                 </div>
                 <span
-                  className={`text-[11px] sm:text-xs mt-1 leading-none tracking-tight text-center whitespace-nowrap truncate max-w-full px-0.5 ${
+                  className={`text-[0.6875rem] sm:text-xs mt-1 leading-none tracking-tight text-center whitespace-nowrap truncate max-w-full px-0.5 ${
                     isActive
                       ? 'text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] font-bold'
                       : isDay
@@ -195,7 +195,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           <button
             type="button"
             onClick={() => navigateToModule('other')}
-            className={`min-h-[48px] flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer relative ${
+            className={`min-h-[3rem] flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer relative ${
               isOtherActive
                 ? 'text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] font-bold'
                 : isDay
@@ -214,7 +214,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               />
             </div>
             <span
-              className={`text-[11px] sm:text-xs mt-1 leading-none tracking-tight text-center whitespace-nowrap truncate max-w-full px-0.5 ${
+              className={`text-[0.6875rem] sm:text-xs mt-1 leading-none tracking-tight text-center whitespace-nowrap truncate max-w-full px-0.5 ${
                 isOtherActive
                   ? 'text-[var(--app-primary,#006A4E)] dark:text-[var(--app-primary-light,#6ee7b7)] font-bold'
                   : isDay

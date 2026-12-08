@@ -789,7 +789,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
   return (
     <section
       aria-label={isBn ? 'সালাত ও আমল সূর্য-কক্ষপথ' : 'Salat Time and Amal Arc'}
-      className={`rounded-[26px] border transition-colors overflow-hidden ${cardBg}`}
+      className={`rounded-[1.625rem] border transition-colors overflow-hidden ${cardBg}`}
     >
       {/* 1. Rich Theme-Matched Hero Header: Amal Progress, Active Waqt, Live Countdown & Adhan */}
       <div
@@ -818,7 +818,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
         </svg>
 
         {/* Top Quiet Metadata Strip: "0/63 amal done" | "Now - 9:40 PM" */}
-        <div className="relative z-10 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-semibold text-emerald-100/85 tabular-nums">
+        <div className="relative z-10 flex items-center justify-between gap-2 text-[0.71875rem] sm:text-xs font-semibold text-emerald-100/85 tabular-nums">
           <span>{amalDoneText}</span>
           <span className="font-mono text-emerald-100/90">{nowText}</span>
         </div>
@@ -828,16 +828,16 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           <div className="relative z-10 mt-2.5">
             <div className="flex items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-1.5 sm:gap-2.5 min-w-0">
-                <span className="text-[16px] sm:text-2xl font-black tracking-tight leading-none text-amber-300 shrink-0">
+                <span className="text-[1rem] sm:text-2xl font-black tracking-tight leading-none text-amber-300 shrink-0 whitespace-nowrap">
                   {activePrayerName}
                 </span>
 
-                <span className="text-[17px] sm:text-[26px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+                <span className="text-[1.0625rem] sm:text-[1.625rem] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
                   {formatLocalizedNumber(liveCountdownStr, lang)}
                 </span>
 
                 {(fardStatusLabel || remainingLabel) && (
-                  <span className="text-[10px] sm:text-[11px] font-semibold leading-none text-emerald-200/80 shrink-0">
+                  <span className="text-[0.625rem] sm:text-[0.6875rem] font-semibold leading-none text-emerald-200/80 shrink-0 whitespace-nowrap">
                     {fardStatusLabel || remainingLabel}
                   </span>
                 )}
@@ -853,15 +853,15 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                 }
                 className="flex items-baseline gap-1 sm:gap-2 min-w-0 shrink-0 text-right cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all"
               >
-                <span className="text-[13px] sm:text-xl font-black tracking-tight leading-none text-teal-300 whitespace-nowrap">
+                <span className="text-[0.8125rem] sm:text-xl font-black tracking-tight leading-none text-teal-300 whitespace-nowrap">
                   {naflCountdown.name}
                 </span>
 
-                <span className="text-[15px] sm:text-[24px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+                <span className="text-[0.9375rem] sm:text-[1.5rem] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
                   {formatLocalizedNumber(naflCountdown.timeStr, lang)}
                 </span>
 
-                <span className="text-[10px] sm:text-[11px] font-semibold leading-none text-emerald-200/80 shrink-0">
+                <span className="text-[0.625rem] sm:text-[0.6875rem] font-semibold leading-none text-emerald-200/80 shrink-0 whitespace-nowrap">
                   {naflCountdown.statusLabel}
                 </span>
               </button>
@@ -877,7 +877,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
 
             {/* Quiet Inline Metadata Row: Time Range · Valid/Makruh Status | Next Waqt */}
             {(activeTimeRange || nextPrayerLabel) && (
-              <div className="flex items-center justify-between gap-2 mt-2.5 text-[11px] sm:text-xs font-semibold tabular-nums flex-wrap">
+              <div className="flex items-center justify-between gap-2 mt-2.5 text-[0.6875rem] sm:text-xs font-semibold tabular-nums flex-wrap">
                 <div className="flex items-center gap-2 min-w-0">
                   {activeTimeRange && (
                     <span className="flex items-center gap-1 font-mono text-emerald-100/85">
@@ -887,7 +887,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                   )}
                   <span aria-hidden="true" className="text-emerald-200/35">·</span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[11px] font-bold ${
+                    className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold ${
                       waqtValidity.isProhibited ? 'text-rose-300' : 'text-emerald-200'
                     }`}
                   >
@@ -1398,54 +1398,54 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           }`}
         >
           <div className="px-1 flex flex-col items-center justify-center">
-            <span className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+            <span className="flex items-center gap-1 text-[0.625rem] font-bold text-amber-600 dark:text-amber-300">
               <SunriseIcon className="w-3 h-3 shrink-0" />
               <span className="truncate">{isBn ? 'সূর্যোদয়' : isAr ? 'الشروق' : 'Sunrise'}</span>
             </span>
-            <span className={`text-[11px] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
+            <span className={`text-[0.6875rem] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
               {formatLocalizedNumber(prayerData.solar.sunriseTime, lang)}
             </span>
           </div>
 
           <div className="px-1 flex flex-col items-center justify-center">
-            <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="flex items-center gap-1 text-[0.625rem] font-bold text-emerald-700 dark:text-emerald-300">
               <Sun className="w-3 h-3 shrink-0" />
               <span className="truncate">{isBn ? 'মধ্যাহ্ন' : isAr ? 'الزوال' : 'Zawal'}</span>
             </span>
-            <span className={`text-[11px] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
+            <span className={`text-[0.6875rem] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
               {formatLocalizedNumber(prayerData.solar.solarNoonTime, lang)}
             </span>
           </div>
 
           <div className="px-1 flex flex-col items-center justify-center">
-            <span className="flex items-center gap-1 text-[10px] font-bold text-rose-600 dark:text-rose-300">
+            <span className="flex items-center gap-1 text-[0.625rem] font-bold text-rose-600 dark:text-rose-300">
               <SunsetIcon className="w-3 h-3 shrink-0" />
               <span className="truncate">{isBn ? 'সূর্যাস্ত' : isAr ? 'الغروب' : 'Sunset'}</span>
             </span>
-            <span className={`text-[11px] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
+            <span className={`text-[0.6875rem] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
               {formatLocalizedNumber(prayerData.solar.sunsetTime, lang)}
             </span>
           </div>
 
           <div className="px-1 flex flex-col items-center justify-center">
-            <span className="flex items-center gap-1 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+            <span className="flex items-center gap-1 text-[0.625rem] font-bold text-sky-700 dark:text-sky-300">
               <Clock className="w-3 h-3 shrink-0" />
               <span className="truncate">{isBn ? 'দিনের আলো' : isAr ? 'النهار' : 'Daylight'}</span>
             </span>
-            <span className={`text-[11px] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
+            <span className={`text-[0.6875rem] font-mono font-extrabold mt-0.5 ${isDay ? 'text-slate-800' : 'text-white'}`}>
               {formatLocalizedNumber(prayerData.solar.daylightTotalFormatted, lang)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* 4. Bottom Action Row: [All amal] [Nafl - X/4] [∞ Any time - X/Y] [Expand Chevron] */}
-      <div className="flex items-center justify-between gap-2 px-3.5 sm:px-4 pb-3.5 pt-0.5 flex-wrap">
-        <div className="flex items-center gap-2 flex-wrap">
+      {/* 4. Bottom Action Row: [All amal] [Nafl - X/5] [∞ Any time - X/Y] [Expand Chevron] */}
+      <div className="flex items-center justify-between gap-1.5 sm:gap-2 px-3 sm:px-4 pb-3.5 pt-0.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-x-auto scrollbar-none">
           <button
             type="button"
             onClick={() => handleSelectFilter('all')}
-            className={`min-h-[42px] px-4 py-2 rounded-full text-[13px] font-bold flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${
+            className={`min-h-[2.45rem] sm:min-h-[2.625rem] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[0.75rem] sm:text-[0.8125rem] font-bold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
               activeFilter === 'all'
                 ? 'bg-gradient-to-r from-[#d99700] to-[#eab308] text-white shadow-sm shadow-amber-600/25'
                 : isDay
@@ -1453,14 +1453,14 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                 : 'bg-[var(--app-dark-surface-soft,#0e2d26)] text-emerald-100 border border-[var(--app-dark-border,#184850)] hover:border-amber-400/50'
             }`}
           >
-            <List className="w-4 h-4 shrink-0" />
+            <List className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span>{allAmalLabel}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleSelectFilter('nafl_all')}
-            className={`min-h-[42px] px-3.5 py-2 rounded-full text-[12.5px] font-bold flex items-center gap-1.5 tabular-nums transition-all active:scale-95 cursor-pointer ${
+            className={`min-h-[2.45rem] sm:min-h-[2.625rem] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[0.75rem] sm:text-[0.78125rem] font-bold flex items-center gap-1.5 tabular-nums whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
               activeFilter === 'nafl_all' || activeFilter.startsWith('nafl_')
                 ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-sm shadow-teal-600/25'
                 : isDay
@@ -1475,7 +1475,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           <button
             type="button"
             onClick={() => handleSelectFilter('anytime')}
-            className={`min-h-[42px] px-4 py-2 rounded-full text-[13px] font-bold flex items-center gap-2 tabular-nums transition-all active:scale-95 cursor-pointer ${
+            className={`min-h-[2.45rem] sm:min-h-[2.625rem] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[0.75rem] sm:text-[0.8125rem] font-bold flex items-center gap-1.5 sm:gap-2 tabular-nums whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
               activeFilter === 'anytime'
                 ? 'bg-gradient-to-r from-[#d99700] to-[#eab308] text-white shadow-sm shadow-amber-600/25'
                 : isDay
@@ -1483,7 +1483,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                 : 'bg-[var(--app-dark-surface-soft,#0e2d26)] text-emerald-100 border border-[var(--app-dark-border,#184850)] hover:border-amber-400/50'
             }`}
           >
-            <InfinityIcon className="w-4 h-4 shrink-0 text-[var(--app-primary,#006A4E)] dark:text-amber-300" />
+            <InfinityIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-[var(--app-primary,#006A4E)] dark:text-amber-300" />
             <span>{anyTimeLabel}</span>
           </button>
         </div>
@@ -1497,7 +1497,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
           }}
           aria-expanded={drawerOpen}
           aria-label={drawerOpen ? 'Collapse amals' : 'Expand amals'}
-          className={`min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center border transition cursor-pointer ${
+          className={`min-h-[2.45rem] min-w-[2.45rem] sm:min-h-[2.75rem] sm:min-w-[2.75rem] rounded-full flex items-center justify-center border transition cursor-pointer shrink-0 ${
             isDay
               ? 'bg-[var(--app-surface-soft,#f1f8f4)] border-[var(--app-border,#cbe6d8)] text-[var(--app-primary,#054a37)] hover:border-amber-500/70'
               : 'bg-[var(--app-dark-surface-soft,#0d2a23)] border-[var(--app-dark-border,#184850)] text-emerald-200 hover:border-amber-400/60'
@@ -1612,7 +1612,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => toggleItemCompleted(item.id)}
-                className={`w-full min-h-[44px] px-3 py-2 rounded-2xl border text-left flex items-center gap-3 transition-all active:scale-[0.99] cursor-pointer ${
+                className={`w-full min-h-[2.75rem] px-3 py-2 rounded-2xl border text-left flex items-center gap-3 transition-all active:scale-[0.99] cursor-pointer ${
                   item.completed
                     ? isDay
                       ? 'bg-[var(--app-surface-soft,#e9f6ef)] border-[var(--app-primary-light,#6ee7b7)] text-slate-900'
@@ -1636,7 +1636,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
 
                 <div className="min-w-0 flex-1">
                   <div
-                    className={`text-xs sm:text-[13px] font-bold leading-snug ${
+                    className={`text-xs sm:text-[0.8125rem] font-bold leading-snug ${
                       item.completed ? 'line-through opacity-75' : ''
                     }`}
                   >
@@ -1644,7 +1644,7 @@ export const SalatAmalArcCard: React.FC<SalatAmalArcCardProps> = ({
                   </div>
                   {item.details && (
                     <div
-                      className={`text-[11px] truncate mt-0.5 ${
+                      className={`text-[0.6875rem] truncate mt-0.5 ${
                         isDay ? 'text-[#666C68]' : 'text-emerald-300/65'
                       }`}
                     >

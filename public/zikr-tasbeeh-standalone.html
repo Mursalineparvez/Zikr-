@@ -47,11 +47,24 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+    @media (max-width: 639px) {
+      html {
+        font-size: clamp(11.4px, 3.65vw, 15.6px);
+      }
+    }
     body {
       background-color: #030d0a;
       color: #f1f5f9;
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: hidden;
       user-select: none;
       -webkit-user-select: none;
     }

@@ -160,7 +160,7 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
   return (
     <section
       id="main-circular-center-counter"
-      className={`relative overflow-hidden rounded-[28px] transition-all duration-300 pt-3.5 pb-5 px-4 sm:pt-4 sm:pb-6 sm:px-6 flex flex-col items-center justify-center text-center border shadow-sm ${
+      className={`relative overflow-hidden rounded-[1.75rem] transition-all duration-300 pt-3.5 pb-5 px-4 sm:pt-4 sm:pb-6 sm:px-6 flex flex-col items-center justify-center text-center border shadow-sm ${
         isDay
           ? 'bg-[var(--app-surface,#fafdfb)] border-[var(--app-border,#cbe6d8)] shadow-[0_4px_20px_-2px_rgba(0,0,0,0.06)]'
           : 'bg-[var(--app-dark-surface,#062024)] border-[var(--app-dark-border,#184850)] shadow-black/80'
@@ -186,25 +186,25 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
       >
         <div className="px-3 sm:px-3.5 py-2 flex items-baseline justify-between gap-1.5 sm:gap-2">
           <div className="flex items-baseline gap-1 sm:gap-2 min-w-0">
-            <span className="text-[13px] sm:text-base font-black tracking-tight leading-none text-amber-300 shrink-0">
+            <span className="text-[0.8125rem] sm:text-base font-black tracking-tight leading-none text-amber-300 shrink-0 whitespace-nowrap">
               {slimSalatInfo.activeName}
             </span>
-            <span className="text-[14px] sm:text-[18px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+            <span className="text-[0.875rem] sm:text-[1.125rem] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
               {formatLocalizedNumber(slimSalatInfo.fardCountdown, lang)}
             </span>
-            <span className="text-[10px] font-semibold leading-none text-emerald-200/80 shrink-0">
+            <span className="text-[0.625rem] font-semibold leading-none text-emerald-200/80 shrink-0 whitespace-nowrap">
               {slimSalatInfo.fardStatusText}
             </span>
           </div>
 
           <div className="flex items-baseline gap-1 sm:gap-2 min-w-0 shrink-0">
-            <span className="text-[12px] sm:text-[15px] font-black tracking-tight leading-none text-teal-300 whitespace-nowrap">
+            <span className="text-[0.75rem] sm:text-[0.9375rem] font-black tracking-tight leading-none text-teal-300 whitespace-nowrap">
               {slimSalatInfo.naflName}
             </span>
-            <span className="text-[13.5px] sm:text-[17px] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
+            <span className="text-[0.84375rem] sm:text-[1.0625rem] font-mono font-black tracking-tight tabular-nums leading-none text-white shrink-0">
               {formatLocalizedNumber(slimSalatInfo.naflCountdown, lang)}
             </span>
-            <span className="text-[10px] font-semibold leading-none text-emerald-200/80 shrink-0">
+            <span className="text-[0.625rem] font-semibold leading-none text-emerald-200/80 shrink-0 whitespace-nowrap">
               {slimSalatInfo.naflStatusText}
             </span>
             <ChevronRight className="w-3.5 h-3.5 text-emerald-200/70 shrink-0 self-center" />
@@ -295,7 +295,7 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
             </svg>
 
             {/* Upper Golden Star Label */}
-            <div className="flex items-center gap-1 text-[11px] font-bold text-slate-700 dark:text-[var(--app-primary-light,#6ee7b7)] mb-0.5">
+            <div className="flex items-center gap-1 text-[0.6875rem] font-bold text-slate-700 dark:text-[var(--app-primary-light,#6ee7b7)] mb-0.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
               <span>{ZIKIR_UI.masterTasbeehCount[selectedLanguage] || 'Master Tasbeeh Count'}</span>
             </div>
@@ -313,12 +313,12 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
               {totalCount.toLocaleString()}
             </div>
 
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-300 mt-0.5">
+            <span className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-300 mt-0.5">
               {ZIKIR_UI.masterTasbeehCount[selectedLanguage] || 'Total Tasbeeh Count'}
             </span>
 
             {/* Breakdown Indicator inside circle (strictly user-earned, 0 when none) */}
-            <div className="mt-2 flex items-center justify-center text-[10px] font-bold">
+            <div className="mt-2 flex items-center justify-center text-[0.625rem] font-bold">
               <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[var(--app-surface-soft,#e9f6ef)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] border border-[var(--app-border,#cbe6d8)] dark:border-[var(--app-dark-border,#184850)] text-slate-700 dark:text-slate-200">
                 <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                 <span>{ZIKIR_UI.todayDhikr[selectedLanguage] || "Today's Dhikr:"}</span>
@@ -332,29 +332,29 @@ export const CircularCenterCounter: React.FC<CircularCenterCounterProps> = React
       </div>
 
       {/* Action Controls beneath Circular Counter */}
-      <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 mt-4 w-full max-w-sm">
+      <div className="relative z-10 flex flex-nowrap items-center justify-center gap-2 sm:gap-3 mt-4 w-full max-w-sm">
         {/* Save Button: Save to History */}
         <button
           type="button"
           onClick={onSaveSession}
-          className="flex-1 min-w-[140px] flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer bg-[var(--app-primary,#006A4E)] hover:bg-[var(--app-primary-dark,#00523c)] text-white"
+          className="flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-3 sm:px-4 rounded-2xl text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer bg-[var(--app-primary,#006A4E)] hover:bg-[var(--app-primary-dark,#00523c)] text-white"
         >
-          <BookmarkPlus className="w-4 h-4 text-[var(--app-primary-light,#6ee7b7)]" />
-          <span>{ZIKIR_UI.saveSession[selectedLanguage] || 'Save Session to History'}</span>
+          <BookmarkPlus className="w-4 h-4 text-[var(--app-primary-light,#6ee7b7)] shrink-0" />
+          <span className="truncate">{ZIKIR_UI.saveSession[selectedLanguage] || 'Save Session to History'}</span>
         </button>
 
         {/* Right Red Reset Button: Reset All */}
         <button
           type="button"
           onClick={onGlobalReset}
-          className={`flex-1 min-w-[120px] flex items-center justify-center gap-1.5 py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer border ${
+          className={`flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-1.5 py-2.5 sm:py-3 px-3 sm:px-4 rounded-2xl text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer border ${
             isDay
               ? 'bg-[var(--app-surface,#ffffff)] hover:bg-rose-50 text-rose-600 border-rose-300 shadow-xs'
               : 'bg-[#221215] hover:bg-rose-950/60 text-rose-300 border-rose-900/50'
           }`}
         >
-          <RotateCcw className="w-4 h-4 text-rose-500" />
-          <span>{ZIKIR_UI.resetAll[selectedLanguage] || 'Reset All'}</span>
+          <RotateCcw className="w-4 h-4 text-rose-500 shrink-0" />
+          <span className="truncate">{ZIKIR_UI.resetAll[selectedLanguage] || 'Reset All'}</span>
         </button>
       </div>
     </section>

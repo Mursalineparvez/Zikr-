@@ -188,7 +188,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
 
       {/* ================= REFRESH SYSTEM CARD ================= */}
       <div
-        className={`p-4 sm:p-5 rounded-[28px] border shadow-xs transition-all duration-300 ${
+        className={`p-4 sm:p-5 rounded-[1.75rem] border shadow-xs transition-all duration-300 ${
           isDay
             ? 'bg-[var(--app-surface,#fafdfb)] border-[var(--app-border,#cbe6d8)]'
             : 'bg-[var(--app-dark-surface,#062024)] border-[var(--app-dark-border,#184850)] shadow-black/60'
@@ -299,7 +299,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
                   )}
                 </div>
                 <p
-                  className={`text-[11px] font-medium leading-relaxed ${
+                  className={`text-[0.6875rem] font-medium leading-relaxed ${
                     refreshMode === 'fard' ? 'text-white/90' : isDay ? 'text-slate-600' : 'text-slate-300'
                   }`}
                 >
@@ -337,7 +337,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
                   )}
                 </div>
                 <p
-                  className={`text-[11px] font-medium leading-relaxed ${
+                  className={`text-[0.6875rem] font-medium leading-relaxed ${
                     refreshMode === 'maghrib' ? 'text-white/90' : isDay ? 'text-slate-600' : 'text-slate-300'
                   }`}
                 >
@@ -375,7 +375,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
                   )}
                 </div>
                 <p
-                  className={`text-[11px] font-medium leading-relaxed ${
+                  className={`text-[0.6875rem] font-medium leading-relaxed ${
                     refreshMode === 'manual' ? 'text-white/90' : isDay ? 'text-slate-600' : 'text-slate-300'
                   }`}
                 >
@@ -432,7 +432,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
               </div>
 
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                className={`text-[0.625rem] px-2 py-0.5 rounded-full font-bold ${
                   refreshMode === 'fard'
                     ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                     : refreshMode === 'maghrib'
@@ -587,15 +587,15 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
             {/* Focus Mode Button */}
             <button
               onClick={() => setShowFocusMode(0)}
-              className={`flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2 rounded-xl border transition active:scale-95 cursor-pointer shadow-xs ${
+              className={`flex items-center gap-1.5 text-xs font-extrabold px-3 sm:px-3.5 py-2 rounded-xl border transition active:scale-95 cursor-pointer shadow-xs whitespace-nowrap ${
                 isDay
                   ? 'bg-[var(--app-surface-soft,#e9f6ef)] hover:bg-[var(--app-surface-tray,#dff2e8)] text-[var(--app-primary,#006A4E)] border-[var(--app-border,#cbe6d8)]'
                   : 'bg-[var(--app-dark-surface-soft,#0c3138)] hover:opacity-90 text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
               }`}
             >
-              <Eye className="w-3.5 h-3.5 text-amber-400" />
+              <Eye className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>{selectedLanguage === 'bn' ? 'ফোকাস মোড' : 'Focus Mode'}</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-amber-400 text-slate-950 leading-none">
+              <span className="text-[0.5625rem] px-1.5 py-0.5 rounded-full font-bold bg-amber-400 text-slate-950 leading-none">
                 NEW
               </span>
             </button>
@@ -683,7 +683,7 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
         </div>
       ) : (
         <div
-          className={`p-10 text-center rounded-[28px] border ${
+          className={`p-10 text-center rounded-[1.75rem] border ${
             isDay
               ? 'bg-[var(--app-surface,#fafdfb)] border-[var(--app-border,#cbe6d8)] shadow-sm'
               : 'bg-[var(--app-dark-surface,#062024)] border-[var(--app-dark-border,#184850)]'

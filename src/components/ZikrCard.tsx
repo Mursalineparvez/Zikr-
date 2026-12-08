@@ -207,7 +207,7 @@ export const ZikrCard: React.FC<ZikrCardProps> = React.memo(({
   return (
     <div
       onClick={handleCardClick}
-      className={`relative rounded-[26px] border transition-all duration-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between overflow-hidden cursor-pointer select-none active:scale-[0.99] group ${
+      className={`relative rounded-[1.625rem] border transition-all duration-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between overflow-hidden cursor-pointer select-none active:scale-[0.99] group ${
         isDay
           ? isGoalMet
             ? 'bg-[var(--app-surface,#fafdfb)] border-amber-300 shadow-md ring-2 ring-amber-400/20'
@@ -242,10 +242,10 @@ export const ZikrCard: React.FC<ZikrCardProps> = React.memo(({
         <div className="absolute inset-0 pointer-events-none animate-goal-shimmer opacity-25" />
       )}
       {/* Top Header Row: Index & Completed status / quick reset */}
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-2 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+            className={`text-[0.625rem] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${
               isDay
                 ? 'bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-primary,#006A4E)] border-[var(--app-border,#cbe6d8)]'
                 : 'bg-[var(--app-dark-surface-soft,#0c3138)] text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
@@ -256,7 +256,7 @@ export const ZikrCard: React.FC<ZikrCardProps> = React.memo(({
 
           {hasTarget && (
             <span
-              className={`text-[11px] font-semibold ${
+              className={`text-[0.6875rem] font-semibold whitespace-nowrap truncate ${
                 isDay ? 'text-slate-600' : 'text-slate-300'
               }`}
             >
@@ -265,16 +265,16 @@ export const ZikrCard: React.FC<ZikrCardProps> = React.memo(({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
           {/* Status pill */}
           {isGoalMet ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-primary,#006A4E)] border border-[var(--app-border,#cbe6d8)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] dark:text-[var(--app-primary-light,#6ee7b7)] dark:border-[var(--app-dark-border,#184850)] shadow-xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--app-primary-mid,#059669)]" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[0.625rem] font-bold rounded-full whitespace-nowrap bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-primary,#006A4E)] border border-[var(--app-border,#cbe6d8)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] dark:text-[var(--app-primary-light,#6ee7b7)] dark:border-[var(--app-dark-border,#184850)] shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--app-primary-mid,#059669)] shrink-0" />
               <span>{getCompletedLabel(currentLang)}</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-primary,#006A4E)] border border-[var(--app-border,#cbe6d8)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] dark:text-[var(--app-primary-light,#6ee7b7)] dark:border-[var(--app-dark-border,#184850)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--app-primary,#006A4E)] dark:bg-[var(--app-primary-light,#6ee7b7)]" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[0.625rem] font-bold rounded-full whitespace-nowrap bg-[var(--app-surface-soft,#e9f6ef)] text-[var(--app-primary,#006A4E)] border border-[var(--app-border,#cbe6d8)] dark:bg-[var(--app-dark-surface-soft,#0c3138)] dark:text-[var(--app-primary-light,#6ee7b7)] dark:border-[var(--app-dark-border,#184850)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--app-primary,#006A4E)] dark:bg-[var(--app-primary-light,#6ee7b7)] shrink-0" />
               <span>{currentLang === 'bn' ? 'সক্রিয়' : currentLang === 'ar' ? 'نشط' : 'Active'}</span>
             </span>
           )}
@@ -286,14 +286,14 @@ export const ZikrCard: React.FC<ZikrCardProps> = React.memo(({
               e.stopPropagation();
               onReset(zikr);
             }}
-            className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium transition active:scale-95 cursor-pointer border ${
+            className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[0.625rem] font-medium whitespace-nowrap transition active:scale-95 cursor-pointer border ${
               isDay
                 ? 'bg-[var(--app-surface-soft,#e9f6ef)] hover:bg-[var(--app-surface-tray,#dff2e8)] text-slate-700 border-[var(--app-border,#cbe6d8)]'
                 : 'bg-[var(--app-dark-surface-soft,#0c3138)] hover:bg-[var(--app-dark-border,#184850)] text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
             }`}
             title={`${getResetLabel(currentLang)} (0)`}
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="w-3 h-3 shrink-0" />
             <span>{getResetLabel(currentLang)}</span>
           </button>
 
@@ -305,14 +305,14 @@ export const ZikrCard: React.FC<ZikrCardProps> = React.memo(({
                 e.stopPropagation();
                 onOpenFocusMode(index);
               }}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold transition active:scale-95 cursor-pointer border ${
+              className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[0.625rem] font-bold whitespace-nowrap transition active:scale-95 cursor-pointer border ${
                 isDay
                   ? 'bg-[var(--app-surface-soft,#e9f6ef)] hover:bg-[var(--app-surface-tray,#dff2e8)] text-[var(--app-primary,#006A4E)] border-[var(--app-border,#cbe6d8)]'
                   : 'bg-[var(--app-dark-surface-soft,#0c3138)] hover:bg-[var(--app-dark-border,#184850)] text-[var(--app-primary-light,#6ee7b7)] border-[var(--app-dark-border,#184850)]'
               }`}
               title={currentLang === 'bn' ? 'ফোকাস মোডে এক নজরে পড়ুন' : 'View in Focus Mode'}
             >
-              <Eye className="w-3 h-3" />
+              <Eye className="w-3 h-3 shrink-0" />
               <span>{currentLang === 'bn' ? 'ফোকাস' : (currentLang === 'ar' ? 'تركيز' : (currentLang === 'ur' ? 'فوکس' : 'Focus'))}</span>
             </button>
           )}

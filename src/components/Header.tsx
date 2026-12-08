@@ -80,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'Assalamu Alaikum'}
               </span>
               {userProfile?.isSignedIn && userProfile?.name?.trim() && (
-                <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 leading-tight truncate">
+                <span className="text-[0.6875rem] sm:text-xs font-bold text-slate-700 dark:text-slate-200 leading-tight truncate">
                   {userProfile.name.trim()}
                 </span>
               )}

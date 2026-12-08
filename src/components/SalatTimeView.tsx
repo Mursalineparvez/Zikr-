@@ -859,7 +859,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                 </span>
               </div>
               <p
-                className={`text-[11px] leading-tight mt-0.5 truncate ${
+                className={`text-[0.6875rem] leading-tight mt-0.5 truncate ${
                   isDay ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
@@ -902,7 +902,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
               <div className="text-xs font-black text-slate-800 dark:text-white leading-none font-mono">
                 {formatLocalizedNumber(liveWeather.temp, lang)}°C
               </div>
-              <div className="text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 leading-none mt-0.5 truncate max-w-[72px] sm:max-w-[85px]">
+              <div className="text-[0.625rem] font-bold text-slate-500 dark:text-emerald-300/70 leading-none mt-0.5 truncate max-w-[4.5rem] sm:max-w-[5.3125rem]">
                 {liveWeather.condition}
               </div>
             </div>
@@ -939,7 +939,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
           />
 
           {/* Location, Auto GPS & Qibla Compass Control Dock (directly below Hero Arc Card) */}
-          <div className="relative overflow-hidden rounded-[22px] bg-white/95 dark:bg-[#08221c] border border-emerald-900/10 dark:border-emerald-700/40 shadow-[0_6px_22px_-10px_rgba(4,59,44,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.45)] p-2.5 sm:p-3">
+          <div className="relative overflow-hidden rounded-[1.375rem] bg-white/95 dark:bg-[#08221c] border border-emerald-900/10 dark:border-emerald-700/40 shadow-[0_6px_22px_-10px_rgba(4,59,44,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.45)] p-2.5 sm:p-3">
             <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 dark:via-amber-300/35 to-transparent" />
 
             <div className="flex items-center justify-between gap-1.5 sm:gap-2.5">
@@ -950,14 +950,14 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                   setShowSettingsDrawer(true);
                   if (soundEnabled) soundHaptics.playTap();
                 }}
-                className="min-h-[40px] sm:min-h-[44px] flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1 sm:px-1.5 py-1 hover:bg-emerald-50/75 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer group"
+                className="min-h-[2.5rem] sm:min-h-[2.75rem] flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1 sm:px-1.5 py-1 hover:bg-emerald-50/75 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer group"
                 title={lang === 'bn' ? 'শহর ও হিসাব পদ্ধতি পরিবর্তন করুন' : 'Change city & calculation settings'}
               >
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/90 dark:from-emerald-900/60 dark:to-emerald-950/90 border border-emerald-200/75 dark:border-emerald-700/45 flex items-center justify-center shrink-0 shadow-2xs">
                   <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 dark:text-emerald-300" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-emerald-300/70 leading-none truncate">
+                  <div className="flex items-center gap-1 text-[0.5625rem] sm:text-[0.625rem] font-semibold text-slate-500 dark:text-emerald-300/70 leading-none truncate">
                     <span className="truncate">
                       {isHanafi
                         ? lang === 'bn'
@@ -980,7 +980,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                       {lang === 'bn' ? 'সেটিংস' : lang === 'ar' ? 'الإعدادات' : 'Settings'}
                     </span>
                   </div>
-                  <div className="text-[11px] sm:text-[13.5px] font-black text-slate-900 dark:text-emerald-50 truncate mt-0.5 sm:mt-1 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-200 transition-colors">
+                  <div className="text-[0.6875rem] sm:text-[0.84375rem] font-black text-slate-900 dark:text-emerald-50 truncate mt-0.5 sm:mt-1 leading-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-200 transition-colors">
                     {selectedCity.name}, {selectedCity.country}
                   </div>
                 </div>
@@ -994,7 +994,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                     setShowSettingsDrawer(true);
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 border border-slate-200/80 dark:border-emerald-700/45 text-slate-700 dark:text-emerald-200 text-[10px] sm:text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer shrink-0"
+                  className="min-h-[2.25rem] sm:min-h-[2.5rem] flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 border border-slate-200/80 dark:border-emerald-700/45 text-slate-700 dark:text-emerald-200 text-[0.625rem] sm:text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer shrink-0"
                   title={lang === 'bn' ? 'নামাজের হিসাব পদ্ধতি ও মাযহাব' : 'Calculation method & madhab'}
                   aria-label={lang === 'bn' ? 'নামাজের হিসাব সেটিংস' : 'Prayer calculation settings'}
                 >
@@ -1004,7 +1004,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={isLocating}
-                  className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/90 dark:bg-emerald-900/40 dark:hover:bg-emerald-800/55 border border-emerald-200/80 dark:border-emerald-700/45 text-emerald-800 dark:text-emerald-200 text-[10px] sm:text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 shrink-0"
+                  className="min-h-[2.25rem] sm:min-h-[2.5rem] flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/90 dark:bg-emerald-900/40 dark:hover:bg-emerald-800/55 border border-emerald-200/80 dark:border-emerald-700/45 text-emerald-800 dark:text-emerald-200 text-[0.625rem] sm:text-xs font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 shrink-0"
                   title="Auto detect location via GPS"
                 >
                   <Radio className={`w-3.5 h-3.5 shrink-0 ${isLocating ? 'animate-spin' : ''}`} />
@@ -1025,7 +1025,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                       if (soundEnabled) soundHaptics.playTap();
                       onOpenWidgets();
                     }}
-                    className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-300/60 dark:border-amber-400/30 text-amber-800 dark:text-amber-300 text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 cursor-pointer shrink-0"
+                    className="min-h-[2.25rem] sm:min-h-[2.5rem] flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-300/60 dark:border-amber-400/30 text-amber-800 dark:text-amber-300 text-[0.625rem] sm:text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 cursor-pointer shrink-0"
                     title={lang === 'bn' ? 'স্মার্ট অ্যাপ উইজেটস' : 'Smart App Widgets'}
                   >
                     <Smartphone className="w-3.5 h-3.5 shrink-0" />
@@ -1039,12 +1039,12 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                     setShowQiblaModal(true);
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className="min-h-[36px] sm:min-h-[40px] flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-br from-[#064e3b] via-[#055f47] to-[#047857] hover:brightness-105 text-white border border-amber-400/35 shadow-sm shadow-emerald-950/20 text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 cursor-pointer tabular-nums shrink-0"
+                  className="min-h-[2.25rem] sm:min-h-[2.5rem] flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-br from-[#064e3b] via-[#055f47] to-[#047857] hover:brightness-105 text-white border border-amber-400/35 shadow-sm shadow-emerald-950/20 text-[0.625rem] sm:text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 cursor-pointer tabular-nums shrink-0"
                   title={(SALAT_TEXTS.qibla.title as any)[lang] || 'Qibla Compass'}
                 >
                   <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
                   <span>{lang === 'bn' ? 'কিবলা' : lang === 'ar' ? 'القبلة' : 'Qibla'}</span>
-                  <span className="font-mono text-[10px] sm:text-[11px] font-black text-amber-200 border-l border-white/20 pl-1 sm:pl-1.5 leading-none">
+                  <span className="font-mono text-[0.625rem] sm:text-[0.6875rem] font-black text-amber-200 border-l border-white/20 pl-1 sm:pl-1.5 leading-none">
                     {formatLocalizedNumber(qiblaDeg, lang)}°
                   </span>
                 </button>
@@ -1118,7 +1118,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                     setSelectedQuickPrayer(prayer);
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className={`group relative overflow-hidden p-2 sm:p-3 rounded-[20px] transition-all duration-200 text-center flex flex-col items-center justify-between cursor-pointer active:scale-[0.97] ${
+                  className={`group relative overflow-hidden p-2 sm:p-3 rounded-[1.25rem] transition-all duration-200 text-center flex flex-col items-center justify-between cursor-pointer active:scale-[0.97] ${
                     prayer.isActive
                       ? 'bg-gradient-to-b from-[#044b36] via-[#065f45] to-[#043b2a] text-white border border-amber-300/45 shadow-[0_12px_26px_-10px_rgba(4,75,54,0.65)] z-10'
                       : prayer.isPast
@@ -1140,7 +1140,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                     className={`relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center mb-1.5 transition-transform duration-200 group-hover:scale-105 ${iconHaloClass}`}
                   >
                     <IconComp
-                      className={`w-4 h-4 sm:w-[18px] sm:h-[18px] ${
+                      className={`w-4 h-4 sm:w-[1.125rem] sm:h-[1.125rem] ${
                         prayer.isActive ? 'text-amber-300' : prayer.iconColor
                       }`}
                     />
@@ -1148,7 +1148,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
 
                   {/* Prayer Name */}
                   <div
-                    className={`relative z-10 text-xs sm:text-[13.5px] font-black tracking-tight leading-tight truncate w-full ${
+                    className={`relative z-10 text-xs sm:text-[0.84375rem] font-black tracking-tight leading-tight truncate w-full ${
                       prayer.isActive ? 'text-white' : 'text-slate-800 dark:text-emerald-50'
                     }`}
                   >
@@ -1157,7 +1157,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
 
                   {/* Tabular Start Time */}
                   <div
-                    className={`relative z-10 text-[10.5px] sm:text-[11.5px] font-mono tabular-nums font-bold mt-0.5 mb-2 ${
+                    className={`relative z-10 text-[0.65625rem] sm:text-[0.71875rem] font-mono tabular-nums font-bold mt-0.5 mb-2 ${
                       prayer.isActive
                         ? 'text-amber-200'
                         : prayer.isPast
@@ -1171,20 +1171,20 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                   {/* Refined Status Footer (Clean, Uncluttered) */}
                   <div className="relative z-10 w-full flex items-center justify-center pt-1.5 border-t border-black/5 dark:border-white/10">
                     {prayer.isActive ? (
-                      <span className="text-[9.5px] sm:text-[10px] font-black tracking-wide text-amber-300 leading-none">
+                      <span className="text-[0.59375rem] sm:text-[0.625rem] font-black tracking-wide text-amber-300 leading-none">
                         {(SALAT_TEXTS.status.active as any)[lang] || 'Active'}
                       </span>
                     ) : isPrayed ? (
-                      <span className="inline-flex items-center gap-0.5 text-[9.5px] sm:text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 leading-none">
+                      <span className="inline-flex items-center gap-0.5 text-[0.59375rem] sm:text-[0.625rem] font-extrabold text-emerald-600 dark:text-emerald-400 leading-none">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                         <span>{lang === 'bn' ? 'আদায়' : lang === 'ar' ? 'تم' : 'Prayed'}</span>
                       </span>
                     ) : prayer.isPast ? (
-                      <span className="text-[9.5px] sm:text-[10px] font-bold text-slate-400 dark:text-emerald-400/65 leading-none">
+                      <span className="text-[0.59375rem] sm:text-[0.625rem] font-bold text-slate-400 dark:text-emerald-400/65 leading-none">
                         {(SALAT_TEXTS.status.completed as any)[lang] || '✓ Done'}
                       </span>
                     ) : (
-                      <span className="text-[9.5px] sm:text-[10px] font-semibold text-emerald-700/75 dark:text-emerald-300/70 leading-none">
+                      <span className="text-[0.59375rem] sm:text-[0.625rem] font-semibold text-emerald-700/75 dark:text-emerald-300/70 leading-none">
                         {(SALAT_TEXTS.status.upcoming as any)[lang] || 'Upcoming'}
                       </span>
                     )}
@@ -1195,7 +1195,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
           </div>
 
           {/* Prohibited / Makruh Prayer Times Section — Clean Architectural Strip */}
-          <div className="relative overflow-hidden rounded-[24px] bg-white/95 dark:bg-[#08221c] border border-rose-200/75 dark:border-rose-900/45 shadow-[0_6px_22px_-12px_rgba(190,18,60,0.14)] dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.5)]">
+          <div className="relative overflow-hidden rounded-[1.5rem] bg-white/95 dark:bg-[#08221c] border border-rose-200/75 dark:border-rose-900/45 shadow-[0_6px_22px_-12px_rgba(190,18,60,0.14)] dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.5)]">
             {/* Delicate Solar-Warning Top Hairline Gradient */}
             <div className="h-[2.5px] w-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 opacity-85" />
 
@@ -1205,10 +1205,10 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                 <Sun className="w-4 h-4 text-rose-500 dark:text-rose-400" />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm sm:text-[15px] font-black text-rose-700 dark:text-rose-300 leading-snug">
+                <h3 className="text-sm sm:text-[0.9375rem] font-black text-rose-700 dark:text-rose-300 leading-snug">
                   {(SALAT_TEXTS.prohibited.sectionTitle as any)[lang] || 'Prohibited Prayer Times'}
                 </h3>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-emerald-200/65 leading-relaxed mt-0.5">
+                <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-emerald-200/65 leading-relaxed mt-0.5">
                   {(SALAT_TEXTS.prohibited.explanation as any)[lang] || 'No prayer is permitted during sunrise, exact solar noon, or sunset.'}
                 </p>
               </div>
@@ -1238,17 +1238,17 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                       {item.iconType === 'sunset' && <SunsetIcon className="w-4 h-4" />}
                     </div>
 
-                    <div className="font-black text-xs sm:text-[13px] text-slate-800 dark:text-rose-100 leading-tight truncate w-full">
+                    <div className="font-black text-xs sm:text-[0.8125rem] text-slate-800 dark:text-rose-100 leading-tight truncate w-full">
                       {meta.title}
                     </div>
 
                     {meta.subtitle && (
-                      <div className="text-[10px] font-medium text-slate-500 dark:text-rose-300/65 leading-tight mt-0.5 truncate w-full">
+                      <div className="text-[0.625rem] font-medium text-slate-500 dark:text-rose-300/65 leading-tight mt-0.5 truncate w-full">
                         {meta.subtitle}
                       </div>
                     )}
 
-                    <div className="text-[11px] sm:text-xs font-mono tabular-nums font-extrabold text-rose-600 dark:text-rose-300 mt-1.5 tracking-tight">
+                    <div className="text-[0.6875rem] sm:text-xs font-mono tabular-nums font-extrabold text-rose-600 dark:text-rose-300 mt-1.5 tracking-tight">
                       {formatLocalizedNumber(item.timeRange, lang)}
                     </div>
                   </div>
@@ -1264,7 +1264,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
               setShowQiblaModal(true);
               if (soundEnabled) soundHaptics.playTap();
             }}
-            className="w-full text-left group relative overflow-hidden p-4 sm:p-4.5 rounded-[24px] bg-gradient-to-br from-[#042d22] via-[#064635] to-[#085c45] border border-amber-400/30 text-white shadow-[0_14px_30px_-14px_rgba(4,45,34,0.65)] hover:shadow-[0_18px_36px_-14px_rgba(4,45,34,0.75)] transition-all duration-200 active:scale-[0.99] cursor-pointer flex items-center justify-between gap-3.5 sm:gap-4"
+            className="w-full text-left group relative overflow-hidden p-4 sm:p-4.5 rounded-[1.5rem] bg-gradient-to-br from-[#042d22] via-[#064635] to-[#085c45] border border-amber-400/30 text-white shadow-[0_14px_30px_-14px_rgba(4,45,34,0.65)] hover:shadow-[0_18px_36px_-14px_rgba(4,45,34,0.75)] transition-all duration-200 active:scale-[0.99] cursor-pointer flex items-center justify-between gap-3.5 sm:gap-4"
           >
             {/* Top Golden Hairline Highlight */}
             <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" />
@@ -1288,7 +1288,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
             <div className="pointer-events-none absolute -left-8 -bottom-10 w-36 h-36 rounded-full bg-emerald-400/15 blur-2xl" />
 
             {/* Left: Precision Brass-Gold Mini Compass Dial */}
-            <div className="relative w-16 h-16 sm:w-[70px] sm:h-[70px] shrink-0 flex items-center justify-center">
+            <div className="relative w-16 h-16 sm:w-[4.375rem] sm:h-[4.375rem] shrink-0 flex items-center justify-center">
               <svg viewBox="0 0 88 88" className="w-full h-full drop-shadow-md">
                 <defs>
                   <linearGradient id="qiblaGoldRing" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1319,7 +1319,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
 
             {/* Center: Localized Bearing, Cardinal & Makkah Distance */}
             <div className="flex-1 min-w-0 relative z-10">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-amber-300/95 leading-none">
+              <div className="flex items-center gap-1.5 text-[0.65625rem] font-bold text-amber-300/95 leading-none">
                 <span>{(SALAT_TEXTS.tabs.qibla as any)[lang] || 'Qibla Compass'}</span>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="text-emerald-200/80 font-semibold">
@@ -1327,11 +1327,11 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                 </span>
               </div>
 
-              <div className="text-[15px] sm:text-base font-black text-white leading-snug mt-1 truncate">
+              <div className="text-[0.9375rem] sm:text-base font-black text-white leading-snug mt-1 truncate">
                 {(SALAT_TEXTS.qibla.title as any)[lang] || 'Holy Kaaba Direction'}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1.5 text-[11.5px] font-bold text-emerald-100/90 tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1.5 text-[0.71875rem] font-bold text-emerald-100/90 tabular-nums">
                 <span className="font-mono text-amber-300 font-black">
                   {formatLocalizedNumber(qiblaDeg, lang)}° {localizedQiblaCardinal}
                 </span>

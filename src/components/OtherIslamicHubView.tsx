@@ -669,7 +669,7 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
                       handleSelectSub(item.id);
                     }
                   }}
-                  className={`p-3 sm:p-3.5 rounded-2xl border shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col items-center justify-between text-center min-h-[155px] cursor-pointer group ${
+                  className={`p-3 sm:p-3.5 rounded-2xl border shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col items-center justify-between text-center min-h-[9.6875rem] cursor-pointer group ${
                     isDay
                       ? 'bg-[var(--app-surface,#fafdfb)] border-[var(--app-border,#cbe6d8)] hover:border-[var(--app-primary,#006A4E)]'
                       : 'bg-[var(--app-dark-surface,#062024)] border-[var(--app-dark-border,#184850)] hover:border-[var(--app-primary-light,#6ee7b7)]/50'
@@ -699,7 +699,7 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
                     >
                       {item.title}
                     </h3>
-                    <p className="text-[11px] font-medium line-clamp-1 text-slate-400">
+                    <p className="text-[0.6875rem] font-medium line-clamp-1 text-slate-400">
                       {subText}
                     </p>
                   </div>

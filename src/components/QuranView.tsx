@@ -3312,7 +3312,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     </span>
                   </div>
                   <p
-                    className={`text-[11px] leading-tight mt-0.5 truncate ${
+                    className={`text-[0.6875rem] leading-tight mt-0.5 truncate ${
                       isDay ? 'text-slate-500' : 'text-slate-400'
                     }`}
                   >
@@ -3328,7 +3328,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     setActiveTab('topics');
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg border text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1.5 min-h-[2rem] rounded-lg border text-[0.65625rem] sm:text-[0.6875rem] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                     activeTab === 'topics'
                       ? 'bg-amber-600 text-white border-amber-500'
                       : isDay
@@ -3346,7 +3346,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     setActiveTab('dikkha');
                     if (soundEnabled) soundHaptics.playTap();
                   }}
-                  className={`px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg border text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1.5 min-h-[2rem] rounded-lg border text-[0.65625rem] sm:text-[0.6875rem] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition active:scale-95 cursor-pointer ${
                     activeTab === 'dikkha'
                       ? 'bg-emerald-600 text-white border-emerald-500'
                       : isDay
@@ -4276,7 +4276,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   }}
                   onMouseEnter={() => handleSurahHover(surah.number)}
                   onTouchStart={() => handleSurahHover(surah.number)}
-                  className={`p-4 rounded-[22px] border transition-all duration-200 cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-98 flex flex-col justify-between gap-3 ${
+                  className={`p-4 rounded-[1.375rem] border transition-all duration-200 cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-98 flex flex-col justify-between gap-3 ${
                     isDay
                       ? 'bg-white border-[#dcebe8] hover:border-[#006747] shadow-sm shadow-[#006747]/5'
                       : 'bg-[#0e1c26] border-[#1a3342] hover:border-[#285d77] shadow-md shadow-black/40'
@@ -4314,7 +4314,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           {localizedMeaning}
                         </p>
 
-                        <p className={`text-[11px] font-semibold mt-0.5 ${isDay ? 'text-[#00875a]' : 'text-[#34d399]'}`}>
+                        <p className={`text-[0.6875rem] font-semibold mt-0.5 ${isDay ? 'text-[#00875a]' : 'text-[#34d399]'}`}>
                           {getLocalizedAyahsAndJuz(surah.numberOfAyahs, surah.startJuz, surah.revelationType, selectedLanguage)}
                         </p>
                       </div>

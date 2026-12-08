@@ -505,7 +505,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                   {AAMAL_UI.bannerTag[selectedLanguage]}
                 </span>
               </h1>
-              <p className={`text-[11px] font-medium truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+              <p className={`text-[0.6875rem] font-medium truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                 {AAMAL_UI.bannerHadith[selectedLanguage]}
               </p>
             </div>
@@ -611,7 +611,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                 {selectedDateFormatted}
               </span>
               {isSelectedToday ? (
-                <span className={`px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] font-bold border hidden sm:inline shrink-0 ${
+                <span className={`px-1.5 sm:px-2 py-0.5 rounded-md text-[0.625rem] font-bold border hidden sm:inline shrink-0 ${
                   isDay ? 'bg-emerald-50 border-emerald-200 text-[#006747]' : 'bg-emerald-950/60 border-emerald-700/50 text-emerald-300'
                 }`}>
                   {AAMAL_UI.today[selectedLanguage]}
@@ -619,7 +619,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
               ) : (
                 <button
                   onClick={handleJumpToToday}
-                  className={`text-[10px] sm:text-[11px] font-bold underline cursor-pointer shrink-0 whitespace-nowrap ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}
+                  className={`text-[0.625rem] sm:text-[0.6875rem] font-bold underline cursor-pointer shrink-0 whitespace-nowrap ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}
                 >
                   {AAMAL_UI.goToToday[selectedLanguage]}
                 </button>
@@ -639,7 +639,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-bold shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 text-[0.6875rem] sm:text-xs font-bold shrink-0">
             <div className={`flex items-center gap-1 ${isDay ? 'text-slate-700' : 'text-emerald-100'}`}>
               <span>🕌</span>
               <span className="hidden sm:inline">{AAMAL_UI.prayersBadge[selectedLanguage]}:</span>
@@ -663,9 +663,9 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
         </div>
       </div>
 
-      {/* ===================== 3 MAIN SUBTABS ===================== */}
+      {/* ===================== 4 MAIN SUBTABS ===================== */}
       <div
-        className={`flex items-center gap-1.5 p-1 rounded-2xl border ${
+        className={`flex items-center gap-1 sm:gap-1.5 p-1 rounded-2xl border ${
           isDay ? 'bg-[#f1f5f9] border-[#d2e2e6]' : 'bg-[#092226] border-[#14424a]'
         }`}
       >
@@ -674,7 +674,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
             setActiveSubTab('checklist');
             if (soundEnabled) soundHaptics.playTap();
           }}
-          className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[0.6875rem] sm:text-sm font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer ${
             activeSubTab === 'checklist'
               ? isDay
                 ? 'bg-[#006747] text-white shadow-md'
@@ -684,8 +684,8 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
               : 'text-emerald-300 hover:text-white'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span>{AAMAL_UI.tabChecklist[selectedLanguage]}</span>
+          <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">{AAMAL_UI.tabChecklist[selectedLanguage]}</span>
         </button>
 
         <button
@@ -693,7 +693,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
             setActiveSubTab('calendar');
             if (soundEnabled) soundHaptics.playTap();
           }}
-          className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[0.6875rem] sm:text-sm font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer ${
             activeSubTab === 'calendar'
               ? isDay
                 ? 'bg-[#006747] text-white shadow-md'
@@ -703,8 +703,8 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
               : 'text-emerald-300 hover:text-white'
           }`}
         >
-          <CalendarIcon className="w-4 h-4" />
-          <span>{AAMAL_UI.tabCalendar[selectedLanguage]}</span>
+          <CalendarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">{AAMAL_UI.tabCalendar[selectedLanguage]}</span>
         </button>
 
         <button
@@ -712,7 +712,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
             setActiveSubTab('trends');
             if (soundEnabled) soundHaptics.playTap();
           }}
-          className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[0.6875rem] sm:text-sm font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer ${
             activeSubTab === 'trends'
               ? isDay
                 ? 'bg-[#006747] text-white shadow-md'
@@ -722,8 +722,8 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
               : 'text-emerald-300 hover:text-white'
           }`}
         >
-          <TrendingUp className="w-4 h-4" />
-          <span>{AAMAL_UI.tabTrends[selectedLanguage]}</span>
+          <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">{AAMAL_UI.tabTrends[selectedLanguage]}</span>
         </button>
 
         <button
@@ -731,7 +731,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
             setActiveSubTab('leaderboard');
             if (soundEnabled) soundHaptics.playTap();
           }}
-          className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[0.6875rem] sm:text-sm font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer ${
             activeSubTab === 'leaderboard'
               ? isDay
                 ? 'bg-[#006747] text-white shadow-md'
@@ -741,8 +741,8 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
               : 'text-emerald-300 hover:text-white'
           }`}
         >
-          <Award className="w-4 h-4" />
-          <span>{selectedLanguage === 'bn' ? 'র‍্যাংক' : 'Leaderboard'}</span>
+          <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">{selectedLanguage === 'bn' ? 'র‍্যাংক' : 'Leaderboard'}</span>
         </button>
       </div>
 
@@ -773,12 +773,12 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                     <h3 className={`text-base sm:text-lg font-black tracking-tight ${isDay ? 'text-slate-900' : 'text-white'}`}>
                       {AAMAL_UI.secPrayer[selectedLanguage]}
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1">
                       <Sparkles className="w-2.5 h-2.5" />
                       <span>{selectedLanguage === 'bn' ? 'নফলসহ ওয়াক্ত' : 'With Nawafil'}</span>
                     </span>
                   </div>
-                  <p className={`text-[11px] sm:text-xs mt-0.5 font-medium ${isDay ? 'text-slate-600' : 'text-emerald-300/80'}`}>
+                  <p className={`text-[0.6875rem] sm:text-xs mt-0.5 font-medium ${isDay ? 'text-slate-600' : 'text-emerald-300/80'}`}>
                     {selectedLanguage === 'bn'
                       ? 'তাহিয়্যাতুল অজু (নফল), তাহিয়্যাতুল মসজিদ (নফল), সুন্নত, ফরজ ও বিতর ট্র্যাকার'
                       : 'Tahiyyatul Wudu (Nafl), Tahiyyatul Masjid (Nafl), Sunnah, Fardh & Witr Tracker'}
@@ -791,7 +791,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                   <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-black font-mono shadow-sm">
                     {prayerItems.filter((i) => i.completed).length} / {prayerItems.length}
                   </span>
-                  <span className="text-[10px] text-stone-500 dark:text-emerald-400/60 font-medium mt-0.5">
+                  <span className="text-[0.625rem] text-stone-500 dark:text-emerald-400/60 font-medium mt-0.5">
                     {Math.round(((prayerItems.filter((i) => i.completed).length) / (prayerItems.length || 1)) * 100)}% {selectedLanguage === 'bn' ? 'সম্পন্ন' : 'Completed'}
                   </span>
                 </div>
@@ -824,7 +824,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                         <h4 className={`text-xs sm:text-sm font-black truncate ${isDay ? 'text-emerald-950' : 'text-emerald-100'}`}>
                           {selectedLanguage === 'bn' ? 'দৈনন্দিন ফরজ সালাত ট্র্যাকার' : 'Daily 5 Fardh Prayers Status'}
                         </h4>
-                        <p className="text-[11px] text-stone-500 dark:text-emerald-300/70 font-medium truncate">
+                        <p className="text-[0.6875rem] text-stone-500 dark:text-emerald-300/70 font-medium truncate">
                           {selectedLanguage === 'bn'
                             ? `আজ ${fardhCompletedCount}/৫ টি ওয়াক্তের ফরজ আদায় হয়েছে`
                             : `${fardhCompletedCount}/5 Fardh prayers completed today`}
@@ -833,7 +833,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold font-mono bg-emerald-600 text-white shadow-sm whitespace-nowrap">
+                      <span className="px-2.5 py-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold font-mono bg-emerald-600 text-white shadow-sm whitespace-nowrap">
                         {fardhCompletedCount === 5
                           ? (selectedLanguage === 'bn' ? '🌟 ৫/৫ সম্পন্ন' : 'All 5 Done!')
                           : (selectedLanguage === 'bn' ? `${fardhCompletedCount}/৫ ফরজ` : `${fardhCompletedCount}/5 Fardh`)}
@@ -842,7 +842,7 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                   </div>
 
                   {/* 5 Fardh Waqt Quick Buttons / Spheres */}
-                  <div className="grid grid-cols-5 gap-2 sm:gap-3">
+                  <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
                     {waqtsList.map((w) => {
                       const isFardhDone = Boolean(dayLog.items.find((i) => i.id === w.id)?.completed);
                       const targetTab = w.id === 'jummah_fardh' ? 'jummah' : w.id;
@@ -872,11 +872,11 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
                           <span className="text-xl sm:text-2xl group-hover:scale-110 transition-transform">
                             {w.icon}
                           </span>
-                          <span className="text-[11px] sm:text-xs font-bold mt-1 truncate max-w-full">
+                          <span className="text-[0.6875rem] sm:text-xs font-bold mt-1 truncate max-w-full">
                             {selectedLanguage === 'bn' ? w.nameBn : w.nameEn}
                           </span>
                           <span
-                            className={`text-[9px] sm:text-[10px] font-bold mt-0.5 font-mono ${
+                            className={`text-[0.5625rem] sm:text-[0.625rem] font-bold mt-0.5 font-mono ${
                               isFardhDone
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-stone-400 dark:text-stone-500'
