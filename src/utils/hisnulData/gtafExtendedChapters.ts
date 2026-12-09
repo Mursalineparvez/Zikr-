@@ -96,7 +96,7 @@ export const GTAF_EXTENDED_CHAPTERS: HisnulChapterMeta[] = [
   { chapterNumber: 218, category: 'morning_evening', titleBn: '২১৮. চার প্রকারের যিকির ১০০ বার', titleEn: '218. Four Phrases of Dhikr (100 Times Daily)', duaRange: '218' },
 
   // =========================================================================
-  // PROPHETS' DUAS (নবীদের দু'আ — ওস্তাদ নোমান আলী খান) (Chapters 219 - 223)
+  // PROPHETS' DUAS (নবীদের দু'আ) (Chapters 219 - 223)
   // =========================================================================
   { chapterNumber: 219, category: 'prophets_dua', titleBn: '২১৯. পুত্রের জন্য নূহ (আ.)-এর বিনয়ী আবেদন (১১:৪৫)', titleEn: '219. Humble Plea of Nuh (AS) Regarding His Son (11:45)', duaRange: 'Q-78' },
   { chapterNumber: 220, category: 'prophets_dua', titleBn: '২২০. স্রষ্টার তাওহীদ ও প্রশংসা — ইবরাহিম (আ.) (২৬:৭৮-৮২)', titleEn: '220. Ibrahim (AS) Glorifying the Creator & Sustainer (26:78-82)', duaRange: 'Q-79' },

@@ -31,6 +31,8 @@ import {
   ListOrdered,
   LayoutGrid,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   BookMarked,
   Coins,
   ScrollText,
@@ -107,6 +109,8 @@ export const DuaView: React.FC<DuaViewProps> = ({
   const [browseMode, setBrowseMode] = useState<'topics' | 'chapters'>('topics');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedProphet, setSelectedProphet] = useState<'all' | ProphetDuaId>('all');
+  const [expandedProphetBioId, setExpandedProphetBioId] = useState<string | null>(null);
+  const [showAllProphetsGuide, setShowAllProphetsGuide] = useState<boolean>(true);
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -479,7 +483,12 @@ export const DuaView: React.FC<DuaViewProps> = ({
     });
 
     if (browseMode === 'topics' && selectedCategory === 'prophets_dua') {
-      return [...list].sort((a, b) => (a.prophetOrder ?? 999) - (b.prophetOrder ?? 999));
+      return [...list].sort((a, b) => {
+        const pOrderA = a.prophetId ? (prophetMetaMap[a.prophetId]?.order ?? 999) : 999;
+        const pOrderB = b.prophetId ? (prophetMetaMap[b.prophetId]?.order ?? 999) : 999;
+        if (pOrderA !== pOrderB) return pOrderA - pOrderB;
+        return (a.prophetOrder ?? 999) - (b.prophetOrder ?? 999);
+      });
     }
     return list;
   }, [browseMode, selectedChapter, selectedCategory, selectedProphet, searchQuery, selectedLanguage, chapterMetaMap, prophetMetaMap]);
@@ -1007,75 +1016,301 @@ export const DuaView: React.FC<DuaViewProps> = ({
         </div>
       )}
 
-      {/* PROPHETS FILTER BAR (Shown inside "নবীদের দু'আ" topic) */}
+      {/* PROPHETS FILTER BAR & DETAILED CONTEXT PANEL (Shown inside "নবীদের দু'আ" topic) */}
       {isTopicSelected && activeTopicId === 'prophets_dua' && searchQuery.trim().length === 0 && (
-        <div
-          className={`p-3.5 sm:p-4 rounded-2xl border space-y-3 ${
-            isDay
-              ? 'bg-amber-50/70 border-amber-200/90 text-[#0f3630]'
-              : 'bg-[#102d34] border-amber-500/25 text-slate-100'
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <ScrollText className={`w-4 h-4 shrink-0 ${isDay ? 'text-amber-700' : 'text-amber-400'}`} />
-              <p className="text-xs font-bold">
-                {selectedLanguage === 'bn'
-                  ? 'নবীদের দু‘আ — ওস্তাদ নোমান আলী খানের গ্রন্থ অবলম্বনে ৭ জন নবীর কুরআনিক দু‘আ ও শিক্ষা'
-                  : 'Duas of the Prophets — Based on Ustadh Nouman Ali Khan’s book (7 Prophets)'}
-              </p>
-            </div>
-            {selectedProphet !== 'all' && prophetMetaMap[selectedProphet] && (
-              <span className={`text-[11px] font-medium ${isDay ? 'text-amber-800' : 'text-amber-300/90'}`}>
-                {selectedLanguage === 'bn'
-                  ? `${prophetMetaMap[selectedProphet].pagesLabel} • ${prophetMetaMap[selectedProphet].themeBn}`
-                  : prophetMetaMap[selectedProphet].themeEn}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setSelectedProphet('all');
-              }}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                selectedProphet === 'all'
-                  ? 'bg-[#006747] text-white border-[#006747]'
-                  : isDay
-                  ? 'bg-white border-amber-200 text-[#0f3630] hover:bg-amber-50'
-                  : 'bg-[#0b2329] border-[#1d4c58] text-slate-200 hover:bg-[#133842]'
-              }`}
-            >
-              {selectedLanguage === 'bn' ? 'সকল নবী' : 'All Prophets'} ({formatNum(prophetDuaCounts.all || 0, selectedLanguage)})
-            </button>
-            {PROPHETS_PDF_CHAPTERS.map((p) => {
-              const pCount = prophetDuaCounts[p.id] || 0;
-              if (pCount === 0) return null;
-              const isActive = selectedProphet === p.id;
-              return (
+        <div className="space-y-3">
+          <div
+            className={`p-3.5 sm:p-4 rounded-2xl border space-y-3 ${
+              isDay
+                ? 'bg-amber-50/70 border-amber-200/90 text-[#0f3630]'
+                : 'bg-[#102d34] border-amber-500/25 text-slate-100'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ScrollText className={`w-4 h-4 shrink-0 ${isDay ? 'text-amber-700' : 'text-amber-400'}`} />
+                <p className="text-xs sm:text-[0.8125rem] font-bold">
+                  {selectedLanguage === 'bn'
+                    ? 'নবীদের দু‘আ — ১৫ জন নবীর কুরআনিক দু‘আ, বিস্তারিত জীবনপ্রেক্ষাপট ও গভীর ব্যাখ্যা'
+                    : 'Duas of the Prophets — 15 Prophets’ Quranic Duas, Context & Detailed Explanations'}
+                </p>
+              </div>
+              {selectedProphet !== 'all' && prophetMetaMap[selectedProphet] ? (
+                <span className={`text-[0.6875rem] font-semibold ${isDay ? 'text-amber-800' : 'text-amber-300/90'}`}>
+                  {selectedLanguage === 'bn'
+                    ? prophetMetaMap[selectedProphet].themeBn
+                    : prophetMetaMap[selectedProphet].themeEn}
+                </span>
+              ) : (
                 <button
-                  key={p.id}
                   type="button"
                   onClick={() => {
                     if (soundEnabled) soundHaptics.playTap();
-                    setSelectedProphet(p.id);
+                    setShowAllProphetsGuide((v) => !v);
                   }}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                    isActive
-                      ? 'bg-[#006747] text-white border-[#006747]'
-                      : isDay
-                      ? 'bg-white border-amber-200 text-[#0f3630] hover:bg-amber-50'
-                      : 'bg-[#0b2329] border-[#1d4c58] text-slate-200 hover:bg-[#133842]'
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[0.6875rem] font-bold transition cursor-pointer ${
+                    isDay
+                      ? 'bg-white border-amber-200 text-amber-900 hover:bg-amber-100/60'
+                      : 'bg-[#0b2329] border-amber-500/30 text-amber-300 hover:bg-[#133842]'
                   }`}
                 >
-                  {selectedLanguage === 'bn' ? p.nameBn : p.nameEn} ({formatNum(pCount, selectedLanguage)})
+                  <span>
+                    {selectedLanguage === 'bn'
+                      ? showAllProphetsGuide
+                        ? 'নবীদের পরিচিতি সংক্ষিপ্ত করুন'
+                        : 'সব নবীর বিস্তারিত ব্যাখ্যা দেখুন'
+                      : showAllProphetsGuide
+                      ? 'Collapse Prophets Guide'
+                      : 'Show Prophets Guide'}
+                  </span>
+                  {showAllProphetsGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setSelectedProphet('all');
+                }}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                  selectedProphet === 'all'
+                    ? 'bg-[#006747] text-white border-[#006747]'
+                    : isDay
+                    ? 'bg-white border-amber-200 text-[#0f3630] hover:bg-amber-50'
+                    : 'bg-[#0b2329] border-[#1d4c58] text-slate-200 hover:bg-[#133842]'
+                }`}
+              >
+                {selectedLanguage === 'bn' ? 'সকল নবী' : 'All Prophets'} ({formatNum(prophetDuaCounts.all || 0, selectedLanguage)})
+              </button>
+              {PROPHETS_PDF_CHAPTERS.map((p) => {
+                const pCount = prophetDuaCounts[p.id] || 0;
+                if (pCount === 0) return null;
+                const isActive = selectedProphet === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setSelectedProphet(p.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#006747] text-white border-[#006747]'
+                        : isDay
+                        ? 'bg-white border-amber-200 text-[#0f3630] hover:bg-amber-50'
+                        : 'bg-[#0b2329] border-[#1d4c58] text-slate-200 hover:bg-[#133842]'
+                    }`}
+                  >
+                    {selectedLanguage === 'bn' ? p.nameBn : p.nameEn} ({formatNum(pCount, selectedLanguage)})
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
+          {/* SELECTED SINGLE PROPHET DEEP-DIVE EXPLANATION CARD */}
+          {selectedProphet !== 'all' && prophetMetaMap[selectedProphet] && (() => {
+            const p = prophetMetaMap[selectedProphet];
+            const isBn = selectedLanguage === 'bn';
+            const lessons = isBn ? p.keyLessonsBn : p.keyLessonsEn;
+            return (
+              <div
+                className={`p-4 sm:p-5 rounded-2xl border space-y-3.5 shadow-sm select-text ${
+                  isDay
+                    ? 'bg-white border-emerald-200 text-[#0f3630]'
+                    : 'bg-[#0d2a32] border-emerald-500/30 text-slate-100'
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-emerald-500/20">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className={`text-base sm:text-lg font-extrabold ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
+                        {isBn ? `হযরত ${p.nameBn}` : `Prophet ${p.nameEn}`}
+                      </h4>
+                      <span className={`font-arabic text-sm sm:text-base font-bold ${isDay ? 'text-amber-800' : 'text-amber-300'}`}>
+                        {p.nameAr}
+                      </span>
+                    </div>
+                    <p className={`text-xs font-bold mt-0.5 ${isDay ? 'text-teal-800' : 'text-teal-200'}`}>
+                      {isBn ? p.titleBn : p.titleEn}
+                    </p>
+                  </div>
+                  <div className={`text-[0.6875rem] font-semibold px-2.5 py-1 rounded-lg border ${isDay ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-[#123842] border-amber-500/30 text-amber-200'}`}>
+                    {isBn ? p.eraNationBn : p.eraNationEn}
+                  </div>
+                </div>
+
+                <div className={`text-[0.6875rem] font-semibold ${isDay ? 'text-emerald-800' : 'text-emerald-300/90'}`}>
+                  <span className="font-extrabold">{isBn ? 'প্রাসঙ্গিক সূরা: ' : 'Key Surahs: '}</span>
+                  {isBn ? p.keySurahsBn : p.keySurahsEn}
+                </div>
+
+                <div className="space-y-1.5">
+                  <h5 className={`text-xs font-extrabold ${isDay ? 'text-emerald-900' : 'text-emerald-300'}`}>
+                    {isBn ? 'বিস্তারিত জীবন-প্রেক্ষাপট ও নবুওয়তি ইতিহাস' : 'Detailed Prophetic Context & Mission'}
+                  </h5>
+                  <p className={`text-xs sm:text-[0.8125rem] leading-relaxed whitespace-pre-line font-medium ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
+                    {isBn ? p.detailedBioBn : p.detailedBioEn}
+                  </p>
+                </div>
+
+                <div
+                  className={`p-3.5 rounded-xl border space-y-1.5 ${
+                    isDay
+                      ? 'bg-emerald-50/75 border-emerald-200/80 text-[#0f3630]'
+                      : 'bg-[#113640] border-[#1d5866] text-teal-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isDay ? 'text-amber-600' : 'text-amber-400'}`} />
+                    <h5 className={`text-xs font-extrabold ${isDay ? 'text-emerald-900' : 'text-emerald-300'}`}>
+                      {isBn ? 'দু‘আগুলোর গভীর তাফসীর ও আদব-ব্যাখ্যা' : 'Deep Tafsir & Etiquette of Their Supplications'}
+                    </h5>
+                  </div>
+                  <p className={`text-xs sm:text-[0.8125rem] leading-relaxed font-medium ${isDay ? 'text-slate-800' : 'text-teal-100'}`}>
+                    {isBn ? p.duaWisdomBn : p.duaWisdomEn}
+                  </p>
+                </div>
+
+                {lessons.length > 0 && (
+                  <div className="space-y-1.5">
+                    <h5 className={`text-xs font-extrabold ${isDay ? 'text-amber-900' : 'text-amber-300'}`}>
+                      {isBn ? 'বাস্তব জীবনের মূল শিক্ষা' : 'Core Life Lessons'}
+                    </h5>
+                    <ul className="space-y-1">
+                      {lessons.map((lesson, idx) => (
+                        <li key={idx} className={`flex items-start gap-2 text-xs leading-relaxed ${isDay ? 'text-teal-900' : 'text-teal-200'}`}>
+                          <Check className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${isDay ? 'text-emerald-700' : 'text-emerald-400'}`} />
+                          <span>{lesson}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* ALL PROPHETS DIRECTORY WITH INLINE EXPANDABLE DETAILED EXPLANATIONS */}
+          {selectedProphet === 'all' && showAllProphetsGuide && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {PROPHETS_PDF_CHAPTERS.map((p) => {
+                const pCount = prophetDuaCounts[p.id] || 0;
+                if (pCount === 0) return null;
+                const isBn = selectedLanguage === 'bn';
+                const isExpanded = expandedProphetBioId === p.id;
+                const lessons = isBn ? p.keyLessonsBn : p.keyLessonsEn;
+                return (
+                  <div
+                    key={p.id}
+                    className={`p-3.5 rounded-2xl border transition-all space-y-2.5 select-text ${
+                      isDay
+                        ? 'bg-white border-teal-100 text-[#0f3630] shadow-sm'
+                        : 'bg-[#0e2c33] border-[#184d57] text-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`text-[0.6875rem] font-extrabold px-2 py-0.5 rounded-md ${
+                              isDay ? 'bg-amber-100 text-amber-900' : 'bg-amber-500/20 text-amber-300'
+                            }`}
+                          >
+                            {formatNum(p.order, selectedLanguage)}
+                          </span>
+                          <h4 className={`text-sm font-extrabold ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
+                            {isBn ? `হযরত ${p.nameBn}` : `Prophet ${p.nameEn}`}
+                          </h4>
+                          <span className={`font-arabic text-xs font-bold ${isDay ? 'text-teal-700' : 'text-teal-300'}`}>
+                            {p.nameAr}
+                          </span>
+                        </div>
+                        <p className={`text-[0.6875rem] font-bold mt-1 ${isDay ? 'text-teal-800' : 'text-teal-200'}`}>
+                          {isBn ? p.titleBn : p.titleEn}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setSelectedProphet(p.id);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold whitespace-nowrap shrink-0 cursor-pointer transition ${
+                          isDay
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
+                        }`}
+                      >
+                        {formatNum(pCount, selectedLanguage)} {isBn ? 'টি দু‘আ →' : 'Duas →'}
+                      </button>
+                    </div>
+
+                    <p className={`text-xs leading-relaxed ${isDay ? 'text-slate-700' : 'text-slate-300'} ${isExpanded ? '' : 'line-clamp-3'}`}>
+                      {isBn ? p.detailedBioBn : p.detailedBioEn}
+                    </p>
+
+                    {isExpanded && (
+                      <div className="space-y-2.5 pt-2 border-t border-emerald-500/20">
+                        <div className={`text-[0.6875rem] font-semibold ${isDay ? 'text-amber-900' : 'text-amber-300'}`}>
+                          {isBn ? p.eraNationBn : p.eraNationEn} • {isBn ? p.keySurahsBn : p.keySurahsEn}
+                        </div>
+                        <div
+                          className={`p-3 rounded-xl border space-y-1 ${
+                            isDay
+                              ? 'bg-emerald-50/75 border-emerald-200/80 text-[#0f3630]'
+                              : 'bg-[#113640] border-[#1d5866] text-teal-50'
+                          }`}
+                        >
+                          <p className={`text-[0.6875rem] font-extrabold ${isDay ? 'text-emerald-900' : 'text-emerald-300'}`}>
+                            {isBn ? 'দু‘আ ও আদবের গভীর ব্যাখ্যা:' : 'Dua Wisdom & Tafsir:'}
+                          </p>
+                          <p className={`text-xs leading-relaxed ${isDay ? 'text-slate-800' : 'text-teal-100'}`}>
+                            {isBn ? p.duaWisdomBn : p.duaWisdomEn}
+                          </p>
+                        </div>
+                        <ul className="space-y-1">
+                          {lessons.map((lesson, idx) => (
+                            <li key={idx} className={`flex items-start gap-1.5 text-[0.6875rem] leading-relaxed ${isDay ? 'text-teal-900' : 'text-teal-200'}`}>
+                              <Check className={`w-3 h-3 shrink-0 mt-0.5 ${isDay ? 'text-emerald-700' : 'text-emerald-400'}`} />
+                              <span>{lesson}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) soundHaptics.playTap();
+                        setExpandedProphetBioId(isExpanded ? null : p.id);
+                      }}
+                      className={`inline-flex items-center gap-1 text-[0.6875rem] font-extrabold cursor-pointer transition ${
+                        isDay ? 'text-[#006747] hover:text-emerald-700' : 'text-emerald-400 hover:text-emerald-300'
+                      }`}
+                    >
+                      <span>
+                        {isBn
+                          ? isExpanded
+                            ? 'ব্যাখ্যা সংক্ষিপ্ত করুন'
+                            : 'পূর্ণ ইতিহাস ও ব্যাখ্যা পড়ুন'
+                          : isExpanded
+                          ? 'Show Less'
+                          : 'Read Full Context & Lessons'}
+                      </span>
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -1477,7 +1712,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
 
                         {currentVirtue && (
                           <p
-                            className={`text-xs sm:text-[13px] leading-relaxed font-medium ${
+                            className={`text-xs sm:text-[0.8125rem] leading-relaxed whitespace-pre-line font-medium ${
                               isDay ? 'text-slate-800' : 'text-teal-50/95'
                             }`}
                           >

@@ -1,9 +1,9 @@
 // ========================================================
 // Zikr+ PWA Bulletproof Offline-First Service Worker
-// Version: zikrmate-v49-responsive-scale
+// Version: zikrmate-v51-prophets-detailed
 // ========================================================
 
-const CACHE_NAME = 'zikrmate-v49-responsive-scale';
+const CACHE_NAME = 'zikrmate-v51-prophets-detailed';
 const AUDIO_CACHE_NAME = 'zikrmate-audio-v6';
 const HADIS_OFFLINE_CACHE = 'zikrmate-hadis-static-v1';
 const AVATAR_CACHE_NAME = 'zikrmate-media-v1';

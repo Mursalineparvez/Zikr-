@@ -113,10 +113,18 @@ export type ProphetDuaId =
   | 'adam'
   | 'nuh'
   | 'ibrahim'
+  | 'ismail'
+  | 'lut'
   | 'yusuf'
   | 'ayyub'
+  | 'shuayb'
   | 'musa'
-  | 'sulaiman';
+  | 'dawud'
+  | 'sulaiman'
+  | 'yunus'
+  | 'zakariyya'
+  | 'isa'
+  | 'muhammad';
 
 export interface DuaItem {
   id: string;
