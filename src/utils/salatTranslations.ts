@@ -34,6 +34,7 @@ export function getLocalizedHijriAndGregorian(
   hijri: string;
   gregorian: string;
   hijriShort: string;
+  hijriCompact: string;
 } {
   const adjusted = new Date(date);
   adjusted.setDate(adjusted.getDate() + offset);
@@ -152,6 +153,15 @@ export function getLocalizedHijriAndGregorian(
     ? `${locHDay} ${hMonthAr} ${locHYear} هـ`
     : `${locHDay} ${hMonth} (${hMonthAr}) ${locHYear} AH`;
 
+  const hijriCompact =
+    lang === 'bn'
+      ? `${locHDay} ${hMonth}, ${locHYear} হি.`
+      : lang === 'ar'
+      ? `${locHDay} ${hMonthAr} ${locHYear} هـ`
+      : lang === 'ur'
+      ? `${locHDay} ${hMonth} ${locHYear} ہجری`
+      : `${locHDay} ${hMonth}, ${locHYear} AH`;
+
   const gregorianStr = lang === 'ar'
     ? `${wName}، ${locGDay} ${mName} ${locGYear} م`
     : `${wName}, ${locGDay} ${mName} ${locGYear}`;
@@ -161,6 +171,7 @@ export function getLocalizedHijriAndGregorian(
     hijri: hijriStr,
     gregorian: gregorianStr,
     hijriShort: `${locHDay} ${hMonth}`,
+    hijriCompact,
   };
 }
 

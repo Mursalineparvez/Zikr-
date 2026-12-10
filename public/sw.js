@@ -1,9 +1,9 @@
 // ========================================================
 // Zikr+ PWA Bulletproof Offline-First Service Worker
-// Version: zikrmate-v52-prophet-children-tree
+// Version: zikrmate-v55-prophets-extended-history
 // ========================================================
 
-const CACHE_NAME = 'zikrmate-v52-prophet-children-tree';
+const CACHE_NAME = 'zikrmate-v55-prophets-extended-history';
 const AUDIO_CACHE_NAME = 'zikrmate-audio-v6';
 const HADIS_OFFLINE_CACHE = 'zikrmate-hadis-static-v1';
 const AVATAR_CACHE_NAME = 'zikrmate-media-v1';

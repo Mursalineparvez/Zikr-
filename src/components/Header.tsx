@@ -1,7 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { User } from 'lucide-react';
 import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
 import { NavModule, ThemeMode, ZikrLanguage, UserProfile } from '../types';
+import { getLocalizedHijriAndGregorian } from '../utils/salatTranslations';
+
+function readSavedHijriOffset(): number {
+  try {
+    const saved = localStorage.getItem('zikrmate_hijri_offset');
+    return saved ? Number(saved) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
 
 interface HeaderProps {
   activeModule: NavModule;
@@ -31,9 +41,45 @@ export const Header: React.FC<HeaderProps> = ({
     onError: handlePhotoError,
   } = useOfflineSafePhoto(userProfile?.photoUrl);
 
+  const [showHijriDate, setShowHijriDate] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setShowHijriDate((prev) => !prev);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const now = new Date();
+  const hijriOffset = readSavedHijriOffset();
+  const hijriInfo = getLocalizedHijriAndGregorian(now, hijriOffset, selectedLanguage);
+  const hijriDateText = hijriInfo.hijriCompact;
+
+  const gregorianLocale =
+    selectedLanguage === 'bn'
+      ? 'bn-BD'
+      : selectedLanguage === 'ar'
+      ? 'ar-SA'
+      : selectedLanguage === 'ur'
+      ? 'ur-PK'
+      : selectedLanguage === 'hi'
+      ? 'hi-IN'
+      : selectedLanguage === 'id'
+      ? 'id-ID'
+      : selectedLanguage === 'tr'
+      ? 'tr-TR'
+      : 'en-US';
+
+  const gregorianDateText = now.toLocaleDateString(gregorianLocale, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
   return (
     <header className="sticky top-0 z-40 transition-all duration-300">
-      {/* Compact Header Bar: User Profile Avatar + Salam & Name + Live Date */}
+      {/* Compact Header Bar: User Profile Avatar + Salam & Name + Live Alternating Date */}
       <div className="bg-[var(--app-surface,#fafdfb)]/95 dark:bg-[var(--app-dark-surface,#062024)]/95 backdrop-blur-md border-b border-[var(--app-border,#cbe6d8)] dark:border-[var(--app-dark-border,#184850)] px-3 sm:px-4 py-2 text-slate-700 dark:text-slate-200 shadow-xs transition-colors duration-300">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-2 text-xs">
           {/* Left User Profile Picture + Salam Greeting & User Name */}
@@ -87,34 +133,33 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Right Live Gregorian Date */}
-          <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-            <div className="text-slate-500 dark:text-slate-300 font-semibold text-xs">
-              {new Date().toLocaleDateString(
-                selectedLanguage === 'bn'
-                  ? 'bn-BD'
-                  : selectedLanguage === 'ar'
-                  ? 'ar-SA'
-                  : selectedLanguage === 'ur'
-                  ? 'ur-PK'
-                  : selectedLanguage === 'hi'
-                  ? 'hi-IN'
-                  : selectedLanguage === 'id'
-                  ? 'id-ID'
-                  : selectedLanguage === 'tr'
-                  ? 'tr-TR'
-                  : 'en-US',
-                {
-                  weekday: 'short',
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                }
-              )}
-            </div>
-          </div>
+          {/* Right Live Date: Alternates every 2s between Gregorian & Localized Hijri (Day, Month Name, Year) */}
+          <button
+            type="button"
+            onClick={() => setShowHijriDate((prev) => !prev)}
+            className="flex items-center justify-end min-h-[1.375rem] whitespace-nowrap shrink-0 cursor-pointer bg-transparent border-0 p-0 text-right focus:outline-none"
+            aria-label={showHijriDate ? hijriDateText : gregorianDateText}
+          >
+            {showHijriDate ? (
+              <span
+                key="hijri-date"
+                dir={selectedLanguage === 'ar' || selectedLanguage === 'ur' ? 'rtl' : undefined}
+                className="text-emerald-700 dark:text-emerald-300 font-bold text-xs leading-none animate-in fade-in duration-300"
+              >
+                {hijriDateText}
+              </span>
+            ) : (
+              <span
+                key="gregorian-date"
+                className="text-slate-500 dark:text-slate-300 font-semibold text-xs leading-none animate-in fade-in duration-300"
+              >
+                {gregorianDateText}
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </header>
   );
 };
+

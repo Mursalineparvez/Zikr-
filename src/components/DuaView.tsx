@@ -44,6 +44,7 @@ import { PROPHETS_PDF_CHAPTERS } from '../utils/hisnulData/prophetsDuasPdfData';
 import type { ProphetDuaId } from '../types';
 import { ProphetFamilyTreeSection } from './ProphetFamilyTreeSection';
 import { getProphetFamilyChronicle } from '../data/prophetFamilyChroniclesData';
+import { getProphetExtendedHistory } from '../data/prophetExtendedHistoryData';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { HIGHLIGHT_COLOR_STYLES } from '../utils/savedItems';
@@ -1120,6 +1121,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
             const p = prophetMetaMap[selectedProphet];
             const isBn = selectedLanguage === 'bn';
             const lessons = isBn ? p.keyLessonsBn : p.keyLessonsEn;
+            const extendedHistory = getProphetExtendedHistory(p.id);
             return (
               <div
                 className={`p-4 sm:p-5 rounded-2xl border space-y-3.5 shadow-sm select-text ${
@@ -1160,6 +1162,33 @@ export const DuaView: React.FC<DuaViewProps> = ({
                     {isBn ? p.detailedBioBn : p.detailedBioEn}
                   </p>
                 </div>
+
+                {extendedHistory && extendedHistory.chapters.length > 0 && (
+                  <div className="space-y-2.5 pt-2 border-t border-emerald-500/20">
+                    <h5 className={`text-xs font-extrabold ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
+                      {isBn ? 'ধারাবাহিক পূর্ণ নবুওয়তি ইতিহাস (পর্বভিত্তিক)' : 'Extended Chronological History'}
+                    </h5>
+                    <div className="space-y-2.5">
+                      {extendedHistory.chapters.map((chapter, cIdx) => (
+                        <div
+                          key={cIdx}
+                          className={`p-3 sm:p-3.5 rounded-xl border space-y-1.5 ${
+                            isDay
+                              ? 'bg-[#fbfdfb] border-emerald-200/75 text-[#0f3630]'
+                              : 'bg-[#0b2329] border-teal-800/60 text-slate-200'
+                          }`}
+                        >
+                          <h6 className={`text-xs sm:text-[0.8125rem] font-extrabold leading-snug ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
+                            {isBn ? chapter.headingBn : chapter.headingEn}
+                          </h6>
+                          <p className={`text-xs sm:text-[0.8125rem] leading-relaxed whitespace-pre-line font-medium ${isDay ? 'text-slate-800' : 'text-slate-200'}`}>
+                            {isBn ? chapter.bodyBn : chapter.bodyEn}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div
                   className={`p-3.5 rounded-xl border space-y-1.5 ${
@@ -1218,6 +1247,7 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 const isExpanded = expandedProphetBioId === p.id;
                 const lessons = isBn ? p.keyLessonsBn : p.keyLessonsEn;
                 const chronicle = getProphetFamilyChronicle(p.id);
+                const extendedHistory = getProphetExtendedHistory(p.id);
                 return (
                   <div
                     key={p.id}
@@ -1289,6 +1319,34 @@ export const DuaView: React.FC<DuaViewProps> = ({
                         <div className={`text-[0.6875rem] font-semibold ${isDay ? 'text-amber-900' : 'text-amber-300'}`}>
                           {isBn ? p.eraNationBn : p.eraNationEn} • {isBn ? p.keySurahsBn : p.keySurahsEn}
                         </div>
+
+                        {extendedHistory && extendedHistory.chapters.length > 0 && (
+                          <div className="space-y-2 pt-1">
+                            <p className={`text-[0.6875rem] font-extrabold ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
+                              {isBn ? 'ধারাবাহিক পূর্ণ নবুওয়তি ইতিহাস:' : 'Extended Chronological History:'}
+                            </p>
+                            <div className="space-y-2">
+                              {extendedHistory.chapters.map((chapter, cIdx) => (
+                                <div
+                                  key={cIdx}
+                                  className={`p-2.5 sm:p-3 rounded-xl border space-y-1 ${
+                                    isDay
+                                      ? 'bg-[#fbfdfb] border-emerald-200/75 text-[#0f3630]'
+                                      : 'bg-[#0b2329] border-teal-800/60 text-slate-200'
+                                  }`}
+                                >
+                                  <h6 className={`text-xs font-extrabold leading-snug ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
+                                    {isBn ? chapter.headingBn : chapter.headingEn}
+                                  </h6>
+                                  <p className={`text-xs leading-relaxed whitespace-pre-line ${isDay ? 'text-slate-700' : 'text-slate-300'}`}>
+                                    {isBn ? chapter.bodyBn : chapter.bodyEn}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
                         <div
                           className={`p-3 rounded-xl border space-y-1 ${
                             isDay

@@ -42,6 +42,7 @@ import { ProphetsFamilyTreeView } from './ProphetsFamilyTreeView';
 import { ProphetsInteractiveExhibition } from './ProphetsInteractiveExhibition';
 import { ProphetFamilyTreeSection } from './ProphetFamilyTreeSection';
 import { getProphetFamilyChronicle } from '../data/prophetFamilyChroniclesData';
+import { getProphetExtendedHistory } from '../data/prophetExtendedHistoryData';
 import prophetsHeroImg from '../assets/images/prophets_archive_hero_1796211371817.jpg';
 import {
   PROPHETS_25_DATABASE,
@@ -527,10 +528,22 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
         },
       ];
 
+      const extendedHistory = getProphetExtendedHistory(p.id);
+
       const fullSections: string[] = [
         `📖 ${isBn ? 'বিস্তারিত জীবনী' : 'Detailed Biography'}`,
         isBn ? p.biographyBn : p.biographyEn,
         '',
+        ...(extendedHistory && extendedHistory.chapters.length > 0
+          ? [
+              `📜 ${isBn ? 'ধারাবাহিক পূর্ণ নবুওয়তি ইতিহাস' : 'Comprehensive Prophetic History'}`,
+              ...extendedHistory.chapters.flatMap((ch) => [
+                isBn ? ch.headingBn : ch.headingEn,
+                isBn ? ch.bodyBn : ch.bodyEn,
+                '',
+              ]),
+            ]
+          : []),
         ...(p.quranStats
           ? [
               `📊 ${isBn ? 'কুরআনী পরিসংখ্যান' : 'Quranic Coverage'}`,
@@ -727,6 +740,7 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
       .filter(Boolean);
     const dawahThemes = isBn ? selectedProphet.dawahThemesBn : selectedProphet.dawahThemesEn;
     const familyChronicle = getProphetFamilyChronicle(selectedProphet.id);
+    const extendedHistory = getProphetExtendedHistory(selectedProphet.id);
     const extraNarrativeParagraphs = familyChronicle
       ? (isBn ? familyChronicle.extraNarrativeBn : familyChronicle.extraNarrativeEn)
           .split(/\n\s*\n/)
@@ -1172,6 +1186,70 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
                     </p>
                   ))}
                 </div>
+
+                {extendedHistory && extendedHistory.chapters.length > 0 && (
+                  <div
+                    className={`pt-5 mt-5 border-t space-y-4 ${
+                      isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <ScrollText
+                        className={`w-4 h-4 shrink-0 ${
+                          isDay ? 'text-[#9A3412]' : 'text-amber-300'
+                        }`}
+                      />
+                      <h3
+                        className={`text-sm sm:text-base font-black tracking-tight ${
+                          isDay ? 'text-[#006747]' : 'text-emerald-300'
+                        }`}
+                      >
+                        {isBn
+                          ? 'ধারাবাহিক পূর্ণ নবুওয়তি ইতিহাস (অধ্যায়ভিত্তিক)'
+                          : 'Comprehensive Chronological History'}
+                      </h3>
+                    </div>
+
+                    <div className="space-y-4">
+                      {extendedHistory.chapters.map((chapter, cIdx) => {
+                        const heading = isBn ? chapter.headingBn : chapter.headingEn;
+                        const bodyParagraphs = (isBn ? chapter.bodyBn : chapter.bodyEn)
+                          .split(/\n\s*\n/)
+                          .filter(Boolean);
+                        return (
+                          <div
+                            key={cIdx}
+                            className={`rounded-xl border p-4 sm:p-5 space-y-2.5 ${
+                              isDay
+                                ? 'bg-white border-[#E5E0D5]'
+                                : 'bg-[#06181d] border-teal-900/60'
+                            }`}
+                          >
+                            <h4
+                              className={`text-sm sm:text-[1.0625rem] font-black leading-snug ${
+                                isDay ? 'text-[#006747]' : 'text-emerald-300'
+                              }`}
+                            >
+                              {heading}
+                            </h4>
+                            <div className="space-y-3">
+                              {bodyParagraphs.map((paragraph, pIdx) => (
+                                <p
+                                  key={pIdx}
+                                  className={`text-[15.5px] sm:text-base leading-[1.9] ${
+                                    isDay ? 'text-slate-700' : 'text-slate-200'
+                                  }`}
+                                >
+                                  {paragraph}
+                                </p>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {dawahThemes && dawahThemes.length > 0 && (
                   <div
