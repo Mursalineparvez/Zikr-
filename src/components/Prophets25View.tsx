@@ -40,6 +40,8 @@ import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { ProphetsFamilyTreeView } from './ProphetsFamilyTreeView';
 import { ProphetsInteractiveExhibition } from './ProphetsInteractiveExhibition';
+import { ProphetFamilyTreeSection } from './ProphetFamilyTreeSection';
+import { getProphetFamilyChronicle } from '../data/prophetFamilyChroniclesData';
 import prophetsHeroImg from '../assets/images/prophets_archive_hero_1796211371817.jpg';
 import {
   PROPHETS_25_DATABASE,
@@ -724,6 +726,12 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
       .split(/\n\s*\n/)
       .filter(Boolean);
     const dawahThemes = isBn ? selectedProphet.dawahThemesBn : selectedProphet.dawahThemesEn;
+    const familyChronicle = getProphetFamilyChronicle(selectedProphet.id);
+    const extraNarrativeParagraphs = familyChronicle
+      ? (isBn ? familyChronicle.extraNarrativeBn : familyChronicle.extraNarrativeEn)
+          .split(/\n\s*\n/)
+          .filter(Boolean)
+      : [];
     const allDuas: Prophet25Dua[] = [
       ...(selectedProphet.dua ? [selectedProphet.dua] : []),
       ...(selectedProphet.extraDuas || []),
@@ -746,6 +754,17 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
             : ''
         }`,
       },
+      ...(familyChronicle
+        ? [
+            {
+              icon: GitBranch,
+              label: isBn ? 'সন্তানসন্ততি ও বংশবৃক্ষ' : 'Children & Lineage',
+              value: isBn
+                ? familyChronicle.childrenCountBadgeBn
+                : familyChronicle.childrenCountBadgeEn,
+            },
+          ]
+        : []),
       {
         icon: BookOpen,
         label: isBn ? 'কুরআনে উল্লেখ ও প্রধান সূরাসমূহ' : 'Quran Mentions & Key Surahs',
@@ -772,6 +791,9 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
 
     const quickNavItems = [
       { id: 'sec-bio', label: isBn ? 'জীবনী ও দাওয়াত' : 'Biography' },
+      ...(familyChronicle
+        ? [{ id: 'sec-family', label: isBn ? 'বংশবৃক্ষ ও সন্তান' : 'Family & Children' }]
+        : []),
       { id: 'sec-timeline', label: isBn ? 'ঘটনাপ্রবাহ' : 'Timeline' },
       { id: 'sec-miracles', label: isBn ? 'মু‘জিযা' : 'Miracles' },
       ...(allDuas.length > 0 ? [{ id: 'sec-dua', label: isBn ? 'দোয়া' : 'Duas' }] : []),
@@ -1139,6 +1161,16 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
                       {para}
                     </p>
                   ))}
+                  {extraNarrativeParagraphs.map((para, eIdx) => (
+                    <p
+                      key={`extra-${eIdx}`}
+                      className={`text-[15.5px] sm:text-base leading-[1.9] ${
+                        isDay ? 'text-slate-700' : 'text-slate-200'
+                      }`}
+                    >
+                      {para}
+                    </p>
+                  ))}
                 </div>
 
                 {dawahThemes && dawahThemes.length > 0 && (
@@ -1182,6 +1214,38 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
                   </div>
                 )}
               </section>
+
+              {/* 1B. Family Genealogy Tree & Children Breakdown */}
+              {familyChronicle && (
+                <section
+                  id="sec-family"
+                  className={`scroll-mt-32 pt-6 border-t space-y-4 ${
+                    isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <GitBranch
+                      className={`w-5 h-5 shrink-0 ${isDay ? 'text-[#006747]' : 'text-emerald-400'}`}
+                    />
+                    <h2
+                      className={`text-lg sm:text-xl font-black tracking-tight ${
+                        isDay ? 'text-slate-900' : 'text-white'
+                      }`}
+                    >
+                      {isBn
+                        ? 'পারিবারিক বংশবৃক্ষ, স্ত্রী ও সন্তানসন্ততির বিবরণ'
+                        : 'Family Tree, Spouses & Children'}
+                    </h2>
+                  </div>
+
+                  <ProphetFamilyTreeSection
+                    prophetId={selectedProphet.id}
+                    themeMode={themeMode}
+                    selectedLanguage={selectedLanguage}
+                    soundEnabled={soundEnabled}
+                  />
+                </section>
+              )}
 
               {/* 2. Connected Vertical Timeline Rail */}
               <section

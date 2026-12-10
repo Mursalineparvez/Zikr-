@@ -36,11 +36,14 @@ import {
   BookMarked,
   Coins,
   ScrollText,
+  GitBranch,
   X,
 } from 'lucide-react';
 import { soundHaptics, playArabicVoice, VoiceGender } from '../utils/audioHaptics';
 import { PROPHETS_PDF_CHAPTERS } from '../utils/hisnulData/prophetsDuasPdfData';
 import type { ProphetDuaId } from '../types';
+import { ProphetFamilyTreeSection } from './ProphetFamilyTreeSection';
+import { getProphetFamilyChronicle } from '../data/prophetFamilyChroniclesData';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { HIGHLIGHT_COLOR_STYLES } from '../utils/savedItems';
@@ -1031,8 +1034,8 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 <ScrollText className={`w-4 h-4 shrink-0 ${isDay ? 'text-amber-700' : 'text-amber-400'}`} />
                 <p className="text-xs sm:text-[0.8125rem] font-bold">
                   {selectedLanguage === 'bn'
-                    ? 'নবীদের দু‘আ — ১৫ জন নবীর কুরআনিক দু‘আ, বিস্তারিত জীবনপ্রেক্ষাপট ও গভীর ব্যাখ্যা'
-                    : 'Duas of the Prophets — 15 Prophets’ Quranic Duas, Context & Detailed Explanations'}
+                    ? 'নবীদের দু‘আ — ১৫ জন নবীর কুরআনিক দু‘আ, বিস্তারিত জীবনপ্রেক্ষাপট, সন্তান ও বংশবৃক্ষ'
+                    : 'Duas of the Prophets — 15 Prophets’ Quranic Duas, Context, Children & Family Tree'}
                 </p>
               </div>
               {selectedProphet !== 'all' && prophetMetaMap[selectedProphet] ? (
@@ -1191,6 +1194,16 @@ export const DuaView: React.FC<DuaViewProps> = ({
                     </ul>
                   </div>
                 )}
+
+                <div className="pt-2">
+                  <ProphetFamilyTreeSection
+                    prophetId={p.id}
+                    themeMode={themeMode}
+                    selectedLanguage={selectedLanguage}
+                    soundEnabled={soundEnabled}
+                    showExtendedNarrative={true}
+                  />
+                </div>
               </div>
             );
           })()}
@@ -1204,10 +1217,13 @@ export const DuaView: React.FC<DuaViewProps> = ({
                 const isBn = selectedLanguage === 'bn';
                 const isExpanded = expandedProphetBioId === p.id;
                 const lessons = isBn ? p.keyLessonsBn : p.keyLessonsEn;
+                const chronicle = getProphetFamilyChronicle(p.id);
                 return (
                   <div
                     key={p.id}
                     className={`p-3.5 rounded-2xl border transition-all space-y-2.5 select-text ${
+                      isExpanded ? 'md:col-span-2' : ''
+                    } ${
                       isDay
                         ? 'bg-white border-teal-100 text-[#0f3630] shadow-sm'
                         : 'bg-[#0e2c33] border-[#184d57] text-slate-100'
@@ -1251,6 +1267,19 @@ export const DuaView: React.FC<DuaViewProps> = ({
                       </button>
                     </div>
 
+                    {chronicle && (
+                      <div
+                        className={`flex items-start gap-1.5 text-[0.6875rem] font-bold ${
+                          isDay ? 'text-amber-800' : 'text-amber-300'
+                        }`}
+                      >
+                        <GitBranch className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span>
+                          {isBn ? chronicle.childrenCountBadgeBn : chronicle.childrenCountBadgeEn}
+                        </span>
+                      </div>
+                    )}
+
                     <p className={`text-xs leading-relaxed ${isDay ? 'text-slate-700' : 'text-slate-300'} ${isExpanded ? '' : 'line-clamp-3'}`}>
                       {isBn ? p.detailedBioBn : p.detailedBioEn}
                     </p>
@@ -1282,30 +1311,62 @@ export const DuaView: React.FC<DuaViewProps> = ({
                             </li>
                           ))}
                         </ul>
+
+                        {chronicle && (
+                          <div className="pt-1.5">
+                            <ProphetFamilyTreeSection
+                              prophetId={p.id}
+                              themeMode={themeMode}
+                              selectedLanguage={selectedLanguage}
+                              soundEnabled={soundEnabled}
+                              showExtendedNarrative={true}
+                            />
+                          </div>
+                        )}
                       </div>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (soundEnabled) soundHaptics.playTap();
-                        setExpandedProphetBioId(isExpanded ? null : p.id);
-                      }}
-                      className={`inline-flex items-center gap-1 text-[0.6875rem] font-extrabold cursor-pointer transition ${
-                        isDay ? 'text-[#006747] hover:text-emerald-700' : 'text-emerald-400 hover:text-emerald-300'
-                      }`}
-                    >
-                      <span>
-                        {isBn
-                          ? isExpanded
-                            ? 'ব্যাখ্যা সংক্ষিপ্ত করুন'
-                            : 'পূর্ণ ইতিহাস ও ব্যাখ্যা পড়ুন'
-                          : isExpanded
-                          ? 'Show Less'
-                          : 'Read Full Context & Lessons'}
-                      </span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setExpandedProphetBioId(isExpanded ? null : p.id);
+                        }}
+                        className={`inline-flex items-center gap-1 text-[0.6875rem] font-extrabold cursor-pointer transition ${
+                          isDay ? 'text-[#006747] hover:text-emerald-700' : 'text-emerald-400 hover:text-emerald-300'
+                        }`}
+                      >
+                        <span>
+                          {isBn
+                            ? isExpanded
+                              ? 'ব্যাখ্যা ও বংশবৃক্ষ সংক্ষিপ্ত করুন'
+                              : 'পূর্ণ ইতিহাস, সন্তান ও বংশবৃক্ষ পড়ুন'
+                            : isExpanded
+                            ? 'Show Less'
+                            : 'Read Full History, Children & Family Tree'}
+                        </span>
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+
+                      {!isExpanded && chronicle && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (soundEnabled) soundHaptics.playTap();
+                            setExpandedProphetBioId(p.id);
+                          }}
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[0.6875rem] font-bold border cursor-pointer transition ${
+                            isDay
+                              ? 'bg-emerald-50/80 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                              : 'bg-emerald-950/60 border-emerald-700/50 text-emerald-300 hover:bg-emerald-900/50'
+                          }`}
+                        >
+                          <GitBranch className="w-3 h-3" />
+                          <span>{isBn ? 'বংশবৃক্ষ ও সন্তান' : 'Family Tree'}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
