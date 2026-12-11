@@ -12,7 +12,6 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  FileDown,
   List,
   Search,
   X,
@@ -993,18 +992,6 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
                 A+
               </button>
             </div>
-
-            {/* Direct Original PDF Link */}
-            <a
-              href={RASULER_SOMOYE_PRITHIBI_META.pdfAssetUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={isBn ? 'মূল ই-বুক PDF খুলুন বা ডাউনলোড করুন' : 'Open Original PDF'}
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] sm:text-xs font-bold text-amber-200 transition-colors whitespace-nowrap shrink-0"
-            >
-              <FileDown className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">{isBn ? 'মূল PDF' : 'PDF'}</span>
-            </a>
 
             {/* Copy Current Chapter */}
             <button
