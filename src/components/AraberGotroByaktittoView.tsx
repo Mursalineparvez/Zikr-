@@ -67,6 +67,21 @@ import {
 import { soundHaptics, playArabicVoice } from '../utils/audioHaptics';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
+import { QurayshMonographReader } from './QurayshMonographReader';
+import {
+  QURAYSH_ALL_CHAPTERS,
+  QURAYSH_BOOK_META,
+  QURAYSH_COLOR_LEGEND_MAP,
+  QURAYSH_CLAN_ID_TO_MONOGRAPH_MAP,
+  type QurayshClanColorId,
+} from '../data/qurayshMonographData';
+import { AllGotroMonographReader } from './AllGotroMonographReader';
+import {
+  ALL_GOTRO_ALL_CHAPTERS,
+  ALL_GOTRO_BOOK_META,
+  ALL_GOTRO_CATEGORY_LEGEND_MAP,
+  ALL_GOTRO_CLAN_TO_MONOGRAPH_MAP,
+} from '../data/allGotroMonographData';
 
 import {
   ARABER_GOTRO_TRANSLATIONS,
@@ -128,7 +143,7 @@ interface AraberGotroByaktittoViewProps {
   soundEnabled: boolean;
 }
 
-type ViewMode = 'topic_toc' | 'directory' | 'reader' | 'who_is_who' | 'charts_gallery' | 'appendix40' | 'bookmarks';
+type ViewMode = 'topic_toc' | 'directory' | 'reader' | 'quraysh_book' | 'all_gotro_book' | 'who_is_who' | 'charts_gallery' | 'appendix40' | 'bookmarks';
 type ChapterFilter = 'all' | 1 | 2 | 3;
 
 interface ClanVisualMeta {
@@ -348,6 +363,27 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
   const [hashimTreeBranch, setHashimTreeBranch] = useState<'all' | 'prophet' | 'martyrs_caliphs' | 'uncles'>('all');
   const [ansarTab, setAnsarTab] = useState<'tree' | 'comparison' | 'virtues'>('tree');
   const [statsSort, setStatsSort] = useState<'highest' | 'alphabetical'>('highest');
+
+  const [monographChapterId, setMonographChapterId] = useState<string>('intro');
+  const [monographClanHighlight, setMonographClanHighlight] = useState<QurayshClanColorId | null>(null);
+  const [allGotroChapterId, setAllGotroChapterId] = useState<string>('intro');
+  const [allGotroCardHighlight, setAllGotroCardHighlight] = useState<number | null>(null);
+
+  const openQurayshMonograph = (chapterId = 'intro', clanId: QurayshClanColorId | null = null) => {
+    if (soundEnabled) soundHaptics.playTap();
+    setMonographChapterId(chapterId);
+    setMonographClanHighlight(clanId);
+    setViewMode('quraysh_book');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openAllGotroMonograph = (chapterId = 'intro', cardIndex: number | null = null) => {
+    if (soundEnabled) soundHaptics.playTap();
+    setAllGotroChapterId(chapterId);
+    setAllGotroCardHighlight(cardIndex);
+    setViewMode('all_gotro_book');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('share');
@@ -956,6 +992,36 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
         <button
           onClick={() => {
             if (soundEnabled) soundHaptics.playTap();
+            setViewMode('quraysh_book');
+          }}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            viewMode === 'quraysh_book'
+              ? isDay ? 'bg-white text-teal-800 shadow-xs' : 'bg-emerald-600 text-white shadow-xs'
+              : isDay ? 'text-slate-600 hover:text-slate-900' : 'text-emerald-300/80 hover:text-white'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5 text-emerald-500" />
+          <span>{isBn ? 'কুরাইশ পূর্ণ গ্রন্থ' : 'Quraysh Monograph'}</span>
+        </button>
+
+        <button
+          onClick={() => {
+            if (soundEnabled) soundHaptics.playTap();
+            setViewMode('all_gotro_book');
+          }}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            viewMode === 'all_gotro_book'
+              ? isDay ? 'bg-white text-teal-800 shadow-xs' : 'bg-emerald-600 text-white shadow-xs'
+              : isDay ? 'text-slate-600 hover:text-slate-900' : 'text-emerald-300/80 hover:text-white'
+          }`}
+        >
+          <Scroll className="w-3.5 h-3.5 text-amber-500" />
+          <span>{isBn ? 'সকল গোত্র পূর্ণ গ্রন্থ (৮৪ পৃ.)' : 'All Tribes Book (84p)'}</span>
+        </button>
+
+        <button
+          onClick={() => {
+            if (soundEnabled) soundHaptics.playTap();
             setViewMode('who_is_who');
           }}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
@@ -1155,7 +1221,45 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                       (subDataEn?.figuresPreviewEn?.some(f => f.toLowerCase().includes(q)) ?? false);
                   });
 
-                  if (filteredSubs.length === 0 && tocSearchQuery.trim()) return null;
+                  const qLower = tocSearchQuery.toLowerCase().trim();
+                  const matchingMonographChapters =
+                    topic.topicNumber === 1
+                      ? QURAYSH_ALL_CHAPTERS.filter(
+                          (ch) =>
+                            !qLower ||
+                            ch.titleBn.toLowerCase().includes(qLower) ||
+                            ch.badgeTextBn.toLowerCase().includes(qLower) ||
+                            ch.kindLabelBn.toLowerCase().includes(qLower)
+                        )
+                      : [];
+
+                  const allGotroChaptersForTopic =
+                    topic.topicNumber === 2
+                      ? ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ['ch1-overview', 'sec-1-1'].includes(ch.id))
+                      : topic.topicNumber === 3
+                      ? ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ch.groupKey === 'ch2')
+                      : topic.topicNumber === 4
+                      ? ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ch.groupKey === 'ch3')
+                      : topic.topicNumber === 5
+                      ? ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ch.groupKey === 'appendix')
+                      : [];
+
+                  const matchingAllGotroChapters = allGotroChaptersForTopic.filter(
+                    (ch) =>
+                      !qLower ||
+                      ch.titleBn.toLowerCase().includes(qLower) ||
+                      ch.badgeTextBn.toLowerCase().includes(qLower) ||
+                      ch.kindLabelBn.toLowerCase().includes(qLower)
+                  );
+
+                  if (
+                    filteredSubs.length === 0 &&
+                    matchingMonographChapters.length === 0 &&
+                    matchingAllGotroChapters.length === 0 &&
+                    tocSearchQuery.trim()
+                  ) {
+                    return null;
+                  }
 
                   return (
                     <div
@@ -1180,7 +1284,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                           </div>
                         </div>
                         <span className="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
-                          {t.topicCountBadge(filteredSubs.length)}
+                          {t.topicCountBadge(filteredSubs.length + matchingMonographChapters.length + matchingAllGotroChapters.length)}
                         </span>
                       </div>
 
@@ -1252,6 +1356,64 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                             </div>
                           );
                         })}
+
+                        {topic.topicNumber === 1 && matchingMonographChapters.length > 0 && (
+                          <div className="pt-2 mt-2 border-t border-dashed border-amber-500/30 space-y-1">
+                            <div className="px-1 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">
+                              {isBn ? 'কুরাইশ : একটি গোত্রের উত্থান (পূর্ণ গ্রন্থ)' : 'Quraysh Monograph (12 Chapters)'}
+                            </div>
+                            {matchingMonographChapters.map((ch) => (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => openQurayshMonograph(ch.id)}
+                                className={`w-full text-left p-2 rounded-lg border text-xs font-semibold transition cursor-pointer flex items-center justify-between gap-1.5 ${
+                                  isDay
+                                    ? 'bg-[#FBF9F5] hover:bg-emerald-50 border-amber-200 text-stone-800'
+                                    : 'bg-[#06181c] hover:bg-[#0d2b32] border-emerald-500/30 text-stone-200'
+                                }`}
+                              >
+                                <div className="min-w-0 truncate">
+                                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 mr-1.5">
+                                    {ch.badgeTextBn} ·
+                                  </span>
+                                  <span className="text-[11px]">{ch.titleBn}</span>
+                                </div>
+                                <ChevronRight className="w-3 h-3 text-emerald-500 shrink-0" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {topic.topicNumber >= 2 && matchingAllGotroChapters.length > 0 && (
+                          <div className="pt-2 mt-2 border-t border-dashed border-amber-500/30 space-y-1">
+                            <div className="px-1 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">
+                              {isBn
+                                ? 'আরবের গোত্র ও ব্যক্তিত্ব : পূর্ণ অধ্যায় ও টীকা (৮৪ পৃ.)'
+                                : 'All-Tribes Monograph Chapters (84p)'}
+                            </div>
+                            {matchingAllGotroChapters.map((ch) => (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => openAllGotroMonograph(ch.id)}
+                                className={`w-full text-left p-2 rounded-lg border text-xs font-semibold transition cursor-pointer flex items-center justify-between gap-1.5 ${
+                                  isDay
+                                    ? 'bg-[#FBF9F5] hover:bg-emerald-50 border-amber-200 text-stone-800'
+                                    : 'bg-[#06181c] hover:bg-[#0d2b32] border-emerald-500/30 text-stone-200'
+                                }`}
+                              >
+                                <div className="min-w-0 truncate">
+                                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 mr-1.5">
+                                    {ch.badgeTextBn} ·
+                                  </span>
+                                  <span className="text-[11px]">{ch.titleBn}</span>
+                                </div>
+                                <ChevronRight className="w-3 h-3 text-emerald-500 shrink-0" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       {/* Topic Footer Quick Link */}
@@ -1405,6 +1567,126 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
               ))}
             </div>
           </div>
+
+          {/* Featured Quraysh Monograph Banner Card */}
+          {(chapterFilter === 'all' || chapterFilter === 1) && (
+            <div
+              className={`p-4 sm:p-5 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                isDay
+                  ? 'bg-[#FBF9F5] border-amber-300/90 text-stone-900'
+                  : 'bg-[#071f24] border-amber-500/40 text-stone-100'
+              }`}
+            >
+              <div className="space-y-1.5 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-amber-700 dark:text-amber-400">
+                  <span>{QURAYSH_BOOK_META.seriesBn}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">১৪২ পৃষ্ঠা · ১২ অধ্যায় · ২২৫ টীকা · ১২ চিত্র</span>
+                </div>
+                <h3 className="text-base sm:text-xl font-extrabold tracking-tight">
+                  {QURAYSH_BOOK_META.titleBn} — {QURAYSH_BOOK_META.subtitleBn}
+                </h3>
+                <p className={`text-xs sm:text-sm leading-relaxed ${isDay ? 'text-stone-600' : 'text-stone-300/85'}`}>
+                  {QURAYSH_BOOK_META.taglineBn} — সূচনা থেকে কুসাই, দারুন নাদওয়া, ঈলাফ, হিলফুল ফুজুল, বদরের ক্ষয়ক্ষতি, ১৪ গোত্র কার্ড ও পরিশিষ্টসহ সম্পূর্ণ বই।
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openQurayshMonograph('intro')}
+                  className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer transition flex items-center gap-1.5"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>{isBn ? 'সম্পূর্ণ বই পড়ুন' : 'Read Full Monograph'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openQurayshMonograph('ch10')}
+                  className={`px-3.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer transition ${
+                    isDay
+                      ? 'bg-white border-stone-300 text-stone-800 hover:border-emerald-600'
+                      : 'bg-[#0a2a30] border-[#1d4e58] text-emerald-200 hover:border-emerald-400'
+                  }`}
+                >
+                  {isBn ? '১৪ গোত্র কার্ড' : '14 Clan Cards'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Featured Full 84-Page All-Tribes Monograph Banner Card */}
+          {(chapterFilter === 'all' || chapterFilter === 2 || chapterFilter === 3) && (
+            <div
+              className={`p-4 sm:p-5 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                isDay
+                  ? 'bg-[#FBF9F5] border-emerald-300/90 text-stone-900'
+                  : 'bg-[#061d21] border-emerald-500/40 text-stone-100'
+              }`}
+            >
+              <div className="space-y-1.5 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                  <span>{ALL_GOTRO_BOOK_META.seriesBn}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">৮৪ পৃষ্ঠা · ২৪ পাঠ-অংশ · ৪০টি গোত্র কার্ড</span>
+                </div>
+                <h3 className="text-base sm:text-xl font-extrabold tracking-tight">
+                  {chapterFilter === 2
+                    ? isBn
+                      ? 'অধ্যায় ২ : মদিনার গোত্রসমূহ — খাযরাজ, আওস ও ইহুদি গোত্র (পৃ. ৩১–৪৩)'
+                      : 'Chapter 2: Tribes of Madinah — Ansar & Jewish Clans'
+                    : chapterFilter === 3
+                    ? isBn
+                      ? 'অধ্যায় ৩ : বৃহত্তর আরবের ১১টি গোত্র — তায়েফ, হাওয়াযিন, খুযাআ, তামিম, গাতফান (পৃ. ৪৪–৬৩)'
+                      : 'Chapter 3: 11 Major Arab Tribes Beyond Makkah & Madinah'
+                    : `${ALL_GOTRO_BOOK_META.titleBn} — পূর্ণাঙ্গ গোত্র-মনোগ্রাফ`}
+                </h3>
+                <p className={`text-xs sm:text-sm leading-relaxed ${isDay ? 'text-stone-600' : 'text-stone-300/85'}`}>
+                  {chapterFilter === 2
+                    ? 'আজদ থেকে খাযরাজ ও আওস বংশচিত্র, ৪+৩ উপশাখা, মদিনা সনদ এবং ২০টি প্রামাণ্য টীকাসহ মদিনা অধ্যায়ের পূর্ণ বিবরণ।'
+                    : chapterFilter === 3
+                    ? 'পৃ. ৪৪-এর ১১ গোত্র সারণি থেকে বনু সাকিফ, হাওয়াযিন ও সা’দ, খুযাআ ও বকর, গিফার ও দাওস, তামিম ও কালব এবং গাতফান ও হানিফার পূর্ণ বিবরণ ও ৩২টি টীকা।'
+                    : 'মক্কা, মদিনা (আনসার ও ইহুদি), তায়েফ, নজদ, ইয়েমেন ও শাম সীমান্তের সকল গোত্র, বংশচিত্র, টীকা ও ৪০টি গোত্রের রেফারেন্স কার্ড।'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openAllGotroMonograph(
+                      chapterFilter === 2 ? 'ch2-overview' : chapterFilter === 3 ? 'ch3-overview' : 'intro'
+                    )
+                  }
+                  className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer transition flex items-center gap-1.5"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>
+                    {chapterFilter === 2
+                      ? isBn
+                        ? 'অধ্যায় ২ পড়ুন'
+                        : 'Read Chapter 2'
+                      : chapterFilter === 3
+                      ? isBn
+                        ? 'অধ্যায় ৩ পড়ুন'
+                        : 'Read Chapter 3'
+                      : isBn
+                      ? 'সকল গোত্র বই পড়ুন'
+                      : 'Read Full Book'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAllGotroMonograph('appendix-cards-1-13')}
+                  className={`px-3.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer transition ${
+                    isDay
+                      ? 'bg-white border-stone-300 text-stone-800 hover:border-emerald-600'
+                      : 'bg-[#0a2a30] border-[#1d4e58] text-emerald-200 hover:border-emerald-400'
+                  }`}
+                >
+                  {isBn ? '৪০ গোত্র কার্ড' : '40 Tribe Cards'}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Clean Simple Clan Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -1707,6 +1989,154 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                 {activeIntro}
               </p>
             </div>
+
+            {/* Deep-link into Quraysh Monograph for Quraysh Chapters (chapterNo === 1) */}
+            {activeClan.chapterNo === 1 && QURAYSH_CLAN_ID_TO_MONOGRAPH_MAP[activeClan.id] && (() => {
+              const mapping = QURAYSH_CLAN_ID_TO_MONOGRAPH_MAP[activeClan.id];
+              const primaryLegend = QURAYSH_COLOR_LEGEND_MAP[mapping.primaryClanId];
+              return (
+                <div
+                  style={{
+                    backgroundColor: isDay ? primaryLegend.dayBgHex : primaryLegend.nightBgHex,
+                    borderColor: isDay ? primaryLegend.dayBorderHex : primaryLegend.nightBorderHex,
+                  }}
+                  className="p-4 sm:p-5 rounded-2xl border space-y-3"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="space-y-1">
+                      <div className="text-[11px] font-bold" style={{ color: primaryLegend.accentHex }}>
+                        {isBn ? 'কুরাইশ পূর্ণ গ্রন্থ : বংশ ও ইতিহাস প্রোফাইল' : 'Quraysh Monograph : Clan Deep-Dive'}
+                      </div>
+                      <p className={`text-xs sm:text-sm leading-relaxed ${isDay ? 'text-stone-700' : 'text-stone-200'}`}>
+                        {isBn ? mapping.contextBn : mapping.contextEn}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openQurayshMonograph('ch10', mapping.primaryClanId)}
+                      className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition"
+                    >
+                      {isBn ? 'পূর্ণ প্রোফাইল ও কার্ড' : 'Open Clan Card'}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-black/10 dark:border-white/10">
+                    {mapping.allClanIds.length > 1 &&
+                      mapping.allClanIds.map((cid) => (
+                        <button
+                          key={cid}
+                          type="button"
+                          onClick={() => openQurayshMonograph('ch10', cid)}
+                          className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                            isDay
+                              ? 'bg-white border-stone-300 text-stone-800 hover:border-emerald-600'
+                              : 'bg-black/25 border-white/15 text-stone-200 hover:border-emerald-400'
+                          }`}
+                        >
+                          {QURAYSH_COLOR_LEGEND_MAP[cid].nameBn}
+                        </button>
+                      ))}
+                    {mapping.relatedChapterIds.map((chId) => {
+                      const chObj = QURAYSH_ALL_CHAPTERS.find((c) => c.id === chId);
+                      if (!chObj) return null;
+                      return (
+                        <button
+                          key={chId}
+                          type="button"
+                          onClick={() => openQurayshMonograph(chId, mapping.primaryClanId)}
+                          className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap cursor-pointer transition ${
+                            isDay
+                              ? 'bg-white/80 border-stone-300 text-stone-700 hover:border-emerald-600'
+                              : 'bg-black/25 border-white/15 text-stone-300 hover:border-emerald-400'
+                          }`}
+                        >
+                          {chObj.badgeTextBn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Deep-link into 84-page All-Gotro Monograph for Chapter 2 & Chapter 3 */}
+            {(activeClan.chapterNo === 2 || activeClan.chapterNo === 3) &&
+              ALL_GOTRO_CLAN_TO_MONOGRAPH_MAP[activeClan.id] &&
+              (() => {
+                const mapping = ALL_GOTRO_CLAN_TO_MONOGRAPH_MAP[activeClan.id];
+                const legend = ALL_GOTRO_CATEGORY_LEGEND_MAP[mapping.categoryId];
+                const cardTargetChapter =
+                  mapping.appendixCardIndex && mapping.appendixCardIndex <= 13
+                    ? 'appendix-cards-1-13'
+                    : 'appendix-cards-14-40';
+                return (
+                  <div
+                    style={{
+                      backgroundColor: isDay ? legend.dayBgHex : legend.nightBgHex,
+                      borderColor: isDay ? legend.dayBorderHex : legend.nightBorderHex,
+                    }}
+                    className="p-4 sm:p-5 rounded-2xl border space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="space-y-1">
+                        <div className="text-[11px] font-bold" style={{ color: legend.accentHex }}>
+                          {isBn
+                            ? 'আরবের গোত্র ও ব্যক্তিত্ব (৮৪ পৃ.) : পূর্ণ অধ্যায় ও প্রামাণ্য টীকা'
+                            : 'All-Tribes Monograph (84p): Chapter Deep-Dive'}
+                        </div>
+                        <p className={`text-xs sm:text-sm leading-relaxed ${isDay ? 'text-stone-700' : 'text-stone-200'}`}>
+                          {isBn ? mapping.contextBn : mapping.contextEn}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openAllGotroMonograph(mapping.monographChapterId)}
+                          className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer transition"
+                        >
+                          {isBn ? 'পূর্ণ অধ্যায় ও টীকা' : 'Open Full Chapter'}
+                        </button>
+                        {mapping.appendixCardIndex && (
+                          <button
+                            type="button"
+                            onClick={() => openAllGotroMonograph(cardTargetChapter, mapping.appendixCardIndex)}
+                            className={`px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer transition ${
+                              isDay
+                                ? 'bg-white border-stone-300 text-stone-800 hover:border-emerald-600'
+                                : 'bg-black/25 border-white/15 text-stone-200 hover:border-emerald-400'
+                            }`}
+                          >
+                            {isBn
+                              ? `কার্ড #${mapping.appendixCardIndex.toLocaleString('bn-BD')}`
+                              : `Card #${mapping.appendixCardIndex}`}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-black/10 dark:border-white/10">
+                      {mapping.relatedChapterIds.map((chId) => {
+                        const chObj = ALL_GOTRO_ALL_CHAPTERS.find((c) => c.id === chId);
+                        if (!chObj) return null;
+                        return (
+                          <button
+                            key={chId}
+                            type="button"
+                            onClick={() => openAllGotroMonograph(chId)}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap cursor-pointer transition ${
+                              isDay
+                                ? 'bg-white/80 border-stone-300 text-stone-700 hover:border-emerald-600'
+                                : 'bg-black/25 border-white/15 text-stone-300 hover:border-emerald-400'
+                            }`}
+                          >
+                            {chObj.badgeTextBn}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
 
             {/* If Banu Hashim: Embed Genealogy Chart */}
             {activeClan.id === 'banu-hashim' && (
@@ -3505,8 +3935,16 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
               </p>
             </div>
 
-            {/* Quick Filter */}
-            <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Quick Filter & Open Full Monograph Appendix CTA */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-end">
+              <button
+                type="button"
+                onClick={() => openAllGotroMonograph('appendix-cards-1-13')}
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer transition self-start sm:self-auto"
+              >
+                {isBn ? 'গ্রন্থ সংস্করণে ৪০ গোত্র কার্ড →' : 'Open in Full Book →'}
+              </button>
+              <div className="flex items-center gap-1.5 flex-wrap">
               {[
                 { id: 'all', label: t.appendixFilterAll },
                 { id: 'কুরাইশ', label: t.appendixFilterQuraysh },
@@ -3527,6 +3965,7 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                   {catObj.label}
                 </button>
               ))}
+              </div>
             </div>
           </div>
 
@@ -3539,9 +3978,12 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
               const significanceText = isBn ? tribe.historicalSignificanceBn : (tribeEn?.historicalSignificanceEn || tribe.historicalSignificanceEn || tribe.historicalSignificanceBn);
               const sahabaArr = isBn ? tribe.sahabaListBn : (tribeEn?.sahabaListEn || tribe.sahabaListEn || tribe.sahabaListBn);
               const sahabaListText = sahabaArr.join(' • ');
+              const historicalArr = (isBn ? tribe.historicalFiguresBn : (tribeEn?.historicalFiguresEn || tribe.historicalFiguresEn || tribe.historicalFiguresBn)) || [];
+              const historicalText = historicalArr.join(' • ');
               const negativeArr = (isBn ? tribe.negativeFiguresBn : (tribeEn?.negativeFiguresEn || tribe.negativeFiguresEn || tribe.negativeFiguresBn)) || [];
               const negativeText = negativeArr.join(' • ');
               const referenceText = isBn ? tribe.referenceBn : (tribeEn?.referenceEn || tribe.referenceEn || tribe.referenceBn);
+              const monographAppendixChapter = tribe.index <= 13 ? 'appendix-cards-1-13' : 'appendix-cards-14-40';
 
               return (
                 <div
@@ -3560,16 +4002,36 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                         </div>
                         <div>
                           <h4 className="text-base font-black">{tribeName}</h4>
-                          <div className="flex items-center gap-2 text-xs opacity-75">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs opacity-75">
                             <span>{categoryText}</span>
                             <span>·</span>
                             <span className="flex items-center gap-0.5">
                               <MapPin className="w-3 h-3 text-amber-500" />
                               <span>{regionText}</span>
                             </span>
+                            {tribe.totalPersonalitiesCount && (
+                              <>
+                                <span>·</span>
+                                <span className="tabular-nums font-bold">
+                                  {tribe.totalPersonalitiesCount.toLocaleString('bn-BD')} জন
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => openAllGotroMonograph(monographAppendixChapter, tribe.index)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition ${
+                          isDay
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                            : 'bg-[#051a1e] border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
+                        }`}
+                      >
+                        {isBn ? 'গ্রন্থ কার্ড →' : 'Book Card →'}
+                      </button>
                     </div>
 
                     <p className="text-xs leading-relaxed opacity-90">
@@ -3584,6 +4046,18 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                         </span>
                         <p className="text-xs leading-relaxed font-medium">
                           {sahabaListText}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Historical Figures */}
+                    {historicalArr.length > 0 && (
+                      <div className="space-y-1 pt-1 border-t border-dashed border-slate-200 dark:border-slate-800">
+                        <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 block">
+                          {isBn ? 'ঐতিহাসিক ব্যক্তিত্ব' : 'Historical Figures'} ({historicalArr.length})
+                        </span>
+                        <p className="text-xs leading-relaxed font-medium opacity-90">
+                          {historicalText}
                         </p>
                       </div>
                     )}
@@ -3701,6 +4175,50 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
             </div>
           )}
         </div>
+      )}
+
+      {/* =====================================================================
+          VIEW MODE 6: QURAYSH MONOGRAPH FULL READER (১৪২ পৃষ্ঠার পূর্ণাঙ্গ গ্রন্থ)
+          ===================================================================== */}
+      {viewMode === 'quraysh_book' && (
+        <QurayshMonographReader
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          fontSizeLevel={fontSizeLevel}
+          soundEnabled={soundEnabled}
+          playingVoiceId={playingVoiceId}
+          onPlayArabicVoice={handlePlayVoice}
+          onOpenShareModal={openShareModal}
+          initialChapterId={monographChapterId}
+          highlightedClanId={monographClanHighlight}
+          onBackToClans={() => {
+            if (soundEnabled) soundHaptics.playTap();
+            setViewMode('directory');
+            setChapterFilter(1);
+          }}
+        />
+      )}
+
+      {/* =====================================================================
+          VIEW MODE 7: ALL-TRIBES MONOGRAPH FULL READER (৮৪ পৃষ্ঠার পূর্ণাঙ্গ গ্রন্থ)
+          ===================================================================== */}
+      {viewMode === 'all_gotro_book' && (
+        <AllGotroMonographReader
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          fontSizeLevel={fontSizeLevel}
+          soundEnabled={soundEnabled}
+          playingVoiceId={playingVoiceId}
+          onPlayArabicVoice={handlePlayVoice}
+          onOpenShareModal={openShareModal}
+          initialChapterId={allGotroChapterId}
+          highlightedCardIndex={allGotroCardHighlight}
+          onBackToClans={() => {
+            if (soundEnabled) soundHaptics.playTap();
+            setViewMode('directory');
+            setChapterFilter('all');
+          }}
+        />
       )}
 
       {/* Personality Detail Modal */}
@@ -4065,6 +4583,75 @@ export const AraberGotroByaktittoView: React.FC<AraberGotroByaktittoViewProps> =
                             </button>
                           );
                         })}
+
+                        {topic.topicNumber === 1 && (
+                          <div className="pt-2 space-y-1 border-t border-dashed border-amber-500/30">
+                            <div className="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 px-1">
+                              {isBn ? 'কুরাইশ : একটি গোত্রের উত্থান (১২ অধ্যায়)' : 'Quraysh Monograph (12 Chapters)'}
+                            </div>
+                            {QURAYSH_ALL_CHAPTERS.map((ch) => (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => {
+                                  setIsTocDrawerOpen(false);
+                                  openQurayshMonograph(ch.id);
+                                }}
+                                className={`w-full text-left p-2 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 ${
+                                  isDay
+                                    ? 'bg-[#FBF9F5] border-amber-200 hover:border-emerald-500 text-stone-800'
+                                    : 'bg-[#041417] border-[#153e46] hover:border-emerald-500 text-slate-200'
+                                }`}
+                              >
+                                <span className="truncate">
+                                  <strong className="text-amber-600 dark:text-amber-400 mr-1.5">{ch.badgeTextBn}</strong>
+                                  {ch.titleBn}
+                                </span>
+                                <ChevronRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {topic.topicNumber >= 2 && (() => {
+                          const drawerChapters =
+                            topic.topicNumber === 2
+                              ? ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ['ch1-overview', 'sec-1-1'].includes(ch.id))
+                              : topic.topicNumber === 3
+                              ? ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ch.groupKey === 'ch2')
+                              : topic.topicNumber === 4
+                              ? ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ch.groupKey === 'ch3')
+                              : ALL_GOTRO_ALL_CHAPTERS.filter((ch) => ch.groupKey === 'appendix');
+                          if (drawerChapters.length === 0) return null;
+                          return (
+                            <div className="pt-2 space-y-1 border-t border-dashed border-amber-500/30">
+                              <div className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 px-1">
+                                {isBn ? 'আরবের গোত্র ও ব্যক্তিত্ব (পূর্ণ অধ্যায় ও টীকা)' : 'All-Tribes Book Chapters'}
+                              </div>
+                              {drawerChapters.map((ch) => (
+                                <button
+                                  key={ch.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setIsTocDrawerOpen(false);
+                                    openAllGotroMonograph(ch.id);
+                                  }}
+                                  className={`w-full text-left p-2 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 ${
+                                    isDay
+                                      ? 'bg-[#FBF9F5] border-amber-200 hover:border-emerald-500 text-stone-800'
+                                      : 'bg-[#041417] border-[#153e46] hover:border-emerald-500 text-slate-200'
+                                  }`}
+                                >
+                                  <span className="truncate">
+                                    <strong className="text-amber-600 dark:text-amber-400 mr-1.5">{ch.badgeTextBn}</strong>
+                                    {ch.titleBn}
+                                  </span>
+                                  <ChevronRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                                </button>
+                              ))}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   );
