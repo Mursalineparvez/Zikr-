@@ -175,8 +175,8 @@ const getCollectionData = (
         keyFiguresEn: '',
         reflectionBn: ch.closingNoteBn || '',
         reflectionEn: ch.closingNoteBn || '',
-        sourceBn: RASULER_SOMOYE_PRITHIBI_META.publisherBn,
-        sourceEn: RASULER_SOMOYE_PRITHIBI_META.publisherBn,
+        sourceBn: RASULER_SOMOYE_PRITHIBI_META.referenceLabelBn,
+        sourceEn: RASULER_SOMOYE_PRITHIBI_META.referenceLabelEn,
         references: [],
       })),
     };

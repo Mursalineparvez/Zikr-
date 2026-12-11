@@ -217,7 +217,9 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
       (part) =>
         `${part.partNoBn} : ${part.titleBn} (${toBnNumber(part.chapterIds.length)}টি অধ্যায়)`
     ),
-    reference: `${RASULER_SOMOYE_PRITHIBI_META.publisherBn} · ${RASULER_SOMOYE_PRITHIBI_META.publishedDateBn} · ${RASULER_SOMOYE_PRITHIBI_META.website}`,
+    reference: isBn
+      ? RASULER_SOMOYE_PRITHIBI_META.referenceLabelBn
+      : RASULER_SOMOYE_PRITHIBI_META.referenceLabelEn,
     fullDocumentText: formatFullBookAsText(),
     fileNamePrefix: 'Rasuler-Somoye-Prithibi-Full-Book',
   });
@@ -230,7 +232,9 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
     arabic: RASULER_SOMOYE_PRITHIBI_META.arabicTitle,
     body: formatBookChapterAsText(currentChapter),
     highlights: currentChapter.coreSummaryBn ? [currentChapter.coreSummaryBn] : undefined,
-    reference: `${RASULER_SOMOYE_PRITHIBI_META.publisherBn} · ${RASULER_SOMOYE_PRITHIBI_META.website}`,
+    reference: isBn
+      ? RASULER_SOMOYE_PRITHIBI_META.referenceLabelBn
+      : RASULER_SOMOYE_PRITHIBI_META.referenceLabelEn,
     fullDocumentText: formatBookChapterAsText(currentChapter),
     fileNamePrefix: `Rasuler-Somoye-Prithibi-${currentChapter.id}`,
   });
@@ -1130,97 +1134,11 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
               </button>
             </div>
 
-            {/* Book Cover & Publication Colophon Banner on Chapter 01 (ভূমিকা) */}
-            {currentChapter.orderNo === 1 && (
-              <section
-                className={`rounded-2xl border p-5 sm:p-7 space-y-5 ${
-                  isDay
-                    ? 'bg-white border-stone-200'
-                    : 'bg-[#062019] border-emerald-800/65'
-                }`}
-              >
-                <div className="space-y-2.5 text-center sm:text-left">
-                  <p
-                    dir="rtl"
-                    className={`font-arabic text-base sm:text-xl leading-relaxed sm:text-right ${
-                      isDay ? 'text-amber-800' : 'text-amber-300'
-                    }`}
-                  >
-                    {RASULER_SOMOYE_PRITHIBI_META.arabicTitle}
-                  </p>
-                  <p
-                    className={`text-xs font-bold tracking-wide ${
-                      isDay ? 'text-emerald-800' : 'text-emerald-300'
-                    }`}
-                  >
-                    {RASULER_SOMOYE_PRITHIBI_META.bookSubtitleBn} ·{' '}
-                    {RASULER_SOMOYE_PRITHIBI_META.totalPagesBn}
-                  </p>
-                  <h1
-                    className={`text-2xl sm:text-3xl font-black tracking-tight text-balance ${
-                      isDay ? 'text-stone-950' : 'text-white'
-                    }`}
-                  >
-                    {RASULER_SOMOYE_PRITHIBI_META.bookTitleBn}
-                  </h1>
-                  <p
-                    className={`text-sm sm:text-[15px] leading-relaxed ${
-                      isDay ? 'text-stone-600' : 'text-emerald-100/85'
-                    }`}
-                  >
-                    {RASULER_SOMOYE_PRITHIBI_META.spanDescriptionBn}
-                  </p>
-                </div>
-
-                {/* Publication Metadata Grid (Accession Table) */}
-                <dl
-                  className={`rounded-xl border divide-y ${
-                    isDay
-                      ? 'bg-[#FAF8F4] border-stone-200 divide-stone-200/80'
-                      : 'bg-[#041511] border-emerald-800/60 divide-emerald-900/50'
-                  }`}
-                >
-                  {RASULER_SOMOYE_PRITHIBI_META.metadataRows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="px-3.5 py-2 sm:px-4 flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4 text-xs sm:text-[13px]"
-                    >
-                      <dt
-                        className={`sm:w-32 shrink-0 font-bold ${
-                          isDay ? 'text-stone-500' : 'text-emerald-300/75'
-                        }`}
-                      >
-                        {row.label}
-                      </dt>
-                      <dd
-                        className={`font-semibold ${
-                          isDay ? 'text-stone-900' : 'text-emerald-50'
-                        }`}
-                      >
-                        {row.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <div
-                  className={`space-y-1.5 text-xs leading-relaxed ${
-                    isDay ? 'text-stone-600' : 'text-emerald-200/80'
-                  }`}
-                >
-                  <p>{RASULER_SOMOYE_PRITHIBI_META.publisherNoteBn}</p>
-                  <p className="font-medium">{RASULER_SOMOYE_PRITHIBI_META.symbolLegendBn}</p>
-                </div>
-              </section>
-            )}
-
-            {/* Part Divider Opener Banner on First Chapter of Each Part */}
+            {/* Part Divider Opener on First Chapter of Each Part (clean unboxed editorial header) */}
             {isFirstChapterInPart && (
               <div
-                className={`rounded-xl border px-4 py-3.5 sm:px-5 sm:py-4 space-y-1 ${
-                  isDay
-                    ? 'bg-[#F3EFE6] border-[#DFD8CA]'
-                    : 'bg-[#07231c] border-emerald-700/55'
+                className={`pb-3.5 border-b space-y-1 ${
+                  isDay ? 'border-stone-200' : 'border-emerald-800/60'
                 }`}
               >
                 <div
@@ -1231,7 +1149,7 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
                 </div>
                 <p
                   className={`text-xs sm:text-[13.5px] leading-relaxed ${
-                    isDay ? 'text-stone-700' : 'text-emerald-100/85'
+                    isDay ? 'text-stone-600' : 'text-emerald-100/80'
                   }`}
                 >
                   {currentPart.subtitleBn}
@@ -1281,14 +1199,12 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
               </p>
             </header>
 
-            {/* Core Summary Card (1px Hairline Border, Zero Thick Left Bar) */}
+            {/* Core Summary Section (Editorial Band, Zero Card Box) */}
             {currentChapter.coreSummaryBn && (
               <section
                 aria-label="মূল কথা"
-                className={`rounded-xl border px-4 py-4 sm:px-5 sm:py-4.5 space-y-1.5 ${
-                  isDay
-                    ? 'bg-[#F4F8F5] border-emerald-200/90'
-                    : 'bg-[#06221b] border-emerald-700/55'
+                className={`py-3.5 border-b space-y-1.5 ${
+                  isDay ? 'border-stone-200' : 'border-emerald-800/60'
                 }`}
               >
                 <div
@@ -1343,13 +1259,13 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
               </div>
             )}
 
-            {/* Final Colophon on Last Chapter (পরিশিষ্ট ঙ) */}
+            {/* Closing Prayer Line on Final Chapter */}
             {currentChapter.orderNo === totalChapters && (
-              <footer
-                className={`rounded-2xl border p-5 space-y-2.5 text-center ${
+              <div
+                className={`pt-4 border-t text-center ${
                   isDay
-                    ? 'bg-white border-stone-200 text-stone-700'
-                    : 'bg-[#062019] border-emerald-800/65 text-emerald-100'
+                    ? 'border-stone-200 text-stone-700'
+                    : 'border-emerald-800/65 text-emerald-100'
                 }`}
               >
                 <p
@@ -1360,17 +1276,7 @@ export const RasulerSomoyePrithibiReader: React.FC<RasulerSomoyePrithibiReaderPr
                 >
                   والحمد لله رب العالمين · صلى الله على نبينا محمد وعلى آله وصحبه أجمعين
                 </p>
-                <p className="text-xs sm:text-sm font-bold">
-                  {RASULER_SOMOYE_PRITHIBI_META.bookTitleBn} —{' '}
-                  {RASULER_SOMOYE_PRITHIBI_META.bookSubtitleBn}
-                </p>
-                <p className="text-xs opacity-80">
-                  {RASULER_SOMOYE_PRITHIBI_META.publisherNoteBn} ·{' '}
-                  {RASULER_SOMOYE_PRITHIBI_META.publishedDateBn} ·{' '}
-                  {RASULER_SOMOYE_PRITHIBI_META.website} · WhatsApp{' '}
-                  {RASULER_SOMOYE_PRITHIBI_META.whatsapp}
-                </p>
-              </footer>
+              </div>
             )}
 
             {/* Prev / Next Chapter Navigation Bar */}

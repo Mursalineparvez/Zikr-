@@ -139,16 +139,11 @@ export interface BookPublicationMeta {
   bookTitleBn: string;
   bookSubtitleBn: string;
   spanDescriptionBn: string;
-  authorBn: string;
-  publisherBn: string;
-  publishedDateBn: string;
-  website: string;
-  whatsapp: string;
-  publisherNoteBn: string;
+  referenceLabelBn: string;
+  referenceLabelEn: string;
   symbolLegendBn: string;
   totalPagesBn: string;
   pdfAssetUrl: string;
-  metadataRows: Array<{ label: string; value: string }>;
 }
 
 export const RASULER_SOMOYE_PRITHIBI_META: BookPublicationMeta = {
@@ -159,24 +154,11 @@ export const RASULER_SOMOYE_PRITHIBI_META: BookPublicationMeta = {
   bookSubtitleBn: 'সীরাতকে বিশ্ব প্রেক্ষাপটে পড়ি',
   spanDescriptionBn:
     '৫৭০ থেকে ৬৩২ খ্রিস্টাব্দ : নবীজির জীবদ্দশায় রোম, পারস্য, আফ্রিকা, এশিয়া, ইউরোপ ও আমেরিকা',
-  authorBn: 'সীরাহ পড়ি টিম',
-  publisherBn: 'সীরাহ পড়ি',
-  publishedDateBn: 'ডিসেম্বর ২০২৬',
-  website: 'seerahpori.com',
-  whatsapp: '+880 1349-002157',
-  publisherNoteBn: 'সীরাহ পড়ি টিম কর্তৃক লিখিত এবং সীরাহ পড়ি কর্তৃক প্রকাশিত একটি ই-বুক।',
+  referenceLabelBn: 'কুরআন, সহীহ বুখারী, সহীহ মুসলিম, ইবনে হিশাম, তাবারী ও সমকালীন বিশ্ব-ইতিহাস',
+  referenceLabelEn: 'Quran, Sahih al-Bukhari, Sahih Muslim, Ibn Hisham, al-Tabari & World Chronicles',
   symbolLegendBn: '⚑ চিহ্ন : যে তথ্য বা রেফারেন্স মূল উৎসে পৃষ্ঠা ধরে মেলানো হয়নি, সেখানে এই চিহ্ন দেওয়া।',
   totalPagesBn: '১৮১ পৃষ্ঠা',
   pdfAssetUrl: '/assets/aistudio/Rasuler-Somoye-Prithibi-ebook-6x9_b0863b19.pdf',
-  metadataRows: [
-    { label: 'বইয়ের নাম', value: 'রাসূলের ﷺ সময়ে পৃথিবী' },
-    { label: 'উপশিরোনাম', value: 'সীরাতকে বিশ্ব প্রেক্ষাপটে পড়ি' },
-    { label: 'লেখক', value: 'সীরাহ পড়ি টিম' },
-    { label: 'প্রকাশক', value: 'সীরাহ পড়ি' },
-    { label: 'প্রকাশকাল', value: 'ডিসেম্বর ২০২৬' },
-    { label: 'ওয়েবসাইট', value: 'seerahpori.com' },
-    { label: 'যোগাযোগ', value: 'WhatsApp +880 1349-002157' },
-  ],
 };
 
 export const RASULER_SOMOYE_PRITHIBI_PARTS: BookPartMeta[] = [

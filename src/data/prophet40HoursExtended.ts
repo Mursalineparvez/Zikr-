@@ -174,8 +174,8 @@ export const SEERAT_SPECIAL_COLLECTIONS: SeeratSpecialCollectionMeta[] = [
     eventsCount: 30,
     durationBn: '১৮১ পৃষ্ঠা · ৫ পর্ব ও ৫ পরিশিষ্ট',
     durationEn: '181 Pages · 5 Parts & 5 Appendices',
-    primarySourcesBn: 'সীরাহ পড়ি টিম (ডিসেম্বর ২০২৬) · কুরআন, সহীহ বুখারী, ইবনে হিশাম, তাবারী ও সমকালীন বিশ্ব-ইতিহাস',
-    primarySourcesEn: 'Seerah Pori Team (Dec 2026) · Quran, Sahih al-Bukhari, Ibn Hisham, al-Tabari & World Chronicles',
+    primarySourcesBn: 'কুরআন, সহীহ বুখারী, সহীহ মুসলিম, সীরাত ইবনে হিশাম, তাবারী ও সমকালীন বিশ্ব-ইতিহাস',
+    primarySourcesEn: 'Quran, Sahih al-Bukhari, Sahih Muslim, Ibn Hisham, al-Tabari & World Chronicles',
   },
 ];
 

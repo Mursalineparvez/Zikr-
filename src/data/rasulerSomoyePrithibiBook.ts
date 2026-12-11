@@ -141,8 +141,7 @@ export function formatFullBookAsText(): string {
     RASULER_SOMOYE_PRITHIBI_META.elevatedTitleBn,
     RASULER_SOMOYE_PRITHIBI_META.bookSubtitleBn,
     RASULER_SOMOYE_PRITHIBI_META.spanDescriptionBn,
-    RASULER_SOMOYE_PRITHIBI_META.publisherNoteBn,
-    `ওয়েবসাইট: ${RASULER_SOMOYE_PRITHIBI_META.website} | যোগাযোগ: WhatsApp ${RASULER_SOMOYE_PRITHIBI_META.whatsapp}`,
+    RASULER_SOMOYE_PRITHIBI_META.referenceLabelBn,
     RASULER_SOMOYE_PRITHIBI_META.symbolLegendBn,
   ].join('\n');
 
