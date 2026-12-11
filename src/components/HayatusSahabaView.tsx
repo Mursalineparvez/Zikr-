@@ -80,6 +80,7 @@ import {
 import { resolveSahabaRichSections } from '../data/sahabaDetailedEnrichment';
 import { SahabaFamilyTreeSection } from './SahabaFamilyTreeSection';
 import { SahabaCoreSkillShowcase } from './SahabaCoreSkillShowcase';
+import { SahabaKaramatShowcase } from './SahabaKaramatShowcase';
 
 interface HayatusSahabaViewProps {
   themeMode?: ThemeMode;
@@ -2288,6 +2289,14 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
         selectedLanguage={selectedLanguage}
         soundEnabled={soundEnabled}
         onSelectSahaba={handleSelectSahaba}
+      />
+
+      <SahabaKaramatShowcase
+        themeMode={themeMode}
+        selectedLanguage={selectedLanguage}
+        soundEnabled={soundEnabled}
+        onSelectSahaba={handleSelectSahaba}
+        onOpenShareModal={(content, focus) => setShareState({ content, focus })}
       />
       </>
       )}
