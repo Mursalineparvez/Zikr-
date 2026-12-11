@@ -49,8 +49,8 @@ export interface SahabaKaramatItem {
 }
 
 export const KARAMAT_INTRO = {
-  eyebrowBn: 'হায়াতুস সাহাবার বিশেষ সংযোজন · ৬০টি প্রামাণ্য কারামাত',
-  eyebrowEn: 'Hayatus Sahaba Special Collection · 60 Documented Karamat',
+  eyebrowBn: 'হায়াতুস সাহাবার বিশেষ সংযোজন · ৭০টি প্রামাণ্য কারামাত',
+  eyebrowEn: 'Hayatus Sahaba Special Collection · 70 Documented Karamat',
   titleBn: 'সাহাবিদের কারামাত : ঈমান, তাওয়াক্কুল ও গায়েবি সাহায্যের প্রামাণ্য ইতিবৃত্ত',
   titleEn: 'Karamat of the Sahabah: Documented Miraculous Honors & Unseen Aid',
   arabicTitle: 'كَرَامَاتُ الصَّحَابَةِ رَضِيَ اللَّهُ عَنْهُمْ',
@@ -65,7 +65,7 @@ export const KARAMAT_INTRO = {
     },
     {
       label: 'উৎস ও নির্ভরযোগ্যতা',
-      text: 'এই সম্প্রসারিত সংকলনের ৬০টি ঘটনাই সহীহ বুখারী, সহীহ মুসলিম, মুয়াত্তা মালেক, সুনান আত-তিরমিযী, সুনান আবু দাউদ, মুসনাদে আহমাদ এবং প্রামাণ্য সীরাত ও তারীখ গ্রন্থাবলি থেকে সনদ ও রেফারেন্সসহ সংকলিত।',
+      text: 'এই সম্প্রসারিত সংকলনের ৭০টি ঘটনাই সহীহ বুখারী, সহীহ মুসলিম, মুয়াত্তা মালেক, সুনান আত-তিরমিযী, সুনান আবু দাউদ, মুসনাদে আহমাদ এবং প্রামাণ্য সীরাত ও তারীখ গ্রন্থাবলি থেকে সনদ ও রেফারেন্সসহ সংকলিত।',
     },
     {
       label: 'মূল বার্তা',
@@ -79,7 +79,7 @@ export const KARAMAT_INTRO = {
     },
     {
       label: 'Authentic Sourcing',
-      text: 'All 60 accounts are drawn from Sahih al-Bukhari, Sahih Muslim, Muwatta Malik, Jami‘ at-Tirmidhi, Sunan Abu Dawud, Musnad Ahmad, and classical biographical works with documented citations.',
+      text: 'All 70 accounts are drawn from Sahih al-Bukhari, Sahih Muslim, Muwatta Malik, Jami‘ at-Tirmidhi, Sunan Abu Dawud, Musnad Ahmad, and classical biographical works with documented citations.',
     },
     {
       label: 'Core Lesson',
