@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { soundHaptics } from '../utils/audioHaptics';
 import { NAV_TRANSLATIONS, OTHER_HUB_UI } from '../utils/appTranslations';
-import { prefetchView } from '../utils/viewPreloader';
+import { prefetchView, lazyWithAutoRetry } from '../utils/viewPreloader';
 import { getSavedLibrarySummary, SavedLibrarySummary } from '../utils/savedItems';
 import type { CloudZikrState } from '../services/firebase';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
@@ -21,25 +21,25 @@ import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
 
-// Code-split sub-views to keep initial app bundle small and startup instantaneous
-const SavedView = React.lazy(() => import('./SavedView').then((m) => ({ default: m.SavedView })));
-const DuaView = React.lazy(() => import('./DuaView').then((m) => ({ default: m.DuaView })));
-const HadithView = React.lazy(() => import('./HadithView').then((m) => ({ default: m.HadithView })));
-const KitabView = React.lazy(() => import('./KitabView').then((m) => ({ default: m.KitabView })));
-const DailyTabligView = React.lazy(() => import('./DailyTabligView').then((m) => ({ default: m.DailyTabligView })));
-const Prophets25View = React.lazy(() => import('./Prophets25View').then((m) => ({ default: m.Prophets25View })));
-const AllahNamesView = React.lazy(() => import('./AllahNamesView').then((m) => ({ default: m.AllahNamesView })));
-const HajjUmrahView = React.lazy(() => import('./HajjUmrahView').then((m) => ({ default: m.HajjUmrahView })));
-const HistoryTimelineView = React.lazy(() => import('./HistoryTimelineView').then((m) => ({ default: m.HistoryTimelineView })));
-const ArabianIllustratedMapView = React.lazy(() => import('./ArabianIllustratedMapView').then((m) => ({ default: m.ArabianIllustratedMapView })));
-const IslamicHistoryWarsView = React.lazy(() => import('./IslamicHistoryWarsView').then((m) => ({ default: m.IslamicHistoryWarsView })));
-const HayatusSahabaView = React.lazy(() => import('./HayatusSahabaView').then((m) => ({ default: m.HayatusSahabaView })));
-const SeeratUnNabiView = React.lazy(() => import('./SeeratUnNabiView').then((m) => ({ default: m.SeeratUnNabiView })));
-const AraberGotroByaktittoView = React.lazy(() => import('./AraberGotroByaktittoView').then((m) => ({ default: m.AraberGotroByaktittoView })));
-const Nobi24HoursView = React.lazy(() => import('./Nobi24HoursView').then((m) => ({ default: m.Nobi24HoursView })));
-const DailySunnahView = React.lazy(() => import('./DailySunnahView').then((m) => ({ default: m.DailySunnahView })));
-const AppWidgetsView = React.lazy(() => import('./AppWidgetsView').then((m) => ({ default: m.AppWidgetsView })));
-const ProfileModal = React.lazy(() => import('./ProfileModal').then((m) => ({ default: m.ProfileModal })));
+// Code-split sub-views with automatic retry & offline recovery
+const SavedView = lazyWithAutoRetry(() => import('./SavedView').then((m) => ({ default: m.SavedView })), 'SavedView');
+const DuaView = lazyWithAutoRetry(() => import('./DuaView').then((m) => ({ default: m.DuaView })), 'DuaView');
+const HadithView = lazyWithAutoRetry(() => import('./HadithView').then((m) => ({ default: m.HadithView })), 'HadithView');
+const KitabView = lazyWithAutoRetry(() => import('./KitabView').then((m) => ({ default: m.KitabView })), 'KitabView');
+const DailyTabligView = lazyWithAutoRetry(() => import('./DailyTabligView').then((m) => ({ default: m.DailyTabligView })), 'DailyTabligView');
+const Prophets25View = lazyWithAutoRetry(() => import('./Prophets25View').then((m) => ({ default: m.Prophets25View })), 'Prophets25View');
+const AllahNamesView = lazyWithAutoRetry(() => import('./AllahNamesView').then((m) => ({ default: m.AllahNamesView })), 'AllahNamesView');
+const HajjUmrahView = lazyWithAutoRetry(() => import('./HajjUmrahView').then((m) => ({ default: m.HajjUmrahView })), 'HajjUmrahView');
+const HistoryTimelineView = lazyWithAutoRetry(() => import('./HistoryTimelineView').then((m) => ({ default: m.HistoryTimelineView })), 'HistoryTimelineView');
+const ArabianIllustratedMapView = lazyWithAutoRetry(() => import('./ArabianIllustratedMapView').then((m) => ({ default: m.ArabianIllustratedMapView })), 'ArabianIllustratedMapView');
+const IslamicHistoryWarsView = lazyWithAutoRetry(() => import('./IslamicHistoryWarsView').then((m) => ({ default: m.IslamicHistoryWarsView })), 'IslamicHistoryWarsView');
+const HayatusSahabaView = lazyWithAutoRetry(() => import('./HayatusSahabaView').then((m) => ({ default: m.HayatusSahabaView })), 'HayatusSahabaView');
+const SeeratUnNabiView = lazyWithAutoRetry(() => import('./SeeratUnNabiView').then((m) => ({ default: m.SeeratUnNabiView })), 'SeeratUnNabiView');
+const AraberGotroByaktittoView = lazyWithAutoRetry(() => import('./AraberGotroByaktittoView').then((m) => ({ default: m.AraberGotroByaktittoView })), 'AraberGotroByaktittoView');
+const Nobi24HoursView = lazyWithAutoRetry(() => import('./Nobi24HoursView').then((m) => ({ default: m.Nobi24HoursView })), 'Nobi24HoursView');
+const DailySunnahView = lazyWithAutoRetry(() => import('./DailySunnahView').then((m) => ({ default: m.DailySunnahView })), 'DailySunnahView');
+const AppWidgetsView = lazyWithAutoRetry(() => import('./AppWidgetsView').then((m) => ({ default: m.AppWidgetsView })), 'AppWidgetsView');
+const ProfileModal = lazyWithAutoRetry(() => import('./ProfileModal').then((m) => ({ default: m.ProfileModal })), 'ProfileModal');
 
 const toBnDigits = (num: number | string) =>
   String(num).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);

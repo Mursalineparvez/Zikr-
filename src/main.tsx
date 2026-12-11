@@ -41,9 +41,10 @@ if (typeof window !== 'undefined') {
       let reloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || reloading) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         try {
-          if (sessionStorage.getItem('zikrmate_sw_reloaded_v55') === '1') return;
-          sessionStorage.setItem('zikrmate_sw_reloaded_v55', '1');
+          if (sessionStorage.getItem('zikrmate_sw_reloaded_v57') === '1') return;
+          sessionStorage.setItem('zikrmate_sw_reloaded_v57', '1');
         } catch {}
         reloading = true;
         window.location.reload();
@@ -55,6 +56,9 @@ if (typeof window !== 'undefined') {
           if (reg.waiting) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
+          if (reg.active && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+            reg.active.postMessage({ type: 'WARMUP_OFFLINE_CACHE' });
+          }
           reg.addEventListener('updatefound', () => {
             const installing = reg.installing;
             if (!installing) return;
@@ -64,7 +68,9 @@ if (typeof window !== 'undefined') {
               }
             });
           });
-          reg.update().catch(() => {});
+          if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+            reg.update().catch(() => {});
+          }
         })
         .catch(() => {});
     };

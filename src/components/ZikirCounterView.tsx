@@ -10,9 +10,11 @@ import { soundHaptics } from '../utils/audioHaptics';
 import { useBackLayer } from '../utils/backNavigation';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
+import { lazyWithAutoRetry } from '../utils/viewPreloader';
 
-const ZikrFocusMode = React.lazy(() =>
-  import('./ZikrFocusMode').then((m) => ({ default: m.ZikrFocusMode }))
+const ZikrFocusMode = lazyWithAutoRetry(
+  () => import('./ZikrFocusMode').then((m) => ({ default: m.ZikrFocusMode })),
+  'ZikrFocusMode'
 );
 
 interface ZikirCounterViewProps {

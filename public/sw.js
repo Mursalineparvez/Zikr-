@@ -1,9 +1,9 @@
 // ========================================================
 // Zikr+ PWA Bulletproof Offline-First Service Worker
-// Version: zikrmate-v55-prophets-extended-history
+// Version: zikrmate-v57-rasuler-prithibi-book
 // ========================================================
 
-const CACHE_NAME = 'zikrmate-v55-prophets-extended-history';
+const CACHE_NAME = 'zikrmate-v57-rasuler-prithibi-book';
 const AUDIO_CACHE_NAME = 'zikrmate-audio-v6';
 const HADIS_OFFLINE_CACHE = 'zikrmate-hadis-static-v1';
 const AVATAR_CACHE_NAME = 'zikrmate-media-v1';
@@ -23,11 +23,38 @@ const ESSENTIAL_PRECACHE_URLS = [
   '/offline-hadis/core-books.json',
 ];
 
-// Secondary on-demand chunks warmed up gently in background during idle time (non-blocking)
+// Secondary on-demand chunks warmed up reliably in parallel batches
 const SECONDARY_PRECACHE_URLS = [
   '/offline-hadis/starter-chapters.json',
   '/zikr-tasbeeh-standalone.html',
+  '/assets/aistudio/Rasuler-Somoye-Prithibi-ebook-6x9_b0863b19.pdf',
 ];
+
+async function cacheUrlsInBatches(urls, concurrency = 6) {
+  if (!Array.isArray(urls) || urls.length === 0) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+  const cache = await caches.open(CACHE_NAME);
+  for (let i = 0; i < urls.length; i += concurrency) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
+    const batch = urls.slice(i, i + concurrency);
+    await Promise.allSettled(
+      batch.map(async (url) => {
+        try {
+          const existing = await cache.match(url, { ignoreSearch: true });
+          if (existing) return;
+          const res = await fetch(url);
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const contentType = res.headers.get('content-type') || '';
+            if (!(url.endsWith('.js') && contentType.includes('text/html'))) {
+              await cache.put(url, res);
+            }
+          }
+        } catch {}
+      })
+    );
+  }
+}
 
 // Guaranteed embedded offline shell (rendered if no cache entry exists for index.html)
 const OFFLINE_EMBEDDED_SHELL = `<!doctype html>
@@ -167,44 +194,67 @@ self.addEventListener('install', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
+  }
+  if (event.data && event.data.type === 'WARMUP_OFFLINE_CACHE') {
+    event.waitUntil(
+      Promise.allSettled([
+        cacheUrlsInBatches(ESSENTIAL_PRECACHE_URLS, 6),
+        cacheUrlsInBatches(SECONDARY_PRECACHE_URLS, 8),
+      ])
+    );
   }
 });
 
-// 2. Activate Event: Clean up outdated caches, take control, and gently pre-warm secondary assets
+// 2. Activate Event: Reuse matching hashed chunks from prior caches, purge stale caches, and warm all subpage chunks inside waitUntil
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME && key !== AUDIO_CACHE_NAME && key !== HADIS_OFFLINE_CACHE && key !== AVATAR_CACHE_NAME) {
-            console.log('[SW] Purging outdated cache:', key);
-            return caches.delete(key);
+      const oldKeys = keys.filter(
+        (key) =>
+          key !== CACHE_NAME &&
+          key !== AUDIO_CACHE_NAME &&
+          key !== HADIS_OFFLINE_CACHE &&
+          key !== AVATAR_CACHE_NAME
+      );
+
+      // Preserve already-cached unchanged hashed assets before deleting old caches
+      if (oldKeys.length > 0 && Array.isArray(SECONDARY_PRECACHE_URLS) && SECONDARY_PRECACHE_URLS.length > 0) {
+        try {
+          const newCache = await caches.open(CACHE_NAME);
+          for (const oldKey of oldKeys) {
+            try {
+              const oldCache = await caches.open(oldKey);
+              await Promise.allSettled(
+                SECONDARY_PRECACHE_URLS.map(async (url) => {
+                  const already = await newCache.match(url, { ignoreSearch: true });
+                  if (already) return;
+                  const reused = await oldCache.match(url, { ignoreSearch: true });
+                  if (reused) {
+                    await newCache.put(url, reused);
+                  }
+                })
+              );
+            } catch {}
           }
+        } catch {}
+      }
+
+      await Promise.all(
+        oldKeys.map((key) => {
+          console.log('[SW] Purging outdated cache:', key);
+          return caches.delete(key);
         })
       );
       await self.clients.claim();
 
-      // Gentle, non-blocking background warming of secondary views/data during idle time (1 at a time)
+      // Reliably warm all secondary page/subpage chunks inside waitUntil (capped safely)
       if (Array.isArray(SECONDARY_PRECACHE_URLS) && SECONDARY_PRECACHE_URLS.length > 0) {
-        setTimeout(async () => {
-          try {
-            if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-            const cache = await caches.open(CACHE_NAME);
-            for (const url of SECONDARY_PRECACHE_URLS) {
-              try {
-                const match = await cache.match(url, { ignoreSearch: true });
-                if (!match) {
-                  const res = await fetch(url);
-                  if (res && (res.status === 200 || res.type === 'opaque')) {
-                    await cache.put(url, res);
-                  }
-                  await new Promise((resolve) => setTimeout(resolve, 120));
-                }
-              } catch {}
-            }
-          } catch {}
-        }, 2500);
+        await Promise.race([
+          cacheUrlsInBatches(SECONDARY_PRECACHE_URLS, 8),
+          new Promise((resolve) => setTimeout(resolve, 20000)),
+        ]);
       }
     })()
   );
@@ -431,7 +481,9 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE_NAME);
         const cached =
           (await cache.match(event.request, { ignoreSearch: true })) ||
-          (await cache.match(requestUrl.pathname, { ignoreSearch: true }));
+          (await cache.match(requestUrl.pathname, { ignoreSearch: true })) ||
+          (await caches.match(event.request, { ignoreSearch: true })) ||
+          (await caches.match(requestUrl.pathname, { ignoreSearch: true }));
         if (cached) return cached;
 
         try {
@@ -448,7 +500,7 @@ self.addEventListener('fetch', (event) => {
             return new Response('/* offline css */', { headers: { 'Content-Type': 'text/css' } });
           }
           if (requestUrl.pathname.endsWith('.js')) {
-            return new Response('/* offline script */', { headers: { 'Content-Type': 'application/javascript' } });
+            return new Response('', { status: 503, statusText: 'Offline Chunk Unavailable' });
           }
           return new Response(null, { status: 404 });
         }
@@ -494,21 +546,18 @@ self.addEventListener('fetch', (event) => {
         } catch {
           const cached =
             (await cache.match(event.request, { ignoreSearch: true })) ||
-            (await cache.match(requestUrl.pathname, { ignoreSearch: true }));
+            (await cache.match(requestUrl.pathname, { ignoreSearch: true })) ||
+            (await caches.match(event.request, { ignoreSearch: true }));
           if (cached) return cached;
-          return new Response(
-            event.request.destination === 'style' || requestUrl.pathname.endsWith('.css')
-              ? '/* offline css fallback */'
-              : '/* offline script fallback */',
-            {
-              headers: {
-                'Content-Type':
-                  event.request.destination === 'style' || requestUrl.pathname.endsWith('.css')
-                    ? 'text/css'
-                    : 'application/javascript',
-              },
-            }
-          );
+          if (event.request.destination === 'style' || requestUrl.pathname.endsWith('.css')) {
+            return new Response('/* offline css fallback */', {
+              headers: { 'Content-Type': 'text/css' },
+            });
+          }
+          return new Response('', {
+            status: 503,
+            statusText: 'Offline Script Unavailable',
+          });
         }
       })()
     );
@@ -554,8 +603,9 @@ self.addEventListener('fetch', (event) => {
         if (matchPath) return matchPath;
 
         if (event.request.destination === 'script' || requestUrl.pathname.endsWith('.js')) {
-          return new Response('/* offline script fallback */', {
-            headers: { 'Content-Type': 'application/javascript' },
+          return new Response('', {
+            status: 503,
+            statusText: 'Offline Script Unavailable',
           });
         }
         if (event.request.destination === 'style' || requestUrl.pathname.endsWith('.css')) {

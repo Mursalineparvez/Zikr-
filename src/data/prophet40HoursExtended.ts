@@ -30,7 +30,8 @@ export type SpecialCollectionId =
   | 'prophet-last-10-days'
   | 'prophet-children-biography'
   | 'prophet-family-47'
-  | 'prophet-enemies';
+  | 'prophet-enemies'
+  | 'rasuler-somoye-prithibi';
 
 export interface SeeratSpecialCollectionMeta {
   id: SpecialCollectionId;
@@ -155,6 +156,26 @@ export const SEERAT_SPECIAL_COLLECTIONS: SeeratSpecialCollectionMeta[] = [
     durationEn: '18 Adversaries · 18 Events',
     primarySourcesBn: 'সহীহ বুখারী, সহীহ মুসলিম, সিরাত ইবনে হিশাম, আল-বিদায়া ওয়ান নিহায়া ও তাফসির ইবনে কাছীর',
     primarySourcesEn: 'Sahih al-Bukhari, Sahih Muslim, Ibn Hisham, Al-Bidayah wan-Nihayah & Tafsir Ibn Kathir',
+  },
+  {
+    id: 'rasuler-somoye-prithibi',
+    volumeNoBn: 'সংকলন ০৬',
+    volumeNoEn: 'Collection 06',
+    titleBn: 'বিশ্ব-প্রেক্ষাপটে সীরাত কোষ: রাসূলের ﷺ সময়ে পৃথিবী (৫৭০–৬৩২ খ্রি.)',
+    titleEn: 'Seerah in Global Context: The World During the Era of the Prophet ﷺ (570–632 CE)',
+    arabicTitle: 'العالم في عهد النبي ﷺ : قراءة السيرة في السياق العالمي',
+    eraLabelBn: '৫৭০–৬৩২ খ্রিস্টাব্দ · নবুওয়াতকালীন সমকালীন বিশ্ব-ইতিহাস',
+    eraLabelEn: '570–632 CE · Global History Parallel to the Seerah',
+    summaryBn:
+      'নবীজি ﷺ-এর জন্ম থেকে ইন্তেকাল পর্যন্ত (৫৭০–৬৩২ খ্রি.) সমসাময়িক পৃথিবীর পূর্ণাঙ্গ চিত্র—পূর্ব রোম ও সাসানি পারস্যের মহাযুদ্ধ, হাবশা-ইয়েমেন-হীরা-গাসসান, বাংলার গৌড়-হর্ষবর্ধন-তাং চীন-জাপান-কোরিয়া-দক্ষিণ-পূর্ব এশিয়া, ইউরোপ-আফ্রিকা-আমেরিকা, ধর্ম-জ্ঞান-জলবায়ু-মহামারির কার্যকারণ শৃঙ্খল এবং ৫টি পরিশিষ্টসহ সম্পূর্ণ ১৮১ পৃষ্ঠার সচিত্র গ্রন্থ।',
+    summaryEn:
+      'A complete 181-page global historical companion to the Seerah (570–632 CE)—covering Byzantium and Sasanian Persia, Arabia’s neighbors, Bengal (Gauda/Shashanka), India, China, Korea, Japan, Southeast Asia, Europe, Africa, the Americas, global religions, science, climate/plague cause-effect chains, and 5 comprehensive appendices.',
+    partsCount: 7,
+    eventsCount: 30,
+    durationBn: '১৮১ পৃষ্ঠা · ৫ পর্ব ও ৫ পরিশিষ্ট',
+    durationEn: '181 Pages · 5 Parts & 5 Appendices',
+    primarySourcesBn: 'সীরাহ পড়ি টিম (ডিসেম্বর ২০২৬) · কুরআন, সহীহ বুখারী, ইবনে হিশাম, তাবারী ও সমকালীন বিশ্ব-ইতিহাস',
+    primarySourcesEn: 'Seerah Pori Team (Dec 2026) · Quran, Sahih al-Bukhari, Ibn Hisham, al-Tabari & World Chronicles',
   },
 ];
 

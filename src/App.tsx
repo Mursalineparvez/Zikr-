@@ -15,30 +15,30 @@ import { BottomNav } from './components/BottomNav';
 import { ZikirCounterView } from './components/ZikirCounterView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import type { OtherSubSection } from './components/OtherIslamicHubView';
-import { prefetchView, warmupViewsIdle } from './utils/viewPreloader';
+import { prefetchView, warmupViewsIdle, lazyWithAutoRetry } from './utils/viewPreloader';
 import { getSavedHighlights, mergeSavedHighlights } from './utils/savedItems';
 import { pushAppHistoryState, useBackLayer } from './utils/backNavigation';
 
 const ONBOARDING_STORAGE_KEY = 'zikr_onboarding_v1_completed';
 const TOUR_STORAGE_KEY = 'zikr_tour_v1_completed';
 
-// Code-split heavy non-initial views and modals to make initial app launch instantaneous
-const FirstTimeOnboarding = React.lazy(() => import('./components/FirstTimeOnboarding').then((m) => ({ default: m.FirstTimeOnboarding })));
-const GuidedAppTour = React.lazy(() => import('./components/FirstTimeOnboarding').then((m) => ({ default: m.GuidedAppTour })));
-const QuickScrollNavigator = React.lazy(() => import('./components/QuickScrollNavigator').then((m) => ({ default: m.QuickScrollNavigator })));
-const UniversalSelectionHighlighter = React.lazy(() => import('./components/UniversalSelectionHighlighter').then((m) => ({ default: m.UniversalSelectionHighlighter })));
-const QuranView = React.lazy(() => import('./components/QuranView').then((m) => ({ default: m.QuranView })));
-const SalatTimeView = React.lazy(() => import('./components/SalatTimeView').then((m) => ({ default: m.SalatTimeView })));
-const NamajView = React.lazy(() => import('./components/NamajView').then((m) => ({ default: m.NamajView })));
-const AamalTrackerView = React.lazy(() => import('./components/AamalTrackerView').then((m) => ({ default: m.AamalTrackerView })));
-const OtherIslamicHubView = React.lazy(() => import('./components/OtherIslamicHubView').then((m) => ({ default: m.OtherIslamicHubView })));
-const ZikrModal = React.lazy(() => import('./components/ZikrModal').then((m) => ({ default: m.ZikrModal })));
-const StandaloneExportModal = React.lazy(() => import('./components/StandaloneExportModal').then((m) => ({ default: m.StandaloneExportModal })));
-const HistoryReportModal = React.lazy(() => import('./components/HistoryReportModal').then((m) => ({ default: m.HistoryReportModal })));
-const ProfileModal = React.lazy(() => import('./components/ProfileModal').then((m) => ({ default: m.ProfileModal })));
-const AdminPanelModal = React.lazy(() => import('./components/AdminPanelModal').then((m) => ({ default: m.AdminPanelModal })));
-const ConfirmModal = React.lazy(() => import('./components/ConfirmModal').then((m) => ({ default: m.ConfirmModal })));
-const AppAssistantModal = React.lazy(() => import('./components/AppAssistantModal').then((m) => ({ default: m.AppAssistantModal })));
+// Code-split heavy non-initial views and modals with automatic retry & offline recovery
+const FirstTimeOnboarding = lazyWithAutoRetry(() => import('./components/FirstTimeOnboarding').then((m) => ({ default: m.FirstTimeOnboarding })), 'FirstTimeOnboarding', { silentOffline: true });
+const GuidedAppTour = lazyWithAutoRetry(() => import('./components/FirstTimeOnboarding').then((m) => ({ default: m.GuidedAppTour })), 'GuidedAppTour', { silentOffline: true });
+const QuickScrollNavigator = lazyWithAutoRetry(() => import('./components/QuickScrollNavigator').then((m) => ({ default: m.QuickScrollNavigator })), 'QuickScrollNavigator', { silentOffline: true });
+const UniversalSelectionHighlighter = lazyWithAutoRetry(() => import('./components/UniversalSelectionHighlighter').then((m) => ({ default: m.UniversalSelectionHighlighter })), 'UniversalSelectionHighlighter', { silentOffline: true });
+const QuranView = lazyWithAutoRetry(() => import('./components/QuranView').then((m) => ({ default: m.QuranView })), 'QuranView');
+const SalatTimeView = lazyWithAutoRetry(() => import('./components/SalatTimeView').then((m) => ({ default: m.SalatTimeView })), 'SalatTimeView');
+const NamajView = lazyWithAutoRetry(() => import('./components/NamajView').then((m) => ({ default: m.NamajView })), 'NamajView');
+const AamalTrackerView = lazyWithAutoRetry(() => import('./components/AamalTrackerView').then((m) => ({ default: m.AamalTrackerView })), 'AamalTrackerView');
+const OtherIslamicHubView = lazyWithAutoRetry(() => import('./components/OtherIslamicHubView').then((m) => ({ default: m.OtherIslamicHubView })), 'OtherIslamicHubView');
+const ZikrModal = lazyWithAutoRetry(() => import('./components/ZikrModal').then((m) => ({ default: m.ZikrModal })), 'ZikrModal');
+const StandaloneExportModal = lazyWithAutoRetry(() => import('./components/StandaloneExportModal').then((m) => ({ default: m.StandaloneExportModal })), 'StandaloneExportModal');
+const HistoryReportModal = lazyWithAutoRetry(() => import('./components/HistoryReportModal').then((m) => ({ default: m.HistoryReportModal })), 'HistoryReportModal');
+const ProfileModal = lazyWithAutoRetry(() => import('./components/ProfileModal').then((m) => ({ default: m.ProfileModal })), 'ProfileModal');
+const AdminPanelModal = lazyWithAutoRetry(() => import('./components/AdminPanelModal').then((m) => ({ default: m.AdminPanelModal })), 'AdminPanelModal');
+const ConfirmModal = lazyWithAutoRetry(() => import('./components/ConfirmModal').then((m) => ({ default: m.ConfirmModal })), 'ConfirmModal');
+const AppAssistantModal = lazyWithAutoRetry(() => import('./components/AppAssistantModal').then((m) => ({ default: m.AppAssistantModal })), 'AppAssistantModal');
 
 const AppViewLoadingFallback: React.FC<{ isDay: boolean; isBn?: boolean }> = ({ isDay, isBn = false }) => (
   <div className="flex flex-col items-center justify-center min-h-[350px] py-20 space-y-3">

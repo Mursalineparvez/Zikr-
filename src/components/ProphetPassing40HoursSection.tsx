@@ -39,6 +39,14 @@ import { soundHaptics } from '../utils/audioHaptics';
 import { ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { ProphetFamilyTreeView } from './ProphetFamilyTreeView';
+import { RasulerSomoyePrithibiReader } from './RasulerSomoyePrithibiReader';
+import {
+  RASULER_SOMOYE_PRITHIBI_CHAPTERS,
+  RASULER_SOMOYE_PRITHIBI_META,
+  RASULER_SOMOYE_PRITHIBI_PARTS,
+  formatFullBookAsText,
+  getBookChapterById,
+} from '../data/rasulerSomoyePrithibiBook';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
 
 interface ProphetPassing40HoursSectionProps {
@@ -132,6 +140,47 @@ const getCollectionData = (
       events: ENEMY_EVENTS,
     };
   }
+  if (id === 'rasuler-somoye-prithibi') {
+    const partIndexById = new Map<string, number>();
+    RASULER_SOMOYE_PRITHIBI_PARTS.forEach((p, idx) => partIndexById.set(p.id, idx + 1));
+    return {
+      parts: RASULER_SOMOYE_PRITHIBI_PARTS.map((p, idx) => ({
+        partNo: idx + 1,
+        dayTagBn: p.partNoBn,
+        dayTagEn: p.partNoBn,
+        titleBn: `${p.partNoBn} · ${p.titleBn}`,
+        titleEn: `${p.partNoBn} · ${p.titleBn}`,
+        arabicTitle: RASULER_SOMOYE_PRITHIBI_META.arabicTitle,
+        subtitleBn: p.subtitleBn,
+        subtitleEn: p.subtitleBn,
+        accentHex: p.accentHex,
+        eventCount: p.chapterIds.length,
+      })),
+      events: RASULER_SOMOYE_PRITHIBI_CHAPTERS.map((ch) => ({
+        no: ch.orderNo,
+        partNo: partIndexById.get(ch.partId) || 1,
+        timeContextBn: ch.pageRangeBn,
+        timeContextEn: ch.pageRangeBn,
+        titleBn: ch.titleBn,
+        titleEn: ch.titleBn,
+        pointsBn: ch.coreSummaryBn ? [ch.coreSummaryBn] : [],
+        pointsEn: ch.coreSummaryBn ? [ch.coreSummaryBn] : [],
+        detailedNarrativeBn: ch.subtitleBn,
+        detailedNarrativeEn: ch.subtitleBn,
+        extendedContextBn: '',
+        extendedContextEn: '',
+        locationBn: ch.partLabelBn,
+        locationEn: ch.partLabelBn,
+        keyFiguresBn: '',
+        keyFiguresEn: '',
+        reflectionBn: ch.closingNoteBn || '',
+        reflectionEn: ch.closingNoteBn || '',
+        sourceBn: RASULER_SOMOYE_PRITHIBI_META.publisherBn,
+        sourceEn: RASULER_SOMOYE_PRITHIBI_META.publisherBn,
+        references: [],
+      })),
+    };
+  }
   return {
     parts: PASSING_40_PARTS,
     events: PASSING_40_EVENTS.map((ev) => {
@@ -183,13 +232,39 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
   );
   const [visitedByCollection, setVisitedByCollection] = useState<
     Record<SpecialCollectionId, Record<number, boolean>>
-  >({
-    'prophet-40-hours': { 1: true },
-    'prophet-last-10-days': { 1: true },
-    'prophet-children-biography': { 1: true },
-    'prophet-family-47': { 1: true },
-    'prophet-enemies': { 1: true },
+  >(() => {
+    let rspVisited: Record<number, boolean> = { 1: true };
+    try {
+      const saved = localStorage.getItem('zikrmate_rsp_visited_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          rspVisited = { 1: true, ...parsed };
+        }
+      }
+    } catch {
+      // ignore localStorage read error
+    }
+    return {
+      'prophet-40-hours': { 1: true },
+      'prophet-last-10-days': { 1: true },
+      'prophet-children-biography': { 1: true },
+      'prophet-family-47': { 1: true },
+      'prophet-enemies': { 1: true },
+      'rasuler-somoye-prithibi': rspVisited,
+    };
   });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'zikrmate_rsp_visited_v1',
+        JSON.stringify(visitedByCollection['rasuler-somoye-prithibi'] || { 1: true })
+      );
+    } catch {
+      // ignore localStorage write error
+    }
+  }, [visitedByCollection]);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showArchivalDetails, setShowArchivalDetails] = useState<boolean>(false);
 
@@ -249,6 +324,7 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
   // Layer 2b: Mobile Event Reader pane (when navigated from Collection Index) -> returns to Index
   useBackLayer(
     isReaderOpen &&
+      activeCollectionId !== 'rasuler-somoye-prithibi' &&
       isMobileViewport &&
       !(activeCollectionId === 'prophet-family-47' && familyViewMode === 'tree') &&
       mobilePane === 'reader' &&
@@ -499,6 +575,24 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
   };
 
   const buildFullChronicleShare = (col: SeeratSpecialCollectionMeta): ShareableContent => {
+    if (col.id === 'rasuler-somoye-prithibi') {
+      return {
+        id: col.id,
+        badge: isBn ? 'সীরাতুন নবী ﷺ · বিশেষ গ্রন্থ সংকলন' : 'Seerat-un-Nabi ﷺ · Global Seerah Monograph',
+        title: isBn ? col.titleBn : col.titleEn,
+        subtitle: `${isBn ? col.eraLabelBn : col.eraLabelEn} · ${isBn ? col.durationBn : col.durationEn}`,
+        arabic: col.arabicTitle,
+        body: isBn ? col.summaryBn : col.summaryEn,
+        highlights: RASULER_SOMOYE_PRITHIBI_PARTS.map(
+          (part) =>
+            `${part.partNoBn} : ${part.titleBn} (${toBnNumber(part.chapterIds.length)}টি অধ্যায়)`
+        ),
+        reference: isBn ? col.primarySourcesBn : col.primarySourcesEn,
+        fullDocumentText: formatFullBookAsText(),
+        fileNamePrefix: 'Rasuler-Somoye-Prithibi-Full-Book',
+      };
+    }
+
     const { parts, events } = getCollectionData(col.id);
     const fullText = parts
       .map((part) => {
@@ -627,11 +721,11 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                   {isBn
                     ? `${toBnNumber(
                         SEERAT_SPECIAL_COLLECTIONS.reduce((sum, c) => sum + c.eventsCount, 0)
-                      )}টি প্রামাণ্য ঘটনা`
+                      )}টি অধ্যায় ও ঘটনা`
                     : `${SEERAT_SPECIAL_COLLECTIONS.reduce(
                         (sum, c) => sum + c.eventsCount,
                         0
-                      )} Verified Events`}
+                      )} Verified Chapters & Events`}
                 </span>
               </div>
 
@@ -774,6 +868,23 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                     aura: 'rgba(217, 119, 6, 0.08)',
                     bar: 'bg-gradient-to-r from-amber-500 to-yellow-400',
                     filigree: isDay ? 'text-amber-700/[0.06]' : 'text-amber-300/[0.07]',
+                  }
+                : idx === 5
+                ? {
+                    sealStroke: isDay ? '#0369a1' : '#38bdf8',
+                    sealFill: isDay ? '#F0F9FF' : '#082636',
+                    sealText: isDay
+                      ? 'text-sky-900 group-hover:text-white'
+                      : 'text-sky-200 group-hover:text-sky-950',
+                    sealHoverFill: isDay
+                      ? 'group-hover:fill-sky-700'
+                      : 'group-hover:fill-sky-300',
+                    kicker: isDay ? 'text-sky-800' : 'text-sky-300',
+                    topSheen:
+                      'linear-gradient(90deg, transparent 0%, rgba(3,105,161,0.5) 35%, rgba(217,119,6,0.5) 68%, transparent 100%)',
+                    aura: 'rgba(14, 116, 144, 0.09)',
+                    bar: 'bg-gradient-to-r from-sky-600 via-emerald-500 to-amber-400',
+                    filigree: isDay ? 'text-sky-800/[0.055]' : 'text-sky-300/[0.07]',
                   }
                 : {
                     sealStroke: isDay ? '#047857' : '#f59e0b',
@@ -957,7 +1068,11 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                         ·
                       </span>
                       <span className={isDay ? 'text-slate-600' : 'text-emerald-200/80'}>
-                        {isBn
+                        {col.id === 'rasuler-somoye-prithibi'
+                          ? isBn
+                            ? `${toBnNumber(col.eventsCount)} অধ্যায় ও পরিশিষ্ট`
+                            : `${col.eventsCount} Chapters & Appendices`
+                          : isBn
                           ? `${toBnNumber(col.eventsCount)} ঘটনা`
                           : `${col.eventsCount} Events`}
                       </span>
@@ -1042,7 +1157,11 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                           isDay ? 'text-emerald-700' : 'text-amber-300'
                         }`}
                       >
-                        {isBn
+                        {col.id === 'rasuler-somoye-prithibi'
+                          ? isBn
+                            ? `সব ${toBnNumber(col.eventsCount)}টি অধ্যায় →`
+                            : `All ${col.eventsCount} chapters →`
+                          : isBn
                           ? `সব ${toBnNumber(col.eventsCount)}টি ঘটনা →`
                           : `All ${col.eventsCount} events →`}
                       </button>
@@ -1053,7 +1172,17 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
                         <button
                           key={part.partNo}
                           type="button"
-                          onClick={() => openCollection(col.id, part.partNo, undefined, false)}
+                          onClick={() => {
+                            if (col.id === 'rasuler-somoye-prithibi') {
+                              const partMeta = RASULER_SOMOYE_PRITHIBI_PARTS[part.partNo - 1];
+                              const firstCh = partMeta
+                                ? getBookChapterById(partMeta.chapterIds[0])
+                                : undefined;
+                              openCollection(col.id, part.partNo, firstCh?.orderNo ?? 1, false);
+                              return;
+                            }
+                            openCollection(col.id, part.partNo, undefined, false);
+                          }}
                           className={`group/part text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                             isDay
                               ? 'bg-white hover:bg-emerald-50/70 border-slate-200/85 hover:border-emerald-300 text-slate-800 shadow-2xs'
@@ -1123,10 +1252,36 @@ export const ProphetPassing40HoursSection: React.FC<ProphetPassing40HoursSection
       </section>
 
       {/* ====================================================================
-          LEVEL 2: COLLECTION-AGNOSTIC FULL-VIEWPORT ARCHIVAL MANUSCRIPT READER
-          Supports Collection 01, 02 & 03 seamlessly
+          LEVEL 2A: DEDICATED FULL-BOOK GLOBAL SEERAH READER (Collection 06)
+          ==================================================================== */}
+      {isReaderOpen && activeCollectionId === 'rasuler-somoye-prithibi' && (
+        <RasulerSomoyePrithibiReader
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          soundEnabled={soundEnabled}
+          initialOrderNo={activeEventNo}
+          visitedChapters={visitedByCollection['rasuler-somoye-prithibi'] || { 1: true }}
+          onMarkVisited={(orderNo) => {
+            setVisitedByCollection((prev) => ({
+              ...prev,
+              'rasuler-somoye-prithibi': {
+                ...(prev['rasuler-somoye-prithibi'] || { 1: true }),
+                [orderNo]: true,
+              },
+            }));
+          }}
+          onClose={closeCollection}
+          onOpenShareModal={onOpenShareModal}
+        />
+      )}
+
+      {/* ====================================================================
+          LEVEL 2B: COLLECTION-AGNOSTIC FULL-VIEWPORT ARCHIVAL MANUSCRIPT READER
+          Supports Collection 01–05 seamlessly
           ==================================================================== */}
       {isReaderOpen &&
+        activeCollectionId &&
+        activeCollectionId !== 'rasuler-somoye-prithibi' &&
         activeCollectionMeta &&
         currentEvent &&
         currentPartMeta &&
