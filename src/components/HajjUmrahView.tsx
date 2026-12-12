@@ -46,6 +46,7 @@ import { LiveAnimationStudio } from './LiveAnimationStudio';
 import { ArabianIllustratedMapView } from './ArabianIllustratedMapView';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
+import { SahabiderHajjArchive } from './SahabiderHajjArchive';
 
 interface HajjUmrahViewProps {
   soundEnabled: boolean;
@@ -55,7 +56,7 @@ interface HajjUmrahViewProps {
   initialTab?: HajjTab;
 }
 
-type HajjTab = 'umrah_hub' | 'hajj_hub' | 'arabian_map' | 'home_journey_hub' | 'essentials_hub';
+type HajjTab = 'umrah_hub' | 'hajj_hub' | 'arabian_map' | 'home_journey_hub' | 'essentials_hub' | 'sahaba_hajj_book';
 type JourneySubTab = 'umrah_journey' | 'hajj_journey';
 
 interface HajjRoutePhotoItem {
@@ -374,8 +375,8 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
         </div>
       </div>
 
-      {/* 5 MASTER TABS */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 rounded-2xl bg-slate-200 dark:bg-[#081f24] border border-slate-300 dark:border-[#14424a] shadow-inner">
+      {/* 6 MASTER TABS */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 p-1.5 rounded-2xl bg-slate-200 dark:bg-[#081f24] border border-slate-300 dark:border-[#14424a] shadow-inner">
         <button
           onClick={() => {
             setActiveTab('umrah_hub');
@@ -441,7 +442,7 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
             setActiveTab('essentials_hub');
             if (soundEnabled) soundHaptics.playTap();
           }}
-          className={`py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-black transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer col-span-2 sm:col-span-1 lg:col-span-1 ${
+          className={`py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-black transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'essentials_hub'
               ? 'bg-gradient-to-r from-teal-700 to-emerald-800 text-white shadow-lg shadow-teal-950/30 scale-[1.02] border border-teal-400/50'
               : 'text-slate-700 dark:text-emerald-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-300/50 dark:hover:bg-[#0e2f36]'
@@ -449,6 +450,21 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
         >
           <span className="text-base">🎒</span>
           <span className="truncate">{isBn ? 'মিকাত ও ব্যাগ' : 'Essentials'}</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('sahaba_hajj_book');
+            if (soundEnabled) soundHaptics.playTap();
+          }}
+          className={`py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-black transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer col-span-2 sm:col-span-1 lg:col-span-1 ${
+            activeTab === 'sahaba_hajj_book'
+              ? 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-500/30 scale-[1.02] border border-amber-300'
+              : 'text-slate-700 dark:text-emerald-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-300/50 dark:hover:bg-[#0e2f36]'
+          }`}
+        >
+          <span className="text-base">📖</span>
+          <span className="truncate">{isBn ? 'সাহাবীদের হজ (৩ডি)' : 'Sahaba Hajj 3D'}</span>
         </button>
       </div>
 
@@ -1151,6 +1167,19 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
             </h3>
           </div>
         </div>
+      )}
+
+      {/* ======================================================= */}
+      {/* 📖 TAB 6: SAHABIDER HAJJ 3D BOOK ARCHIVE & READER       */}
+      {/* ======================================================= */}
+      {activeTab === 'sahaba_hajj_book' && (
+        <SahabiderHajjArchive
+          soundEnabled={soundEnabled}
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          voiceGender={voiceGender}
+          onOpenShareModal={(content, focus) => setShareState({ content, focus })}
+        />
       )}
       <ContentShareModal
         isOpen={!!shareState}
