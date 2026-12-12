@@ -8,6 +8,8 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Copy,
   List,
@@ -187,12 +189,14 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
   const [selectedNo, setSelectedNo] = useState<number>(1);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState<boolean>(false);
   const [isMobileIndexOpen, setIsMobileIndexOpen] = useState<boolean>(false);
+  const [mobileRangeIdx, setMobileRangeIdx] = useState<number>(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedArabicId, setCopiedArabicId] = useState<string | null>(null);
   const [showAqidahIntro, setShowAqidahIntro] = useState<boolean>(false);
 
   const detailTopRef = useRef<HTMLDivElement | null>(null);
   const portalScrollRef = useRef<HTMLDivElement | null>(null);
+  const mobileCarouselRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     try {
@@ -347,6 +351,40 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
     [activeItem.no]
   );
 
+  const activeIdxInFiltered = useMemo(
+    () => filteredItems.findIndex((i) => i.no === activeItem.no),
+    [filteredItems, activeItem.no]
+  );
+
+  const mobileChunks = useMemo(() => {
+    const chunkSize = 10;
+    const chunks: SahabaKaramatItem[][] = [];
+    for (let i = 0; i < filteredItems.length; i += chunkSize) {
+      chunks.push(filteredItems.slice(i, i + chunkSize));
+    }
+    return chunks;
+  }, [filteredItems]);
+
+  useEffect(() => {
+    if (mobileChunks.length === 0) {
+      setMobileRangeIdx(0);
+      return;
+    }
+    const foundIdx = mobileChunks.findIndex((chunk) =>
+      chunk.some((item) => item.no === activeItem.no)
+    );
+    if (foundIdx >= 0) {
+      setMobileRangeIdx(foundIdx);
+    } else {
+      setMobileRangeIdx((prev) => (prev < mobileChunks.length ? prev : 0));
+    }
+  }, [mobileChunks, activeItem.no]);
+
+  const activeMobileChunk = useMemo(
+    () => mobileChunks[mobileRangeIdx] || mobileChunks[0] || [],
+    [mobileChunks, mobileRangeIdx]
+  );
+
   const prevItem = activeIdxInAll > 0 ? SAHABA_KARAMAT_ALL[activeIdxInAll - 1] : null;
   const nextItem =
     activeIdxInAll >= 0 && activeIdxInAll < SAHABA_KARAMAT_ALL.length - 1
@@ -446,132 +484,157 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
         <div
           className={`p-4 sm:p-6 rounded-xl border ${cardSurface}`}
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1.5 min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold uppercase tracking-[0.11em]">
+          <div className="flex flex-col gap-3">
+            {/* Eyebrow Metadata + Read Status */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-[0.1em]">
                 <span className={`${warmAccentText} tabular-nums`}>
-                  {isBn ? `কারামাত #${formatNum(item.no, true)}` : `Karamat #${formatNum(item.no, true)}`}
+                  {isBn
+                    ? `কারামাত #${formatNum(item.no, true)}`
+                    : `Karamat #${formatNum(item.no, true)}`}
                 </span>
                 <span className={mutedText}>·</span>
                 <span className={accentText}>
                   {catMeta ? (isBn ? catMeta.titleBn : catMeta.titleEn) : ''}
                 </span>
                 <span className={mutedText}>·</span>
-                <span className={mutedText}>{isBn ? item.eraContextBn : item.eraContextEn}</span>
+                <span className={mutedText}>
+                  {isBn ? item.eraContextBn : item.eraContextEn}
+                </span>
               </div>
 
-              <h3
-                className={`text-lg sm:text-2xl font-black tracking-tight leading-snug ${
-                  isDay ? 'text-[#141413]' : 'text-white'
-                }`}
-              >
-                {isBn ? item.titleBn : item.titleEn}
-              </h3>
-
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-0.5">
-                <span className={`text-sm sm:text-base font-extrabold ${accentText}`}>
-                  {isBn ? item.sahabiNameBn : item.sahabiNameEn}
-                </span>
+              {isRead && (
                 <span
-                  dir="rtl"
-                  className={`font-arabic text-sm sm:text-base ${
-                    isDay ? 'text-[#5C5952]' : 'text-amber-200/85'
-                  }`}
+                  className={`inline-flex items-center gap-1 text-[11px] font-bold shrink-0 ${accentText}`}
                 >
-                  {item.sahabiNameAr}
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isBn ? 'পঠিত' : 'Read'}</span>
                 </span>
-              </div>
+              )}
             </div>
 
-            {/* Action toolbar */}
-            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-              {item.sahabaId && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenSahabiBio(item.sahabaId!)}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
-                    isDay
-                      ? 'bg-[#FBF9F5] border-[#D6CFC2] text-[#006747] hover:bg-[#006747] hover:text-white hover:border-[#006747]'
-                      : 'bg-[#05161a] border-emerald-800/70 text-emerald-300 hover:bg-emerald-600 hover:text-white'
-                  }`}
-                >
-                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                  <span>{isBn ? 'পূর্ণ জীবনী' : 'Read Bio'}</span>
-                  <ArrowUpRight className="w-3 h-3 shrink-0" />
-                </button>
-              )}
+            {/* Full-Width Editorial Title */}
+            <h3
+              className={`text-lg sm:text-2xl font-black tracking-tight leading-snug text-balance ${
+                isDay ? 'text-[#141413]' : 'text-white'
+              }`}
+            >
+              {isBn ? item.titleBn : item.titleEn}
+            </h3>
 
-              {item.secondarySahabaId && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenSahabiBio(item.secondarySahabaId!)}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
-                    isDay
-                      ? 'bg-[#FBF9F5] border-[#D6CFC2] text-[#006747] hover:bg-[#006747] hover:text-white hover:border-[#006747]'
-                      : 'bg-[#05161a] border-emerald-800/70 text-emerald-300 hover:bg-emerald-600 hover:text-white'
-                  }`}
-                >
-                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                  <span>{isBn ? '২য় সাহাবির জীবনী' : '2nd Bio'}</span>
-                  <ArrowUpRight className="w-3 h-3 shrink-0" />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => toggleReadStatus(item.id)}
-                className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
-                  isRead
-                    ? isDay
-                      ? 'bg-[#006747] text-white border-[#006747]'
-                      : 'bg-emerald-700 text-white border-emerald-500'
-                    : isDay
-                    ? 'bg-white border-[#D6CFC2] text-[#3F3D37] hover:border-[#006747]'
-                    : 'bg-[#05161a] border-teal-900 text-slate-300 hover:border-emerald-500'
+            {/* Sahabi Name & Arabic Calligraphy */}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <span className={`text-sm sm:text-base font-extrabold ${accentText}`}>
+                {isBn ? item.sahabiNameBn : item.sahabiNameEn}
+              </span>
+              <span
+                dir="rtl"
+                className={`font-arabic text-base sm:text-lg ${
+                  isDay ? 'text-[#5C5952]' : 'text-amber-200/85'
                 }`}
               >
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>{isRead ? (isBn ? 'পঠিত' : 'Read') : isBn ? 'পঠিত চিহ্ন' : 'Mark Read'}</span>
-              </button>
+                {item.sahabiNameAr}
+              </span>
+            </div>
 
-              <button
-                type="button"
-                onClick={() => handleCopyItem(item)}
-                className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
-                  isCopied
-                    ? isDay
-                      ? 'bg-[#006747] text-white border-[#006747]'
-                      : 'bg-emerald-700 text-white border-emerald-500'
-                    : isDay
-                    ? 'bg-white border-[#D6CFC2] text-[#3F3D37] hover:border-[#006747]'
-                    : 'bg-[#05161a] border-teal-900 text-slate-300 hover:border-emerald-500'
-                }`}
-              >
-                {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{isCopied ? (isBn ? 'কপি হয়েছে' : 'Copied') : isBn ? 'কপি' : 'Copy'}</span>
-              </button>
+            {/* Lead Hook */}
+            <p
+              className={`pt-3 border-t text-xs sm:text-sm font-medium leading-relaxed ${
+                isDay ? 'border-[#EFEAE0] text-[#3F3D37]' : 'border-teal-900/50 text-slate-300'
+              }`}
+            >
+              {isBn ? item.shortHookBn : item.shortHookEn}
+            </p>
 
-              {onOpenShareModal && (
-                <ShareDownloadButtons
-                  variant="compact"
-                  selectedLanguage={selectedLanguage}
-                  themeMode={themeMode}
-                  onShare={() => onOpenShareModal(buildKaramatShareContent(item, isBn), 'share')}
-                  onDownload={() =>
-                    onOpenShareModal(buildKaramatShareContent(item, isBn), 'download')
-                  }
-                />
-              )}
+            {/* Clean Dedicated Action Toolbar (Zero Collision Across All Viewports) */}
+            <div
+              className={`pt-3 border-t flex flex-wrap items-center justify-between gap-2 ${
+                isDay ? 'border-[#EFEAE0]' : 'border-teal-900/50'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                {item.sahabaId && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSahabiBio(item.sahabaId!)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap ${
+                      isDay
+                        ? 'bg-[#006747] border-[#006747] text-white hover:bg-[#00553a]'
+                        : 'bg-emerald-700 border-emerald-500 text-white hover:bg-emerald-600'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isBn ? 'পূর্ণ জীবনী' : 'Read Bio'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                )}
+
+                {item.secondarySahabaId && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSahabiBio(item.secondarySahabaId!)}
+                    className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
+                      isDay
+                        ? 'bg-[#FBF9F5] border-[#D6CFC2] text-[#006747] hover:bg-[#006747] hover:text-white hover:border-[#006747]'
+                        : 'bg-[#05161a] border-emerald-800/70 text-emerald-300 hover:bg-emerald-600 hover:text-white'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isBn ? '২য় সাহাবির জীবনী' : '2nd Bio'}</span>
+                    <ArrowUpRight className="w-3 h-3 shrink-0" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => toggleReadStatus(item.id)}
+                  className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
+                    isRead
+                      ? isDay
+                        ? 'bg-[#EAF4EE] text-[#006747] border-[#B8D8C6]'
+                        : 'bg-emerald-950/70 text-emerald-300 border-emerald-700/70'
+                      : isDay
+                      ? 'bg-white border-[#D6CFC2] text-[#3F3D37] hover:border-[#006747]'
+                      : 'bg-[#05161a] border-teal-900 text-slate-300 hover:border-emerald-500'
+                  }`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isRead ? (isBn ? 'পঠিত' : 'Read') : isBn ? 'পঠিত চিহ্ন' : 'Mark Read'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyItem(item)}
+                  className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
+                    isCopied
+                      ? isDay
+                        ? 'bg-[#006747] text-white border-[#006747]'
+                        : 'bg-emerald-700 text-white border-emerald-500'
+                      : isDay
+                      ? 'bg-white border-[#D6CFC2] text-[#3F3D37] hover:border-[#006747]'
+                      : 'bg-[#05161a] border-teal-900 text-slate-300 hover:border-emerald-500'
+                  }`}
+                >
+                  {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{isCopied ? (isBn ? 'কপি হয়েছে' : 'Copied') : isBn ? 'কপি' : 'Copy'}</span>
+                </button>
+
+                {onOpenShareModal && (
+                  <ShareDownloadButtons
+                    variant="compact"
+                    selectedLanguage={selectedLanguage}
+                    themeMode={themeMode}
+                    onShare={() => onOpenShareModal(buildKaramatShareContent(item, isBn), 'share')}
+                    onDownload={() =>
+                      onOpenShareModal(buildKaramatShareContent(item, isBn), 'download')
+                    }
+                  />
+                )}
+              </div>
             </div>
           </div>
-
-          <p
-            className={`mt-3 pt-3 border-t text-xs sm:text-sm font-medium leading-relaxed ${
-              isDay ? 'border-[#EFEAE0] text-[#3F3D37]' : 'border-teal-900/50 text-slate-300'
-            }`}
-          >
-            {isBn ? item.shortHookBn : item.shortHookEn}
-          </p>
 
           {/* 3-Column Archival Metadata Grid */}
           <div
@@ -1226,46 +1289,185 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
               </div>
             </div>
 
-            {/* Compact Quick Number Grid (Mobile & Desktop Fast Jump) */}
-            <div className="lg:hidden space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className={mutedText}>
-                  {isBn
-                    ? `দ্রুত ঘটনা নির্বাচন (#০১ - #${formatNum(SAHABA_KARAMAT_ALL.length, true)}):`
-                    : `Quick Select (#01 - #${SAHABA_KARAMAT_ALL.length}):`}
-                </span>
-                <span className={`${warmAccentText} tabular-nums`}>
-                  #{formatNum(activeItem.no, true)} / {formatNum(SAHABA_KARAMAT_ALL.length)}
-                </span>
+            {/* Compact Archival Event Navigator Dock (Mobile & Tablet) */}
+            <div className={`lg:hidden rounded-xl border p-3 space-y-3 ${subSurface}`}>
+              {/* Top Bar: Stepper + Title + Full Index Drawer Button */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className={`text-[10px] font-black uppercase tracking-[0.12em] ${warmAccentText}`}>
+                    {isBn
+                      ? `ঘটনা সূচি · #${formatNum(activeItem.no, true)} / ${formatNum(SAHABA_KARAMAT_ALL.length)}`
+                      : `Event Navigator · #${formatNum(activeItem.no, true)} / ${SAHABA_KARAMAT_ALL.length}`}
+                  </div>
+                  <div className={`text-xs font-extrabold truncate mt-0.5 ${accentText}`}>
+                    {isBn ? activeItem.sahabiNameBn : activeItem.sahabiNameEn}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={!prevItem}
+                    onClick={() => prevItem && handleSelectItem(prevItem.no, false)}
+                    aria-label={isBn ? 'পূর্ববর্তী ঘটনা' : 'Previous event'}
+                    className={`w-8 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition disabled:opacity-35 ${
+                      isDay
+                        ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747]'
+                        : 'bg-[#082026] border-teal-900 text-slate-200 hover:border-emerald-400'
+                    }`}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <span className={`text-[11px] font-black tabular-nums px-1 ${mutedText}`}>
+                    {activeIdxInFiltered >= 0
+                      ? `${formatNum(activeIdxInFiltered + 1)}/${formatNum(filteredItems.length)}`
+                      : `০/${formatNum(filteredItems.length)}`}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={!nextItem}
+                    onClick={() => nextItem && handleSelectItem(nextItem.no, false)}
+                    aria-label={isBn ? 'পরবর্তী ঘটনা' : 'Next event'}
+                    className={`w-8 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition disabled:opacity-35 ${
+                      isDay
+                        ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747]'
+                        : 'bg-[#082026] border-teal-900 text-slate-200 hover:border-emerald-400'
+                    }`}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) soundHaptics.playTap();
+                      setIsMobileIndexOpen(true);
+                    }}
+                    className={`px-2.5 h-8 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition whitespace-nowrap ${
+                      isDay
+                        ? 'bg-[#006747] border-[#006747] text-white'
+                        : 'bg-emerald-700 border-emerald-500 text-white'
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isBn ? 'সূচিপত্র' : 'Index'}</span>
+                  </button>
+                </div>
               </div>
-              <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5">
-                {filteredItems.map((item) => {
-                  const isActive = item.no === activeItem.no;
-                  const isRead = Boolean(readIds[item.id]);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelectItem(item.no, true)}
-                      className={`py-1.5 px-1 rounded-lg border text-xs font-extrabold tabular-nums cursor-pointer transition relative ${
-                        isActive
-                          ? isDay
-                            ? 'bg-[#006747] text-white border-[#006747]'
-                            : 'bg-emerald-700 text-white border-emerald-400'
-                          : isRead
-                          ? isDay
-                            ? 'bg-[#EAF4EE] text-[#006747] border-[#B8D8C6]'
-                            : 'bg-emerald-950/60 text-emerald-300 border-emerald-800/70'
-                          : isDay
-                          ? 'bg-white text-[#1A1A1A] border-[#E5E0D5]'
-                          : 'bg-[#05161a] text-slate-300 border-teal-900/60'
-                      }`}
-                    >
-                      {formatNum(item.no, true)}
-                    </button>
-                  );
-                })}
-              </div>
+
+              {/* Decade / Group Range Selector Strip (shown when > 10 items) */}
+              {mobileChunks.length > 1 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+                  {mobileChunks.map((chunk, cIdx) => {
+                    const firstNo = chunk[0]?.no ?? 1;
+                    const lastNo = chunk[chunk.length - 1]?.no ?? firstNo;
+                    const isChunkActive = cIdx === mobileRangeIdx;
+                    const hasSelectedItem = chunk.some((i) => i.no === activeItem.no);
+                    return (
+                      <button
+                        key={`range-${firstNo}-${lastNo}`}
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) soundHaptics.playTap();
+                          setMobileRangeIdx(cIdx);
+                          mobileCarouselRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-extrabold tabular-nums whitespace-nowrap shrink-0 cursor-pointer transition ${
+                          isChunkActive
+                            ? isDay
+                              ? 'bg-[#9A3412] text-white border-[#9A3412]'
+                              : 'bg-amber-500 text-slate-950 border-amber-400'
+                            : hasSelectedItem
+                            ? isDay
+                              ? 'bg-[#EAF4EE] text-[#006747] border-[#B8D8C6]'
+                              : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/70'
+                            : isDay
+                            ? 'bg-white text-[#5C5952] border-[#E5E0D5]'
+                            : 'bg-[#082026] text-slate-300 border-teal-900/60'
+                        }`}
+                      >
+                        {formatNum(firstNo, true)}–{formatNum(lastNo, true)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Horizontal Scannable Preview Carousel (Active 10-Item Window) */}
+              {activeMobileChunk.length === 0 ? (
+                <div className={`p-3 rounded-lg border text-center text-xs ${cardSurface} ${mutedText}`}>
+                  {isBn ? 'কোনো ঘটনা পাওয়া যায়নি।' : 'No matching events found.'}
+                </div>
+              ) : (
+                <div
+                  ref={mobileCarouselRef}
+                  className="flex items-stretch gap-2 overflow-x-auto snap-x snap-mandatory pb-1"
+                >
+                  {activeMobileChunk.map((item) => {
+                    const isActive = item.no === activeItem.no;
+                    const isRead = Boolean(readIds[item.id]);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectItem(item.no, true)}
+                        className={`min-w-[168px] max-w-[184px] snap-start text-left p-2.5 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-1.5 shrink-0 ${
+                          isActive
+                            ? isDay
+                              ? 'bg-[#006747] text-white border-[#006747] shadow-sm'
+                              : 'bg-emerald-700 text-white border-emerald-400 shadow-sm'
+                            : isRead
+                            ? isDay
+                              ? 'bg-[#F4FAF6] text-[#1A1A1A] border-[#B8D8C6]'
+                              : 'bg-emerald-950/40 text-slate-100 border-emerald-800/70'
+                            : isDay
+                            ? 'bg-white text-[#1A1A1A] border-[#E5E0D5] hover:border-[#006747]/50'
+                            : 'bg-[#082026] text-slate-200 border-teal-900/60 hover:border-emerald-500/50'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={`text-[11px] font-black tabular-nums ${
+                              isActive ? 'text-amber-200' : warmAccentText
+                            }`}
+                          >
+                            #{formatNum(item.no, true)}
+                          </span>
+                          {isRead && (
+                            <Check
+                              className={`w-3.5 h-3.5 shrink-0 ${
+                                isActive ? 'text-amber-200' : accentText
+                              }`}
+                            />
+                          )}
+                        </div>
+                        <div className="space-y-0.5">
+                          <div
+                            className={`text-[11px] font-extrabold truncate ${
+                              isActive ? 'text-white' : accentText
+                            }`}
+                          >
+                            {isBn ? item.sahabiNameBn : item.sahabiNameEn}
+                          </div>
+                          <p
+                            className={`text-[11px] font-semibold leading-snug line-clamp-2 ${
+                              isActive
+                                ? 'text-emerald-50/90'
+                                : isDay
+                                ? 'text-[#3F3D37]'
+                                : 'text-slate-300'
+                            }`}
+                          >
+                            {isBn ? item.titleBn : item.titleEn}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Master-Detail Split View */}
@@ -1421,37 +1623,6 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
                 {renderIndexList(true, false)}
               </aside>
 
-              {/* Mobile Index Drawer */}
-              {isMobileIndexOpen && (
-                <div className="lg:hidden fixed inset-0 z-[110] flex">
-                  <div
-                    className="fixed inset-0 bg-black/50"
-                    onClick={() => setIsMobileIndexOpen(false)}
-                  />
-                  <div
-                    className={`relative z-10 w-[85vw] max-w-sm h-full flex flex-col border-r p-3 overflow-y-auto ${
-                      isDay ? 'bg-[#F4EFE4] border-[#E5E0D5]' : 'bg-[#05161a] border-teal-900'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-current/10">
-                      <span className={`text-xs font-black ${accentText}`}>
-                        {isBn
-                          ? `${formatNum(SAHABA_KARAMAT_ALL.length)}টি কারামাত সূচি`
-                          : `${SAHABA_KARAMAT_ALL.length} Karamat Index`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setIsMobileIndexOpen(false)}
-                        className="p-1.5 rounded-lg border border-current/15 cursor-pointer"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                    {renderIndexList(true, false)}
-                  </div>
-                </div>
-              )}
-
               {/* Scrollable Main Content */}
               <div
                 ref={portalScrollRef}
@@ -1460,6 +1631,88 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
                 <div className="max-w-3xl mx-auto pb-8">
                   {renderArticleDetail(activeItem, true)}
                 </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* MOBILE SEARCHABLE FULL INDEX DRAWER (Works Both Inline & Fullscreen) */}
+      {isMobileIndexOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="lg:hidden fixed inset-0 z-[120] flex">
+            <div
+              className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+              onClick={() => setIsMobileIndexOpen(false)}
+            />
+            <div
+              className={`relative z-10 w-[88vw] max-w-sm h-full flex flex-col border-r p-3.5 shadow-2xl ${
+                isDay
+                  ? 'bg-[#F4EFE4] border-[#E5E0D5] text-[#1A1A1A]'
+                  : 'bg-[#05161a] border-teal-900 text-slate-100'
+              }`}
+            >
+              <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-current/10 shrink-0">
+                <div>
+                  <span className={`text-xs font-black block ${accentText}`}>
+                    {isBn
+                      ? `${formatNum(SAHABA_KARAMAT_ALL.length)}টি কারামাতের পূর্ণ সূচি`
+                      : `${SAHABA_KARAMAT_ALL.length} Karamat Full Index`}
+                  </span>
+                  <span className={`text-[10px] font-bold tabular-nums ${mutedText}`}>
+                    {isBn
+                      ? `পঠিত ${formatNum(readCount)} / ${formatNum(SAHABA_KARAMAT_ALL.length)}`
+                      : `Read ${readCount} / ${SAHABA_KARAMAT_ALL.length}`}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileIndexOpen(false)}
+                  aria-label={isBn ? 'সূচি বন্ধ করুন' : 'Close index'}
+                  className="p-1.5 rounded-lg border border-current/15 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="mb-2.5 space-y-2 shrink-0">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={isBn ? 'সাহাবি বা ঘটনা খুঁজুন...' : 'Search Companion or event...'}
+                  className={`w-full px-3 py-1.5 rounded-lg border text-xs outline-none ${
+                    isDay
+                      ? 'bg-white border-[#D6CFC2] text-[#1A1A1A]'
+                      : 'bg-[#082026] border-teal-900 text-slate-100'
+                  }`}
+                />
+                <select
+                  aria-label={isBn ? 'বিভাগ নির্বাচন' : 'Filter by category'}
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value as KaramatFilter)}
+                  className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold outline-none cursor-pointer ${
+                    isDay
+                      ? 'bg-white border-[#D6CFC2] text-[#1A1A1A]'
+                      : 'bg-[#082026] border-teal-900 text-slate-100'
+                  }`}
+                >
+                  <option value="all">
+                    {isBn
+                      ? `সকল বিভাগ (${formatNum(SAHABA_KARAMAT_ALL.length)})`
+                      : `All Categories (${SAHABA_KARAMAT_ALL.length})`}
+                  </option>
+                  {KARAMAT_CATEGORIES.map((cat) => (
+                    <option key={cat.key} value={cat.key}>
+                      {isBn ? cat.titleBn : cat.titleEn} ({formatNum(categoryCounts[cat.key])})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
+                {renderIndexList(true, !isFullscreenOpen)}
               </div>
             </div>
           </div>,
