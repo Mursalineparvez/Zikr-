@@ -464,7 +464,7 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
           }`}
         >
           <span className="text-base">📖</span>
-          <span className="truncate">{isBn ? 'সাহাবীদের হজ (৩ডি)' : 'Sahaba Hajj 3D'}</span>
+          <span className="truncate">{isBn ? 'সাহাবীদের হজ ও উমরাহ' : 'Sahaba Hajj Book'}</span>
         </button>
       </div>
 
@@ -1170,7 +1170,7 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
       )}
 
       {/* ======================================================= */}
-      {/* 📖 TAB 6: SAHABIDER HAJJ 3D BOOK ARCHIVE & READER       */}
+      {/* 📖 TAB 6: SAHABIDER HAJJ BOOK ARCHIVE & READER           */}
       {/* ======================================================= */}
       {activeTab === 'sahaba_hajj_book' && (
         <SahabiderHajjArchive

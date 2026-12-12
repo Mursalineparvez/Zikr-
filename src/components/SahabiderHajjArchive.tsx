@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import {
   BookOpen,
   Search,
@@ -18,14 +17,14 @@ import {
   ArrowUp,
   UserCheck,
   Type,
-  Compass,
+  FileText,
+  List,
 } from 'lucide-react';
 import type { ThemeMode, ZikrLanguage } from '../types';
 import { soundHaptics, playArabicVoice, VoiceGender } from '../utils/audioHaptics';
 import type { ShareableContent } from '../utils/shareDownload';
 import { ShareDownloadButtons } from './ContentShareModal';
 import { copyToClipboard } from '../utils/clipboard';
-import { SahabiderHajjScene3D } from './SahabiderHajjScene3D';
 import {
   SAHABIDER_HAJJ_METADATA,
   SAHABIDER_HAJJ_FOREWORD,
@@ -54,6 +53,7 @@ interface SahabiderHajjArchiveProps {
 
 type ArchiveSubTab = 'chapters' | 'reader' | 'foreword' | 'appendices' | 'search';
 type AppendixSubTab = 'timeline' | 'bibliography' | 'sahabi' | 'masail' | 'author';
+type ChapterViewMode = 'index' | 'continuous';
 type FontScale = 'sm' | 'md' | 'lg';
 
 const READ_STORAGE_KEY = 'zikrmate_sahabider_hajj_read_v1';
@@ -71,10 +71,10 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
 }) => {
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn';
-  const prefersReducedMotion = useReducedMotion();
 
   const [subTab, setSubTab] = useState<ArchiveSubTab>('chapters');
   const [appendixTab, setAppendixTab] = useState<AppendixSubTab>('timeline');
+  const [chapterViewMode, setChapterViewMode] = useState<ChapterViewMode>('index');
   const [selectedChapter, setSelectedChapter] = useState<number>(1);
   const [selectedEventId, setSelectedEventId] = useState<number>(() => {
     try {
@@ -145,7 +145,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
     setSubTab('reader');
     if (soundEnabled) soundHaptics.playTap();
     setTimeout(() => {
-      readerTopRef.current?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      readerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
   };
 
@@ -168,9 +168,14 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
     [activeEvent.chapterNumber]
   );
 
+  const activeEventChapterEvents = useMemo(
+    () => getEventsForChapter(activeEvent.chapterNumber),
+    [activeEvent.chapterNumber]
+  );
+
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
-    return searchSahabiderHajjEvents(searchQuery).slice(0, 40);
+    return searchSahabiderHajjEvents(searchQuery).slice(0, 45);
   }, [searchQuery]);
 
   const matchingSahabis = useMemo(() => {
@@ -189,7 +194,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
     fontScale === 'sm'
       ? 'text-[15px] leading-[1.85]'
       : fontScale === 'lg'
-      ? 'text-[19px] sm:text-[20px] leading-[1.95]'
+      ? 'text-[18px] sm:text-[19.5px] leading-[1.95]'
       : 'text-[16px] sm:text-[17px] leading-[1.9]';
 
   const handleShareEvent = (ev: SahabiHajjEvent, focus: 'share' | 'download') => {
@@ -209,9 +214,34 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
           .map((b) => b.textBn)
           .join('\n\n'),
         highlights: ev.masalah ? [`মাসআলা (${ev.masalah.numberBn}): ${ev.masalah.textBn}`] : undefined,
-        reference: `সূত্র: ${ev.sourceRefBn} · পৃষ্ঠা ${ev.pageNumber}`,
+        reference: `সূত্র: ${ev.sourceRefBn} · পৃষ্ঠা ${toBnDigits(ev.pageNumber)}`,
         fullDocumentText: plain,
         fileNamePrefix: `Sahabider-Hajj-Event-${ev.id}`,
+      },
+      focus
+    );
+  };
+
+  const handleShareChapter = (chapterNum: number, focus: 'share' | 'download') => {
+    const ch = SAHABIDER_HAJJ_CHAPTERS.find((c) => c.number === chapterNum);
+    const events = getEventsForChapter(chapterNum);
+    if (!ch) return;
+    const fullText = [
+      `${SAHABIDER_HAJJ_METADATA.bookTitleBn} — ${ch.labelBn}: ${ch.titleBn}`,
+      `পৃষ্ঠা ${toBnDigits(ch.pageNumber)} থেকে · মোট ${toBnDigits(events.length)}টি ঘটনা`,
+      '',
+      ...events.map((ev) => formatSahabiEventPlainText(ev)),
+    ].join('\n\n────────────────────────\n\n');
+
+    onOpenShareModal(
+      {
+        badge: `${SAHABIDER_HAJJ_METADATA.bookTitleBn} · ${ch.labelBn}`,
+        title: ch.titleBn,
+        subtitle: `${toBnDigits(events.length)}টি প্রামাণ্য ঘটনা`,
+        body: `${ch.labelBn}: ${ch.titleBn} — সম্পূর্ণ অধ্যায়ের বিস্তারিত পাঠ।`,
+        reference: `পৃষ্ঠা ${toBnDigits(ch.pageNumber)} · ${SAHABIDER_HAJJ_METADATA.authorBn}`,
+        fullDocumentText: fullText,
+        fileNamePrefix: `Sahabider-Hajj-Chapter-${ch.number}`,
       },
       focus
     );
@@ -252,18 +282,23 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
       return (
         <div
           key={keyPrefix}
-          className={`my-5 rounded-2xl border p-5 sm:p-6 space-y-3.5 ${
+          className={`my-5 rounded-xl border p-4 sm:p-6 space-y-3 ${
             isDay
-              ? 'bg-[#f8f6f0] border-[#dcd3be] text-slate-900'
-              : 'bg-[#071f25] border-[#1b4a54] text-amber-50'
+              ? 'bg-[#F7F4EE] border-[#DED5C3] text-stone-900'
+              : 'bg-[#06181c] border-[#1b4a54] text-amber-50'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/5 dark:border-white/10">
+          <div
+            className={`flex items-center justify-between gap-2 pb-2.5 border-b ${
+              isDay ? 'border-stone-200/80' : 'border-white/10'
+            }`}
+          >
             <span className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
-              {blk.sourceRefBn || (isBn ? 'আরবি পাঠ / দলীল' : 'Arabic Text')}
+              {blk.sourceRefBn || (isBn ? 'আরবি পাঠ ও দলীল' : 'Arabic Text')}
             </span>
             <div className="flex items-center gap-1.5">
               <button
+                type="button"
                 onClick={() => handleSpeak(blk.arabic)}
                 className={`p-2 rounded-lg border cursor-pointer transition active:scale-95 ${
                   isDay
@@ -275,22 +310,28 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                 <Volume2 className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={() => handleCopy(blk.arabic, `${keyPrefix}_ar`)}
                 className={`p-2 rounded-lg border cursor-pointer transition active:scale-95 ${
                   isDay
-                    ? 'bg-white text-slate-700 border-stone-300 hover:bg-stone-100'
+                    ? 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
                     : 'bg-[#0c2d35] text-emerald-200 border-[#1c4b56] hover:bg-[#123c46]'
                 }`}
                 title={isBn ? 'আরবি কপি করুন' : 'Copy Arabic'}
               >
-                {copiedId === `${keyPrefix}_ar` ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                {copiedId === `${keyPrefix}_ar` ? (
+                  <Check className="w-4 h-4 text-emerald-500" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
 
           <p
             dir="rtl"
-            className={`font-arabic text-2xl sm:text-[27px] leading-[2.15] text-right font-bold ${
+            lang="ar"
+            className={`font-arabic text-xl sm:text-[26px] leading-[2.1] text-right font-bold ${
               isDay ? 'text-[#064e3b]' : 'text-amber-100'
             }`}
           >
@@ -298,7 +339,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
           </p>
 
           {blk.translationBn && (
-            <p className={`text-sm sm:text-base font-medium leading-relaxed ${isDay ? 'text-slate-800' : 'text-emerald-100'}`}>
+            <p className={`text-sm sm:text-base font-medium leading-relaxed ${isDay ? 'text-stone-800' : 'text-emerald-100'}`}>
               {blk.translationBn}
             </p>
           )}
@@ -312,8 +353,8 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
           key={keyPrefix}
           className={`my-4 rounded-xl border p-4 sm:p-5 text-sm leading-relaxed ${
             isDay
-              ? 'bg-[#f4f7f5] border-[#cde0d8] text-slate-700'
-              : 'bg-[#081d22] border-[#163f47] text-emerald-200/90'
+              ? 'bg-[#F4F7F5] border-[#CDE0D8] text-stone-700'
+              : 'bg-[#06181c] border-[#163f47] text-emerald-200/90'
           }`}
         >
           <p className={`text-xs font-bold mb-1.5 ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
@@ -327,45 +368,133 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
     return (
       <p
         key={keyPrefix}
-        className={`${bodyTextClass} ${isDay ? 'text-slate-800' : 'text-slate-100/95'}`}
+        className={`${bodyTextClass} ${isDay ? 'text-stone-800' : 'text-stone-100/95'}`}
       >
         {blk.textBn}
       </p>
     );
   };
 
+  const renderEventArticleBody = (ev: SahabiHajjEvent, keyPrefix: string) => (
+    <div className="space-y-4">
+      <div className="space-y-4">
+        {ev.blocks.map((blk, bIdx) => renderContentBlock(blk, `${keyPrefix}_blk_${bIdx}`))}
+      </div>
+
+      {ev.masalah && (
+        <div
+          className={`mt-5 rounded-xl border p-4 sm:p-5 space-y-2 ${
+            isDay
+              ? 'bg-[#F2F8F4] border-[#BAD7C6] text-stone-900'
+              : 'bg-[#06201a] border-emerald-500/40 text-white'
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between gap-2 pb-2 border-b ${
+              isDay ? 'border-emerald-900/10' : 'border-white/10'
+            }`}
+          >
+            <span className={`text-xs sm:text-sm font-black ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+              মাসআলা (ঘটনা থেকে প্রাপ্ত শিক্ষা)
+            </span>
+            <span className={`text-xs font-bold tabular-nums ${isDay ? 'text-stone-600' : 'text-emerald-300'}`}>
+              নং {ev.masalah.numberBn}
+            </span>
+          </div>
+          <p className={`text-sm sm:text-base font-semibold leading-relaxed ${isDay ? 'text-stone-900' : 'text-emerald-50'}`}>
+            {ev.masalah.textBn}
+          </p>
+        </div>
+      )}
+
+      {ev.sourceRefBn && (
+        <div
+          className={`mt-4 rounded-xl border p-3.5 sm:p-4 text-xs sm:text-sm space-y-1 ${
+            isDay
+              ? 'bg-stone-50 border-stone-200 text-stone-700'
+              : 'bg-[#05161a] border-[#133a43] text-stone-300'
+          }`}
+        >
+          <p className={`font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>সূত্র</p>
+          <p className="leading-relaxed">{ev.sourceRefBn}</p>
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div ref={readerTopRef} className="space-y-6">
-      {/* Archival Book Header & 3D Sanctuary Diorama */}
+    <div ref={readerTopRef} className="space-y-5">
+      {/* =================================================================== */}
+      {/* EDITORIAL BOOK MASTHEAD                                             */}
+      {/* =================================================================== */}
       <section
-        className={`rounded-2xl border p-4 sm:p-6 space-y-5 ${
-          isDay ? 'bg-white border-stone-200' : 'bg-[#082026] border-[#16414b]'
+        className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${
+          isDay ? 'bg-[#FBF9F5] border-stone-200 text-stone-900' : 'bg-[#071c20] border-[#153e46] text-stone-100'
         }`}
       >
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 flex-1">
-            <p className={`text-xs font-semibold tabular-nums ${isDay ? 'text-emerald-700' : 'text-amber-300'}`}>
-              {SAHABIDER_HAJJ_METADATA.publisherBn} · ৯টি অধ্যায় · ১১৫টি ঘটনা · ২৭৫ পৃষ্ঠা · পঠিত {toBnDigits(totalReadCount)}/{toBnDigits(115)} ({toBnDigits(overallProgressPct)}%)
-            </p>
+            <div className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+              <span>{SAHABIDER_HAJJ_METADATA.publisherBn}</span>
+              <span aria-hidden="true">·</span>
+              <span>৯টি অধ্যায়</span>
+              <span aria-hidden="true">·</span>
+              <span>১১৫টি ঘটনা</span>
+              <span aria-hidden="true">·</span>
+              <span>২৭৫ পৃষ্ঠা</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                পঠিত {toBnDigits(totalReadCount)}/{toBnDigits(115)} ({toBnDigits(overallProgressPct)}%)
+              </span>
+            </div>
+
             <h2
-              className={`text-xl sm:text-3xl font-black tracking-tight text-balance ${
-                isDay ? 'text-[#00593d]' : 'text-white'
+              className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug text-balance ${
+                isDay ? 'text-stone-950' : 'text-white'
               }`}
             >
               {SAHABIDER_HAJJ_METADATA.bookTitleBn} : {SAHABIDER_HAJJ_METADATA.subtitleBn}
             </h2>
-            <p className={`text-xs sm:text-sm ${isDay ? 'text-slate-600' : 'text-emerald-200/80'}`}>
+
+            <p className={`text-xs sm:text-sm ${isDay ? 'text-stone-600' : 'text-emerald-200/80'}`}>
               লেখক: {SAHABIDER_HAJJ_METADATA.authorBn} · প্রকাশকাল: {SAHABIDER_HAJJ_METADATA.publishedDateBn}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => openEventReader(selectedEventId)}
+              className={`px-3.5 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${
+                isDay
+                  ? 'bg-[#006747] border-[#00553a] text-white hover:bg-[#005338]'
+                  : 'bg-amber-400 border-amber-300 text-slate-950 hover:bg-amber-300'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>
+                {totalReadCount > 0
+                  ? `পড়া চালিয়ে যান (#${activeEvent.numberBn})`
+                  : 'পড়া শুরু করুন (#১)'}
+              </span>
+            </button>
+
             <ShareDownloadButtons
               variant="compact"
               selectedLanguage={selectedLanguage}
               themeMode={themeMode}
               onShare={() => handleShareWholeBook('share')}
               onDownload={() => handleShareWholeBook('download')}
+            />
+          </div>
+        </div>
+
+        {/* Reading Progress Bar */}
+        <div className="space-y-1">
+          <div className={`w-full h-1.5 rounded-full overflow-hidden ${isDay ? 'bg-stone-200' : 'bg-[#051519]'}`}>
+            <div
+              className={`h-full transition-all duration-300 ${isDay ? 'bg-[#006747]' : 'bg-amber-400'}`}
+              style={{ width: `${Math.max(overallProgressPct, totalReadCount > 0 ? 2 : 0)}%` }}
             />
           </div>
         </div>
@@ -378,7 +507,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
         >
           {(
             [
-              { id: 'chapters', labelBn: '৩ডি বই ও অধ্যায়', labelEn: '3D Chapters', icon: Compass },
+              { id: 'chapters', labelBn: 'সূচিপত্র ও অধ্যায়', labelEn: 'Chapters', icon: List },
               { id: 'reader', labelBn: `পাঠকক্ষ (#${activeEvent.numberBn})`, labelEn: `Reader (#${activeEvent.id})`, icon: BookOpen },
               { id: 'foreword', labelBn: 'ভূমিকা ও গ্রন্থপরিচিতি', labelEn: 'Foreword', icon: ScrollText },
               { id: 'appendices', labelBn: 'পরিশিষ্ট (ক–ঘ) ও লেখক', labelEn: 'Appendices', icon: Scale },
@@ -390,17 +519,18 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => {
                   setSubTab(tab.id);
                   if (soundEnabled) soundHaptics.playTap();
                 }}
-                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                className={`px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
                   active
                     ? isDay
                       ? 'bg-[#006747] text-white'
                       : 'bg-amber-400 text-slate-950'
                     : isDay
-                    ? 'text-slate-700 hover:bg-white'
+                    ? 'text-stone-700 hover:bg-white'
                     : 'text-emerald-200 hover:bg-[#0c2d35]'
                 }`}
               >
@@ -413,165 +543,184 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
       </section>
 
       {/* =================================================================== */}
-      {/* VIEW 1: 3D SANCTUARY SCENE + FANNED 3D BOOK DECK + CHAPTER EXPLORER */}
+      {/* VIEW 1: CLEAN CHAPTER DIRECTORY & CHAPTER READER / INDEX            */}
       {/* =================================================================== */}
       {subTab === 'chapters' && (
-        <div className="space-y-6">
-          {/* Interactive Three.js 3D Sacred Sanctuary Diorama */}
-          <SahabiderHajjScene3D
-            chapters={SAHABIDER_HAJJ_CHAPTERS}
-            selectedChapter={selectedChapter}
-            onSelectChapter={(num) => {
-              setSelectedChapter(num);
-              if (soundEnabled) soundHaptics.playTap();
-            }}
-            isDay={isDay}
-            isBn={isBn}
-          />
-
-          {/* Creative 3D Fanned Volume Deck (Horizontal 3D Depth Showcase) */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <h3 className={`text-sm sm:text-base font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                {isBn ? '৯টি অধ্যায়ের ৩ডি ভলিউম ডেক' : 'Interactive 3D Chapter Deck'}
-              </h3>
-              <span className={`text-xs font-medium tabular-nums ${isDay ? 'text-slate-500' : 'text-emerald-300/80'}`}>
-                {activeChapter.labelBn} নির্বাচিত · পৃষ্ঠা {toBnDigits(activeChapter.pageNumber)}
+        <div className="space-y-5">
+          {/* 9 Chapters Grid — Crisp Flat Editorial Cards */}
+          <div
+            className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
+              isDay ? 'bg-[#FBF9F5] border-stone-200' : 'bg-[#071c20] border-[#153e46]'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200/80 dark:border-white/10">
+              <div className="space-y-0.5">
+                <h3 className={`text-sm sm:text-base font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
+                  {isBn ? 'মূল সূচিপত্র : ৯টি অধ্যায়' : 'Table of Contents: 9 Chapters'}
+                </h3>
+                <p className={`text-xs ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
+                  যেকোনো অধ্যায় নির্বাচন করে বিস্তারিত পড়ুন
+                </p>
+              </div>
+              <span className={`text-xs font-semibold tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+                নির্বাচিত: {activeChapter.labelBn} (পৃষ্ঠা {toBnDigits(activeChapter.pageNumber)})
               </span>
             </div>
 
-            <div
-              className="flex items-stretch gap-3 overflow-x-auto py-4 px-2 no-scrollbar"
-              style={{ perspective: '1200px' }}
-            >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {SAHABIDER_HAJJ_CHAPTERS.map((ch) => {
                 const isSelected = ch.number === selectedChapter;
                 const readInChap = ch.eventIds.filter((id) => readIds[id]).length;
                 const pct = ch.eventIds.length ? Math.round((readInChap / ch.eventIds.length) * 100) : 0;
+                const firstId = ch.eventIds[0];
+                const lastId = ch.eventIds[ch.eventIds.length - 1];
                 return (
-                  <motion.button
+                  <button
                     key={ch.number}
                     type="button"
                     onClick={() => {
                       setSelectedChapter(ch.number);
                       if (soundEnabled) soundHaptics.playTap();
                     }}
-                    whileHover={
-                      prefersReducedMotion
-                        ? undefined
-                        : { y: -6, rotateY: isSelected ? 0 : 4, scale: 1.02 }
-                    }
-                    transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                    className={`w-[220px] sm:w-[238px] shrink-0 text-left rounded-2xl border p-4 flex flex-col justify-between gap-4 cursor-pointer transition-colors ${
+                    className={`w-full text-left rounded-xl border p-4 flex flex-col justify-between gap-3 cursor-pointer transition ${
                       isSelected
                         ? isDay
-                          ? 'bg-white border-[#006747] ring-2 ring-[#006747]/20 shadow-lg'
-                          : 'bg-[#0b2a31] border-amber-400 ring-2 ring-amber-400/20 shadow-lg'
+                          ? 'bg-white border-[#006747] ring-1 ring-[#006747]/30'
+                          : 'bg-[#0b2a31] border-amber-400 ring-1 ring-amber-400/30'
                         : isDay
-                        ? 'bg-white/95 border-stone-200 hover:border-stone-300 shadow-sm'
-                        : 'bg-[#071c21] border-[#153e47] hover:border-[#245e6b]'
+                        ? 'bg-white/80 border-stone-200 hover:border-stone-300 hover:bg-white'
+                        : 'bg-[#05161a] border-[#143d45] hover:border-[#215c68]'
                     }`}
-                    style={{
-                      transformStyle: 'preserve-3d',
-                      transform: prefersReducedMotion
-                        ? undefined
-                        : isSelected
-                        ? 'rotateY(0deg) translateZ(10px)'
-                        : `rotateY(${ch.number < selectedChapter ? 7 : -7}deg)`,
-                    }}
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className={`text-xs font-bold ${isDay ? 'text-slate-500' : 'text-emerald-300/80'}`}>
-                          {ch.labelBn}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold tabular-nums">
+                        <span className={isSelected ? (isDay ? 'text-[#006747]' : 'text-amber-300') : (isDay ? 'text-stone-500' : 'text-emerald-300/80')}>
+                          {ch.labelBn} · পৃ. {toBnDigits(ch.pageNumber)}
                         </span>
-                        <span className={`text-lg font-black tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
-                          {toBnDigits(pct)}%
+                        <span className={isDay ? 'text-stone-500' : 'text-stone-400'}>
+                          ঘটনা {toBnDigits(firstId)}–{toBnDigits(lastId)}
                         </span>
                       </div>
-                      <h4 className={`text-sm font-black leading-snug line-clamp-3 ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                      <h4 className={`text-sm font-extrabold leading-snug ${isDay ? 'text-stone-900' : 'text-white'}`}>
                         {ch.titleBn}
                       </h4>
                     </div>
 
-                    <div className="space-y-2.5 pt-2 border-t border-black/5 dark:border-white/10">
-                      <div className="grid grid-cols-3 gap-1 text-center">
-                        <div className={`rounded-lg py-1.5 ${isDay ? 'bg-stone-100' : 'bg-[#051519]'}`}>
-                          <p className={`text-[10px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>মোট</p>
-                          <p className={`text-xs font-bold tabular-nums ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                            {toBnDigits(ch.eventIds.length)}
-                          </p>
-                        </div>
-                        <div className={`rounded-lg py-1.5 ${isDay ? 'bg-stone-100' : 'bg-[#051519]'}`}>
-                          <p className={`text-[10px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>পঠিত</p>
-                          <p className={`text-xs font-bold tabular-nums ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
-                            {toBnDigits(readInChap)}
-                          </p>
-                        </div>
-                        <div className={`rounded-lg py-1.5 ${isDay ? 'bg-stone-100' : 'bg-[#051519]'}`}>
-                          <p className={`text-[10px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>পৃষ্ঠা</p>
-                          <p className={`text-xs font-bold tabular-nums ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                            {toBnDigits(ch.pageNumber)}
-                          </p>
-                        </div>
+                    <div className="space-y-1.5 pt-2 border-t border-black/5 dark:border-white/10">
+                      <div className="flex items-center justify-between text-[11px] font-semibold tabular-nums">
+                        <span className={isDay ? 'text-stone-600' : 'text-stone-300'}>
+                          {toBnDigits(ch.eventIds.length)}টি ঘটনা · পঠিত {toBnDigits(readInChap)}টি
+                        </span>
+                        <span className={isDay ? 'text-[#006747]' : 'text-amber-300'}>{toBnDigits(pct)}%</span>
                       </div>
-                      <div
-                        className={`w-full py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-between ${
-                          isSelected
-                            ? isDay
-                              ? 'bg-[#006747] text-white'
-                              : 'bg-amber-400 text-slate-950'
-                            : isDay
-                            ? 'bg-stone-100 text-slate-700'
-                            : 'bg-[#0f343d] text-emerald-100'
-                        }`}
-                      >
-                        <span>{isSelected ? 'নির্বাচিত অধ্যায়' : 'অধ্যায় দেখুন'}</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                      <div className={`w-full h-1 rounded-full overflow-hidden ${isDay ? 'bg-stone-200' : 'bg-[#092329]'}`}>
+                        <div
+                          className={`h-full transition-all ${isDay ? 'bg-[#006747]' : 'bg-amber-400'}`}
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
                     </div>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Selected Chapter Events List */}
+          {/* Selected Chapter Content Container */}
           <div
             className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${
-              isDay ? 'bg-white border-stone-200' : 'bg-[#082026] border-[#16414b]'
+              isDay ? 'bg-[#FDFCF9] border-stone-200' : 'bg-[#082026] border-[#16414b]'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/5 dark:border-white/10">
-              <div className="space-y-1">
-                <p className={`text-xs font-semibold ${isDay ? 'text-emerald-700' : 'text-amber-300'}`}>
-                  {activeChapter.labelBn} · {toBnDigits(activeChapterEvents.length)}টি ঘটনা · পৃষ্ঠা {toBnDigits(activeChapter.pageNumber)}
+            {/* Chapter Header + Mode Controls */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-stone-200/80 dark:border-white/10">
+              <div className="space-y-1 min-w-0 flex-1">
+                <p className={`text-xs font-bold tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+                  {activeChapter.labelBn} · {toBnDigits(activeChapterEvents.length)}টি ঘটনা · পৃষ্ঠা {toBnDigits(activeChapter.pageNumber)} থেকে
                 </p>
-                <h3 className={`text-lg sm:text-xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                <h3 className={`text-lg sm:text-2xl font-extrabold leading-snug ${isDay ? 'text-stone-950' : 'text-white'}`}>
                   {activeChapter.titleBn}
                 </h3>
               </div>
 
-              <button
-                onClick={() => setShowAllNumberGrid((p) => !p)}
-                className={`px-3.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition ${
-                  isDay
-                    ? 'bg-stone-100 text-slate-800 border-stone-300 hover:bg-stone-200'
-                    : 'bg-[#0b2a31] text-amber-200 border-[#1c4b56] hover:bg-[#103842]'
-                }`}
-              >
-                {showAllNumberGrid ? 'সকল ১১৫টি নম্বর লুকান' : 'দ্রুত ঘটনা নির্বাচন (#১–#১১৫)'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {/* Index vs Full Chapter Continuous Book Mode */}
+                <div
+                  className={`flex items-center rounded-lg border p-0.5 ${
+                    isDay ? 'bg-stone-100 border-stone-200' : 'bg-[#05161a] border-[#143d46]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChapterViewMode('index');
+                      if (soundEnabled) soundHaptics.playTap();
+                    }}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+                      chapterViewMode === 'index'
+                        ? isDay
+                          ? 'bg-white text-[#006747] shadow-xs'
+                          : 'bg-amber-400 text-slate-950'
+                        : isDay
+                        ? 'text-stone-600'
+                        : 'text-stone-300'
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5" />
+                    <span>ঘটনা তালিকা</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChapterViewMode('continuous');
+                      if (soundEnabled) soundHaptics.playTap();
+                    }}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+                      chapterViewMode === 'continuous'
+                        ? isDay
+                          ? 'bg-white text-[#006747] shadow-xs'
+                          : 'bg-amber-400 text-slate-950'
+                        : isDay
+                        ? 'text-stone-600'
+                        : 'text-stone-300'
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>সম্পূর্ণ অধ্যায় পড়ুন (বই মোড)</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAllNumberGrid((p) => !p)}
+                  className={`px-3 py-2 rounded-lg border text-xs font-bold whitespace-nowrap cursor-pointer transition ${
+                    isDay
+                      ? 'bg-white text-stone-800 border-stone-300 hover:bg-stone-100'
+                      : 'bg-[#0b2a31] text-amber-200 border-[#1c4b56] hover:bg-[#103842]'
+                  }`}
+                >
+                  {showAllNumberGrid ? 'নম্বর গ্রিড লুকান' : 'সব ১১৫টি নম্বর (#১–#১১৫)'}
+                </button>
+
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => handleShareChapter(activeChapter.number, 'share')}
+                  onDownload={() => handleShareChapter(activeChapter.number, 'download')}
+                />
+              </div>
             </div>
 
+            {/* Collapsible Quick 1-115 Number Jump Grid */}
             {showAllNumberGrid && (
               <div
                 className={`p-4 rounded-xl border space-y-3 ${
-                  isDay ? 'bg-stone-50 border-stone-200' : 'bg-[#06181d] border-[#133a43]'
+                  isDay ? 'bg-stone-50 border-stone-200' : 'bg-[#05161a] border-[#133a43]'
                 }`}
               >
-                <p className={`text-xs font-bold ${isDay ? 'text-slate-600' : 'text-emerald-300'}`}>
-                  যেকোনো ঘটনায় ক্লিক করে সরাসরি পড়ুন (#০১ – #১১৫):
+                <p className={`text-xs font-bold ${isDay ? 'text-stone-600' : 'text-emerald-300'}`}>
+                  যেকোনো ঘটনায় ক্লিক করে সরাসরি পাঠকক্ষে পড়ুন (#১ – #১১৫):
                 </p>
                 <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5">
                   {SAHABIDER_HAJJ_EVENTS.map((ev) => {
@@ -580,6 +729,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                     return (
                       <button
                         key={ev.id}
+                        type="button"
                         onClick={() => openEventReader(ev.id)}
                         className={`py-2 rounded-lg text-xs font-bold tabular-nums border cursor-pointer transition ${
                           isCur
@@ -591,8 +741,8 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                               ? 'bg-emerald-50 text-[#006747] border-emerald-200'
                               : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/50'
                             : isDay
-                            ? 'bg-white text-slate-700 border-stone-200 hover:bg-stone-100'
-                            : 'bg-[#0a262d] text-slate-200 border-[#174651] hover:bg-[#113943]'
+                            ? 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
+                            : 'bg-[#0a262d] text-stone-200 border-[#174651] hover:bg-[#113943]'
                         }`}
                       >
                         {ev.numberBn}
@@ -603,265 +753,415 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {activeChapterEvents.map((ev) => {
-                const isRead = !!readIds[ev.id];
-                const firstPara = ev.blocks.find((b) => b.type === 'paragraph') as
-                  | Extract<SahabiBookContentBlock, { type: 'paragraph' }>
-                  | undefined;
-                const hasQuote = ev.blocks.some((b) => b.type === 'arabicQuote');
-                return (
+            {/* MODE A: Clean 2-Column Event Cards List */}
+            {chapterViewMode === 'index' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {activeChapterEvents.map((ev) => {
+                  const isRead = !!readIds[ev.id];
+                  const firstPara = ev.blocks.find((b) => b.type === 'paragraph') as
+                    | Extract<SahabiBookContentBlock, { type: 'paragraph' }>
+                    | undefined;
+                  const hasQuote = ev.blocks.some((b) => b.type === 'arabicQuote');
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => openEventReader(ev.id)}
+                      className={`w-full text-left rounded-xl border p-4 space-y-2.5 cursor-pointer transition ${
+                        isRead
+                          ? isDay
+                            ? 'bg-emerald-50/40 border-emerald-200 hover:border-emerald-400'
+                            : 'bg-[#0a272d] border-emerald-600/40 hover:border-emerald-500'
+                          : isDay
+                          ? 'bg-white border-stone-200 hover:border-[#006747]'
+                          : 'bg-[#061b20] border-[#143d46] hover:border-amber-400/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
+                        <span className={isDay ? 'text-[#006747]' : 'text-amber-300'}>
+                          ঘটনা {ev.numberBn} · পৃষ্ঠা {toBnDigits(ev.pageNumber)}
+                          {ev.masalah ? ' · মাসআলা' : ''}
+                          {hasQuote ? ' · আরবি দলীল' : ''}
+                        </span>
+                        {isRead && (
+                          <span className={`flex items-center gap-1 text-[11px] font-bold ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            পঠিত
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className={`text-sm sm:text-base font-extrabold leading-snug ${isDay ? 'text-stone-900' : 'text-white'}`}>
+                        {ev.titleBn}
+                      </h4>
+
+                      {firstPara && (
+                        <p className={`text-xs sm:text-sm line-clamp-2 leading-relaxed ${isDay ? 'text-stone-600' : 'text-stone-300'}`}>
+                          {firstPara.textBn}
+                        </p>
+                      )}
+
+                      <div className="pt-1 flex items-center justify-between text-xs font-bold">
+                        <span className={`truncate max-w-[74%] ${isDay ? 'text-stone-500' : 'text-emerald-300/75'}`}>
+                          সূত্র: {ev.sourceRefBn}
+                        </span>
+                        <span className={`flex items-center gap-1 shrink-0 ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+                          বিস্তারিত পড়ুন <ChevronRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* MODE B: Continuous Full-Chapter PDF Book Flow */}
+            {chapterViewMode === 'continuous' && (
+              <div className="max-w-3xl mx-auto space-y-10 pt-2">
+                {activeChapterEvents.map((ev, idx) => {
+                  const isRead = !!readIds[ev.id];
+                  return (
+                    <section
+                      key={ev.id}
+                      className={`pb-8 space-y-4 ${
+                        idx < activeChapterEvents.length - 1
+                          ? 'border-b border-stone-200/90 dark:border-white/10'
+                          : ''
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`text-xs font-bold tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+                          ঘটনা {ev.numberBn} / ১১৫ · পৃষ্ঠা {toBnDigits(ev.pageNumber)}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleReadStatus(ev.id)}
+                            className={`px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition ${
+                              isRead
+                                ? isDay
+                                  ? 'bg-[#006747] text-white border-[#00553a]'
+                                  : 'bg-emerald-600 text-white border-emerald-500'
+                                : isDay
+                                ? 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+                                : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56]'
+                            }`}
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>{isRead ? 'পঠিত' : 'পঠিত চিহ্ন'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEventReader(ev.id)}
+                            className={`px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition ${
+                              isDay
+                                ? 'bg-stone-100 text-stone-800 border-stone-300 hover:bg-stone-200'
+                                : 'bg-[#0b2a31] text-amber-300 border-[#1c4b56]'
+                            }`}
+                          >
+                            একক পাঠ
+                          </button>
+                        </div>
+                      </div>
+
+                      <h4 className={`text-xl sm:text-2xl font-extrabold leading-snug ${isDay ? 'text-stone-950' : 'text-white'}`}>
+                        {ev.titleBn}
+                      </h4>
+
+                      {renderEventArticleBody(ev, `cont_${ev.id}`)}
+                    </section>
+                  );
+                })}
+
+                {/* Chapter Next/Prev Footer inside Book Mode */}
+                <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 dark:border-white/10">
                   <button
-                    key={ev.id}
                     type="button"
-                    onClick={() => openEventReader(ev.id)}
-                    className={`w-full text-left rounded-xl border p-4 space-y-2.5 cursor-pointer transition hover:shadow-sm ${
-                      isRead
-                        ? isDay
-                          ? 'bg-emerald-50/40 border-emerald-200 hover:border-emerald-300'
-                          : 'bg-[#0a272d] border-emerald-600/40 hover:border-emerald-500'
-                        : isDay
-                        ? 'bg-white border-stone-200 hover:border-[#006747]/50'
-                        : 'bg-[#061b20] border-[#143d46] hover:border-amber-400/50'
+                    disabled={selectedChapter <= 1}
+                    onClick={() => {
+                      setSelectedChapter((p) => Math.max(1, p - 1));
+                      readerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition ${
+                      isDay
+                        ? 'bg-white text-stone-800 border-stone-300 hover:bg-stone-100'
+                        : 'bg-[#0b2a31] text-white border-[#1c4b56]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                      <span className={isDay ? 'text-[#006747]' : 'text-amber-300'}>
-                        ঘটনা {ev.numberBn} · পৃষ্ঠা {toBnDigits(ev.pageNumber)}
-                        {ev.masalah ? ' · মাসআলা' : ''}
-                        {hasQuote ? ' · আরবি দলীল' : ''}
-                      </span>
-                      {isRead && (
-                        <span className={`flex items-center gap-1 text-[11px] font-bold ${isDay ? 'text-[#006747]' : 'text-emerald-300'}`}>
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          পঠিত
-                        </span>
-                      )}
-                    </div>
-
-                    <h4 className={`text-sm sm:text-base font-black leading-snug ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                      {ev.titleBn}
-                    </h4>
-
-                    {firstPara && (
-                      <p className={`text-xs sm:text-sm line-clamp-2 leading-relaxed ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
-                        {firstPara.textBn}
-                      </p>
-                    )}
-
-                    <div className="pt-1 flex items-center justify-between text-xs font-bold">
-                      <span className={`truncate max-w-[72%] ${isDay ? 'text-slate-500' : 'text-emerald-300/75'}`}>
-                        সূত্র: {ev.sourceRefBn}
-                      </span>
-                      <span className={`flex items-center gap-1 shrink-0 ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
-                        পড়ুন <ChevronRight className="w-3.5 h-3.5" />
-                      </span>
-                    </div>
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>পূর্ববর্তী অধ্যায়</span>
                   </button>
-                );
-              })}
-            </div>
+                  <button
+                    type="button"
+                    disabled={selectedChapter >= 9}
+                    onClick={() => {
+                      setSelectedChapter((p) => Math.min(9, p + 1));
+                      readerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition ${
+                      isDay
+                        ? 'bg-[#006747] text-white border-[#00553a] hover:bg-[#005338]'
+                        : 'bg-amber-400 text-slate-950 border-amber-300'
+                    }`}
+                  >
+                    <span>পরবর্তী অধ্যায়</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
       {/* =================================================================== */}
-      {/* VIEW 2: WORD-FOR-WORD EVENT READER (#১–#১১৫)                        */}
+      {/* VIEW 2: TWO-COLUMN EDITORIAL BOOK READER (#১–#১১৫)                  */}
       {/* =================================================================== */}
       {subTab === 'reader' && (
-        <article
-          className={`rounded-2xl border p-5 sm:p-8 space-y-6 ${
-            isDay ? 'bg-[#fdfcf9] border-stone-200' : 'bg-[#082026] border-[#16414b]'
-          }`}
-        >
-          {/* Reader Top Utility Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/5 dark:border-white/10">
-            <button
-              onClick={() => setSubTab('chapters')}
-              className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
-                isDay
-                  ? 'bg-white text-slate-800 border-stone-300 hover:bg-stone-100'
-                  : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56] hover:bg-[#113741]'
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Desktop Sticky Chapter & Event Index Sidebar */}
+          <aside className="hidden lg:block lg:col-span-4 sticky top-4 space-y-3">
+            <div
+              className={`rounded-2xl border p-4 space-y-3 ${
+                isDay ? 'bg-[#FBF9F5] border-stone-200 text-stone-900' : 'bg-[#071c20] border-[#153e46] text-stone-100'
               }`}
             >
-              <ChevronLeft className="w-4 h-4" />
-              <span>অধ্যায় তালিকা</span>
-            </button>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Font size control */}
-              <div
-                className={`flex items-center rounded-lg border p-0.5 ${
-                  isDay ? 'bg-stone-100 border-stone-200' : 'bg-[#05161a] border-[#143d46]'
-                }`}
-              >
-                {(['sm', 'md', 'lg'] as FontScale[]).map((sz, i) => (
-                  <button
-                    key={sz}
-                    onClick={() => setFontScale(sz)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition ${
-                      fontScale === sz
-                        ? isDay
-                          ? 'bg-white text-[#006747] shadow-xs'
-                          : 'bg-amber-400 text-slate-950'
-                        : isDay
-                        ? 'text-slate-600'
-                        : 'text-slate-300'
-                    }`}
-                    title="লেখার আকার পরিবর্তন"
-                  >
-                    <Type className="w-3 h-3 inline mr-1" />
-                    {i === 0 ? 'অ-' : i === 1 ? 'অ' : 'অ+'}
-                  </button>
-                ))}
+              <div className="flex items-center justify-between pb-2 border-b border-stone-200/80 dark:border-white/10">
+                <span className={`text-xs font-extrabold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+                  {activeEventChapter.labelBn} · ঘটনা তালিকা
+                </span>
+                <span className="text-[11px] tabular-nums opacity-70">
+                  ঘটনা {activeEvent.numberBn}/১১৫
+                </span>
               </div>
 
-              {/* Mark Read */}
-              <button
-                onClick={() => toggleReadStatus(activeEvent.id)}
-                className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
-                  readIds[activeEvent.id]
-                    ? isDay
-                      ? 'bg-[#006747] text-white border-[#00553a]'
-                      : 'bg-emerald-600 text-white border-emerald-500'
-                    : isDay
-                    ? 'bg-white text-slate-700 border-stone-300 hover:bg-stone-100'
-                    : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56]'
-                }`}
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{readIds[activeEvent.id] ? 'পঠিত' : 'পঠিত চিহ্ন দিন'}</span>
-              </button>
-
-              {/* Copy Event */}
-              <button
-                onClick={() => handleCopy(formatSahabiEventPlainText(activeEvent), `ev_${activeEvent.id}`)}
-                className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
-                  isDay
-                    ? 'bg-white text-slate-700 border-stone-300 hover:bg-stone-100'
-                    : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56]'
-                }`}
-              >
-                {copiedId === `ev_${activeEvent.id}` ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                <span>কপি</span>
-              </button>
-
-              <ShareDownloadButtons
-                variant="compact"
-                selectedLanguage={selectedLanguage}
-                themeMode={themeMode}
-                onShare={() => handleShareEvent(activeEvent, 'share')}
-                onDownload={() => handleShareEvent(activeEvent, 'download')}
-              />
-            </div>
-          </div>
-
-          {/* Editorial Title Header */}
-          <div className="max-w-3xl mx-auto space-y-5">
-            <header className="space-y-2 pb-4 border-b border-black/5 dark:border-white/10">
-              <p className={`text-xs font-bold tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
-                {activeEventChapter.labelBn} : {activeEventChapter.titleBn} · ঘটনা {activeEvent.numberBn} / ১১৫ · বই পৃষ্ঠা {toBnDigits(activeEvent.pageNumber)}
+              <p className="text-xs font-bold leading-snug opacity-85">
+                {activeEventChapter.titleBn}
               </p>
-              <h3 className={`text-2xl sm:text-3xl font-black leading-tight text-balance ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                {activeEvent.titleBn}
-              </h3>
-            </header>
 
-            {/* Word-for-Word Sequential Content Blocks */}
-            <div className="space-y-4">
-              {activeEvent.blocks.map((blk, bIdx) =>
-                renderContentBlock(blk, `ev_${activeEvent.id}_blk_${bIdx}`)
-              )}
-            </div>
+              <div className="space-y-1 max-h-[55vh] overflow-y-auto pr-1">
+                {activeEventChapterEvents.map((ev) => {
+                  const isAct = ev.id === activeEvent.id;
+                  const isRead = !!readIds[ev.id];
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => openEventReader(ev.id)}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs transition cursor-pointer flex items-start justify-between gap-2 ${
+                        isAct
+                          ? isDay
+                            ? 'bg-[#006747] text-white font-bold'
+                            : 'bg-amber-400 text-slate-950 font-bold'
+                          : isDay
+                          ? 'hover:bg-stone-100 text-stone-800'
+                          : 'hover:bg-white/5 text-stone-200'
+                      }`}
+                    >
+                      <span className="leading-snug">
+                        <span className="tabular-nums opacity-80 mr-1.5">#{ev.numberBn}</span>
+                        {ev.titleBn}
+                      </span>
+                      {isRead && !isAct && (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Masala Callout Box (No left accent bars — subtle hairline frame) */}
-            {activeEvent.masalah && (
-              <div
-                className={`mt-6 rounded-2xl border p-5 sm:p-6 space-y-2 ${
-                  isDay
-                    ? 'bg-[#f3f8f5] border-[#b7d6c6] text-slate-900'
-                    : 'bg-[#09272b] border-emerald-500/40 text-white'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/5 dark:border-white/10">
-                  <span className={`text-xs sm:text-sm font-black ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
-                    মাসআলা (ঘটনা থেকে প্রাপ্ত শিক্ষা)
-                  </span>
-                  <span className={`text-xs font-bold tabular-nums ${isDay ? 'text-slate-600' : 'text-emerald-300'}`}>
-                    নং {activeEvent.masalah.numberBn}
-                  </span>
-                </div>
-                <p className={`text-sm sm:text-base font-semibold leading-relaxed ${isDay ? 'text-slate-900' : 'text-emerald-50'}`}>
-                  {activeEvent.masalah.textBn}
+              {/* Quick Chapter Switcher in Sidebar */}
+              <div className="pt-2.5 border-t border-stone-200/80 dark:border-white/10 space-y-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider opacity-60">
+                  অন্য অধ্যায়ে যান
                 </p>
+                <div className="grid grid-cols-3 gap-1">
+                  {SAHABIDER_HAJJ_CHAPTERS.map((ch) => (
+                    <button
+                      key={ch.number}
+                      type="button"
+                      onClick={() => openEventReader(ch.eventIds[0])}
+                      className={`py-1.5 rounded text-[11px] font-bold cursor-pointer transition ${
+                        ch.number === activeEvent.chapterNumber
+                          ? isDay
+                            ? 'bg-emerald-100 text-[#006747]'
+                            : 'bg-emerald-900/50 text-amber-300'
+                          : isDay
+                          ? 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                          : 'bg-[#051519] text-stone-300 hover:bg-[#0c2e35]'
+                      }`}
+                    >
+                      অধ্যায় {ch.numberBn}
+                    </button>
+                  ))}
+                </div>
               </div>
-            )}
+            </div>
+          </aside>
 
-            {/* Source Citation Block */}
-            {activeEvent.sourceRefBn && (
-              <div
-                className={`mt-4 rounded-xl border p-4 text-xs sm:text-sm space-y-1 ${
-                  isDay
-                    ? 'bg-stone-50 border-stone-200 text-slate-700'
-                    : 'bg-[#06181d] border-[#133a43] text-slate-300'
-                }`}
-              >
-                <p className={`font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>সূত্র</p>
-                <p className="leading-relaxed">{activeEvent.sourceRefBn}</p>
-              </div>
-            )}
-
-            {/* Bottom Prev/Next Navigation */}
-            <div className="pt-6 border-t border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          {/* Main Reading Canvas */}
+          <article
+            className={`lg:col-span-8 rounded-2xl border p-5 sm:p-8 space-y-6 ${
+              isDay ? 'bg-[#FDFCF9] border-stone-200' : 'bg-[#082026] border-[#16414b]'
+            }`}
+          >
+            {/* Reader Top Utility Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-stone-200/80 dark:border-white/10">
               <button
-                disabled={activeEvent.id <= 1}
-                onClick={() => openEventReader(activeEvent.id - 1)}
-                className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition ${
+                type="button"
+                onClick={() => setSubTab('chapters')}
+                className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
                   isDay
-                    ? 'bg-white text-slate-800 border-stone-300 hover:bg-stone-100'
-                    : 'bg-[#0b2a31] text-white border-[#1c4b56] hover:bg-[#113842]'
+                    ? 'bg-white text-stone-800 border-stone-300 hover:bg-stone-100'
+                    : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56] hover:bg-[#113741]'
                 }`}
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>পূর্ববর্তী ঘটনা</span>
+                <span>অধ্যায় সূচি</span>
               </button>
 
-              <span className={`text-xs font-bold tabular-nums ${isDay ? 'text-slate-500' : 'text-emerald-300'}`}>
-                ঘটনা {activeEvent.numberBn} / ১১৫
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Font size control */}
+                <div
+                  className={`flex items-center rounded-lg border p-0.5 ${
+                    isDay ? 'bg-stone-100 border-stone-200' : 'bg-[#05161a] border-[#143d46]'
+                  }`}
+                >
+                  {(['sm', 'md', 'lg'] as FontScale[]).map((sz, i) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setFontScale(sz)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition ${
+                        fontScale === sz
+                          ? isDay
+                            ? 'bg-white text-[#006747] shadow-xs'
+                            : 'bg-amber-400 text-slate-950'
+                          : isDay
+                          ? 'text-stone-600'
+                          : 'text-stone-300'
+                      }`}
+                      title="লেখার আকার পরিবর্তন"
+                    >
+                      <Type className="w-3 h-3 inline mr-1" />
+                      {i === 0 ? 'অ-' : i === 1 ? 'অ' : 'অ+'}
+                    </button>
+                  ))}
+                </div>
 
-              <button
-                disabled={activeEvent.id >= 115}
-                onClick={() => openEventReader(activeEvent.id + 1)}
-                className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition ${
-                  isDay
-                    ? 'bg-[#006747] text-white border-[#00553a] hover:bg-[#00543a]'
-                    : 'bg-amber-400 text-slate-950 border-amber-300 hover:bg-amber-300'
-                }`}
-              >
-                <span>পরবর্তী ঘটনা</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                {/* Mark Read */}
+                <button
+                  type="button"
+                  onClick={() => toggleReadStatus(activeEvent.id)}
+                  className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+                    readIds[activeEvent.id]
+                      ? isDay
+                        ? 'bg-[#006747] text-white border-[#00553a]'
+                        : 'bg-emerald-600 text-white border-emerald-500'
+                      : isDay
+                      ? 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+                      : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56]'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{readIds[activeEvent.id] ? 'পঠিত' : 'পঠিত চিহ্ন দিন'}</span>
+                </button>
+
+                {/* Copy Event */}
+                <button
+                  type="button"
+                  onClick={() => handleCopy(formatSahabiEventPlainText(activeEvent), `ev_${activeEvent.id}`)}
+                  className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+                    isDay
+                      ? 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+                      : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56]'
+                  }`}
+                >
+                  {copiedId === `ev_${activeEvent.id}` ? (
+                    <Check className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                  <span>কপি</span>
+                </button>
+
+                <ShareDownloadButtons
+                  variant="compact"
+                  selectedLanguage={selectedLanguage}
+                  themeMode={themeMode}
+                  onShare={() => handleShareEvent(activeEvent, 'share')}
+                  onDownload={() => handleShareEvent(activeEvent, 'download')}
+                />
+              </div>
             </div>
-          </div>
-        </article>
+
+            {/* Editorial Title Header */}
+            <div className="max-w-3xl mx-auto space-y-5">
+              <header className="space-y-2 pb-4 border-b border-stone-200/80 dark:border-white/10">
+                <p className={`text-xs font-bold tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+                  {activeEventChapter.labelBn} : {activeEventChapter.titleBn} · ঘটনা {activeEvent.numberBn} / ১১৫ · বই পৃষ্ঠা {toBnDigits(activeEvent.pageNumber)}
+                </p>
+                <h3 className={`text-2xl sm:text-3xl font-extrabold leading-tight text-balance ${isDay ? 'text-stone-950' : 'text-white'}`}>
+                  {activeEvent.titleBn}
+                </h3>
+              </header>
+
+              {renderEventArticleBody(activeEvent, `ev_${activeEvent.id}`)}
+
+              {/* Bottom Prev/Next Navigation */}
+              <div className="pt-6 border-t border-stone-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={activeEvent.id <= 1}
+                  onClick={() => openEventReader(activeEvent.id - 1)}
+                  className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition ${
+                    isDay
+                      ? 'bg-white text-stone-800 border-stone-300 hover:bg-stone-100'
+                      : 'bg-[#0b2a31] text-white border-[#1c4b56] hover:bg-[#113842]'
+                  }`}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>পূর্ববর্তী ঘটনা</span>
+                </button>
+
+                <span className={`text-xs font-bold tabular-nums ${isDay ? 'text-stone-500' : 'text-emerald-300'}`}>
+                  ঘটনা {activeEvent.numberBn} / ১১৫ · পৃ. {toBnDigits(activeEvent.pageNumber)}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={activeEvent.id >= 115}
+                  onClick={() => openEventReader(activeEvent.id + 1)}
+                  className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition ${
+                    isDay
+                      ? 'bg-[#006747] text-white border-[#00553a] hover:bg-[#00543a]'
+                      : 'bg-amber-400 text-slate-950 border-amber-300 hover:bg-amber-300'
+                  }`}
+                >
+                  <span>পরবর্তী ঘটনা</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
       )}
 
       {/* =================================================================== */}
-      {/* VIEW 3: COMPLETE FOREWORD (ভূমিকা) & PUBLICATION INFO (PAGE 3 & 9-13)*/}
+      {/* VIEW 3: COMPLETE FOREWORD (ভূমিকা) & PUBLICATION INFO (PP. 3, 9-13)*/}
       {/* =================================================================== */}
       {subTab === 'foreword' && (
         <div
           className={`rounded-2xl border p-5 sm:p-8 space-y-6 ${
-            isDay ? 'bg-[#fdfcf9] border-stone-200' : 'bg-[#082026] border-[#16414b]'
+            isDay ? 'bg-[#FDFCF9] border-stone-200' : 'bg-[#082026] border-[#16414b]'
           }`}
         >
           <div className="max-w-3xl mx-auto space-y-6">
-            <header className="space-y-2 pb-4 border-b border-black/5 dark:border-white/10">
+            <header className="space-y-2 pb-4 border-b border-stone-200/80 dark:border-white/10">
               <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
                 গ্রন্থের সূচনা · পৃষ্ঠা ৯–১৩
               </p>
-              <h3 className={`text-2xl sm:text-3xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+              <h3 className={`text-2xl sm:text-3xl font-extrabold ${isDay ? 'text-stone-950' : 'text-white'}`}>
                 ভূমিকা
               </h3>
             </header>
@@ -875,7 +1175,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
             {/* Author Sign-off */}
             <div
               className={`rounded-xl border p-4 sm:p-5 space-y-1 ${
-                isDay ? 'bg-stone-50 border-stone-200 text-slate-800' : 'bg-[#06181d] border-[#133a43] text-slate-200'
+                isDay ? 'bg-stone-50 border-stone-200 text-stone-800' : 'bg-[#06181d] border-[#133a43] text-stone-200'
               }`}
             >
               <p className={`font-black text-base ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
@@ -888,7 +1188,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
             {/* Publication Colophon (Page 3) */}
             <div
               className={`rounded-2xl border p-5 sm:p-6 space-y-3 ${
-                isDay ? 'bg-white border-stone-200 text-slate-800' : 'bg-[#06181d] border-[#133a43] text-slate-200'
+                isDay ? 'bg-white border-stone-200 text-stone-800' : 'bg-[#06181d] border-[#133a43] text-stone-200'
               }`}
             >
               <h4 className={`text-base font-black ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
@@ -936,7 +1236,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
       {subTab === 'appendices' && (
         <div
           className={`rounded-2xl border p-5 sm:p-6 space-y-6 ${
-            isDay ? 'bg-white border-stone-200' : 'bg-[#082026] border-[#16414b]'
+            isDay ? 'bg-[#FDFCF9] border-stone-200' : 'bg-[#082026] border-[#16414b]'
           }`}
         >
           {/* Appendix Sub-tabs */}
@@ -955,6 +1255,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
               return (
                 <button
                   key={t.id}
+                  type="button"
                   onClick={() => {
                     setAppendixTab(t.id);
                     if (soundEnabled) soundHaptics.playTap();
@@ -965,7 +1266,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                         ? 'bg-[#006747] text-white'
                         : 'bg-amber-400 text-slate-950'
                       : isDay
-                      ? 'text-slate-700 hover:bg-white'
+                      ? 'text-stone-700 hover:bg-white'
                       : 'text-emerald-200 hover:bg-[#0c2d35]'
                   }`}
                 >
@@ -983,7 +1284,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                 <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
                   পরিশিষ্ট ক · পৃষ্ঠা ২৬৬
                 </p>
-                <h3 className={`text-xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                <h3 className={`text-xl font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
                   সাহাবীদের হজ-উমরাহর কালপঞ্জি
                 </h3>
               </div>
@@ -992,7 +1293,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                   <div
                     key={idx}
                     className={`rounded-xl border p-4 flex items-start justify-between gap-3 ${
-                      isDay ? 'bg-stone-50 border-stone-200 text-slate-800' : 'bg-[#06181d] border-[#133a43] text-slate-100'
+                      isDay ? 'bg-white border-stone-200 text-stone-800' : 'bg-[#06181d] border-[#133a43] text-stone-100'
                     }`}
                   >
                     <div className="space-y-1">
@@ -1003,6 +1304,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                     </div>
                     {item.descriptionBn.includes('ঘটনা ১') && (
                       <button
+                        type="button"
                         onClick={() => openEventReader(1)}
                         className={`px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0 cursor-pointer ${
                           isDay ? 'bg-[#006747] text-white' : 'bg-amber-400 text-slate-950'
@@ -1024,7 +1326,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                 <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
                   পরিশিষ্ট খ · পৃষ্ঠা ২৬৭–২৬৮
                 </p>
-                <h3 className={`text-xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                <h3 className={`text-xl font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
                   তথ্যসূত্র ও গ্রন্থপঞ্জি
                 </h3>
               </div>
@@ -1039,7 +1341,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
 
               {SAHABIDER_HAJJ_BIBLIOGRAPHY.map((sec, idx) => (
                 <div key={idx} className="space-y-3">
-                  <h4 className={`text-sm sm:text-base font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                  <h4 className={`text-sm sm:text-base font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
                     {sec.headingBn}
                   </h4>
                   <ul className="space-y-2">
@@ -1047,7 +1349,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                       <li
                         key={eIdx}
                         className={`rounded-xl border p-3.5 text-sm leading-relaxed ${
-                          isDay ? 'bg-white border-stone-200 text-slate-800' : 'bg-[#06181d] border-[#133a43] text-slate-200'
+                          isDay ? 'bg-white border-stone-200 text-stone-800' : 'bg-[#06181d] border-[#133a43] text-stone-200'
                         }`}
                       >
                         {entry}
@@ -1064,9 +1366,9 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
             <div className="space-y-4">
               <div className="space-y-1">
                 <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
-                  পরিশিষ্ট গ · পৃষ্ঠা ২৬৯–২৭১ · {toBnDigits(SAHABIDER_HAJJ_SAHABI_INDEX.length)} জন সাহাবী
+                  পরিশিষ্ট গ · পৃষ্ঠা ২৬৯–২৭১ · {toBnDigits(SAHABIDER_HAJJ_SAHABI_INDEX.length)}টি তালিকাভুক্ত নাম
                 </p>
-                <h3 className={`text-xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                <h3 className={`text-xl font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
                   সাহাবী-সূচি (যেকোনো ঘটনা নম্বরে ক্লিক করে সরাসরি পড়ুন)
                 </h3>
               </div>
@@ -1075,18 +1377,19 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                   <div
                     key={idx}
                     className={`rounded-xl border p-4 space-y-2.5 ${
-                      isDay ? 'bg-stone-50 border-stone-200 text-slate-900' : 'bg-[#06181d] border-[#133a43] text-white'
+                      isDay ? 'bg-white border-stone-200 text-stone-900' : 'bg-[#06181d] border-[#133a43] text-white'
                     }`}
                   >
-                    <p className="text-sm sm:text-base font-black">{s.nameBn}</p>
+                    <p className="text-sm sm:text-base font-extrabold">{s.nameBn}</p>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {s.eventIds.map((evId) => (
                         <button
                           key={evId}
+                          type="button"
                           onClick={() => openEventReader(evId)}
                           className={`px-2.5 py-1 rounded-lg border text-xs font-bold tabular-nums cursor-pointer transition ${
                             isDay
-                              ? 'bg-white text-[#006747] border-stone-300 hover:bg-[#006747] hover:text-white'
+                              ? 'bg-stone-50 text-[#006747] border-stone-300 hover:bg-[#006747] hover:text-white'
                               : 'bg-[#0b2a31] text-amber-300 border-[#1c4b56] hover:bg-amber-400 hover:text-slate-950'
                           }`}
                         >
@@ -1107,7 +1410,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                 <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
                   পরিশিষ্ট ঘ · পৃষ্ঠা ২৭২–২৭৪ · {toBnDigits(SAHABIDER_HAJJ_MASAIL_INDEX.length)}টি মাসআলা
                 </p>
-                <h3 className={`text-xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                <h3 className={`text-xl font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
                   ঘটনা থেকে প্রাপ্ত মাসআলা-সূচি
                 </h3>
               </div>
@@ -1119,8 +1422,8 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                     onClick={() => openEventReader(m.eventId)}
                     className={`w-full text-left rounded-xl border p-4 flex items-start justify-between gap-3 cursor-pointer transition ${
                       isDay
-                        ? 'bg-stone-50 border-stone-200 hover:border-[#006747] text-slate-800'
-                        : 'bg-[#06181d] border-[#133a43] hover:border-amber-400 text-slate-100'
+                        ? 'bg-white border-stone-200 hover:border-[#006747] text-stone-800'
+                        : 'bg-[#06181d] border-[#133a43] hover:border-amber-400 text-stone-100'
                     }`}
                   >
                     <div className="space-y-1">
@@ -1143,13 +1446,13 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                 <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
                   পৃষ্ঠা ২৭৫ · গ্রন্থকার পরিচিতি
                 </p>
-                <h3 className={`text-2xl font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                <h3 className={`text-2xl font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
                   {SAHABIDER_HAJJ_METADATA.authorBio.nameBn}
                 </h3>
               </div>
               <div
                 className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${
-                  isDay ? 'bg-stone-50 border-stone-200 text-slate-800' : 'bg-[#06181d] border-[#133a43] text-slate-100'
+                  isDay ? 'bg-white border-stone-200 text-stone-800' : 'bg-[#06181d] border-[#133a43] text-stone-100'
                 }`}
               >
                 <p className="text-base leading-[1.9]">{SAHABIDER_HAJJ_METADATA.authorBio.bioParagraphBn}</p>
@@ -1172,11 +1475,11 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
       {subTab === 'search' && (
         <div
           className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${
-            isDay ? 'bg-white border-stone-200' : 'bg-[#082026] border-[#16414b]'
+            isDay ? 'bg-[#FDFCF9] border-stone-200' : 'bg-[#082026] border-[#16414b]'
           }`}
         >
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -1184,14 +1487,15 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
               placeholder="সাহাবীর নাম, ঘটনা, মাসআলা, স্থান বা হাদিস গ্রন্থের নাম লিখুন (যেমন: উমর, আয়েশা, তানঈম, বুখারী)..."
               className={`w-full pl-10 pr-10 py-3 rounded-xl border text-sm outline-none transition ${
                 isDay
-                  ? 'bg-stone-50 border-stone-300 text-slate-900 focus:border-[#006747]'
+                  ? 'bg-white border-stone-300 text-stone-900 focus:border-[#006747]'
                   : 'bg-[#06181d] border-[#1c4b56] text-white focus:border-amber-400'
               }`}
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-stone-400 hover:text-stone-600 cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -1201,7 +1505,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
 
           {!searchQuery.trim() ? (
             <div className="space-y-4">
-              <p className={`text-xs font-bold ${isDay ? 'text-slate-500' : 'text-emerald-300'}`}>
+              <p className={`text-xs font-bold ${isDay ? 'text-stone-500' : 'text-emerald-300'}`}>
                 জনপ্রিয় অনুসন্ধান বা সাহাবী নির্বাচন করুন:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -1209,10 +1513,11 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                   (kw) => (
                     <button
                       key={kw}
+                      type="button"
                       onClick={() => setSearchQuery(kw)}
                       className={`px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition ${
                         isDay
-                          ? 'bg-stone-100 text-slate-800 border-stone-200 hover:bg-stone-200'
+                          ? 'bg-white text-stone-800 border-stone-200 hover:bg-stone-100'
                           : 'bg-[#0b2a31] text-emerald-200 border-[#1c4b56] hover:bg-[#123b45]'
                       }`}
                     >
@@ -1227,20 +1532,21 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
               {matchingSahabis.length > 0 && (
                 <div className="space-y-2">
                   <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
-                    সাহাবী-সূচিতে প্রাপ্ত ({toBnDigits(matchingSahabis.length)} জন)
+                    সাহাবী-সূচিতে প্রাপ্ত ({toBnDigits(matchingSahabis.length)}টি তালিকা)
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {matchingSahabis.slice(0, 12).map((s, idx) => (
                       <div
                         key={idx}
-                        className={`px-3 py-2 rounded-xl border text-xs flex items-center gap-2 ${
-                          isDay ? 'bg-stone-50 border-stone-200' : 'bg-[#06181d] border-[#133a43]'
+                        className={`px-3 py-2 rounded-xl border text-xs flex flex-wrap items-center gap-2 ${
+                          isDay ? 'bg-white border-stone-200' : 'bg-[#06181d] border-[#133a43]'
                         }`}
                       >
                         <span className="font-bold">{s.nameBn}</span>
-                        {s.eventIds.slice(0, 3).map((evId) => (
+                        {s.eventIds.slice(0, 4).map((evId) => (
                           <button
                             key={evId}
+                            type="button"
                             onClick={() => openEventReader(evId)}
                             className={`px-2 py-0.5 rounded font-bold tabular-nums cursor-pointer ${
                               isDay ? 'bg-[#006747] text-white' : 'bg-amber-400 text-slate-950'
@@ -1260,7 +1566,7 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                   ঘটনার ফলাফল ({toBnDigits(searchResults.length)}টি)
                 </p>
                 {searchResults.length === 0 ? (
-                  <p className="text-sm text-slate-500 py-6 text-center">
+                  <p className="text-sm text-stone-500 py-6 text-center">
                     দুঃখিত, এই অনুসন্ধানে কোনো ঘটনা পাওয়া যায়নি। অন্য শব্দ লিখে চেষ্টা করুন।
                   </p>
                 ) : (
@@ -1272,17 +1578,17 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
                         onClick={() => openEventReader(ev.id)}
                         className={`w-full text-left rounded-xl border p-4 space-y-1.5 cursor-pointer transition ${
                           isDay
-                            ? 'bg-stone-50 border-stone-200 hover:border-[#006747]'
+                            ? 'bg-white border-stone-200 hover:border-[#006747]'
                             : 'bg-[#06181d] border-[#133a43] hover:border-amber-400'
                         }`}
                       >
-                        <p className={`text-xs font-bold ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
+                        <p className={`text-xs font-bold tabular-nums ${isDay ? 'text-[#006747]' : 'text-amber-300'}`}>
                           ঘটনা {ev.numberBn} · অধ্যায় {toBnDigits(ev.chapterNumber)} · পৃষ্ঠা {toBnDigits(ev.pageNumber)}
                         </p>
-                        <h4 className={`text-sm sm:text-base font-black ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                        <h4 className={`text-sm sm:text-base font-extrabold ${isDay ? 'text-stone-900' : 'text-white'}`}>
                           {ev.titleBn}
                         </h4>
-                        <p className={`text-xs ${isDay ? 'text-slate-500' : 'text-slate-300'}`}>
+                        <p className={`text-xs ${isDay ? 'text-stone-500' : 'text-stone-300'}`}>
                           সূত্র: {ev.sourceRefBn}
                         </p>
                       </button>
@@ -1295,19 +1601,20 @@ export const SahabiderHajjArchive: React.FC<SahabiderHajjArchiveProps> = ({
         </div>
       )}
 
-      {/* Quick scroll-to-top button in long reader views */}
+      {/* Quick scroll-to-top button in long views */}
       {subTab !== 'chapters' && (
         <div className="flex justify-end">
           <button
+            type="button"
             onClick={() =>
               readerTopRef.current?.scrollIntoView({
-                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                behavior: 'smooth',
                 block: 'start',
               })
             }
             className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
               isDay
-                ? 'bg-white text-slate-700 border-stone-300 hover:bg-stone-100'
+                ? 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
                 : 'bg-[#082026] text-emerald-200 border-[#16414b] hover:bg-[#0d2e36]'
             }`}
           >
