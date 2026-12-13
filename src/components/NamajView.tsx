@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ThemeMode, ZikrLanguage } from '../types';
 import { soundHaptics } from '../utils/audioHaptics';
+import { replaceAppRouteUrl } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 import { ALL_PRAYER_DETAILS, PrayerDetailedInfo } from '../data/prayerDetailsData';
 import {
   NAMAJ_UI,
@@ -46,7 +48,25 @@ export const NamajView: React.FC<NamajViewProps> = ({
 }) => {
   const isDay = themeMode === 'day';
   const lang = selectedLanguage || 'bn';
-  const [activeTab, setActiveTab] = useState<NamajTab>('five_fard');
+  const [activeTab, setActiveTab] = useState<NamajTab>(() => {
+    const r = getCurrentAppRoute();
+    return r.module === 'namaj' && r.namajTab ? (r.namajTab as NamajTab) : 'five_fard';
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const slugMap: Record<NamajTab, string> = {
+      five_fard: '/namaj',
+      rules_steps: '/namaj/rules-steps',
+      nafl_prayers: '/namaj/nafl',
+      prayer_duas: '/namaj/duas',
+      qaza_tracker: '/namaj/qaza',
+    };
+    const expected = slugMap[activeTab] || '/namaj';
+    if (window.location.pathname + window.location.search !== expected) {
+      replaceAppRouteUrl(expected, { appModule: 'namaj' });
+    }
+  }, [activeTab]);
   const [expandedPrayerId, setExpandedPrayerId] = useState<string | null>('Fajr');
   const [expandedStep, setExpandedStep] = useState<number | null>(1);
   const [shareState, setShareState] = useState<{

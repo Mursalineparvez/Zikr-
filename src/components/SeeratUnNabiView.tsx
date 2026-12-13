@@ -61,6 +61,7 @@ import { ShareableContent } from '../utils/shareDownload';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { ProphetPassing40HoursSection } from './ProphetPassing40HoursSection';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 
 interface SeeratUnNabiViewProps {
   themeMode?: ThemeMode;
@@ -464,7 +465,10 @@ export const SeeratUnNabiView: React.FC<SeeratUnNabiViewProps> = ({
   };
 
   const [viewMode, setViewMode] = useState<ViewMode>('toc');
-  const [selectedAge, setSelectedAge] = useState<number | null>(null);
+  const [selectedAge, setSelectedAge] = useState<number | null>(() => {
+    const r = getCurrentAppRoute();
+    return r.otherSub === 'seerat_un_nabi' && typeof r.seeratAge === 'number' ? r.seeratAge : null;
+  });
   const [readerTab, setReaderTab] = useState<ReaderTab>('biography');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);

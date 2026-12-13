@@ -25,7 +25,8 @@ import {
   stopAllVoicePlayback,
   VoiceGender,
 } from '../utils/audioHaptics';
-import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { buildQuranPath, getCurrentAppRoute } from '../utils/appRouter';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { OrthoQuranView } from './OrthoQuranView';
@@ -152,7 +153,12 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn';
 
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+
   const [courseTrack, setCourseTrack] = useState<DikkhaCourseTrack>(() => {
+    if (initialRoute.module === 'quran' && initialRoute.dikkhaTrack) {
+      return initialRoute.dikkhaTrack;
+    }
     try {
       const saved = localStorage.getItem(STORAGE_TRACK_KEY);
       if (saved === 'tajweed' || saved === 'ortho' || saved === 'arabi') return saved;
@@ -166,7 +172,9 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
       localStorage.setItem(STORAGE_TRACK_KEY, track);
     } catch {}
   };
-  const [modeTab, setModeTab] = useState<DikkhaModeTab>('lessons');
+  const [modeTab, setModeTab] = useState<DikkhaModeTab>(() =>
+    initialRoute.module === 'quran' && initialRoute.dikkhaMode ? initialRoute.dikkhaMode : 'lessons'
+  );
   const [partFilter, setPartFilter] = useState<'all' | DikkhaPartId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -210,7 +218,9 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   }, []);
 
   // Selected Lesson Detail View
-  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
+  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(() =>
+    initialRoute.module === 'quran' && initialRoute.dikkhaLessonId ? initialRoute.dikkhaLessonId : null
+  );
   const [showConnectedForms, setShowConnectedForms] = useState(true);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
 
@@ -244,7 +254,22 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
-  useBackLayer(selectedLessonId !== null, () => setSelectedLessonId(null), 'quran-dikkha-lesson');
+  useBackLayer(
+    selectedLessonId !== null,
+    () => setSelectedLessonId(null),
+    'quran-dikkha-lesson',
+    selectedLessonId
+      ? buildQuranPath({ tab: 'dikkha', dikkhaTrack: 'tajweed', dikkhaLessonId: selectedLessonId })
+      : undefined
+  );
+
+  useEffect(() => {
+    if (selectedLessonId !== null || typeof window === 'undefined') return;
+    const expected = buildQuranPath({ tab: 'dikkha', dikkhaTrack: courseTrack, dikkhaMode: modeTab });
+    if (window.location.pathname + window.location.search !== expected) {
+      replaceAppRouteUrl(expected);
+    }
+  }, [courseTrack, modeTab, selectedLessonId]);
 
   const toggleLessonComplete = (lessonId: string) => {
     if (soundEnabled) soundHaptics.playTap();

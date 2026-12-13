@@ -12,6 +12,7 @@ import {
   isFridayInTimeZone,
 } from '../utils/prayerTimes';
 import { useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 import {
   Clock,
   Compass,
@@ -222,18 +223,24 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     }
   });
 
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+
   // Interactive Qibla Compass Modal state
-  const [showQiblaModal, setShowQiblaModal] = useState<boolean>(false);
+  const [showQiblaModal, setShowQiblaModal] = useState<boolean>(
+    () => initialRoute.module === 'salat_time' && initialRoute.salatOverlay === 'qibla'
+  );
   const [liveTick, setLiveTick] = useState<number>(0);
-  const [showSettingsDrawer, setShowSettingsDrawer] = useState<boolean>(false);
+  const [showSettingsDrawer, setShowSettingsDrawer] = useState<boolean>(
+    () => initialRoute.module === 'salat_time' && initialRoute.salatOverlay === 'settings'
+  );
   const [selectedQuickPrayer, setSelectedQuickPrayer] = useState<any | null>(null);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
   // Register Salat overlays for step-by-step reverse back navigation
-  useBackLayer(showQiblaModal, () => setShowQiblaModal(false), 'salat-qibla');
-  useBackLayer(showSettingsDrawer, () => setShowSettingsDrawer(false), 'salat-settings');
+  useBackLayer(showQiblaModal, () => setShowQiblaModal(false), 'salat-qibla', '/salat/qibla');
+  useBackLayer(showSettingsDrawer, () => setShowSettingsDrawer(false), 'salat-settings', '/salat/settings');
   useBackLayer(Boolean(selectedQuickPrayer), () => setSelectedQuickPrayer(null), 'salat-quick-prayer');
 
   // 1-Second live ticker for live clock & countdowns

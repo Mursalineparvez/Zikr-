@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useId, useRef } from 'react';
+import { deriveTitleFromUrl, deriveUrlFromHistoryState } from './appRouter';
 
 interface BackLayerEntry {
   id: string;
@@ -128,6 +129,10 @@ const ensureInitialized = () => {
         poppedEntries.forEach((e) => closedByPopIds.delete(e.id));
       }, 150);
     }
+
+    try {
+      document.title = deriveTitleFromUrl(window.location.pathname + window.location.search);
+    } catch {}
   });
 
   // Global Escape key pops ONLY the topmost open layer step-by-step
@@ -150,19 +155,39 @@ const ensureInitialized = () => {
  * Push a top-level or sub-section app route into browser history while tracking step depth
  * and clearing stale child overlay layer IDs that belong to the previous route.
  */
-export const pushAppHistoryState = (nextState: Record<string, any>): void => {
+export const pushAppHistoryState = (
+  nextState: Record<string, any>,
+  explicitUrl?: string
+): void => {
   if (typeof window === 'undefined') return;
   ensureInitialized();
   stepCounter += 1;
   appHistoryDepth = stepCounter;
+  const targetUrl = explicitUrl || deriveUrlFromHistoryState(nextState);
   try {
     window.history.pushState(
       {
         ...nextState,
         [APP_SESSION_KEY]: stepCounter,
       },
-      ''
+      '',
+      targetUrl
     );
+    document.title = deriveTitleFromUrl(targetUrl);
+  } catch {}
+};
+
+export const replaceAppRouteUrl = (
+  targetUrl: string,
+  extraState?: Record<string, any>
+): void => {
+  if (typeof window === 'undefined') return;
+  ensureInitialized();
+  try {
+    const curState = getCurrentState();
+    const mergedState = extraState ? { ...curState, ...extraState } : curState;
+    window.history.replaceState(mergedState, '', targetUrl);
+    document.title = deriveTitleFromUrl(targetUrl);
   } catch {}
 };
 
@@ -204,16 +229,21 @@ export const hasActiveBackLayers = (): boolean => layerStack.length > 0;
 export const useBackLayer = (
   isOpen: boolean,
   onClose: () => void,
-  label = 'layer'
+  label = 'layer',
+  targetUrl?: string
 ): void => {
   const reactId = useId();
   const layerId = `${label}:${reactId}`;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const targetUrlRef = useRef(targetUrl);
+  targetUrlRef.current = targetUrl;
 
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') return;
     ensureInitialized();
+
+    const activeUrl = targetUrlRef.current;
 
     // StrictMode / rapid re-open: cancel pending cleanup and keep existing history entry
     if (pendingCleanupIds.has(layerId)) {
@@ -221,6 +251,9 @@ export const useBackLayer = (
       const existing = layerStack.find((e) => e.id === layerId);
       if (existing) {
         existing.onClose = () => onCloseRef.current();
+        if (activeUrl) {
+          replaceAppRouteUrl(activeUrl);
+        }
         return;
       }
     }
@@ -240,15 +273,30 @@ export const useBackLayer = (
         stepCounter += 1;
         appHistoryDepth = stepCounter;
         try {
-          window.history.pushState(
-            {
-              ...prevState,
-              __layerIds: [...prevLayerIds, layerId],
-              [APP_SESSION_KEY]: stepCounter,
-            },
-            ''
-          );
+          if (activeUrl) {
+            window.history.pushState(
+              {
+                ...prevState,
+                __layerIds: [...prevLayerIds, layerId],
+                [APP_SESSION_KEY]: stepCounter,
+              },
+              '',
+              activeUrl
+            );
+            document.title = deriveTitleFromUrl(activeUrl);
+          } else {
+            window.history.pushState(
+              {
+                ...prevState,
+                __layerIds: [...prevLayerIds, layerId],
+                [APP_SESSION_KEY]: stepCounter,
+              },
+              ''
+            );
+          }
         } catch {}
+      } else if (activeUrl) {
+        replaceAppRouteUrl(activeUrl);
       }
     } else {
       layerStack[existingIdx].onClose = () => onCloseRef.current();
@@ -262,4 +310,12 @@ export const useBackLayer = (
       }
     };
   }, [isOpen, layerId]);
+
+  useEffect(() => {
+    if (!isOpen || !targetUrl || typeof window === 'undefined') return;
+    const currentPath = window.location.pathname + window.location.search;
+    if (currentPath !== targetUrl) {
+      replaceAppRouteUrl(targetUrl);
+    }
+  }, [isOpen, targetUrl]);
 };

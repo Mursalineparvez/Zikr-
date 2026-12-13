@@ -53,7 +53,8 @@ import { HistoryChartsDashboard } from './HistoryChartsDashboard';
 import { compileAggregatedReport, HistoryPeriodRange } from '../utils/exportPdf';
 import { AAMAL_ITEM_TRANSLATIONS, AAMAL_UI, PRAYER_NAMES } from '../utils/appTranslations';
 import { getZikrLeaderboard, LeaderboardUserEntry } from '../services/firebase';
-import { useBackLayer } from '../utils/backNavigation';
+import { useBackLayer, replaceAppRouteUrl } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
@@ -104,7 +105,18 @@ export const AamalTrackerView: React.FC<AamalTrackerViewProps> = ({
   const todayKey = getTodayDateKey();
 
   // Active view subtab: 'checklist', 'calendar', 'trends', 'leaderboard'
-  const [activeSubTab, setActiveSubTab] = useState<'checklist' | 'calendar' | 'trends' | 'leaderboard'>('checklist');
+  const [activeSubTab, setActiveSubTab] = useState<'checklist' | 'calendar' | 'trends' | 'leaderboard'>(() => {
+    const r = getCurrentAppRoute();
+    return r.module === 'aamal_tracker' && r.aamalTab ? r.aamalTab : 'checklist';
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const expected = activeSubTab === 'checklist' ? '/aamal' : `/aamal/${activeSubTab}`;
+    if (window.location.pathname + window.location.search !== expected) {
+      replaceAppRouteUrl(expected, { appModule: 'aamal_tracker' });
+    }
+  }, [activeSubTab]);
   const [trendsChartRange, setTrendsChartRange] = useState<HistoryPeriodRange>('1month');
   const [leaderboardUsers, setLeaderboardUsers] = useState<LeaderboardUserEntry[]>([]);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState<boolean>(false);

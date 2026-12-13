@@ -38,6 +38,7 @@ import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 import { ProphetsFamilyTreeView } from './ProphetsFamilyTreeView';
 import { ProphetsInteractiveExhibition } from './ProphetsInteractiveExhibition';
 import { ProphetFamilyTreeSection } from './ProphetFamilyTreeSection';
@@ -107,9 +108,25 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
   const isBn = selectedLanguage === 'bn';
   const isAr = selectedLanguage === 'ar';
 
-  const [subPage, setSubPage] = useState<'hub' | 'biographies' | 'tree'>('hub');
-  const [selectedProphetId, setSelectedProphetId] = useState<string | null>(null);
-  const [selectedOtherProphetId, setSelectedOtherProphetId] = useState<string | null>(null);
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+  const isProphetsRoute = initialRoute.otherSub === 'prophets_25';
+  const routeProphetId = isProphetsRoute ? initialRoute.prophetId : undefined;
+  const isRoute25Prophet = Boolean(
+    routeProphetId && PROPHETS_25_DATABASE.some((p) => p.id === routeProphetId)
+  );
+  const isRouteOtherProphet = Boolean(
+    routeProphetId && OTHER_PROPHETS_HISTORY_LIST.some((p) => p.id === routeProphetId)
+  );
+
+  const [subPage, setSubPage] = useState<'hub' | 'biographies' | 'tree'>(() =>
+    isProphetsRoute && initialRoute.prophetSubPage ? initialRoute.prophetSubPage : 'hub'
+  );
+  const [selectedProphetId, setSelectedProphetId] = useState<string | null>(() =>
+    isRoute25Prophet && routeProphetId ? routeProphetId : null
+  );
+  const [selectedOtherProphetId, setSelectedOtherProphetId] = useState<string | null>(() =>
+    isRouteOtherProphet && routeProphetId ? routeProphetId : null
+  );
   const [lastProphetId, setLastProphetId] = useState<string>(() => {
     try {
       return localStorage.getItem(LAST_PROPHET_STORAGE_KEY) || '';
@@ -170,19 +187,26 @@ export const Prophets25View: React.FC<Prophets25ViewProps> = ({
   useBackLayer(
     subPage !== 'hub',
     () => setSubPage('hub'),
-    'prophets-subpage'
+    'prophets-subpage',
+    subPage === 'tree'
+      ? '/prophets/family-tree'
+      : subPage === 'biographies'
+      ? '/prophets/list'
+      : undefined
   );
 
   useBackLayer(
     Boolean(selectedProphetId),
     () => setSelectedProphetId(null),
-    'prophets-25-detail'
+    'prophets-25-detail',
+    selectedProphetId ? `/prophets/${encodeURIComponent(selectedProphetId)}` : undefined
   );
 
   useBackLayer(
     Boolean(selectedOtherProphetId),
     () => setSelectedOtherProphetId(null),
-    'other-prophets-detail'
+    'other-prophets-detail',
+    selectedOtherProphetId ? `/prophets/${encodeURIComponent(selectedOtherProphetId)}` : undefined
   );
 
   const openSubPage = useCallback(

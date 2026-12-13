@@ -38,6 +38,7 @@ import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 import {
   SAHABA_CATEGORIES,
   SAHABA_DATABASE,
@@ -178,7 +179,10 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
   const isAr = selectedLanguage === 'ar';
   const formatNum = (val: string | number) => (isBn ? toBnDigits(val) : toEnDigits(val));
 
-  const [selectedSahabaId, setSelectedSahabaId] = useState<string | null>(null);
+  const [selectedSahabaId, setSelectedSahabaId] = useState<string | null>(() => {
+    const r = getCurrentAppRoute();
+    return r.otherSub === 'hayatus_sahaba' && r.sahabaId ? r.sahabaId : null;
+  });
   const [, startTransition] = React.useTransition();
 
   const [completedSahaba, setCompletedSahaba] = useState<string[]>(() => {

@@ -72,7 +72,8 @@ import { sanitizeClonedDocForHtml2Canvas } from '../utils/html2canvasSanitizer';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
 import { InstallAppModal } from './InstallAppModal';
-import { useBackLayer } from '../utils/backNavigation';
+import { useBackLayer, replaceAppRouteUrl } from '../utils/backNavigation';
+import { getCurrentAppRoute, buildAccountPath, AuthModalMode } from '../utils/appRouter';
 import {
   loadUserDataFromCloud,
   signInWithGoogleAuth,
@@ -169,6 +170,7 @@ interface ProfileModalProps {
   onOpenWidgets?: () => void;
   autoOpenAuth?: boolean;
   onAutoOpenAuthHandled?: () => void;
+  initialAuthMode?: AuthModalMode;
 }
 
 const DEFAULT_AVATARS = [
@@ -222,6 +224,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onOpenWidgets,
   autoOpenAuth = false,
   onAutoOpenAuthHandled,
+  initialAuthMode = 'signin',
 }) => {
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn';
@@ -426,15 +429,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   // Sub-modals / views
   const [activeSubModal, setActiveSubModal] = useState<
     'none' | 'verified_auth' | 'edit_profile' | 'feedback' | 'bookmarks' | 'downloads' | 'logout_confirm'
-  >('none');
+  >(() => {
+    if (isOpen || embedded) {
+      const r = getCurrentAppRoute();
+      if (r.otherSub === 'my_account' && r.accountSubModal && r.accountSubModal !== 'none') {
+        return r.accountSubModal;
+      }
+    }
+    return 'none';
+  });
 
   // Register Profile sub-modals & install guide for step-by-step reverse back navigation
   const isProfileActive = Boolean(isOpen || embedded);
-  useBackLayer(
-    isProfileActive && activeSubModal !== 'none',
-    () => setActiveSubModal('none'),
-    'profile-submodal'
-  );
   useBackLayer(
     isProfileActive && showInstallGuideModal,
     () => setShowInstallGuideModal(false),
@@ -473,7 +479,40 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [showResetConfirmPassword, setShowResetConfirmPassword] = useState(false);
 
   // Creative UI Flow state (matching reference design)
-  const [authFlowMode, setAuthFlowMode] = useState<'signin' | 'signup' | 'profile_setup'>('signin');
+  const [authFlowMode, setAuthFlowMode] = useState<'signin' | 'signup' | 'profile_setup'>(
+    () => initialAuthMode || 'signin'
+  );
+
+  const activeSubModalUrl =
+    activeSubModal === 'verified_auth'
+      ? buildAccountPath({
+          tab: activeTab,
+          subModal: 'verified_auth',
+          authMode: authFlowMode === 'signup' ? 'signup' : 'signin',
+        })
+      : activeSubModal !== 'none' && activeSubModal !== 'logout_confirm'
+      ? buildAccountPath({ tab: activeTab, subModal: activeSubModal })
+      : undefined;
+
+  useBackLayer(
+    isProfileActive && activeSubModal !== 'none',
+    () => setActiveSubModal('none'),
+    'profile-submodal',
+    activeSubModalUrl
+  );
+
+  useEffect(() => {
+    if (!isProfileActive || activeSubModal !== 'none' || typeof window === 'undefined') return;
+    const expected = buildAccountPath({ tab: activeTab });
+    const current = window.location.pathname + window.location.search;
+    if (current !== expected) {
+      replaceAppRouteUrl(expected, {
+        appModule: 'other',
+        appSub: 'my_account',
+        accountTab: activeTab,
+      });
+    }
+  }, [isProfileActive, activeSubModal, activeTab]);
   const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [agreedTerms, setAgreedTerms] = useState(true);
@@ -615,7 +654,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   useEffect(() => {
     if ((isOpen || embedded) && autoOpenAuth) {
       setVerificationStep('input');
-      setAuthFlowMode('signin');
+      setAuthFlowMode(initialAuthMode || 'signin');
       setOtpErrorMessage(null);
       setAuthErrorCode(null);
       setGoogleFallbackInfo(null);
@@ -624,7 +663,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       setActiveSubModal('verified_auth');
       onAutoOpenAuthHandled?.();
     }
-  }, [isOpen, embedded, autoOpenAuth, onAutoOpenAuthHandled]);
+  }, [isOpen, embedded, autoOpenAuth, initialAuthMode, onAutoOpenAuthHandled]);
 
   if (!isOpen) return null;
 

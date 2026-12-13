@@ -17,6 +17,7 @@ import { prefetchView, lazyWithAutoRetry } from '../utils/viewPreloader';
 import { getSavedLibrarySummary, SavedLibrarySummary } from '../utils/savedItems';
 import type { CloudZikrState } from '../services/firebase';
 import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute, AuthModalMode } from '../utils/appRouter';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
@@ -123,6 +124,7 @@ interface OtherIslamicHubViewProps {
   onActiveSubChange?: (sub: OtherSubSection) => void;
   autoOpenAuth?: boolean;
   onAutoOpenAuthHandled?: () => void;
+  initialAuthMode?: AuthModalMode;
   onQuickIncrementZikr?: (id: string) => void;
 }
 
@@ -175,6 +177,7 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
   onActiveSubChange,
   autoOpenAuth,
   onAutoOpenAuthHandled,
+  initialAuthMode = 'signin',
   onQuickIncrementZikr,
 }) => {
   const isDay = themeMode === 'day';
@@ -929,6 +932,7 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
             appSettings={settings}
             autoOpenAuth={autoOpenAuth}
             onAutoOpenAuthHandled={onAutoOpenAuthHandled}
+            initialAuthMode={initialAuthMode}
             onUpdateSettings={onUpdateSettings}
             onRestoreDefaults={onRestoreDefaults}
             onExportBackupJson={onExportBackupJson}
@@ -943,7 +947,7 @@ export const OtherIslamicHubView: React.FC<OtherIslamicHubViewProps> = ({
             themeMode={themeMode}
             selectedLanguage={selectedLanguage}
             voiceGender={settings?.voiceGender || 'male'}
-            initialTab="home_journey_hub"
+            initialTab={getCurrentAppRoute().hajjTab || 'home_journey_hub'}
           />
         )}
       </React.Suspense>

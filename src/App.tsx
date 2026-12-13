@@ -18,6 +18,7 @@ import type { OtherSubSection } from './components/OtherIslamicHubView';
 import { prefetchView, warmupViewsIdle, lazyWithAutoRetry } from './utils/viewPreloader';
 import { getSavedHighlights, mergeSavedHighlights } from './utils/savedItems';
 import { pushAppHistoryState, useBackLayer } from './utils/backNavigation';
+import { getCurrentAppRoute, deriveTitleFromUrl, buildAccountPath, AuthModalMode } from './utils/appRouter';
 
 const ONBOARDING_STORAGE_KEY = 'zikr_onboarding_v1_completed';
 const TOUR_STORAGE_KEY = 'zikr_tour_v1_completed';
@@ -92,6 +93,8 @@ import { getDetectedDeviceInfo, getDeviceId } from './utils/deviceInfo';
 import { getCurrentPrayerSegmentDetails, PrayerSegmentDetails } from './utils/prayerTimes';
 
 export default function App() {
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+
 
   // Refresh Mode state ('fard' | 'maghrib' | 'manual')
   const [refreshMode, setRefreshMode] = useState<ZikrRefreshMode>(() => {
@@ -340,25 +343,21 @@ export default function App() {
   }, [selectedLanguage]);
 
   // Active module navigation with React Concurrent Transition for sub-second, instant zero-lag switching
-  const [activeModule, setActiveModule] = useState<NavModule>(() => {
-    try {
-      const tabParam = new URLSearchParams(window.location.search).get('tab');
-      if (tabParam === 'widgets') return 'home_widgets';
-      if (tabParam === 'salat') return 'salat_time';
-      if (tabParam === 'quran') return 'quran';
-      if (tabParam === 'zikr') return 'zikir_counter';
-      if (tabParam === 'aamal') return 'aamal_tracker';
-      if (tabParam === 'hadith') return 'hadith';
-      if (tabParam === 'dua') return 'dua';
-      if (tabParam === 'seerat') return 'seerat_un_nabi';
-    } catch {}
-    return 'zikir_counter';
-  });
+  const [activeModule, setActiveModule] = useState<NavModule>(() => initialRoute.module);
   const [, startNavTransition] = React.useTransition();
 
-  const [otherInitialSub, setOtherInitialSub] = useState<OtherSubSection>('hub');
-  const [currentOtherSub, setCurrentOtherSub] = useState<OtherSubSection>('hub');
-  const [otherAccountTab, setOtherAccountTab] = useState<'profile' | 'settings'>('profile');
+  const [otherInitialSub, setOtherInitialSub] = useState<OtherSubSection>(
+    () => initialRoute.otherSub || 'hub'
+  );
+  const [currentOtherSub, setCurrentOtherSub] = useState<OtherSubSection>(
+    () => initialRoute.otherSub || 'hub'
+  );
+  const [otherAccountTab, setOtherAccountTab] = useState<'profile' | 'settings'>(
+    () => initialRoute.accountTab || 'profile'
+  );
+  const [initialAuthMode, setInitialAuthMode] = useState<AuthModalMode>(
+    () => initialRoute.authMode || 'signin'
+  );
   const [otherNavTick, setOtherNavTick] = useState(0);
 
   const activeModuleRef = useRef<NavModule>(activeModule);
@@ -366,19 +365,24 @@ export default function App() {
     activeModuleRef.current = activeModule;
   }, [activeModule]);
 
-  const navigateToMyAccount = (tab: 'profile' | 'settings' = 'profile') => {
+  const navigateToMyAccount = (tab: 'profile' | 'settings' = 'profile', authMode?: AuthModalMode) => {
     setIsProfileModalOpen(false);
     setShowFirstDownloadWelcome(false);
     setOtherAccountTab(tab);
+    if (authMode) setInitialAuthMode(authMode);
     setOtherInitialSub('my_account');
     setOtherNavTick((t) => t + 1);
+    const nextState: Record<string, any> = {
+      appModule: 'other',
+      appSub: 'my_account',
+      accountTab: tab,
+      ...(authMode ? { authMode } : {}),
+    };
+    pushAppHistoryState(nextState);
     if (activeModule !== 'other') {
-      pushAppHistoryState({ appModule: 'other', appSub: 'my_account' });
       startNavTransition(() => {
         setActiveModule('other');
       });
-    } else {
-      pushAppHistoryState({ appModule: 'other', appSub: 'my_account' });
     }
   };
 
@@ -388,7 +392,11 @@ export default function App() {
       setOtherNavTick((t) => t + 1);
       if (activeModule === 'other') {
         if (settings.soundEnabled) soundHaptics.playTap();
-        if (!skipPushState && window.history.state?.appSub && window.history.state.appSub !== 'hub') {
+        if (
+          !skipPushState &&
+          (currentOtherSub !== 'hub' ||
+            (window.history.state?.appSub && window.history.state.appSub !== 'hub'))
+        ) {
           pushAppHistoryState({ appModule: 'other', appSub: 'hub' });
         }
         return;
@@ -411,31 +419,52 @@ export default function App() {
   // Browser & Native Device Back Button Navigation History Stack Management
   useEffect(() => {
     try {
+      const currentFullUrl = window.location.pathname + window.location.search;
       if (!window.history.state || !window.history.state.appModule) {
-        window.history.replaceState({ appModule: 'zikir_counter', __zikrAppStep: 0 }, '');
+        window.history.replaceState(
+          {
+            appModule: initialRoute.module,
+            ...(initialRoute.otherSub ? { appSub: initialRoute.otherSub } : {}),
+            ...(initialRoute.accountTab ? { accountTab: initialRoute.accountTab } : {}),
+            ...(initialRoute.authMode && initialRoute.accountSubModal === 'verified_auth'
+              ? { authMode: initialRoute.authMode }
+              : {}),
+            __zikrAppStep: 0,
+          },
+          '',
+          currentFullUrl || '/'
+        );
       }
+      document.title = deriveTitleFromUrl(currentFullUrl || '/');
     } catch {}
 
     const handlePopState = (event: PopStateEvent) => {
       const state = event.state;
       if (state && state.appModule) {
-        if (state.appModule === 'other' && activeModuleRef.current !== 'other') {
-          // Restore exact sub-page inside OtherIslamicHubView when returning from another tab
-          setOtherInitialSub((state.appSub as OtherSubSection) || 'hub');
-          setOtherNavTick((t) => t + 1);
+        if (state.appModule === 'other') {
+          if (state.appSub && activeModuleRef.current !== 'other') {
+            setOtherInitialSub(state.appSub as OtherSubSection);
+            setOtherNavTick((t) => t + 1);
+          }
+          if (state.accountTab === 'profile' || state.accountTab === 'settings') {
+            setOtherAccountTab(state.accountTab);
+          }
         }
         startNavTransition(() => {
           setActiveModule(state.appModule);
         });
       } else {
-        // Return gracefully to Zikr Home if user popped to origin
-        setActiveModule((prev) => {
-          if (prev !== 'zikir_counter') {
-            return 'zikir_counter';
-          }
-          return prev;
-        });
+        const parsed = getCurrentAppRoute();
+        if (parsed.module === 'other' && parsed.otherSub) {
+          setOtherInitialSub(parsed.otherSub);
+          if (parsed.accountTab) setOtherAccountTab(parsed.accountTab);
+          setOtherNavTick((t) => t + 1);
+        }
+        setActiveModule((prev) => (prev !== parsed.module ? parsed.module : prev));
       }
+      try {
+        document.title = deriveTitleFromUrl(window.location.pathname + window.location.search);
+      } catch {}
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -550,10 +579,13 @@ export default function App() {
   });
 
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  const [autoOpenAuthModal, setAutoOpenAuthModal] = useState(false);
-  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
+  const [autoOpenAuthModal, setAutoOpenAuthModal] = useState(
+    () => initialRoute.accountSubModal === 'verified_auth'
+  );
+  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(() => Boolean(initialRoute.isAdminRoute));
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [showFirstDownloadWelcome, setShowFirstDownloadWelcome] = useState<boolean>(() => {
+    if (initialRoute.isDeepLink) return false;
     try {
       const v1Done = localStorage.getItem(ONBOARDING_STORAGE_KEY);
       if (!v1Done) {
@@ -1010,10 +1042,12 @@ export default function App() {
       const url = new URL(window.location.href);
       if (url.searchParams.get('open_auth') === '1') {
         url.searchParams.delete('open_auth');
-        window.history.replaceState(window.history.state, '', url.toString());
+        window.history.replaceState(window.history.state, '', '/login');
+        document.title = deriveTitleFromUrl('/login');
         setShowFirstDownloadWelcome(false);
         setAutoOpenAuthModal(true);
-        navigateToMyAccount('profile');
+        setInitialAuthMode('signin');
+        navigateToMyAccount('profile', 'signin');
       }
     } catch {}
   }, []);
@@ -1707,10 +1741,12 @@ export default function App() {
   }, [userProfile]);
 
   // Modals state
-  const [isZikrModalOpen, setIsZikrModalOpen] = useState(false);
+  const [isZikrModalOpen, setIsZikrModalOpen] = useState(() => initialRoute.appOverlay === 'zikr-add');
   const [zikrToEdit, setZikrToEdit] = useState<ZikrItem | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [isHistoryReportModalOpen, setIsHistoryReportModalOpen] = useState(false);
+  const [isHistoryReportModalOpen, setIsHistoryReportModalOpen] = useState(
+    () => initialRoute.appOverlay === 'history-report'
+  );
   const [isStandaloneModalOpen, setIsStandaloneModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -2193,11 +2229,16 @@ export default function App() {
   });
 
   // Register top-level modals for step-by-step hardware & Escape Back handling
-  useBackLayer(isProfileModalOpen, () => setIsProfileModalOpen(false), 'profile-modal');
-  useBackLayer(isAdminPanelOpen, () => setIsAdminPanelOpen(false), 'admin-panel-modal');
+  useBackLayer(
+    isProfileModalOpen,
+    () => setIsProfileModalOpen(false),
+    'profile-modal',
+    buildAccountPath({ tab: profileModalTab })
+  );
+  useBackLayer(isAdminPanelOpen, () => setIsAdminPanelOpen(false), 'admin-panel-modal', '/admin');
   useBackLayer(isAssistantOpen, () => setIsAssistantOpen(false), 'ai-assistant');
-  useBackLayer(isZikrModalOpen, () => setIsZikrModalOpen(false), 'zikr-modal');
-  useBackLayer(isHistoryReportModalOpen, () => setIsHistoryReportModalOpen(false), 'history-report-modal');
+  useBackLayer(isZikrModalOpen, () => setIsZikrModalOpen(false), 'zikr-modal', '/zikr/add');
+  useBackLayer(isHistoryReportModalOpen, () => setIsHistoryReportModalOpen(false), 'history-report-modal', '/zikr/report');
   useBackLayer(isStandaloneModalOpen, () => setIsStandaloneModalOpen(false), 'standalone-export-modal');
   useBackLayer(
     confirmDialog.isOpen,
@@ -2684,6 +2725,7 @@ export default function App() {
                 onAutoOpenAuthHandled={() => setAutoOpenAuthModal(false)}
                 subSectionSyncKey={otherNavTick}
                 initialAccountTab={otherAccountTab}
+                initialAuthMode={initialAuthMode}
                 initialSubSection={
                   activeModule === 'daily_sunnah'
                     ? 'daily_sunnah'
@@ -2833,6 +2875,7 @@ export default function App() {
             }}
             autoOpenAuth={autoOpenAuthModal}
             onAutoOpenAuthHandled={() => setAutoOpenAuthModal(false)}
+            initialAuthMode={initialAuthMode}
             themeMode={settings.themeMode}
             onToggleThemeMode={handleToggleThemeMode}
             selectedLanguage={selectedLanguage}
@@ -2923,7 +2966,8 @@ export default function App() {
               } catch {}
               setShowFirstDownloadWelcome(false);
               setAutoOpenAuthModal(true);
-              handleOpenProfileModal('profile');
+              setInitialAuthMode('signin');
+              navigateToMyAccount('profile', 'signin');
             }}
           />
         )}

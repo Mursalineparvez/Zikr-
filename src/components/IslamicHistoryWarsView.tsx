@@ -37,6 +37,7 @@ import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 import {
   WarItem,
   BattleMartyr,
@@ -83,7 +84,16 @@ export const IslamicHistoryWarsView: React.FC<IslamicHistoryWarsViewProps> = ({
   const isBn = selectedLanguage === 'bn';
   const formatNum = (num: number | string) => (isBn ? toBnDigits(num) : String(num));
 
-  const [selectedWarId, setSelectedWarId] = useState<string | null>(null);
+  const [selectedWarId, setSelectedWarId] = useState<string | null>(() => {
+    const r = getCurrentAppRoute();
+    return r.otherSub === 'islamic_history_wars' && r.warId ? r.warId : null;
+  });
+  useBackLayer(
+    Boolean(selectedWarId),
+    () => setSelectedWarId(null),
+    'wars-detail',
+    selectedWarId ? `/islamic-wars/${encodeURIComponent(selectedWarId)}` : undefined
+  );
   const [, startTransition] = React.useTransition();
 
   const [completedWars, setCompletedWars] = useState<string[]>(() => {

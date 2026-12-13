@@ -42,7 +42,8 @@ import {
 import { playArabicVoice, soundHaptics } from '../utils/audioHaptics';
 import { copyToClipboard } from '../utils/clipboard';
 import { HighlightableText } from './HighlightableText';
-import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 
@@ -133,10 +134,17 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
   const isBn = selectedLanguage === 'bn';
   const todayKey = getTodayDateStr();
 
-  const [activeTab, setActiveTab] = useState<SunnahViewTab>('chapters');
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+  const isSunnahRoute = initialRoute.otherSub === 'daily_sunnah';
+
+  const [activeTab, setActiveTab] = useState<SunnahViewTab>(() =>
+    isSunnahRoute && initialRoute.sunnahTab ? initialRoute.sunnahTab : 'chapters'
+  );
   const [selectedDomain, setSelectedDomain] = useState<SunnahDomain>('all');
   const [chapterStatusFilter, setChapterStatusFilter] = useState<ChapterStatusFilter>('all');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(() =>
+    isSunnahRoute && initialRoute.sunnahCategoryId ? initialRoute.sunnahCategoryId : null
+  );
   const [lastVisitedCatId, setLastVisitedCatId] = useState<string>(() => {
     try {
       return localStorage.getItem(LAST_CHAPTER_STORAGE_KEY) || DAILY_SUNNAH_CATEGORIES[0]?.id || '15';
@@ -202,12 +210,25 @@ export const DailySunnahView: React.FC<DailySunnahViewProps> = ({
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
-  useBackLayer(selectedCategoryId !== null, () => setSelectedCategoryId(null), 'daily-sunnah-cat');
+  useBackLayer(
+    selectedCategoryId !== null,
+    () => setSelectedCategoryId(null),
+    'daily-sunnah-cat',
+    selectedCategoryId ? `/daily-sunnah/chapters/${encodeURIComponent(selectedCategoryId)}` : undefined
+  );
   useBackLayer(Boolean(shareModalContent), () => setShareModalContent(null), 'daily-sunnah-share');
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [selectedCategoryId, activeTab]);
+
+  useEffect(() => {
+    if (selectedCategoryId !== null || typeof window === 'undefined') return;
+    const expected = activeTab === 'chapters' ? '/daily-sunnah' : `/daily-sunnah/${activeTab}`;
+    if (window.location.pathname + window.location.search !== expected) {
+      replaceAppRouteUrl(expected, { appModule: 'other', appSub: 'daily_sunnah' });
+    }
+  }, [activeTab, selectedCategoryId]);
 
   useEffect(() => {
     if (selectedCategoryId) {

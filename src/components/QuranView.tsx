@@ -101,7 +101,8 @@ import {
   getLocalizedHadithGrade,
   getLocalizedHadithChapter,
 } from '../utils/quranTopicTranslations';
-import { pushAppHistoryState, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { pushAppHistoryState, replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute, buildQuranPath } from '../utils/appRouter';
 import { QuranAtlasPanel } from './QuranAtlasPanel';
 import { QuranDikkhaView } from './QuranDikkhaView';
 import { getAtlasUI } from '../utils/atlasTranslations';
@@ -188,8 +189,14 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const isDay = themeMode === 'day';
   const { byItemKey: highlightByItemKey } = useSavedHighlightsStore();
 
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+
   // Navigation & Selection state
   const [selectedSurahNumber, setSelectedSurahNumber] = useState<number | null>(() => {
+    if (initialRoute.module === 'quran') {
+      if (initialRoute.quranSurah) return initialRoute.quranSurah;
+      if (initialRoute.hasExplicitQuranTab) return null;
+    }
     try {
       const saved = localStorage.getItem('noor_quran_active_surah_num');
       if (saved) {
@@ -204,7 +211,9 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [surahLoadError, setSurahLoadError] = useState<string | null>(null);
 
   // Topic-wise Verses State
-  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
+  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(() =>
+    initialRoute.module === 'quran' ? initialRoute.quranTopicId || null : null
+  );
   const [selectedTopicCategory, setSelectedTopicCategory] = useState<string>('সকল বিষয় (All)');
   const [topicSearchQuery, setTopicSearchQuery] = useState<string>('');
 
@@ -225,12 +234,31 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSurahIndexSearchOpen, setIsSurahIndexSearchOpen] = useState(false);
   const [isTopicSearchOpen, setIsTopicSearchOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabType>('all');
+  const [activeTab, setActiveTab] = useState<TabType>(() =>
+    initialRoute.module === 'quran' && initialRoute.quranTab ? initialRoute.quranTab : 'all'
+  );
 
   // Auto-scroll to top when selecting a surah or returning to surah list / tab
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [selectedSurahNumber, activeTab]);
+
+  // Keep URL synced when browsing Quran tabs without an active Surah, Topic detail, or Dikkha sub-app
+  useEffect(() => {
+    if (
+      selectedSurahNumber !== null ||
+      selectedTopicId !== null ||
+      activeTab === 'dikkha' ||
+      typeof window === 'undefined'
+    ) {
+      return;
+    }
+    const expected = buildQuranPath({ tab: activeTab });
+    const current = window.location.pathname + window.location.search;
+    if (current !== expected) {
+      replaceAppRouteUrl(expected, { appModule: 'quran', quranSurah: undefined });
+    }
+  }, [activeTab, selectedSurahNumber, selectedTopicId]);
   const [selectedJuz, setSelectedJuz] = useState<number | 'all'>('all');
   const [surahSearchText, setSurahSearchText] = useState('');
   const [isSurahSearchOpen, setIsSurahSearchOpen] = useState(false);
@@ -415,13 +443,25 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
   // Register Quran sub-views, Tafsir, pickers & modals for step-by-step reverse back navigation
   useBackLayer(activeTab === 'dikkha', () => setActiveTab('all'), 'quran-dikkha-tab');
-  useBackLayer(selectedTopicId !== null, () => {
-    if (topicAudioRef.current) topicAudioRef.current.pause();
-    setIsTopicAudioPlaying(false);
-    setActiveTopicAudioId(null);
-    setSelectedTopicId(null);
-  }, 'quran-topic-detail');
-  useBackLayer(showTafsirModal, () => setShowTafsirModal(false), 'quran-tafsir');
+  useBackLayer(
+    selectedTopicId !== null,
+    () => {
+      if (topicAudioRef.current) topicAudioRef.current.pause();
+      setIsTopicAudioPlaying(false);
+      setActiveTopicAudioId(null);
+      setSelectedTopicId(null);
+    },
+    'quran-topic-detail',
+    selectedTopicId ? buildQuranPath({ tab: 'topics', topicId: selectedTopicId }) : undefined
+  );
+  useBackLayer(
+    showTafsirModal,
+    () => setShowTafsirModal(false),
+    'quran-tafsir',
+    selectedSurahNumber && activeTafsirAyah
+      ? buildQuranPath({ surahNumber: selectedSurahNumber, tafsirAyah: activeTafsirAyah.number })
+      : undefined
+  );
   useBackLayer(showDetailsModal, () => setShowDetailsModal(false), 'quran-surah-details');
   useBackLayer(showSettingsDrawer, () => setShowSettingsDrawer(false), 'quran-settings');
   useBackLayer(showLanguagePicker, () => setShowLanguagePicker(false), 'quran-language');
@@ -847,10 +887,18 @@ export const QuranView: React.FC<QuranViewProps> = ({
     setShowLanguagePicker(false);
   };
 
-  // Auto-restore active surah on mount if user had one opened
+  // Auto-restore active surah on mount if user had one opened or deep-linked
   useEffect(() => {
     if (selectedSurahNumber !== null && !surahDetail) {
-      loadSurah(selectedSurahNumber, undefined, false, true);
+      const targetAyah = initialRoute.module === 'quran' ? initialRoute.quranTafsirAyah : undefined;
+      const openTafsir = Boolean(initialRoute.module === 'quran' && initialRoute.quranTafsirAyah);
+      loadSurah(selectedSurahNumber, targetAyah, openTafsir, true);
+      if (initialRoute.module === 'quran' && !initialRoute.quranSurah) {
+        replaceAppRouteUrl(buildQuranPath({ surahNumber: selectedSurahNumber }), {
+          appModule: 'quran',
+          quranSurah: selectedSurahNumber,
+        });
+      }
     }
   }, []);
 

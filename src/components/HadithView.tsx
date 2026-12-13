@@ -51,7 +51,8 @@ import { soundHaptics } from '../utils/audioHaptics';
 import { HIGHLIGHT_COLOR_STYLES } from '../utils/savedItems';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { HighlightableText, useSavedHighlightsStore } from './HighlightableText';
-import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute, buildHadithPath } from '../utils/appRouter';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 
@@ -113,22 +114,60 @@ export const HadithView: React.FC<HadithViewProps> = ({
   const isOnline = useOnlineStatus();
   const { byItemKey: highlightByItemKey } = useSavedHighlightsStore();
 
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+  const isHadithRoute = initialRoute.otherSub === 'hadith';
+
   // Top-level Navigation State
-  const [activeTab, setActiveTab] = useState<HadithTab>('books');
+  const [activeTab, setActiveTab] = useState<HadithTab>(() =>
+    isHadithRoute && initialRoute.hadithTab ? initialRoute.hadithTab : 'books'
+  );
   const [categoryFilter, setCategoryFilter] = useState<BookCategoryFilter>('all');
-  const [selectedTopic, setSelectedTopic] = useState<string>('all');
+  const [selectedTopic, setSelectedTopic] = useState<string>(() =>
+    isHadithRoute && initialRoute.hadithTopic ? initialRoute.hadithTopic : 'all'
+  );
 
   // Book -> Chapter -> Reader Navigation
-  const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
-  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+  const [selectedBookId, setSelectedBookId] = useState<string | null>(() =>
+    isHadithRoute && initialRoute.hadithBookId ? initialRoute.hadithBookId : null
+  );
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(() =>
+    isHadithRoute && initialRoute.hadithChapterId ? initialRoute.hadithChapterId : null
+  );
 
   // Register Android/Browser Back Layers
-  useBackLayer(selectedChapterId !== null, () => setSelectedChapterId(null), 'hadis-chapter');
-  useBackLayer(selectedBookId !== null, () => {
-    setSelectedChapterId(null);
-    setSelectedBookId(null);
-  }, 'hadis-book');
-  useBackLayer(selectedTopic !== 'all', () => setSelectedTopic('all'), 'hadis-topic');
+  useBackLayer(
+    selectedChapterId !== null,
+    () => setSelectedChapterId(null),
+    'hadis-chapter',
+    selectedBookId && selectedChapterId
+      ? buildHadithPath({ bookId: selectedBookId, chapterId: selectedChapterId })
+      : undefined
+  );
+  useBackLayer(
+    selectedBookId !== null,
+    () => {
+      setSelectedChapterId(null);
+      setSelectedBookId(null);
+    },
+    'hadis-book',
+    selectedBookId ? buildHadithPath({ bookId: selectedBookId }) : undefined
+  );
+  useBackLayer(
+    selectedTopic !== 'all',
+    () => setSelectedTopic('all'),
+    'hadis-topic',
+    selectedTopic !== 'all' ? buildHadithPath({ tab: 'topics', topic: selectedTopic }) : undefined
+  );
+
+  useEffect(() => {
+    if (selectedBookId !== null || selectedChapterId !== null || selectedTopic !== 'all' || typeof window === 'undefined') {
+      return;
+    }
+    const expected = buildHadithPath({ tab: activeTab });
+    if (window.location.pathname + window.location.search !== expected) {
+      replaceAppRouteUrl(expected, { appModule: 'other', appSub: 'hadith' });
+    }
+  }, [activeTab, selectedBookId, selectedChapterId, selectedTopic]);
 
   // Global Quick Jump & Book Search
   const [globalBookId, setGlobalBookId] = useState<string>('bukhari');

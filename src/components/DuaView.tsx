@@ -50,7 +50,8 @@ import { ShareableContent } from '../utils/shareDownload';
 import { HIGHLIGHT_COLOR_STYLES } from '../utils/savedItems';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { HighlightableText, useSavedHighlightsStore } from './HighlightableText';
-import { stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { getCurrentAppRoute } from '../utils/appRouter';
 
 interface DuaViewProps {
   onAddDuaToCounters: (dua: DuaItem) => void;
@@ -110,13 +111,22 @@ export const DuaView: React.FC<DuaViewProps> = ({
   voiceGender = 'male',
 }) => {
   const isDay = themeMode === 'day';
-  const [browseMode, setBrowseMode] = useState<'topics' | 'chapters'>('topics');
+  const initialRoute = useMemo(() => getCurrentAppRoute(), []);
+  const isDuaRoute = initialRoute.otherSub === 'dua';
+
+  const [browseMode, setBrowseMode] = useState<'topics' | 'chapters'>(() =>
+    isDuaRoute && initialRoute.duaMode ? initialRoute.duaMode : 'topics'
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedProphet, setSelectedProphet] = useState<'all' | ProphetDuaId>('all');
   const [expandedProphetBioId, setExpandedProphetBioId] = useState<string | null>(null);
   const [showAllProphetsGuide, setShowAllProphetsGuide] = useState<boolean>(true);
-  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
-  const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  const [activeTopicId, setActiveTopicId] = useState<string | null>(() =>
+    isDuaRoute && initialRoute.duaTopicId ? initialRoute.duaTopicId : null
+  );
+  const [selectedChapter, setSelectedChapter] = useState<number | null>(() =>
+    isDuaRoute && initialRoute.duaChapter ? initialRoute.duaChapter : null
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -135,10 +145,24 @@ export const DuaView: React.FC<DuaViewProps> = ({
       setSelectedCategory('all');
       setSelectedProphet('all');
     },
-    'dua-topic'
+    'dua-topic',
+    activeTopicId ? `/dua/topics/${encodeURIComponent(activeTopicId)}` : undefined
   );
-  useBackLayer(selectedChapter !== null, () => setSelectedChapter(null), 'dua-chapter');
+  useBackLayer(
+    selectedChapter !== null,
+    () => setSelectedChapter(null),
+    'dua-chapter',
+    selectedChapter !== null ? `/dua/chapters/${selectedChapter}` : undefined
+  );
   useBackLayer(Boolean(shareState), () => setShareState(null), 'dua-share');
+
+  useEffect(() => {
+    if (activeTopicId !== null || selectedChapter !== null || typeof window === 'undefined') return;
+    const expected = browseMode === 'chapters' ? '/dua/chapters' : '/dua';
+    if (window.location.pathname + window.location.search !== expected) {
+      replaceAppRouteUrl(expected, { appModule: 'other', appSub: 'dua' });
+    }
+  }, [browseMode, activeTopicId, selectedChapter]);
 
   // Reset pagination & scroll smoothly when filters change
   useEffect(() => {

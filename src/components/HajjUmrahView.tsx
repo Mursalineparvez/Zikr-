@@ -47,6 +47,7 @@ import { ArabianIllustratedMapView } from './ArabianIllustratedMapView';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
 import { SahabiderHajjArchive } from './SahabiderHajjArchive';
+import { replaceAppRouteUrl } from '../utils/backNavigation';
 
 interface HajjUmrahViewProps {
   soundEnabled: boolean;
@@ -222,6 +223,22 @@ export const HajjUmrahView: React.FC<HajjUmrahViewProps> = ({
   const [journeySubTab, setJourneySubTab] = useState<JourneySubTab>('umrah_journey');
   const [showStudioModal, setShowStudioModal] = useState<boolean>(false);
   const [activeHajjMapDay, setActiveHajjMapDay] = useState<number>(1);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const slugMap: Record<HajjTab, string> = {
+      home_journey_hub: '/hajj',
+      umrah_hub: '/hajj/umrah',
+      hajj_hub: '/hajj/hajj-guide',
+      arabian_map: '/hajj/map',
+      essentials_hub: '/hajj/duas',
+      sahaba_hajj_book: '/hajj/sahaba',
+    };
+    const expected = slugMap[activeTab] || '/hajj';
+    if (window.location.pathname + window.location.search !== expected) {
+      replaceAppRouteUrl(expected, { appModule: 'other', appSub: 'hajj_checklist' });
+    }
+  }, [activeTab]);
 
   // Individual Action Checklist Item States (Persistent)
   const [actionCheckedState, setActionCheckedState] = useState<Record<string, boolean>>(() => {
