@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Smartphone,
   Palette,
@@ -16,7 +16,12 @@ import { AppSettings, ZikrLanguage } from '../types';
 import { APP_LIGHT_THEMES } from '../utils/appThemes';
 import { SUPPORTED_LANGUAGES } from '../utils/constants';
 import { SETTINGS_UI } from '../utils/appTranslations';
-import { playArabicVoice, soundHaptics } from '../utils/audioHaptics';
+import {
+  playArabicVoice,
+  setPreferredVoiceGender,
+  stopAllVoicePlayback,
+  VoiceGender,
+} from '../utils/audioHaptics';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { InstallAppModal } from './InstallAppModal';
 import { getDetectedDeviceInfo } from '../utils/deviceInfo';
@@ -51,22 +56,39 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const isDay = settings.themeMode === 'day';
   const detectedDevice = getDetectedDeviceInfo();
 
+  const SAMPLE_TASBIH_ARABIC = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ';
+
+  useEffect(() => {
+    return () => {
+      stopAllVoicePlayback();
+    };
+  }, []);
+
+  const playVoiceSampleForGender = (gender: VoiceGender) => {
+    setIsPlayingSample(true);
+    playArabicVoice(
+      SAMPLE_TASBIH_ARABIC,
+      gender,
+      () => {
+        setIsPlayingSample(false);
+      },
+      { mode: 'arabic' }
+    );
+  };
+
   const handlePlayVoiceSample = () => {
     if (isPlayingSample) {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllVoicePlayback();
       setIsPlayingSample(false);
       return;
     }
-    setIsPlayingSample(true);
-    playArabicVoice(
-      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ',
-      settings.voiceGender || 'male',
-      () => {
-        setIsPlayingSample(false);
-      }
-    );
+    playVoiceSampleForGender(settings.voiceGender || 'male');
+  };
+
+  const handleSelectVoiceGender = (nextGender: VoiceGender) => {
+    setPreferredVoiceGender(nextGender);
+    onUpdateSettings({ voiceGender: nextGender });
+    playVoiceSampleForGender(nextGender);
   };
 
   const handleDefaultExportBackup = () => {
@@ -357,10 +379,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           >
             <button
               type="button"
-              onClick={() => {
-                onUpdateSettings({ voiceGender: 'male' });
-                if (settings.soundEnabled) soundHaptics.playTap();
-              }}
+              onClick={() => handleSelectVoiceGender('male')}
               className={`px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                 (settings?.voiceGender || 'male') === 'male'
                   ? 'bg-[var(--app-primary,#006A4E)] text-white shadow'
@@ -375,10 +394,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => {
-                onUpdateSettings({ voiceGender: 'female' });
-                if (settings.soundEnabled) soundHaptics.playTap();
-              }}
+              onClick={() => handleSelectVoiceGender('female')}
               className={`px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                 settings?.voiceGender === 'female'
                   ? 'bg-[var(--app-primary,#006A4E)] text-white shadow'

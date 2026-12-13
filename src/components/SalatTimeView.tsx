@@ -7,6 +7,8 @@ import {
   PrayerCalculationMethodId,
   formatTimeHMM,
   getDateKeyInTimeZone,
+  getRegionalDefaultHijriOffset,
+  getSavedSalatConfig,
   isFridayInTimeZone,
 } from '../utils/prayerTimes';
 import { useBackLayer } from '../utils/backNavigation';
@@ -265,12 +267,18 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     return true;
   });
 
-  const [hijriOffset, setHijriOffset] = useState<number>(() => {
+  const [isManualHijriOffset, setIsManualHijriOffset] = useState<boolean>(() => {
     try {
+      if (localStorage.getItem('zikrmate_hijri_offset_manual') === '1') return true;
       const saved = localStorage.getItem('zikrmate_hijri_offset');
-      if (saved) return Number(saved);
-    } catch {}
-    return 0;
+      return saved !== null && Number(saved) !== 0;
+    } catch {
+      return false;
+    }
+  });
+
+  const [hijriOffset, setHijriOffset] = useState<number>(() => {
+    return getSavedSalatConfig().hijriOffset;
   });
 
   const [withCaution, setWithCaution] = useState<boolean>(() => {
@@ -283,6 +291,21 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
 
   const currentDate = useMemo(() => new Date(), [liveTick]);
 
+  // Keep regional moon-sighting offset synced on city change unless manually customized
+  useEffect(() => {
+    if (!isManualHijriOffset) {
+      const regional = getRegionalDefaultHijriOffset(
+        selectedCity.name,
+        selectedCity.country,
+        selectedCity.lat,
+        selectedCity.lng
+      );
+      if (hijriOffset !== regional) {
+        setHijriOffset(regional);
+      }
+    }
+  }, [selectedCity, isManualHijriOffset, hijriOffset]);
+
   // Persist all Salat location & calculation settings and notify sibling widgets
   useEffect(() => {
     try {
@@ -293,11 +316,16 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
       localStorage.setItem('salat_method', method);
       localStorage.setItem('zikrmate_salat_hanafi', JSON.stringify(isHanafi));
       localStorage.setItem('salat_madhab', isHanafi ? 'Hanafi' : 'Shafi');
-      localStorage.setItem('zikrmate_hijri_offset', String(hijriOffset));
+      if (isManualHijriOffset) {
+        localStorage.setItem('zikrmate_hijri_offset', String(hijriOffset));
+        localStorage.setItem('zikrmate_hijri_offset_manual', '1');
+      } else {
+        localStorage.removeItem('zikrmate_hijri_offset_manual');
+      }
       localStorage.setItem('zikrmate_salat_caution', JSON.stringify(withCaution));
       window.dispatchEvent(new Event('zikrmate_salat_config_updated'));
     } catch {}
-  }, [selectedCity, method, isHanafi, hijriOffset, withCaution]);
+  }, [selectedCity, method, isHanafi, hijriOffset, isManualHijriOffset, withCaution]);
 
   // Daily Completed Prayers Tracker
   const [completedPrayers, setCompletedPrayers] = useState<Record<string, boolean>>(() => {
@@ -1750,6 +1778,7 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                           key={off}
                           type="button"
                           onClick={() => {
+                            setIsManualHijriOffset(true);
                             setHijriOffset(off);
                             if (soundEnabled) soundHaptics.playTap();
                           }}

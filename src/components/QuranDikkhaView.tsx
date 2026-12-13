@@ -171,17 +171,37 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showCourseGuide, setShowCourseGuide] = useState(false);
+  const VOICE_PREVIEW_ARABIC = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
   const [localVoiceGender, setLocalVoiceGender] = useState<VoiceGender>(() =>
     propVoiceGender || getPreferredVoiceGender()
   );
   const voiceGender: VoiceGender = propVoiceGender || localVoiceGender;
+  const [previewingGender, setPreviewingGender] = useState<VoiceGender | null>(null);
+  const [activeAudioText, setActiveAudioText] = useState<string | null>(null);
+
   const selectVoiceGender = (nextGender: VoiceGender) => {
-    if (soundEnabled) soundHaptics.playTap();
+    if (previewingGender === nextGender) {
+      stopAllVoicePlayback();
+      setPreviewingGender(null);
+      setActiveAudioText((prev) => (prev === VOICE_PREVIEW_ARABIC ? null : prev));
+      return;
+    }
+
     setLocalVoiceGender(nextGender);
     setPreferredVoiceGender(nextGender);
     onUpdateVoiceGender?.(nextGender);
+    setPreviewingGender(nextGender);
+    setActiveAudioText(VOICE_PREVIEW_ARABIC);
+    playArabicVoice(
+      VOICE_PREVIEW_ARABIC,
+      nextGender,
+      () => {
+        setPreviewingGender((prev) => (prev === nextGender ? null : prev));
+        setActiveAudioText((prev) => (prev === VOICE_PREVIEW_ARABIC ? null : prev));
+      },
+      { mode: 'tajweed' }
+    );
   };
-  const [activeAudioText, setActiveAudioText] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -240,6 +260,7 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
   const speakArabic = (text: string) => {
     if (!text) return;
     if (soundEnabled) soundHaptics.playTap();
+    setPreviewingGender(null);
     setActiveAudioText(text);
     playArabicVoice(
       text,
@@ -977,35 +998,47 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
               isDay ? 'bg-white border-slate-200' : 'bg-[#081b22] border-teal-800/80'
             }`}
             role="group"
-            aria-label={isBn ? 'উচ্চারণের কণ্ঠ নির্বাচন' : 'Select pronunciation voice'}
+            aria-label={isBn ? 'এআই কণ্ঠ নির্বাচন ও অডিও শুনুন' : 'Select AI voice and listen'}
           >
             <button
               type="button"
               onClick={() => selectVoiceGender('male')}
-              className={`px-2 py-1 rounded-[9px] text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+              aria-pressed={voiceGender === 'male'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[9px] text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
                 voiceGender === 'male'
-                  ? 'bg-[#006747] text-white'
+                  ? 'bg-[#006747] text-white shadow-sm'
                   : isDay
                   ? 'text-slate-600 hover:text-[#006747]'
                   : 'text-slate-300 hover:text-emerald-300'
               }`}
-              title={isBn ? 'পুরুষ কণ্ঠ (সুস্পষ্ট ও মায়াবী)' : 'Male Qari Voice'}
+              title={isBn ? 'পুরুষ কণ্ঠে AI অডিও শুনুন' : 'Play Male AI Qari Voice'}
             >
-              {isBn ? 'পুরুষ' : 'Male'}
+              {voiceGender === 'male' && (
+                <Volume2
+                  className={`w-3 h-3 shrink-0 ${previewingGender === 'male' ? 'animate-pulse' : 'opacity-90'}`}
+                />
+              )}
+              <span>{isBn ? 'পুরুষ' : 'Male'}</span>
             </button>
             <button
               type="button"
               onClick={() => selectVoiceGender('female')}
-              className={`px-2 py-1 rounded-[9px] text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+              aria-pressed={voiceGender === 'female'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[9px] text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
                 voiceGender === 'female'
-                  ? 'bg-teal-600 text-white'
+                  ? 'bg-teal-600 text-white shadow-sm'
                   : isDay
                   ? 'text-slate-600 hover:text-teal-700'
                   : 'text-slate-300 hover:text-teal-300'
               }`}
-              title={isBn ? 'নারী কণ্ঠ (সুমধুর ও মায়াবী)' : 'Female Melodious Voice'}
+              title={isBn ? 'নারী কণ্ঠে AI অডিও শুনুন' : 'Play Female AI Voice'}
             >
-              {isBn ? 'নারী' : 'Female'}
+              {voiceGender === 'female' && (
+                <Volume2
+                  className={`w-3 h-3 shrink-0 ${previewingGender === 'female' ? 'animate-pulse' : 'opacity-90'}`}
+                />
+              )}
+              <span>{isBn ? 'নারী' : 'Female'}</span>
             </button>
           </div>
 

@@ -41,7 +41,7 @@ class SoundAndHapticEngine {
       const ctx = this.getAudioContext();
       if (!ctx) return;
       if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
+        void ctx.resume().catch(() => {});
       }
       const buffer = ctx.createBuffer(1, 1, 22050);
       const source = ctx.createBufferSource();
@@ -565,6 +565,49 @@ export function stopAllVoicePlayback() {
   }
 }
 
+const inFlightTtsRequests = new Map<string, Promise<ArrayBuffer | null>>();
+
+function requestNeuralTtsOnce(
+  cacheKey: string,
+  text: string,
+  gender: VoiceGender,
+  lang: SpeechLang,
+  mode: VoiceMode
+): Promise<ArrayBuffer | null> {
+  const existing = inFlightTtsRequests.get(cacheKey);
+  if (existing) return existing;
+
+  const task = (async (): Promise<ArrayBuffer | null> => {
+    const timeoutController = new AbortController();
+    const timeoutId = setTimeout(() => timeoutController.abort(), 16000);
+
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, gender, lang, mode }),
+        signal: timeoutController.signal,
+      });
+
+      if (!res.ok) return null;
+      const data = (await res.json()) as { audioBase64?: string };
+      if (!data?.audioBase64) return null;
+
+      const wavBuffer = base64ToArrayBuffer(data.audioBase64);
+      storeWavCache(cacheKey, wavBuffer);
+      return wavBuffer;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timeoutId);
+      inFlightTtsRequests.delete(cacheKey);
+    }
+  })();
+
+  inFlightTtsRequests.set(cacheKey, task);
+  return task;
+}
+
 async function fetchNeuralTtsBuffer(
   text: string,
   gender: VoiceGender,
@@ -572,36 +615,39 @@ async function fetchNeuralTtsBuffer(
   mode: VoiceMode,
   signal: AbortSignal
 ): Promise<ArrayBuffer | null> {
-  const cacheKey = `v2::${gender}::${lang}::${mode}::${text}`;
+  const cacheKey = `v3::${gender}::${lang}::${mode}::${text}`;
   const cached = clientWavCache.get(cacheKey);
   if (cached) return cached;
+  if (signal.aborted) return null;
 
-  const timeoutController = new AbortController();
-  const onAbort = () => timeoutController.abort();
-  signal.addEventListener('abort', onAbort, { once: true });
-  const timeoutId = setTimeout(() => timeoutController.abort(), 15000);
+  return await new Promise<ArrayBuffer | null>((resolve) => {
+    let settled = false;
+    const finish = (buf: ArrayBuffer | null) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener('abort', onAbort);
+      resolve(buf);
+    };
+    const onAbort = () => finish(null);
+    signal.addEventListener('abort', onAbort, { once: true });
 
-  try {
-    const res = await fetch('/api/tts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, gender, lang, mode }),
-      signal: timeoutController.signal,
-    });
+    void requestNeuralTtsOnce(cacheKey, text, gender, lang, mode).then((buf) => finish(buf));
+  });
+}
 
-    if (!res.ok) return null;
-    const data = (await res.json()) as { audioBase64?: string };
-    if (!data?.audioBase64) return null;
-
-    const wavBuffer = base64ToArrayBuffer(data.audioBase64);
-    storeWavCache(cacheKey, wavBuffer);
-    return wavBuffer;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
-    signal.removeEventListener('abort', onAbort);
-  }
+export function prewarmArabicVoice(
+  text: string,
+  gender: VoiceGender = 'male',
+  options?: { lang?: SpeechLang; mode?: VoiceMode }
+) {
+  if (typeof window === 'undefined') return;
+  const lang: SpeechLang = options?.lang || 'ar';
+  const mode: VoiceMode = options?.mode || 'tajweed';
+  const preparedText = prepareTtsText(text, lang);
+  if (!preparedText) return;
+  const cacheKey = `v3::${gender}::${lang}::${mode}::${preparedText}`;
+  if (clientWavCache.has(cacheKey) || inFlightTtsRequests.has(cacheKey)) return;
+  void requestNeuralTtsOnce(cacheKey, preparedText, gender, lang, mode);
 }
 
 async function playWavViaHtmlAudio(
@@ -820,13 +866,22 @@ export function playMayabiVoice({
         if (myToken !== activePlaybackToken) return;
         const chunkText = chunks[idx];
 
-        const wavBuffer = await fetchNeuralTtsBuffer(
+        let wavBuffer = await fetchNeuralTtsBuffer(
           chunkText,
           effectiveGender,
           lang,
           mode,
           controller.signal
         );
+        if (!wavBuffer && myToken === activePlaybackToken && !controller.signal.aborted) {
+          wavBuffer = await fetchNeuralTtsBuffer(
+            chunkText,
+            effectiveGender,
+            lang,
+            mode,
+            controller.signal
+          );
+        }
         if (myToken !== activePlaybackToken) return;
 
         let playedViaNeural = false;

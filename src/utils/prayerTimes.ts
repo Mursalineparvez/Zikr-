@@ -1097,6 +1097,49 @@ export interface SavedSalatConfig {
   withCaution: boolean;
 }
 
+export function getRegionalDefaultHijriOffset(
+  cityName?: string,
+  country?: string,
+  lat?: number,
+  lng?: number
+): number {
+  const matchedCity = POPULAR_CITIES.find(
+    (c) => cityName && c.name.toLowerCase() === cityName.trim().toLowerCase()
+  );
+  const resolvedCountry = (country || matchedCity?.country || '').toLowerCase();
+  const resolvedTz = matchedCity?.timeZone || getCityTimeZone(cityName);
+
+  const southAsianCountries = ['bangladesh', 'india', 'pakistan', 'sri lanka', 'nepal'];
+  if (southAsianCountries.includes(resolvedCountry)) {
+    return -1;
+  }
+
+  const southAsianTimeZones = [
+    'Asia/Dhaka',
+    'Asia/Karachi',
+    'Asia/Kolkata',
+    'Asia/Calcutta',
+    'Asia/Colombo',
+    'Asia/Kathmandu',
+  ];
+  if (resolvedTz && southAsianTimeZones.includes(resolvedTz)) {
+    return -1;
+  }
+
+  if (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    lat >= 5 &&
+    lat <= 37 &&
+    lng >= 60 &&
+    lng <= 97
+  ) {
+    return -1;
+  }
+
+  return 0;
+}
+
 export function getSavedSalatConfig(): SavedSalatConfig {
   let lat = POPULAR_CITIES[3].lat;
   let lng = POPULAR_CITIES[3].lng;
@@ -1104,7 +1147,7 @@ export function getSavedSalatConfig(): SavedSalatConfig {
   let country = POPULAR_CITIES[3].country;
   let method: PrayerCalculationMethodId = 'Karachi';
   let isHanafi = true;
-  let hijriOffset = 0;
+  let hijriOffset = -1;
   let withCaution = true;
 
   try {
@@ -1142,12 +1185,24 @@ export function getSavedSalatConfig(): SavedSalatConfig {
       if (legacyMadhab) isHanafi = legacyMadhab !== 'Shafi';
     }
 
+    const regionalDefault = getRegionalDefaultHijriOffset(cityName, country, lat, lng);
+    const hasManualOffset = localStorage.getItem('zikrmate_hijri_offset_manual') === '1';
     const savedOffset = localStorage.getItem('zikrmate_hijri_offset');
-    if (savedOffset) hijriOffset = Number(savedOffset) || 0;
+    const parsedSavedOffset = savedOffset !== null ? Number(savedOffset) : NaN;
+
+    if (hasManualOffset && Number.isFinite(parsedSavedOffset)) {
+      hijriOffset = parsedSavedOffset;
+    } else if (Number.isFinite(parsedSavedOffset) && parsedSavedOffset !== 0) {
+      hijriOffset = parsedSavedOffset;
+    } else {
+      hijriOffset = regionalDefault;
+    }
 
     const savedCaution = localStorage.getItem('zikrmate_salat_caution');
     if (savedCaution !== null) withCaution = JSON.parse(savedCaution);
-  } catch {}
+  } catch {
+    hijriOffset = getRegionalDefaultHijriOffset(cityName, country, lat, lng);
+  }
 
   return { lat, lng, cityName, country, method, isHanafi, hijriOffset, withCaution };
 }

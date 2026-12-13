@@ -243,20 +243,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [isPlayingSample, setIsPlayingSample] = useState(false);
 
+  const playVoiceSampleForGender = (gender: VoiceGender) => {
+    setIsPlayingSample(true);
+    playArabicVoice(
+      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ',
+      gender,
+      () => {
+        setIsPlayingSample(false);
+      }
+    );
+  };
+
   const handlePlayVoiceSample = () => {
     if (isPlayingSample) {
       stopAllVoicePlayback();
       setIsPlayingSample(false);
       return;
     }
-    setIsPlayingSample(true);
-    playArabicVoice(
-      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ',
-      voiceGender || 'male',
-      () => {
-        setIsPlayingSample(false);
-      }
-    );
+    playVoiceSampleForGender(voiceGender || 'male');
   };
 
   const handleDefaultExportBackup = () => {
@@ -2345,7 +2349,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       type="button"
                       onClick={() => {
                         if (onUpdateVoiceGender) onUpdateVoiceGender('male');
-                        if (soundEnabled) soundHaptics.playTap();
+                        playVoiceSampleForGender('male');
                       }}
                       className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                         voiceGender !== 'female'
@@ -2360,7 +2364,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       type="button"
                       onClick={() => {
                         if (onUpdateVoiceGender) onUpdateVoiceGender('female');
-                        if (soundEnabled) soundHaptics.playTap();
+                        playVoiceSampleForGender('female');
                       }}
                       className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                         voiceGender === 'female'

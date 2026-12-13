@@ -2553,7 +2553,7 @@ app.post('/api/tts', async (req, res) => {
     const mode: 'tajweed' | 'arabic' | 'narration' =
       body.mode === 'tajweed' || body.mode === 'narration' ? body.mode : 'arabic';
 
-    const voiceName = gender === 'female' ? 'Zephyr' : 'Charon';
+    const voiceName = gender === 'female' ? 'Kore' : 'Charon';
     const cacheKey = `v2::${voiceName}::${lang}::${mode}::${text}`;
     const cached = ttsAudioCache.get(cacheKey);
     if (cached) {
@@ -2598,7 +2598,7 @@ app.post('/api/tts', async (req, res) => {
       response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-lite-tts'), 1);
     } catch (primaryErr: any) {
       const status = extractErrorStatus(primaryErr);
-      if (status === 404 || status === 400 || status === 503) {
+      if (status === 404 || status === 400 || status === 429 || status === 503) {
         response = await callGeminiWithRetry(() => runTtsModel('gemini-3.8-flash-tts'), 1);
       } else {
         throw primaryErr;
