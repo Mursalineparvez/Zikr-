@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AUTHENTIC_HADITHS } from '../utils/hadithData';
 import { HADIS_LIBRARY_BOOKS, HadisBookDefinition } from '../data/hadisCatalog';
+import { HadithBookCoverCard } from './HadithBookCoverCard';
 import {
   ChapterHadithsResponse,
   FullHadithEntry,
@@ -1672,72 +1673,30 @@ export const HadithView: React.FC<HadithViewProps> = ({
       {/* VIEW 1: ALL 17 CANONICAL BOOKS SHELF                                */}
       {/* =================================================================== */}
       {!selectedBookId && activeTab === 'books' && (
-        <div className="space-y-4 pt-1">
-          {/* Responsive Book Cards Grid: exactly 3 per line on Mobile/App, 4 on Desktop */}
-          <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+        <div className="space-y-4 pt-2">
+          {/* Illustrated Hardcover Bookshelf Grid: 3 books per row on mobile, 4-5 on tablet/desktop */}
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5 px-0.5">
             {visibleBooks.map((book: HadisBookDefinition) => {
               const title = isBn ? book.bnName : book.titles[selectedLanguage] || book.enName;
-              const compiler = isBn ? book.compilerBn : book.compilerEn;
-              const desc = isBn ? book.shortDescBn : book.shortDescEn;
               const isOfflineReady = Boolean(offlineStatuses[book.id]?.completed);
+              const subtitle = isBn
+                ? `${formatNum(book.chaptersCount, true)} অধ্যায় · ${formatNum(book.hadithCount.toLocaleString('en-US'), true)} হাদিস`
+                : `${book.chaptersCount} Ch · ${book.hadithCount.toLocaleString()} Hadiths`;
 
               return (
-                <button
+                <HadithBookCoverCard
                   key={book.id}
-                  type="button"
-                  onClick={() => {
+                  book={book}
+                  title={title}
+                  subtitle={subtitle}
+                  isOfflineReady={isOfflineReady}
+                  isDay={isDay}
+                  onSelect={() => {
                     if (soundEnabled) soundHaptics.playTap();
                     setSelectedBookId(book.id);
                     setSelectedChapterId(null);
                   }}
-                  className={`w-full text-left p-4 rounded-3xl border transition-all cursor-pointer group flex flex-col justify-between ${
-                    isDay
-                      ? 'bg-white hover:bg-emerald-50/40 border-slate-200/90 hover:border-[#006A4E] shadow-sm hover:shadow-md'
-                      : 'bg-[#0a2329] hover:bg-[#0e2f36] border-[#16444e] hover:border-emerald-400/60 shadow-sm'
-                  }`}
-                >
-                  <div className="space-y-2 sm:space-y-3.5">
-                    {/* Top Book Cover / Spine Showcase Box */}
-                    <div
-                      className={`w-full h-24 sm:h-36 rounded-2xl bg-gradient-to-br ${book.accentGradient} text-white flex flex-col items-center justify-center p-2 sm:p-4 relative overflow-hidden shadow-inner border border-white/20 group-hover:scale-[1.02] transition-transform`}
-                    >
-                      <div className="absolute inset-0 bg-black/10 pointer-events-none" />
-                      <span dir="rtl" className="font-arabic text-2xl sm:text-4xl font-bold tracking-wider relative z-10 drop-shadow-md">
-                        {book.monogram}
-                      </span>
-                      <span className="text-[8px] sm:text-[10px] font-extrabold tracking-widest uppercase text-white/80 mt-1 sm:mt-2 relative z-10 truncate max-w-full">
-                        {book.arabicName}
-                      </span>
-                      {isOfflineReady && (
-                        <div className="absolute top-2 right-2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                          <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Title & Author */}
-                    <div className="space-y-0.5 text-center sm:text-left">
-                      <h2 className={`text-[11px] sm:text-base font-extrabold leading-tight line-clamp-2 ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                        {title}
-                      </h2>
-                      <p className={`text-[10px] sm:text-xs font-semibold truncate ${isDay ? 'text-slate-600' : 'text-emerald-300'}`}>
-                        {compiler}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Metadata Footer */}
-                  <div className={`pt-3 mt-3 border-t flex items-center justify-between text-[11px] font-bold tabular-nums ${
-                    isDay ? 'border-slate-100 text-slate-500' : 'border-[#153d45] text-slate-400'
-                  }`}>
-                    <span className={isDay ? 'text-[#006A4E]' : 'text-emerald-300'}>
-                      {isBn ? `${formatNum(book.chaptersCount, true)} অধ্যায়` : `${book.chaptersCount} Chapters`}
-                    </span>
-                    <span className={isDay ? 'text-slate-700' : 'text-slate-200'}>
-                      {isBn ? `${formatNum(book.hadithCount.toLocaleString('en-US'), true)} হাদিস` : `${book.hadithCount.toLocaleString()} Hadiths`}
-                    </span>
-                  </div>
-                </button>
+                />
               );
             })}
           </div>
