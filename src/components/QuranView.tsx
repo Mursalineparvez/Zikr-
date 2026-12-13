@@ -101,7 +101,7 @@ import {
   getLocalizedHadithGrade,
   getLocalizedHadithChapter,
 } from '../utils/quranTopicTranslations';
-import { pushAppHistoryState, replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
+import { replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { getCurrentAppRoute, buildQuranPath } from '../utils/appRouter';
 import { QuranAtlasPanel } from './QuranAtlasPanel';
 import { QuranDikkhaView } from './QuranDikkhaView';
@@ -441,10 +441,23 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [shareModalContent, setShareModalContent] = useState<ShareableContent | null>(null);
   const [shareModalFocus, setShareModalFocus] = useState<'share' | 'download'>('download');
 
-  // Register Quran sub-views, Tafsir, pickers & modals for step-by-step reverse back navigation
+  const closeActiveSurah = () => {
+    stopAudio();
+    setAutoScroll(false);
+    setShowTafsirModal(false);
+    setShowDetailsModal(false);
+    setShowSettingsDrawer(false);
+    setSelectedSurahNumber(null);
+    setSurahDetail(null);
+    try {
+      localStorage.removeItem('noor_quran_active_surah_num');
+    } catch {}
+  };
+
+  // Register Quran sub-views, Surah reader, Tafsir, pickers & modals for step-by-step reverse back navigation
   useBackLayer(activeTab === 'dikkha', () => setActiveTab('all'), 'quran-dikkha-tab');
   useBackLayer(
-    selectedTopicId !== null,
+    activeTab === 'topics' && selectedTopicId !== null,
     () => {
       if (topicAudioRef.current) topicAudioRef.current.pause();
       setIsTopicAudioPlaying(false);
@@ -453,6 +466,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
     },
     'quran-topic-detail',
     selectedTopicId ? buildQuranPath({ tab: 'topics', topicId: selectedTopicId }) : undefined
+  );
+  useBackLayer(
+    selectedSurahNumber !== null,
+    closeActiveSurah,
+    'quran-surah-reader',
+    selectedSurahNumber !== null ? buildQuranPath({ surahNumber: selectedSurahNumber }) : undefined
   );
   useBackLayer(
     showTafsirModal,
@@ -791,16 +810,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const loadSurah = async (
     surahNumber: number,
     targetAyahNumber?: number,
-    openTafsirImmediately?: boolean,
-    skipPushState = false
+    openTafsirImmediately?: boolean
   ) => {
     setSelectedSurahNumber(surahNumber);
     try {
       localStorage.setItem('noor_quran_active_surah_num', String(surahNumber));
     } catch {}
-    if (!skipPushState) {
-      pushAppHistoryState({ appModule: 'quran', quranSurah: surahNumber });
-    }
     setIsInsightExpanded(false);
     setAutoScroll(false);
     stopAudio();
@@ -892,49 +907,15 @@ export const QuranView: React.FC<QuranViewProps> = ({
     if (selectedSurahNumber !== null && !surahDetail) {
       const targetAyah = initialRoute.module === 'quran' ? initialRoute.quranTafsirAyah : undefined;
       const openTafsir = Boolean(initialRoute.module === 'quran' && initialRoute.quranTafsirAyah);
-      loadSurah(selectedSurahNumber, targetAyah, openTafsir, true);
-      if (initialRoute.module === 'quran' && !initialRoute.quranSurah) {
-        replaceAppRouteUrl(buildQuranPath({ surahNumber: selectedSurahNumber }), {
-          appModule: 'quran',
-          quranSurah: selectedSurahNumber,
-        });
-      }
+      loadSurah(selectedSurahNumber, targetAyah, openTafsir);
     }
-  }, []);
-
-  const selectedSurahRef = useRef<number | null>(selectedSurahNumber);
-  selectedSurahRef.current = selectedSurahNumber;
-
-  // Back button handling inside QuranView (guards against reloading active Surah when closing a child modal)
-  useEffect(() => {
-    const handleQuranPopState = (event: PopStateEvent) => {
-      const state = event.state;
-      if (state && typeof state.quranSurah === 'number') {
-        if (selectedSurahRef.current !== state.quranSurah) {
-          loadSurah(state.quranSurah, undefined, false, true);
-        }
-      } else if (selectedSurahRef.current !== null) {
-        stopAudio();
-        setAutoScroll(false);
-        setSelectedSurahNumber(null);
-        setSurahDetail(null);
-        try {
-          localStorage.removeItem('noor_quran_active_surah_num');
-        } catch {}
-      }
-    };
-
-    window.addEventListener('popstate', handleQuranPopState);
-    return () => {
-      window.removeEventListener('popstate', handleQuranPopState);
-    };
   }, []);
 
   // Re-fetch Surah when selectedLanguage or selectedReciterId changes
   useEffect(() => {
     setSelectedTafsirId(DEFAULT_TAFSIR_BY_LANG[selectedLanguage] || 164);
     if (selectedSurahNumber !== null) {
-      loadSurah(selectedSurahNumber, undefined, false, true);
+      loadSurah(selectedSurahNumber);
     }
   }, [selectedLanguage, selectedReciterId]);
 
@@ -1886,17 +1867,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
           >
             {/* Left: Back Arrow */}
             <button
-              onClick={() => {
-                stepBackOr(() => {
-                  stopAudio();
-                  setAutoScroll(false);
-                  setSelectedSurahNumber(null);
-                  setSurahDetail(null);
-                  try {
-                    localStorage.removeItem('noor_quran_active_surah_num');
-                  } catch {}
-                });
-              }}
+              onClick={() => stepBackOr(closeActiveSurah)}
               className={`p-2 rounded-lg border active:scale-95 transition cursor-pointer flex items-center justify-center shrink-0 ${
                 isDay
                   ? 'bg-white border-slate-200 text-[#006747] hover:bg-emerald-50'
@@ -3582,7 +3553,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 selectedLanguage={selectedLanguage}
                 soundEnabled={soundEnabled}
                 onJumpToSurah={(sNum, aNum) => {
-                  setSelectedSurahNumber(sNum);
+                  setSelectedTopicId(null);
                   setActiveTab('all');
                   loadSurah(sNum, aNum);
                   if (soundEnabled) soundHaptics.playTap();
@@ -3939,7 +3910,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
                                       <button
                                         onClick={() => {
-                                          setSelectedSurahNumber(ayah.surahNumber);
+                                          setSelectedTopicId(null);
                                           setActiveTab('all');
                                           loadSurah(ayah.surahNumber, ayah.ayahNumber);
                                           if (soundEnabled) soundHaptics.playTap();

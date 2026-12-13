@@ -421,19 +421,37 @@ export default function App() {
     try {
       const currentFullUrl = window.location.pathname + window.location.search;
       if (!window.history.state || !window.history.state.appModule) {
-        window.history.replaceState(
-          {
-            appModule: initialRoute.module,
-            ...(initialRoute.otherSub ? { appSub: initialRoute.otherSub } : {}),
-            ...(initialRoute.accountTab ? { accountTab: initialRoute.accountTab } : {}),
-            ...(initialRoute.authMode && initialRoute.accountSubModal === 'verified_auth'
-              ? { authMode: initialRoute.authMode }
-              : {}),
-            __zikrAppStep: 0,
-          },
-          '',
-          currentFullUrl || '/'
-        );
+        if (
+          initialRoute.module === 'quran' &&
+          (initialRoute.quranSurah || initialRoute.quranTopicId || initialRoute.quranTab === 'dikkha')
+        ) {
+          window.history.replaceState(
+            {
+              appModule: 'zikir_counter',
+              __zikrAppStep: 0,
+            },
+            '',
+            '/'
+          );
+          pushAppHistoryState(
+            { appModule: 'quran' },
+            currentFullUrl || '/quran'
+          );
+        } else {
+          window.history.replaceState(
+            {
+              appModule: initialRoute.module,
+              ...(initialRoute.otherSub ? { appSub: initialRoute.otherSub } : {}),
+              ...(initialRoute.accountTab ? { accountTab: initialRoute.accountTab } : {}),
+              ...(initialRoute.authMode && initialRoute.accountSubModal === 'verified_auth'
+                ? { authMode: initialRoute.authMode }
+                : {}),
+              __zikrAppStep: 0,
+            },
+            '',
+            currentFullUrl || '/'
+          );
+        }
       }
       document.title = deriveTitleFromUrl(currentFullUrl || '/');
     } catch {}
