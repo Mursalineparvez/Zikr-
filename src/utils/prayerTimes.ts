@@ -218,7 +218,7 @@ export function getCityTimeZone(cityName?: string): string | undefined {
   return undefined;
 }
 
-function getYMDInTimeZone(date: Date, timeZone?: string): { year: number; month: number; day: number } {
+export function getYMDInTimeZone(date: Date, timeZone?: string): { year: number; month: number; day: number } {
   if (timeZone) {
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
@@ -336,35 +336,11 @@ export function bearingToCardinal(bearing: number): string {
   return cardinals[index];
 }
 
-export function getHijriDate(date: Date = new Date(), offsetDays: number = 0): string {
-  const adjusted = new Date(date);
-  adjusted.setDate(adjusted.getDate() + offsetDays);
-
-  try {
-    const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    return formatter.format(adjusted) + ' AH';
-  } catch {
-    return '13 Rabi al-Awwal 1448 AH';
-  }
-}
-
-export function calculatePrayerTimes(
-  latitude: number = 23.8103,
-  longitude: number = 90.4125,
-  cityName: string = 'Dhaka',
-  methodName: PrayerCalculationMethodId = 'Karachi',
-  isHanafi: boolean = true,
-  hijriOffset: number = 0,
-  withCaution: boolean = true,
-  targetDate: Date = new Date()
-): FormattedPrayerTimes {
-  const coordinates = new Coordinates(latitude, longitude);
-  const now = targetDate;
-
+function getCalculationParams(
+  methodName: PrayerCalculationMethodId,
+  isHanafi: boolean,
+  coordinates: Coordinates
+) {
   let params;
   switch (methodName) {
     case 'ISNA':
@@ -406,6 +382,145 @@ export function calculatePrayerTimes(
 
   params.madhab = isHanafi ? Madhab.Hanafi : Madhab.Shafi;
   params.highLatitudeRule = HighLatitudeRule.recommended(coordinates);
+  return params;
+}
+
+export interface IslamicHijriContext {
+  cityTimeZone?: string;
+  maghribDate: Date;
+  isAfterMaghrib: boolean;
+  hijriOffset: number;
+  civilYMD: { year: number; month: number; day: number };
+  effectiveHijriUtcDate: Date;
+}
+
+let cachedMaghribLookup: { key: string; maghribMs: number; baseDayOffset: number } | null = null;
+
+/**
+ * Resolves the active Islamic (Hijri) calendar reference date.
+ * In Islam, the new Hijri date begins at Maghrib (sunset), not midnight.
+ * Applies both the post-Maghrib (+1 day) transition for the user's configured
+ * city/location and the manual moon-sighting offset (`zikrmate_hijri_offset`).
+ */
+export function getIslamicHijriContext(
+  date: Date = new Date(),
+  overrideOffsetDays?: number,
+  precomputed?: { maghribDate?: Date; cityTimeZone?: string }
+): IslamicHijriContext {
+  const cfg = getSavedSalatConfig();
+  const cityObj = POPULAR_CITIES.find((c) => c.name === cfg.cityName);
+  const cityTimeZone = precomputed?.cityTimeZone ?? cityObj?.timeZone ?? getCityTimeZone(cfg.cityName);
+  const civilYMD = getYMDInTimeZone(date, cityTimeZone);
+  const hijriOffset =
+    overrideOffsetDays !== undefined && Number.isFinite(overrideOffsetDays)
+      ? overrideOffsetDays
+      : cfg.hijriOffset;
+
+  let maghribDate: Date;
+  let baseDayOffset = 0;
+
+  if (precomputed?.maghribDate) {
+    maghribDate = precomputed.maghribDate;
+  } else {
+    const cacheKey = cityTimeZone
+      ? `${cfg.lat.toFixed(4)},${cfg.lng.toFixed(4)},${cfg.method},${cityTimeZone},${civilYMD.year}-${civilYMD.month}-${civilYMD.day}`
+      : '';
+    if (cacheKey && cachedMaghribLookup && cachedMaghribLookup.key === cacheKey) {
+      maghribDate = new Date(cachedMaghribLookup.maghribMs);
+      baseDayOffset = cachedMaghribLookup.baseDayOffset;
+    } else {
+      const coordinates = new Coordinates(cfg.lat, cfg.lng);
+      const params = getCalculationParams(cfg.method, cfg.isHanafi, coordinates);
+      let prayerTimes = new AdhanPrayerTimes(
+        coordinates,
+        new Date(civilYMD.year, civilYMD.month - 1, civilYMD.day, 12, 0, 0),
+        params
+      );
+      const yesterdayPrayers = new AdhanPrayerTimes(
+        coordinates,
+        new Date(civilYMD.year, civilYMD.month - 1, civilYMD.day - 1, 12, 0, 0),
+        params
+      );
+      const tomorrowPrayers = new AdhanPrayerTimes(
+        coordinates,
+        new Date(civilYMD.year, civilYMD.month - 1, civilYMD.day + 1, 12, 0, 0),
+        params
+      );
+
+      if (date.getTime() >= tomorrowPrayers.fajr.getTime()) {
+        baseDayOffset = 1;
+      } else if (date.getTime() < yesterdayPrayers.fajr.getTime()) {
+        baseDayOffset = -1;
+      }
+      if (baseDayOffset !== 0) {
+        prayerTimes = new AdhanPrayerTimes(
+          coordinates,
+          new Date(civilYMD.year, civilYMD.month - 1, civilYMD.day + baseDayOffset, 12, 0, 0),
+          params
+        );
+      }
+
+      maghribDate = prayerTimes.maghrib;
+      if (cacheKey) {
+        cachedMaghribLookup = {
+          key: cacheKey,
+          maghribMs: maghribDate.getTime(),
+          baseDayOffset,
+        };
+      }
+    }
+  }
+
+  const isAfterMaghrib = date.getTime() >= maghribDate.getTime();
+  const effectiveShiftDays = baseDayOffset + hijriOffset + (isAfterMaghrib ? 1 : 0);
+  const effectiveHijriUtcDate = new Date(
+    Date.UTC(civilYMD.year, civilYMD.month - 1, civilYMD.day + effectiveShiftDays, 12, 0, 0)
+  );
+
+  return {
+    cityTimeZone,
+    maghribDate,
+    isAfterMaghrib,
+    hijriOffset,
+    civilYMD,
+    effectiveHijriUtcDate,
+  };
+}
+
+export function getHijriDate(
+  date: Date = new Date(),
+  offsetDays?: number,
+  precomputed?: { maghribDate?: Date; cityTimeZone?: string }
+): string {
+  const ctx = getIslamicHijriContext(date, offsetDays, precomputed);
+
+  try {
+    const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    const formatted = formatter.format(ctx.effectiveHijriUtcDate);
+    return /\bAH\b/i.test(formatted) ? formatted : `${formatted} AH`;
+  } catch {
+    return '13 Rabi al-Awwal 1448 AH';
+  }
+}
+
+export function calculatePrayerTimes(
+  latitude: number = 23.8103,
+  longitude: number = 90.4125,
+  cityName: string = 'Dhaka',
+  methodName: PrayerCalculationMethodId = 'Karachi',
+  isHanafi: boolean = true,
+  hijriOffset: number = 0,
+  withCaution: boolean = true,
+  targetDate: Date = new Date()
+): FormattedPrayerTimes {
+  const coordinates = new Coordinates(latitude, longitude);
+  const now = targetDate;
+  const params = getCalculationParams(methodName, isHanafi, coordinates);
 
   const cityObj = POPULAR_CITIES.find((c) => c.name === cityName);
   const cityTimeZone = cityObj?.timeZone || getCityTimeZone(cityName);
@@ -902,7 +1017,10 @@ export function calculatePrayerTimes(
     year: 'numeric',
     ...(cityTimeZone ? { timeZone: cityTimeZone } : {}),
   });
-  const hijriFormatted = getHijriDate(now, hijriOffset);
+  const hijriFormatted = getHijriDate(now, hijriOffset, {
+    maghribDate: prayerTimes.maghrib,
+    cityTimeZone,
+  });
 
   return {
     cityName,

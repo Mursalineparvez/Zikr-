@@ -1579,9 +1579,9 @@ export const HadithView: React.FC<HadithViewProps> = ({
         </section>
       )}
 
-      {/* TOP UNIFIED HEADER ROW (Merged Continue Reading + Primary Tabs) & Removed Category Chips */}
+      {/* TOP UNIFIED HEADER ROW (Single-line Continue Reading + Primary Tabs) */}
       {!selectedBookId && (
-        <div className={`p-1.5 rounded-2xl border flex flex-col md:flex-row items-center gap-2 ${
+        <div className={`p-1 sm:p-1.5 rounded-2xl border flex flex-row flex-nowrap items-center gap-1 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           isDay ? 'bg-white border-slate-200' : 'bg-[#082228] border-[#16444e]'
         }`}>
           {lastRead && activeTab === 'books' && (() => {
@@ -1595,29 +1595,29 @@ export const HadithView: React.FC<HadithViewProps> = ({
                   setSelectedBookId(lastRead.bookId);
                   setSelectedChapterId(lastRead.chapterId);
                 }}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 transition cursor-pointer border ${
+                className={`min-h-[38px] sm:min-h-[44px] px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-extrabold flex items-center gap-1 sm:gap-2 shrink-0 whitespace-nowrap transition cursor-pointer border ${
                   isDay
                     ? 'bg-emerald-50 hover:bg-emerald-100 text-[#006A4E] border-emerald-200'
                     : 'bg-[#08252b] hover:bg-[#0d333b] text-emerald-300 border-emerald-700/50'
                 }`}
                 title={isBn ? `যেখান থেকে পড়া শেষ করেছিলেন: ${b.bnName}` : `Continue: ${b.enName}`}
               >
-                <BookmarkCheck className="w-4 h-4 shrink-0 text-[#006A4E] dark:text-emerald-400" />
-                <span className="truncate max-w-[180px]">{isBn ? b.bnName : b.enName}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-black">{isBn ? 'পড়ুন' : 'Resume'}</span>
+                <BookmarkCheck className="hidden sm:block w-4 h-4 shrink-0 text-[#006A4E] dark:text-emerald-400" />
+                <span className="truncate max-w-[110px] sm:max-w-[165px]">{isBn ? b.bnName : b.enName}</span>
+                <span className="text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded bg-emerald-600 text-white font-black leading-none">{isBn ? 'পড়ুন' : 'Resume'}</span>
               </button>
             );
           })()}
 
           {/* 3 Primary Tabs */}
-          <div className="grid grid-cols-3 gap-1.5 flex-1 w-full">
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => {
                 setActiveTab('books');
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+              className={`flex-1 min-w-fit min-h-[38px] sm:min-h-[44px] flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
                 activeTab === 'books'
                   ? 'bg-[#006A4E] text-white shadow-xs'
                   : isDay
@@ -1625,7 +1625,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                   : 'text-emerald-200 hover:bg-white/5'
               }`}
             >
-              <Library className="w-4 h-4 shrink-0" />
+              <Library className="hidden sm:block w-4 h-4 shrink-0" />
               <span className="truncate">{isBn ? `হাদিস গ্রন্থ (${formatNum(HADIS_LIBRARY_BOOKS.length, true)})` : `Books (${HADIS_LIBRARY_BOOKS.length})`}</span>
             </button>
 
@@ -1635,7 +1635,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 setActiveTab('topics');
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+              className={`flex-1 min-w-fit min-h-[38px] sm:min-h-[44px] flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
                 activeTab === 'topics'
                   ? 'bg-[#006A4E] text-white shadow-xs'
                   : isDay
@@ -1643,7 +1643,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                   : 'text-emerald-200 hover:bg-white/5'
               }`}
             >
-              <Layers className="w-4 h-4 shrink-0" />
+              <Layers className="hidden sm:block w-4 h-4 shrink-0" />
               <span className="truncate">{isBn ? 'বিষয়ভিত্তিক' : 'Topics'}</span>
             </button>
 
@@ -1653,7 +1653,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                 setActiveTab('recent');
                 if (soundEnabled) soundHaptics.playTap();
               }}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+              className={`flex-1 min-w-fit min-h-[38px] sm:min-h-[44px] flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
                 activeTab === 'recent'
                   ? 'bg-[#006A4E] text-white shadow-xs'
                   : isDay
@@ -1661,7 +1661,7 @@ export const HadithView: React.FC<HadithViewProps> = ({
                   : 'text-emerald-200 hover:bg-white/5'
               }`}
             >
-              <History className="w-4 h-4 shrink-0" />
+              <History className="hidden sm:block w-4 h-4 shrink-0" />
               <span className="truncate">{isBn ? 'সর্বশেষ পঠিত' : 'Recent'}</span>
             </button>
           </div>

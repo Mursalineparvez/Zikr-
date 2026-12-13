@@ -30,6 +30,7 @@ import {
   calculatePrayerTimes,
   CityOption,
   FormattedPrayerTimes,
+  getDateKeyInTimeZone,
   getSavedSalatConfig,
   isFridayInTimeZone,
   POPULAR_CITIES,
@@ -182,8 +183,19 @@ export const SlimLiveWidgetCard: React.FC<SlimLiveWidgetProps> = ({
   const isBn = lang === 'bn';
   const s = getSurfaceClasses(surface);
 
-  const hijriObj = useMemo(() => getLocalizedHijriAndGregorian(now, 0, lang), [now.toDateString(), lang]);
-  const banglaObj = useMemo(() => getBanglaDate(now), [now.toDateString()]);
+  const savedHijriOffset = getSavedSalatConfig().hijriOffset;
+  const widgetDayKey = getDateKeyInTimeZone(now, prayerData.cityTimeZone);
+  const isAfterMaghrib = now.getTime() >= prayerData.maghribDate.getTime();
+  const hijriObj = useMemo(
+    () =>
+      getLocalizedHijriAndGregorian(now, savedHijriOffset, lang, {
+        maghribDate: prayerData.maghribDate,
+        cityTimeZone: prayerData.cityTimeZone,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [widgetDayKey, isAfterMaghrib, savedHijriOffset, lang]
+  );
+  const banglaObj = useMemo(() => getBanglaDate(now), [widgetDayKey]);
   const liveWindow = useMemo(() => getLiveSunnahOrMakruhWindow(prayerData, now, lang), [prayerData, now.getMinutes(), lang]);
 
   // Compute exact 5 waqt list + active waqt elapsed & remaining
@@ -809,7 +821,11 @@ export const AppWidgetsView: React.FC<AppWidgetsViewProps> = ({
 
   const handleDownloadOfflineHtmlWidget = () => {
     if (soundEnabled) soundHaptics.playTap();
-    const hijriObj = getLocalizedHijriAndGregorian(now, 0, lang);
+    const cfg = getSavedSalatConfig();
+    const hijriObj = getLocalizedHijriAndGregorian(now, cfg.hijriOffset, lang, {
+      maghribDate: prayerData.maghribDate,
+      cityTimeZone: prayerData.cityTimeZone,
+    });
     const banglaObj = getBanglaDate(now);
     const appOrigin =
       typeof window !== 'undefined' ? window.location.origin + '/' : 'https://zikrplus.app/';

@@ -1,4 +1,5 @@
 import { ZikrLanguage } from '../types';
+import { getIslamicHijriContext } from './prayerTimes';
 
 /**
  * Converts numbers into the user's localized digits:
@@ -27,17 +28,18 @@ export function formatLocalizedNumber(num: number | string, lang: ZikrLanguage =
  */
 export function getLocalizedHijriAndGregorian(
   date: Date,
-  offset: number = 0,
-  lang: ZikrLanguage = 'bn'
+  offset?: number,
+  lang: ZikrLanguage = 'bn',
+  precomputed?: { maghribDate?: Date; cityTimeZone?: string }
 ): {
   greeting: string;
   hijri: string;
   gregorian: string;
   hijriShort: string;
   hijriCompact: string;
+  isAfterMaghrib: boolean;
 } {
-  const adjusted = new Date(date);
-  adjusted.setDate(adjusted.getDate() + offset);
+  const hijriCtx = getIslamicHijriContext(date, offset, precomputed);
 
   // Greetings
   const greetings: Record<string, string> = {
@@ -118,7 +120,8 @@ export function getLocalizedHijriAndGregorian(
       day: 'numeric',
       month: 'numeric',
       year: 'numeric',
-    }).formatToParts(adjusted);
+      timeZone: 'UTC',
+    }).formatToParts(hijriCtx.effectiveHijriUtcDate);
 
     const dP = parts.find((p) => p.type === 'day');
     const mP = parts.find((p) => p.type === 'month');
@@ -133,10 +136,13 @@ export function getLocalizedHijriAndGregorian(
   const hMonth = (hMonthObj as any)[lang] || hMonthObj.en || hMonthObj.bn;
   const hMonthAr = hMonthObj.ar || 'جمادى الأولى';
 
-  const wIndex = date.getDay();
-  const mIndex = date.getMonth();
-  const gDayNum = date.getDate();
-  const gYearNum = date.getFullYear();
+  const civilUtcNoon = new Date(
+    Date.UTC(hijriCtx.civilYMD.year, hijriCtx.civilYMD.month - 1, hijriCtx.civilYMD.day, 12, 0, 0)
+  );
+  const wIndex = civilUtcNoon.getUTCDay();
+  const mIndex = civilUtcNoon.getUTCMonth();
+  const gDayNum = civilUtcNoon.getUTCDate();
+  const gYearNum = civilUtcNoon.getUTCFullYear();
 
   const wList = weekdays[lang] || weekdays.en;
   const mList = gregorianMonths[lang] || gregorianMonths.en;
@@ -172,6 +178,7 @@ export function getLocalizedHijriAndGregorian(
     gregorian: gregorianStr,
     hijriShort: `${locHDay} ${hMonth}`,
     hijriCompact,
+    isAfterMaghrib: hijriCtx.isAfterMaghrib,
   };
 }
 

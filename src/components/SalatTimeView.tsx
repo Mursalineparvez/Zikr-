@@ -6,6 +6,7 @@ import {
   CityOption,
   PrayerCalculationMethodId,
   formatTimeHMM,
+  getDateKeyInTimeZone,
   isFridayInTimeZone,
 } from '../utils/prayerTimes';
 import { useBackLayer } from '../utils/backNavigation';
@@ -494,12 +495,16 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
     };
   }, [showQiblaModal]);
 
-  // Localized Hijri & Gregorian strings
-  const currentDayKey = currentDate.toDateString();
+  // Localized Hijri & Gregorian strings (Hijri advances at Maghrib + moon-sighting offset)
+  const currentDayKey = getDateKeyInTimeZone(currentDate, prayerData.cityTimeZone);
+  const isAfterMaghrib = currentDate.getTime() >= prayerData.maghribDate.getTime();
   const hijriGregorian = useMemo(() => {
-    return getLocalizedHijriAndGregorian(currentDate, hijriOffset, lang);
+    return getLocalizedHijriAndGregorian(currentDate, hijriOffset, lang, {
+      maghribDate: prayerData.maghribDate,
+      cityTimeZone: prayerData.cityTimeZone,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentDayKey, hijriOffset, lang]);
+  }, [currentDayKey, isAfterMaghrib, hijriOffset, lang]);
 
   // Active Fard vs Duha window calculation
   const isDuhaWindow = prayerData.currentPrayerName === 'Duha';
@@ -1726,11 +1731,17 @@ export const SalatTimeView: React.FC<SalatTimeViewProps> = ({
                         {lang === 'bn' ? 'হিজরি চাঁদ সমন্বয়' : 'Hijri Date Offset'}
                       </div>
                       <div className="text-[10px] text-slate-500 dark:text-emerald-300/70 mt-0.5">
-                        {hijriOffset === 0
-                          ? lang === 'bn'
-                            ? 'স্বাভাবিক (০ দিন)'
-                            : 'Default (0 day)'
-                          : `${hijriOffset > 0 ? `+${hijriOffset}` : hijriOffset} ${lang === 'bn' ? 'দিন' : 'day(s)'}`}
+                        {lang === 'bn'
+                          ? `মাগরিবের পর তারিখ পরিবর্তন · ${
+                              hijriOffset === 0
+                                ? 'স্বাভাবিক (০ দিন)'
+                                : `${hijriOffset > 0 ? `+${hijriOffset}` : hijriOffset} দিন`
+                            }`
+                          : `Changes after Maghrib · ${
+                              hijriOffset === 0
+                                ? 'Default (0 day)'
+                                : `${hijriOffset > 0 ? `+${hijriOffset}` : hijriOffset} day(s)`
+                            }`}
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">

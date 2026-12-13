@@ -3,15 +3,7 @@ import { User } from 'lucide-react';
 import { useOfflineSafePhoto } from '../utils/profilePhotoCache';
 import { NavModule, ThemeMode, ZikrLanguage, UserProfile } from '../types';
 import { getLocalizedHijriAndGregorian } from '../utils/salatTranslations';
-
-function readSavedHijriOffset(): number {
-  try {
-    const saved = localStorage.getItem('zikrmate_hijri_offset');
-    return saved ? Number(saved) || 0 : 0;
-  } catch {
-    return 0;
-  }
-}
+import { getCityTimeZone, getSavedSalatConfig, POPULAR_CITIES } from '../utils/prayerTimes';
 
 interface HeaderProps {
   activeModule: NavModule;
@@ -42,17 +34,39 @@ export const Header: React.FC<HeaderProps> = ({
   } = useOfflineSafePhoto(userProfile?.photoUrl);
 
   const [showHijriDate, setShowHijriDate] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  const [cycleKey, setCycleKey] = useState(0);
+  const [, setConfigVersion] = useState(0);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       setShowHijriDate((prev) => !prev);
-    }, 2000);
+      setNow(new Date());
+    }, 5000);
     return () => window.clearInterval(timer);
+  }, [cycleKey]);
+
+  useEffect(() => {
+    const handleConfigUpdate = () => {
+      setConfigVersion((v) => v + 1);
+      setNow(new Date());
+    };
+    window.addEventListener('zikrmate_salat_config_updated', handleConfigUpdate);
+    window.addEventListener('storage', handleConfigUpdate);
+    return () => {
+      window.removeEventListener('zikrmate_salat_config_updated', handleConfigUpdate);
+      window.removeEventListener('storage', handleConfigUpdate);
+    };
   }, []);
 
-  const now = new Date();
-  const hijriOffset = readSavedHijriOffset();
-  const hijriInfo = getLocalizedHijriAndGregorian(now, hijriOffset, selectedLanguage);
+  const salatCfg = getSavedSalatConfig();
+  const cityTimeZone =
+    POPULAR_CITIES.find((c) => c.name === salatCfg.cityName)?.timeZone ||
+    getCityTimeZone(salatCfg.cityName);
+
+  const hijriInfo = getLocalizedHijriAndGregorian(now, salatCfg.hijriOffset, selectedLanguage, {
+    cityTimeZone,
+  });
   const hijriDateText = hijriInfo.hijriCompact;
 
   const gregorianLocale =
@@ -75,6 +89,7 @@ export const Header: React.FC<HeaderProps> = ({
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    ...(cityTimeZone ? { timeZone: cityTimeZone } : {}),
   });
 
   return (
@@ -133,10 +148,21 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Right Live Date: Alternates every 2s between Gregorian & Localized Hijri (Day, Month Name, Year) */}
+          {/* Right Live Date: Alternates every 5s between Gregorian & Localized Hijri (advances after Maghrib + moon sighting offset) */}
           <button
             type="button"
-            onClick={() => setShowHijriDate((prev) => !prev)}
+            onClick={() => {
+              setShowHijriDate((prev) => !prev);
+              setNow(new Date());
+              setCycleKey((k) => k + 1);
+            }}
+            title={
+              selectedLanguage === 'bn'
+                ? 'প্রতি ৫ সেকেন্ড পরপর পরিবর্তন হয় • মাগরিবের পর ও চাঁদ দেখার সমন্বয়ে হিজরি তারিখ পরিবর্তিত হয়'
+                : selectedLanguage === 'ar'
+                ? 'يتغير كل ٥ ثوانٍ • يتغير التاريخ الهجري بعد صلاة المغرب وحسب رؤية الهلال'
+                : 'Switches every 5s • Hijri date advances after Maghrib & moon sighting offset'
+            }
             className="flex items-center justify-end min-h-[1.375rem] whitespace-nowrap shrink-0 cursor-pointer bg-transparent border-0 p-0 text-right focus:outline-none"
             aria-label={showHijriDate ? hijriDateText : gregorianDateText}
           >
