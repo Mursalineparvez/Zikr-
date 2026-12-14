@@ -8,7 +8,7 @@ const AUDIO_CACHE_NAME = 'zikrmate-audio-v6';
 const HADIS_OFFLINE_CACHE = 'zikrmate-hadis-static-v1';
 const AVATAR_CACHE_NAME = 'zikrmate-media-v1';
 
-// Core assets to precache on installation (Lightweight App Shell < 500KB)
+// Core assets to precache on installation (Lightweight App Shell only)
 const ESSENTIAL_PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -16,19 +16,10 @@ const ESSENTIAL_PRECACHE_URLS = [
   '/icon.svg',
   '/favicon.png',
   '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
-  '/apple-touch-icon.png',
-  '/offline-hadis/chapters-index.json',
-  '/offline-hadis/core-books.json',
 ];
 
-// Secondary on-demand chunks warmed up reliably in parallel batches
-const SECONDARY_PRECACHE_URLS = [
-  '/offline-hadis/starter-chapters.json',
-  '/zikr-tasbeeh-standalone.html',
-  '/assets/aistudio/Rasuler-Somoye-Prithibi-ebook-6x9_b0863b19.pdf',
-];
+// Secondary chunks preserved across deploys when already cached by user navigation
+const SECONDARY_PRECACHE_URLS = [];
 
 async function cacheUrlsInBatches(urls, concurrency = 6) {
   if (!Array.isArray(urls) || urls.length === 0) return;
@@ -197,12 +188,7 @@ self.addEventListener('message', (event) => {
     return;
   }
   if (event.data && event.data.type === 'WARMUP_OFFLINE_CACHE') {
-    event.waitUntil(
-      Promise.allSettled([
-        cacheUrlsInBatches(ESSENTIAL_PRECACHE_URLS, 6),
-        cacheUrlsInBatches(SECONDARY_PRECACHE_URLS, 8),
-      ])
-    );
+    event.waitUntil(cacheUrlsInBatches(ESSENTIAL_PRECACHE_URLS, 4));
   }
 });
 
@@ -248,14 +234,6 @@ self.addEventListener('activate', (event) => {
         })
       );
       await self.clients.claim();
-
-      // Reliably warm all secondary page/subpage chunks inside waitUntil (capped safely)
-      if (Array.isArray(SECONDARY_PRECACHE_URLS) && SECONDARY_PRECACHE_URLS.length > 0) {
-        await Promise.race([
-          cacheUrlsInBatches(SECONDARY_PRECACHE_URLS, 8),
-          new Promise((resolve) => setTimeout(resolve, 20000)),
-        ]);
-      }
     })()
   );
 });
@@ -430,7 +408,7 @@ self.addEventListener('fetch', (event) => {
 
         try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 3500);
+          const timeoutId = setTimeout(() => controller.abort(), 1200);
           const networkResponse = await fetch(event.request, {
             cache: 'no-cache',
             signal: controller.signal,
@@ -528,7 +506,7 @@ self.addEventListener('fetch', (event) => {
         }
         try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 3500);
+          const timeoutId = setTimeout(() => controller.abort(), 1200);
           const networkResponse = await fetch(event.request, {
             cache: 'no-cache',
             signal: controller.signal,

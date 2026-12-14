@@ -14,15 +14,9 @@ try {
     '/icon.svg',
     '/favicon.png',
     '/pwa-192x192.png',
-    '/pwa-512x512.png',
-    '/pwa-maskable-512x512.png',
-    '/apple-touch-icon.png',
-    '/offline-hadis/chapters-index.json',
-    '/offline-hadis/core-books.json',
-    '/zikr-tasbeeh-standalone.html',
   ];
 
-  const secondaryUrls = ['/offline-hadis/starter-chapters.json'];
+  const secondaryUrls = [];
 
   if (fs.existsSync(assetsDir)) {
     function walkDir(dir, prefix = '/assets') {
@@ -42,7 +36,7 @@ try {
             entry.name.startsWith('index-') ||
             entry.name.startsWith('vendor-react-') ||
             entry.name.startsWith('vendor-icons-') ||
-            entry.name.startsWith('data-translations-');
+            entry.name.startsWith('core-i18n-');
 
           if (isCore) {
             coreUrls.push(urlPath);

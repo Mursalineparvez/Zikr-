@@ -75,38 +75,7 @@ const viewLoaders: Record<PreloadableView, () => Promise<any>> = {
   assistant_modal: () => import('../components/AppAssistantModal'),
 };
 
-const ALL_WARMUP_ORDER: PreloadableView[] = [
-  'other',
-  'salat_time',
-  'namaj',
-  'aamal_tracker',
-  'dua',
-  'quran',
-  'hadith',
-  'prophets_25',
-  'seerat_un_nabi',
-  'hayatus_sahaba',
-  'daily_sunnah',
-  'nobi_24_hours',
-  'kitab',
-  'tablig',
-  'allah_names',
-  'hajj_checklist',
-  'islamic_history_wars',
-  'history_timeline',
-  'arabian_map',
-  'arober_gotro',
-  'home_widgets',
-  'saved',
-  'settings',
-  'zikr_focus',
-  'zikr_modal',
-  'profile_modal',
-  'history_modal',
-  'standalone_modal',
-  'confirm_modal',
-  'assistant_modal',
-];
+const LIGHTWEIGHT_WARMUP_VIEWS: PreloadableView[] = ['other'];
 
 const CHUNK_AUTORELOAD_KEY = 'zikrmate_chunk_autoreload_ts';
 
@@ -302,62 +271,30 @@ export function prefetchView(view: PreloadableView | string): void {
 }
 
 let warmupStarted = false;
-let onlineWarmupBound = false;
 
 /**
- * Pre-warm ALL app pages and subpages in small non-blocking idle batches
- * whenever online, and ask the Service Worker to cache all secondary chunks.
+ * Lightly pre-warms only the small hub navigation shell on fast connections.
+ * Heavy content views (Quran, Sahaba, History, Duas, PDF) load strictly on demand / tab hover.
  */
 export function warmupViewsIdle(): void {
-  if (typeof window !== 'undefined' && !onlineWarmupBound) {
-    onlineWarmupBound = true;
-    window.addEventListener('online', () => {
-      warmupStarted = false;
-      warmupViewsIdle();
-    });
-  }
-
   if (warmupStarted) return;
   if (typeof navigator !== 'undefined') {
     if (!navigator.onLine) return;
-    if ((navigator as any).connection?.saveData) return;
+    const conn = (navigator as any).connection;
+    if (conn?.saveData) return;
+    if (conn?.effectiveType && conn.effectiveType !== '4g') return;
   }
   warmupStarted = true;
 
-  // Ask active Service Worker to verify all secondary chunks are in CacheStorage
-  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.ready
-      .then((reg) => {
-        reg.active?.postMessage({ type: 'WARMUP_OFFLINE_CACHE' });
-      })
-      .catch(() => {});
-  }
-
-  const runBatch = (startIndex: number) => {
-    if (startIndex >= ALL_WARMUP_ORDER.length) return;
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      warmupStarted = false; // Resume automatically when back online
-      return;
-    }
-
-    const batch = ALL_WARMUP_ORDER.slice(startIndex, startIndex + 3);
-    batch.forEach((view) => prefetchView(view));
-
-    const scheduleNext = () => runBatch(startIndex + 3);
-    setTimeout(() => {
-      if (typeof (window as any).requestIdleCallback === 'function') {
-        (window as any).requestIdleCallback(scheduleNext, { timeout: 1200 });
-      } else {
-        scheduleNext();
-      }
-    }, 350);
+  const warmLightShell = () => {
+    LIGHTWEIGHT_WARMUP_VIEWS.forEach((view) => prefetchView(view));
   };
 
   setTimeout(() => {
     if (typeof (window as any).requestIdleCallback === 'function') {
-      (window as any).requestIdleCallback(() => runBatch(0), { timeout: 2000 });
+      (window as any).requestIdleCallback(warmLightShell, { timeout: 2500 });
     } else {
-      runBatch(0);
+      warmLightShell();
     }
-  }, 1200);
+  }, 2500);
 }

@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import html2canvas from 'html2canvas';
 import {
   HistoryPeriodRange,
   AggregatedReportData,
@@ -116,6 +115,7 @@ export const HistoryReportModal: React.FC<HistoryReportModalProps> = ({
     try {
       setIsCapturingPng(true);
       if (soundEnabled) soundHaptics.playMilestone();
+      const { default: html2canvas } = await import('html2canvas');
       const canvas = await html2canvas(chartsCaptureRef.current, {
         scale: 2,
         useCORS: true,

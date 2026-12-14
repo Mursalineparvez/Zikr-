@@ -1,4 +1,3 @@
-import html2canvas from 'html2canvas';
 import { CityOption, FormattedPrayerTimes } from './prayerTimes';
 import { getBanglaDate } from './bengaliCalendar';
 
@@ -10,6 +9,7 @@ export async function exportWidgetElementAsPng(
   fileName: string
 ): Promise<boolean> {
   try {
+    const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(element, {
       backgroundColor: null,
       scale: 3,

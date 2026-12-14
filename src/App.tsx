@@ -1078,6 +1078,9 @@ export default function App() {
     const isRedirectPending =
       typeof sessionStorage !== 'undefined' &&
       sessionStorage.getItem('zikrmate_google_redirect_in_progress') === 'true';
+    const isAuthRoute = initialRoute.accountSubModal === 'verified_auth';
+    const shouldInitFirebaseOnBoot =
+      isRedirectPending || isAuthRoute || Boolean(userProfileRef.current.isSignedIn);
 
     const delayMs = isRedirectPending ? 250 : 1200;
 
@@ -1093,8 +1096,10 @@ export default function App() {
         } catch {}
       }
 
-      // Non-blocking startup Firestore connectivity verification + Session Store restore
-      testFirestoreConnection().catch(() => {});
+      if (shouldInitFirebaseOnBoot) {
+        // Non-blocking startup Firestore connectivity verification (only when signed-in or signing in)
+        testFirestoreConnection().catch(() => {});
+      }
 
       const explicitlyLoggedOut = (() => {
         try {
@@ -1152,63 +1157,66 @@ export default function App() {
           .catch(() => {});
       }
 
-      checkGoogleRedirectResult()
-        .then(async (result) => {
-          if (isCancelled) return;
-          if (result && result.success && result.user && result.user.email) {
-            const targetEmail = result.user.email.toLowerCase().trim();
-            const detected = getDetectedDeviceInfo();
-            const existing = findSavedAccount(targetEmail);
-            const loc = existing?.location || userProfileRef.current.location || 'Bangladesh';
-            let serverAuth: Awaited<ReturnType<typeof loginWithGoogleTokenSession>> | null = null;
-            if (result.user.idToken) {
-              serverAuth = await loginWithGoogleTokenSession({
-                idToken: result.user.idToken,
-                device: detected.model,
-                location: loc,
-              }).catch(() => null);
+      if (isRedirectPending) {
+        checkGoogleRedirectResult()
+          .then(async (result) => {
+            if (isCancelled) return;
+            if (result && result.success && result.user && result.user.email) {
+              const targetEmail = result.user.email.toLowerCase().trim();
+              const detected = getDetectedDeviceInfo();
+              const existing = findSavedAccount(targetEmail);
+              const loc = existing?.location || userProfileRef.current.location || 'Bangladesh';
+              let serverAuth: Awaited<ReturnType<typeof loginWithGoogleTokenSession>> | null = null;
+              if (result.user.idToken) {
+                serverAuth = await loginWithGoogleTokenSession({
+                  idToken: result.user.idToken,
+                  device: detected.model,
+                  location: loc,
+                }).catch(() => null);
+              }
+              const srvUser = serverAuth?.data?.user;
+              const srvProfile = serverAuth?.data?.profile;
+              const srvData = serverAuth?.data?.userData;
+              const updated: UserProfile = {
+                name: srvUser?.name || result.user.name || existing?.name || targetEmail.split('@')[0],
+                emailOrPhone: targetEmail,
+                photoUrl: srvProfile?.photo || result.user.photoUrl || existing?.photoUrl || '',
+                location: srvProfile?.preferences?.location || loc,
+                deviceModel: detected.model,
+                osVersion: detected.osVersion,
+                isSignedIn: true,
+                isVerified: true,
+                verificationMethod: 'google',
+                verificationDate: srvUser?.created_at || new Date().toISOString(),
+                authProvider: 'google',
+                lastSyncedAt: Date.now(),
+              };
+              if (srvData?.saved_items?.libraryHighlights?.length) {
+                mergeSavedHighlights(srvData.saved_items.libraryHighlights);
+              }
+              const preloadedCloudData: CloudZikrState | undefined = srvData
+                ? {
+                    profile: updated,
+                    zikrs: srvData.saved_items?.zikrs || [],
+                    history: srvData.saved_items?.historySessions || [],
+                    settings: srvData.settings as any,
+                    lifetimeTotalCount: srvData.activity?.lifetimeTotalCount || 0,
+                    aamalLogs: srvData.activity?.aamalLogs || {},
+                    lastSyncedAt: srvData.activity?.lastSyncedAt || Date.now(),
+                    foundInCloud: true,
+                    hasZikrData: Array.isArray(srvData.saved_items?.zikrs) && srvData.saved_items.zikrs.length > 0,
+                  }
+                : undefined;
+              saveAccountToRegistry(updated);
+              await handleUpdateProfileRef.current(updated, preloadedCloudData);
             }
-            const srvUser = serverAuth?.data?.user;
-            const srvProfile = serverAuth?.data?.profile;
-            const srvData = serverAuth?.data?.userData;
-            const updated: UserProfile = {
-              name: srvUser?.name || result.user.name || existing?.name || targetEmail.split('@')[0],
-              emailOrPhone: targetEmail,
-              photoUrl: srvProfile?.photo || result.user.photoUrl || existing?.photoUrl || '',
-              location: srvProfile?.preferences?.location || loc,
-              deviceModel: detected.model,
-              osVersion: detected.osVersion,
-              isSignedIn: true,
-              isVerified: true,
-              verificationMethod: 'google',
-              verificationDate: srvUser?.created_at || new Date().toISOString(),
-              authProvider: 'google',
-              lastSyncedAt: Date.now(),
-            };
-            if (srvData?.saved_items?.libraryHighlights?.length) {
-              mergeSavedHighlights(srvData.saved_items.libraryHighlights);
-            }
-            const preloadedCloudData: CloudZikrState | undefined = srvData
-              ? {
-                  profile: updated,
-                  zikrs: srvData.saved_items?.zikrs || [],
-                  history: srvData.saved_items?.historySessions || [],
-                  settings: srvData.settings as any,
-                  lifetimeTotalCount: srvData.activity?.lifetimeTotalCount || 0,
-                  aamalLogs: srvData.activity?.aamalLogs || {},
-                  lastSyncedAt: srvData.activity?.lastSyncedAt || Date.now(),
-                  foundInCloud: true,
-                  hasZikrData: Array.isArray(srvData.saved_items?.zikrs) && srvData.saved_items.zikrs.length > 0,
-                }
-              : undefined;
-            saveAccountToRegistry(updated);
-            await handleUpdateProfileRef.current(updated, preloadedCloudData);
-          }
-        })
-        .catch(() => {});
+          })
+          .catch(() => {});
+      }
 
-      // Listen to Firebase Auth persistence state changes gently in the background
-      listenToAuthChanges(async (authUser) => {
+      if (shouldInitFirebaseOnBoot) {
+        // Listen to Firebase Auth persistence state changes gently in the background
+        listenToAuthChanges(async (authUser) => {
         if (isCancelled) return;
         if (authUser && authUser.email) {
           try {
@@ -1280,6 +1288,7 @@ export default function App() {
           }
         })
         .catch(() => {});
+      }
     }, delayMs);
 
     return () => {

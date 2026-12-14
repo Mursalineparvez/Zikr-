@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Sparkles,
   Languages,
@@ -30,11 +30,10 @@ import {
   PenLine,
   Search,
 } from 'lucide-react';
-import { AppTheme, ThemeMode, ZikrLanguage, ZikrItem } from '../types';
+import { AppTheme, ThemeMode, ZikrLanguage, ZikrItem, DuaItem } from '../types';
 import { CityOption, POPULAR_CITIES } from '../utils/prayerTimes';
 import { DEFAULT_ZIKRS } from '../utils/constants';
 import { DEFAULT_AAMAL_ITEMS } from '../utils/aamalTrackerData';
-import { AUTHENTIC_DUAS } from '../utils/duasData';
 import { APP_LIGHT_THEMES, getLightThemePalette } from '../utils/appThemes';
 import { soundHaptics } from '../utils/audioHaptics';
 import { stepBackOr, useBackLayer } from '../utils/backNavigation';
@@ -126,8 +125,29 @@ export const FirstTimeOnboarding: React.FC<FirstTimeOnboardingProps> = ({
   const [selectedCustomZikrs, setSelectedCustomZikrs] = useState<ZikrItem[]>(DEFAULT_ZIKRS);
   const [isDuaPickerOpen, setIsDuaPickerOpen] = useState(false);
   const [duaSearchQuery, setDuaSearchQuery] = useState('');
+  const [duasList, setDuasList] = useState<DuaItem[]>([]);
+  const [isLoadingDuas, setIsLoadingDuas] = useState(false);
 
-  const handleToggleDuaSelection = (dua: (typeof AUTHENTIC_DUAS)[0]) => {
+  useEffect(() => {
+    if (!isDuaPickerOpen || duasList.length > 0) return;
+    let cancelled = false;
+    setIsLoadingDuas(true);
+    import('../utils/duasData')
+      .then((m) => {
+        if (!cancelled) {
+          setDuasList(m.AUTHENTIC_DUAS || []);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setIsLoadingDuas(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDuaPickerOpen, duasList.length]);
+
+  const handleToggleDuaSelection = (dua: DuaItem) => {
     if (soundEnabled) soundHaptics.playTap();
     const exists = selectedCustomZikrs.some((z) => z.id === dua.id || z.name === dua.title);
     if (exists) {
@@ -1300,7 +1320,13 @@ export const FirstTimeOnboarding: React.FC<FirstTimeOnboardingProps> = ({
 
               {/* Duas List (270+ Items) */}
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-2.5 content-start">
-                {AUTHENTIC_DUAS.filter((d) => {
+                {isLoadingDuas && duasList.length === 0 ? (
+                  <div className="col-span-full py-12 flex flex-col items-center justify-center gap-2 text-xs font-bold text-slate-500">
+                    <div className="w-7 h-7 border-3 border-emerald-500/30 border-t-emerald-600 rounded-full animate-spin" />
+                    <span>{isBn ? '২৭০+ জিকির ও দোয়া লোড হচ্ছে...' : 'Loading 270+ Zikrs & Duas...'}</span>
+                  </div>
+                ) : (
+                duasList.filter((d) => {
                   const q = duaSearchQuery.trim().toLowerCase();
                   if (!q) return true;
                   return (
@@ -1350,7 +1376,8 @@ export const FirstTimeOnboarding: React.FC<FirstTimeOnboardingProps> = ({
                       </div>
                     </button>
                   );
-                })}
+                })
+                )}
               </div>
 
               {/* Modal Footer */}

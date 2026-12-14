@@ -50,12 +50,22 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) {
+              return 'vendor-react';
+            }
             if (id.includes('node_modules')) {
-              if (id.includes('react') || id.includes('react-dom')) {
+              if (
+                id.includes('/node_modules/react/') ||
+                id.includes('/node_modules/react-dom/') ||
+                id.includes('/node_modules/scheduler/')
+              ) {
                 return 'vendor-react';
               }
-              if (id.includes('firebase')) {
+              if (id.includes('firebase') || id.includes('@firebase')) {
                 return 'vendor-firebase';
+              }
+              if (id.includes('/node_modules/three/')) {
+                return 'vendor-three';
               }
               if (id.includes('leaflet')) {
                 return 'vendor-leaflet';
@@ -69,6 +79,12 @@ export default defineConfig(() => {
               if (id.includes('canvas-confetti')) {
                 return 'vendor-confetti';
               }
+            }
+            if (
+              id.includes('src/utils/navTranslations') ||
+              id.includes('src/utils/zikirTranslations')
+            ) {
+              return 'core-i18n';
             }
             if (id.includes('src/utils/appTranslations')) {
               return 'data-translations';

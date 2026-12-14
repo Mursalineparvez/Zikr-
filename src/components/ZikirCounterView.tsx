@@ -9,12 +9,16 @@ import { PrayerSegmentDetails } from '../utils/prayerTimes';
 import { soundHaptics } from '../utils/audioHaptics';
 import { useBackLayer } from '../utils/backNavigation';
 import { ShareableContent } from '../utils/shareDownload';
-import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
+import { ShareDownloadButtons } from './ShareDownloadButtons';
 import { lazyWithAutoRetry } from '../utils/viewPreloader';
 
 const ZikrFocusMode = lazyWithAutoRetry(
   () => import('./ZikrFocusMode').then((m) => ({ default: m.ZikrFocusMode })),
   'ZikrFocusMode'
+);
+const ContentShareModal = lazyWithAutoRetry(
+  () => import('./ContentShareModal').then((m) => ({ default: m.ContentShareModal })),
+  'ContentShareModal'
 );
 
 interface ZikirCounterViewProps {
@@ -713,14 +717,18 @@ export const ZikirCounterView: React.FC<ZikirCounterViewProps> = ({
         selectedLanguage={selectedLanguage}
         onScrollToTop={scrollToTopDial}
       />
-      <ContentShareModal
-        content={shareModalContent}
-        isOpen={Boolean(shareModalContent)}
-        onClose={() => setShareModalContent(null)}
-        selectedLanguage={selectedLanguage}
-        soundEnabled={soundEnabled}
-        initialFocus={shareModalFocus}
-      />
+      {shareModalContent && (
+        <React.Suspense fallback={null}>
+          <ContentShareModal
+            content={shareModalContent}
+            isOpen={Boolean(shareModalContent)}
+            onClose={() => setShareModalContent(null)}
+            selectedLanguage={selectedLanguage}
+            soundEnabled={soundEnabled}
+            initialFocus={shareModalFocus}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 };

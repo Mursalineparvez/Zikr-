@@ -11,7 +11,6 @@ import {
   Eye,
   ShieldCheck,
 } from 'lucide-react';
-import html2canvas from 'html2canvas';
 import { sanitizeClonedDocForHtml2Canvas } from '../utils/html2canvasSanitizer';
 import { QuranAyah } from '../utils/quranService';
 import { ZikrLanguage } from '../types';
@@ -100,6 +99,7 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
     if (soundEnabled) soundHaptics.playTap();
 
     try {
+      const { default: html2canvas } = await import('html2canvas');
       const canvas = await html2canvas(cardRef.current, {
         scale: 3, // 3x high resolution for premium crispness
         useCORS: true,
@@ -136,6 +136,7 @@ export const QuranAyahCardModal: React.FC<QuranAyahCardModalProps> = ({
     if (soundEnabled) soundHaptics.playTap();
 
     try {
+      const { default: html2canvas } = await import('html2canvas');
       const canvas = await html2canvas(cardRef.current, {
         scale: 2.5,
         useCORS: true,

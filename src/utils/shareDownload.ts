@@ -1,5 +1,3 @@
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
 import { ZikrLanguage } from '../types';
 import { sanitizeClonedDocForHtml2Canvas } from './html2canvasSanitizer';
 
@@ -207,6 +205,7 @@ export async function renderShareableContentPageImages(
     throw new Error('Document is unavailable');
   }
 
+  const { default: html2canvas } = await import('html2canvas');
   const isBn = lang === 'bn';
   const isAr = lang === 'ar';
   const fullText = (item.fullDocumentText || item.body || '').trim();
@@ -570,6 +569,7 @@ export async function generatePdfPreviewBundle(
   const fileName = `${sanitizeFileName(prefix + item.title)}-ZikrPlus.pdf`;
 
   const pageImages = await renderShareableContentPageImages(item, lang, onProgress);
+  const { jsPDF } = await import('jspdf');
 
   const pdf = new jsPDF({
     orientation: 'portrait',

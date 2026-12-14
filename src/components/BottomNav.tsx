@@ -2,7 +2,8 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { NavModule, ThemeMode, ZikrLanguage } from '../types';
 import type { OtherSubSection } from './OtherIslamicHubView';
-import { NAV_TRANSLATIONS } from '../utils/appTranslations';
+import { NAV_TRANSLATIONS } from '../utils/navTranslations';
+import { prefetchView } from '../utils/viewPreloader';
 import { soundHaptics } from '../utils/audioHaptics';
 import {
   Home,
@@ -159,6 +160,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               <button
                 key={item.id}
                 type="button"
+                onMouseEnter={() => prefetchView(item.id)}
+                onTouchStart={() => prefetchView(item.id)}
                 onClick={() => navigateToModule(item.id)}
                 className={`min-h-[3rem] flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer relative ${
                   isActive
@@ -194,6 +197,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           {/* 5. More / Other Islamic Hub ("আরও") */}
           <button
             type="button"
+            onMouseEnter={() => prefetchView('other')}
+            onTouchStart={() => prefetchView('other')}
             onClick={() => navigateToModule('other')}
             className={`min-h-[3rem] flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-95 cursor-pointer relative ${
               isOtherActive

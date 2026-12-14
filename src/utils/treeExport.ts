@@ -1,5 +1,3 @@
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
 import { ZikrLanguage } from '../types';
 import { sanitizeClonedDocForHtml2Canvas } from './html2canvasSanitizer';
 import {
@@ -74,6 +72,7 @@ export async function captureFramedTreePosterCanvas(
 
   let captured: HTMLCanvasElement;
   try {
+    const { default: html2canvas } = await import('html2canvas');
     captured = await html2canvas(element, {
       scale: captureScale,
       useCORS: true,
@@ -255,6 +254,7 @@ export async function generateTreeCombinedPdfBundle(
   const textPageImages = await renderShareableContentPageImages(item, options.lang, (c, t) =>
     onProgress?.(c + (element ? 1 : 0), t + (element ? 1 : 0))
   );
+  const { jsPDF } = await import('jspdf');
 
   let treePosterDataUrl: string | null = null;
   let treeIsLandscape = true;

@@ -56,9 +56,6 @@ if (typeof window !== 'undefined') {
           if (reg.waiting) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
-          if (reg.active && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
-            reg.active.postMessage({ type: 'WARMUP_OFFLINE_CACHE' });
-          }
           reg.addEventListener('updatefound', () => {
             const installing = reg.installing;
             if (!installing) return;
