@@ -993,10 +993,10 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
 
   return (
     <div className="contents">
-      {/* COMPACT SIDE-BY-SIDE EXHIBITION CARD (ROW 1 RIGHT) */}
+      {/* COMPACT SIDE-BY-SIDE EXHIBITION CARD (ROW 1 RIGHT — MOBILE & DESKTOP) */}
       <article
         aria-label={isBn ? KARAMAT_INTRO.titleBn : KARAMAT_INTRO.titleEn}
-        className={`md:col-start-2 md:row-start-1 h-full rounded-2xl border overflow-hidden transition-colors shadow-sm flex flex-col justify-between ${
+        className={`col-start-2 row-start-1 h-full rounded-xl sm:rounded-2xl border overflow-hidden transition-colors shadow-sm flex flex-col justify-between min-w-0 ${
           isExpanded
             ? isDay
               ? 'border-[#006747]/55 bg-[#FBF9F5] text-[#1A1A1A]'
@@ -1004,13 +1004,16 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
             : surfaceShell
         }`}
       >
-        <div className={`p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5 ${headerShell}`}>
-          <div className="space-y-2">
+        <div className={`p-2.5 sm:p-4 md:p-5 flex-1 flex flex-col justify-between gap-2 sm:gap-3.5 ${headerShell}`}>
+          <div className="space-y-1.5 sm:space-y-2 min-w-0">
             {/* Clean single-line editorial kicker with subtle Arabic callout */}
-            <div className="flex items-center justify-between gap-2">
-              <span className={`inline-flex items-center gap-1.5 min-w-0 text-[11px] font-bold tracking-[0.03em] ${accentText}`}>
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className={`inline-flex items-center gap-1 sm:gap-1.5 min-w-0 text-[10px] sm:text-[11px] font-bold tracking-[0.02em] ${accentText}`}>
+                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span className="truncate sm:hidden">
+                  {isBn ? `${formatNum(SAHABA_KARAMAT_ALL.length)}টি প্রামাণ্য কারামাত` : `${SAHABA_KARAMAT_ALL.length} Karamat`}
+                </span>
+                <span className="hidden sm:inline truncate">
                   {isBn
                     ? `হায়াতুস সাহাবার সংযোজন · ${formatNum(SAHABA_KARAMAT_ALL.length)}টি কারামাত`
                     : `Special Collection · ${SAHABA_KARAMAT_ALL.length} Karamat`}
@@ -1018,7 +1021,7 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
               </span>
               <span
                 dir="rtl"
-                className={`font-arabic text-xs sm:text-sm shrink-0 ${
+                className={`hidden sm:inline font-arabic text-xs sm:text-sm shrink-0 ${
                   isDay ? 'text-[#5C5952]' : 'text-amber-200/80'
                 }`}
               >
@@ -1027,29 +1030,49 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
             </div>
 
             <h2
-              className={`text-base sm:text-lg font-black tracking-tight leading-snug ${
+              className={`text-xs sm:text-base md:text-lg font-black tracking-tight leading-snug line-clamp-2 sm:line-clamp-none ${
                 isDay ? 'text-[#141413]' : 'text-white'
               }`}
             >
               {isBn ? KARAMAT_INTRO.titleBn : KARAMAT_INTRO.titleEn}
             </h2>
 
-            <p className={`text-xs sm:text-[13px] leading-relaxed line-clamp-2 ${mutedText}`}>
+            <p className={`text-[10.5px] sm:text-xs md:text-[13px] leading-relaxed line-clamp-2 ${mutedText}`}>
               {isBn ? KARAMAT_INTRO.thesisBn : KARAMAT_INTRO.thesisEn}
             </p>
           </div>
 
           {/* Balanced Progress & Text Scale Bar */}
-          <div className="space-y-1.5 pt-1">
-            <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="space-y-1.5 pt-0.5 sm:pt-1">
+            <div className="flex items-center justify-between gap-1.5 text-[10px] sm:text-[11px]">
               <span className={`${warmAccentText} font-bold tabular-nums truncate`}>
-                {isBn
-                  ? `${formatNum(uniqueSahabaCount)} সাহাবি · পঠিত ${formatNum(readCount)}/${formatNum(SAHABA_KARAMAT_ALL.length)} (${formatNum(readPercent)}%)`
-                  : `${uniqueSahabaCount} Companions · Read ${readCount}/${SAHABA_KARAMAT_ALL.length} (${readPercent}%)`}
+                <span className="sm:hidden">
+                  {isBn
+                    ? `পঠিত ${formatNum(readCount)}/${formatNum(SAHABA_KARAMAT_ALL.length)} (${formatNum(readPercent)}%)`
+                    : `Read ${readCount}/${SAHABA_KARAMAT_ALL.length}`}
+                </span>
+                <span className="hidden sm:inline">
+                  {isBn
+                    ? `${formatNum(uniqueSahabaCount)} সাহাবি · পঠিত ${formatNum(readCount)}/${formatNum(SAHABA_KARAMAT_ALL.length)} (${formatNum(readPercent)}%)`
+                    : `${uniqueSahabaCount} Companions · Read ${readCount}/${SAHABA_KARAMAT_ALL.length} (${readPercent}%)`}
+                </span>
               </span>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <span className={`text-[10px] font-semibold hidden sm:inline ${mutedText}`}>
+              {/* Mobile Aqeedah quick toggle on progress row */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setShowAqidahIntro((prev) => !prev);
+                }}
+                className={`sm:hidden text-[10px] font-bold flex items-center gap-0.5 shrink-0 cursor-pointer ${accentText}`}
+              >
+                <ShieldCheck className="w-3 h-3 shrink-0" />
+                <span>{isBn ? 'আকীদা' : 'Creed'}</span>
+              </button>
+
+              <div className="hidden sm:flex items-center gap-1 shrink-0">
+                <span className={`text-[10px] font-semibold hidden md:inline ${mutedText}`}>
                   {isBn ? 'আকার:' : 'Text:'}
                 </span>
                 <button
@@ -1092,7 +1115,7 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
 
         {/* Unified Bottom Action Bar */}
         <div
-          className={`px-4 sm:px-5 py-2.5 border-t flex items-center justify-between gap-2 ${
+          className={`px-2 sm:px-4 md:px-5 py-2 sm:py-2.5 border-t flex items-center justify-between gap-1.5 sm:gap-2 ${
             isDay ? 'bg-[#FBF9F5] border-[#E5E0D5]' : 'bg-[#082026] border-teal-900/60'
           }`}
         >
@@ -1102,7 +1125,7 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
               if (soundEnabled) soundHaptics.playTap();
               setShowAqidahIntro((prev) => !prev);
             }}
-            className={`text-[11px] font-bold flex items-center gap-1 min-w-0 whitespace-nowrap truncate cursor-pointer transition ${accentText}`}
+            className={`hidden sm:flex text-[11px] font-bold items-center gap-1 min-w-0 whitespace-nowrap truncate cursor-pointer transition ${accentText}`}
             title={isBn ? 'মুজিযা ও কারামাতের পার্থক্য এবং আকীদার মূলনীতি' : 'Creed Principles: Mu‘jizah vs. Karamah'}
           >
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -1116,21 +1139,23 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
             )}
           </button>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="w-full sm:w-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 if (soundEnabled) soundHaptics.playTap();
                 setIsFullscreenOpen(true);
               }}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${
+              aria-label={isBn ? 'পূর্ণ পর্দায় পড়ুন' : 'Full Reader'}
+              title={isBn ? 'পূর্ণ পর্দায় পড়ুন' : 'Full Reader'}
+              className={`justify-center px-2 sm:px-2.5 py-1.5 rounded-lg border text-[10.5px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 isDay
                   ? 'bg-[#006747] text-white border-[#006747] hover:bg-[#00553a]'
                   : 'bg-emerald-700 text-white border-emerald-500 hover:bg-emerald-600'
               }`}
             >
               <Maximize2 className="w-3.5 h-3.5 shrink-0" />
-              <span>{isBn ? 'পূর্ণ পর্দায় পড়ুন' : 'Full Reader'}</span>
+              <span className="hidden sm:inline">{isBn ? 'পূর্ণ পর্দায় পড়ুন' : 'Full Reader'}</span>
             </button>
 
             <button
@@ -1139,7 +1164,7 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
                 if (soundEnabled) soundHaptics.playTap();
                 setExpandedState((prev) => !prev);
               }}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer transition ${
+              className={`flex-1 sm:flex-initial justify-center px-1.5 sm:px-2.5 py-1.5 rounded-lg border text-[10.5px] sm:text-xs font-bold flex items-center gap-0.5 sm:gap-1 whitespace-nowrap min-w-0 cursor-pointer transition ${
                 isExpanded
                   ? isDay
                     ? 'bg-[#006747] text-white border-[#006747] hover:bg-[#00553a]'
@@ -1149,7 +1174,7 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
                   : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
               }`}
             >
-              <span>
+              <span className="sm:hidden truncate">
                 {isExpanded
                   ? isBn
                     ? 'সংক্ষিপ্ত করুন'
@@ -1158,7 +1183,16 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
                   ? `${formatNum(SAHABA_KARAMAT_ALL.length)}টি কারামাত`
                   : `${SAHABA_KARAMAT_ALL.length} Karamat`}
               </span>
-              {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">
+                {isExpanded
+                  ? isBn
+                    ? 'সংক্ষিপ্ত করুন'
+                    : 'Collapse'
+                  : isBn
+                  ? `${formatNum(SAHABA_KARAMAT_ALL.length)}টি কারামাত`
+                  : `${SAHABA_KARAMAT_ALL.length} Karamat`}
+              </span>
+              {isExpanded ? <ChevronUp className="w-3.5 h-3.5 shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 shrink-0" />}
             </button>
           </div>
         </div>
@@ -1167,7 +1201,7 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
       {/* AQIDAH PRINCIPLES FULL-WIDTH PANEL */}
       {showAqidahIntro && (
         <div
-          className={`md:col-span-2 rounded-2xl border p-4 sm:p-5 space-y-3 shadow-sm ${surfaceShell}`}
+          className={`col-span-2 rounded-2xl border p-4 sm:p-5 space-y-3 shadow-sm ${surfaceShell}`}
         >
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-current/10">
             <div className={`flex items-center gap-1.5 text-xs sm:text-sm font-black ${accentText}`}>
@@ -1211,10 +1245,10 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
       {isExpanded && (
         <section
           aria-label={isBn ? KARAMAT_INTRO.titleBn : KARAMAT_INTRO.titleEn}
-          className={`md:col-span-2 rounded-2xl border overflow-hidden transition-colors shadow-sm ${surfaceShell}`}
+          className={`col-span-2 rounded-2xl border overflow-hidden transition-colors shadow-sm ${surfaceShell}`}
         >
           <div
-            className={`px-4 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${headerShell}`}
+            className={`px-3.5 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${headerShell}`}
           >
             <div className="flex items-center gap-2 min-w-0">
               <Sparkles className={`w-4 h-4 shrink-0 ${accentText}`} />
@@ -1222,21 +1256,45 @@ export const SahabaKaramatShowcase: React.FC<SahabaKaramatShowcaseProps> = ({
                 {isBn ? KARAMAT_INTRO.titleBn : KARAMAT_INTRO.titleEn}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (soundEnabled) soundHaptics.playTap();
-                setExpandedState(false);
-              }}
-              className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
-                isDay
-                  ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747]'
-                  : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
-              }`}
-            >
-              <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
-              <ChevronUp className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex sm:hidden items-center gap-1">
+                <button
+                  type="button"
+                  disabled={fontScale === 0}
+                  onClick={() => setFontScale((prev) => (prev > 0 ? ((prev - 1) as FontScaleStep) : prev))}
+                  className={`px-1.5 py-1 rounded border text-[10px] font-bold cursor-pointer disabled:opacity-40 ${
+                    isDay ? 'bg-white border-[#D6CFC2]' : 'bg-[#082026] border-teal-900'
+                  }`}
+                >
+                  A-
+                </button>
+                <button
+                  type="button"
+                  disabled={fontScale === 3}
+                  onClick={() => setFontScale((prev) => (prev < 3 ? ((prev + 1) as FontScaleStep) : prev))}
+                  className={`px-1.5 py-1 rounded border text-[10px] font-bold cursor-pointer disabled:opacity-40 ${
+                    isDay ? 'bg-white border-[#D6CFC2]' : 'bg-[#082026] border-teal-900'
+                  }`}
+                >
+                  A+
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) soundHaptics.playTap();
+                  setExpandedState(false);
+                }}
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                  isDay
+                    ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747]'
+                    : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
+                }`}
+              >
+                <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
+                <ChevronUp className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           <div className="p-4 sm:p-6 space-y-5">

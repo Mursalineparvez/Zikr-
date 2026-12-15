@@ -2289,7 +2289,7 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3.5 md:gap-4 items-stretch">
         <SahabaCoreSkillShowcase
           themeMode={themeMode}
           selectedLanguage={selectedLanguage}

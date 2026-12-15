@@ -239,10 +239,10 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
 
   return (
     <div className="contents">
-      {/* COMPACT SIDE-BY-SIDE EXHIBITION CARD (ROW 1 LEFT) */}
+      {/* COMPACT SIDE-BY-SIDE EXHIBITION CARD (ROW 1 LEFT — MOBILE & DESKTOP) */}
       <article
         aria-label={isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
-        className={`md:col-start-1 md:row-start-1 h-full rounded-2xl border overflow-hidden transition-colors shadow-sm flex flex-col justify-between ${
+        className={`col-start-1 row-start-1 h-full rounded-xl sm:rounded-2xl border overflow-hidden transition-colors shadow-sm flex flex-col justify-between min-w-0 ${
           isExpanded
             ? isDay
               ? 'border-[#006747]/55 bg-[#FBF9F5] text-[#1A1A1A]'
@@ -251,20 +251,23 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
         }`}
       >
         <div
-          className={`p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5 ${
+          className={`p-2.5 sm:p-4 md:p-5 flex-1 flex flex-col justify-between gap-2 sm:gap-3.5 ${
             isDay ? 'bg-[#F7F4EE]' : 'bg-[#06181c]'
           }`}
         >
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:space-y-2 min-w-0">
             {/* Clean single-line editorial kicker */}
-            <div className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-[0.03em]">
-              <span className={`inline-flex items-center gap-1.5 min-w-0 ${accentText}`}>
-                <Compass className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">
+            <div className="flex items-center justify-between gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.02em]">
+              <span className={`inline-flex items-center gap-1 sm:gap-1.5 min-w-0 ${accentText}`}>
+                <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span className="truncate sm:hidden">
+                  {isBn ? 'দক্ষতা ফ্রেমওয়ার্ক' : 'Core Skills'}
+                </span>
+                <span className="hidden sm:inline truncate">
                   {isBn ? 'সীরাহভিত্তিক দক্ষতা ফ্রেমওয়ার্ক' : 'Seerah Skill Framework'}
                 </span>
               </span>
-              <span className={`${warmAccentText} tabular-nums shrink-0 whitespace-nowrap`}>
+              <span className={`${warmAccentText} tabular-nums shrink-0 whitespace-nowrap hidden md:inline`}>
                 {isBn
                   ? `${formatNum(12)} স্কিল · ${formatNum(28)} সাহাবি · ${formatNum(6)} ক্ষেত্র`
                   : '12 Skills · 28 Sahabah · 6 Paths'}
@@ -272,20 +275,27 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
             </div>
 
             <h2
-              className={`text-base sm:text-lg font-black tracking-tight leading-snug ${
+              className={`text-xs sm:text-base md:text-lg font-black tracking-tight leading-snug line-clamp-2 sm:line-clamp-none ${
                 isDay ? 'text-[#141413]' : 'text-white'
               }`}
             >
               {isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
             </h2>
 
-            <p className={`text-xs sm:text-[13px] leading-relaxed line-clamp-2 ${mutedText}`}>
+            <p className={`text-[10.5px] sm:text-xs md:text-[13px] leading-relaxed line-clamp-2 ${mutedText}`}>
               {isBn ? CORE_SKILL_INTRO.thesisBn : CORE_SKILL_INTRO.thesisEn}
             </p>
           </div>
 
-          {/* Balanced single-row interactive quick tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          {/* Mobile compact metrics strip */}
+          <div className={`sm:hidden text-[10px] font-bold tabular-nums truncate pt-0.5 ${warmAccentText}`}>
+            {isBn
+              ? `${formatNum(12)} স্কিল · ${formatNum(28)} সাহাবি · ${formatNum(6)} ক্ষেত্র`
+              : '12 Skills · 28 Sahabah · 6 Paths'}
+          </div>
+
+          {/* Balanced single-row interactive quick tabs (Tablet/Desktop) */}
+          <div className="hidden sm:flex flex-wrap items-center gap-1.5 pt-1">
             <button
               type="button"
               onClick={() => handleSelectTab('pillars')}
@@ -348,18 +358,18 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
 
         {/* Unified Bottom Action Bar */}
         <div
-          className={`px-4 sm:px-5 py-2.5 border-t flex items-center justify-between gap-2 ${
+          className={`px-2.5 sm:px-4 md:px-5 py-2 sm:py-2.5 border-t flex items-center justify-between gap-2 ${
             isDay ? 'bg-[#FBF9F5] border-[#E5E0D5]' : 'bg-[#082026] border-teal-900/60'
           }`}
         >
-          <span className={`text-[11px] font-semibold truncate ${mutedText}`}>
+          <span className={`hidden lg:inline text-[11px] font-semibold truncate ${mutedText}`}>
             {isBn ? 'সীরাহ পড়ি · গবেষণালব্ধ স্কিল আর্কাইভ' : 'Seerah Skill Archive'}
           </span>
 
           <button
             type="button"
             onClick={handleToggleExpand}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+            className={`w-full lg:w-auto justify-center px-2 sm:px-3 py-1.5 rounded-lg border text-[10.5px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
               isExpanded
                 ? isDay
                   ? 'bg-[#006747] text-white border-[#006747] hover:bg-[#00553a]'
@@ -369,7 +379,16 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
                 : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
             }`}
           >
-            <span>
+            <span className="sm:hidden">
+              {isExpanded
+                ? isBn
+                  ? 'সংক্ষিপ্ত করুন'
+                  : 'Collapse'
+                : isBn
+                ? 'ফ্রেমওয়ার্ক দেখুন'
+                : 'Explore'}
+            </span>
+            <span className="hidden sm:inline">
               {isExpanded
                 ? isBn
                   ? 'সংক্ষিপ্ত করুন'
@@ -378,7 +397,7 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
                 ? 'সম্পূর্ণ ফ্রেমওয়ার্ক দেখুন'
                 : 'Explore Framework'}
             </span>
-            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {isExpanded ? <ChevronUp className="w-3.5 h-3.5 shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 shrink-0" />}
           </button>
         </div>
       </article>
@@ -387,10 +406,10 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
       {isExpanded && (
         <section
           aria-label={isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
-          className={`md:col-span-2 rounded-2xl border overflow-hidden transition-colors shadow-sm ${surfaceShell}`}
+          className={`col-span-2 rounded-2xl border overflow-hidden transition-colors shadow-sm ${surfaceShell}`}
         >
           <div
-            className={`px-4 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${
+            className={`px-3.5 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${
               isDay ? 'bg-[#F7F4EE] border-[#E5E0D5]' : 'bg-[#06181c] border-teal-900/60'
             }`}
           >
@@ -400,18 +419,53 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
                 {isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={handleToggleExpand}
-              className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
-                isDay
-                  ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747]'
-                  : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
-              }`}
-            >
-              <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
-              <ChevronUp className="w-3.5 h-3.5" />
-            </button>
+
+            <div className="flex items-center gap-1.5">
+              {/* Mobile/App tab switcher inside expanded bar */}
+              <div className="flex sm:hidden items-center gap-1">
+                {(['pillars', 'ecosystem', 'action'] as ShowcaseTab[]).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => handleSelectTab(t)}
+                    className={`px-2 py-1 rounded-md text-[10px] font-bold border whitespace-nowrap cursor-pointer ${
+                      activeTab === t
+                        ? isDay
+                          ? 'bg-[#006747] text-white border-[#006747]'
+                          : 'bg-emerald-600 text-white border-emerald-500'
+                        : isDay
+                        ? 'bg-white text-[#3F3D37] border-[#D6CFC2]'
+                        : 'bg-[#0b272f] text-slate-300 border-teal-800'
+                    }`}
+                  >
+                    {t === 'pillars'
+                      ? isBn
+                        ? '১২ স্কিল'
+                        : 'Skills'
+                      : t === 'ecosystem'
+                      ? isBn
+                        ? 'দৃষ্টিভঙ্গি'
+                        : 'Myths'
+                      : isBn
+                      ? 'প্ল্যান'
+                      : 'Plan'}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleToggleExpand}
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                  isDay
+                    ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747]'
+                    : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
+                }`}
+              >
+                <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
+                <ChevronUp className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           <div className="p-4 sm:p-6 space-y-6">
