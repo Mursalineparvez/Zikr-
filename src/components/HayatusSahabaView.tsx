@@ -212,6 +212,7 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [activeShowcaseDrawer, setActiveShowcaseDrawer] = useState<'none' | 'core_skill' | 'karamat'>('none');
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -2288,20 +2289,26 @@ export const HayatusSahabaView: React.FC<HayatusSahabaViewProps> = ({
         </div>
       </div>
 
-      <SahabaCoreSkillShowcase
-        themeMode={themeMode}
-        selectedLanguage={selectedLanguage}
-        soundEnabled={soundEnabled}
-        onSelectSahaba={handleSelectSahaba}
-      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
+        <SahabaCoreSkillShowcase
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          soundEnabled={soundEnabled}
+          onSelectSahaba={handleSelectSahaba}
+          isExpanded={activeShowcaseDrawer === 'core_skill'}
+          onExpandedChange={(open) => setActiveShowcaseDrawer(open ? 'core_skill' : 'none')}
+        />
 
-      <SahabaKaramatShowcase
-        themeMode={themeMode}
-        selectedLanguage={selectedLanguage}
-        soundEnabled={soundEnabled}
-        onSelectSahaba={handleSelectSahaba}
-        onOpenShareModal={(content, focus) => setShareState({ content, focus })}
-      />
+        <SahabaKaramatShowcase
+          themeMode={themeMode}
+          selectedLanguage={selectedLanguage}
+          soundEnabled={soundEnabled}
+          onSelectSahaba={handleSelectSahaba}
+          onOpenShareModal={(content, focus) => setShareState({ content, focus })}
+          isExpanded={activeShowcaseDrawer === 'karamat'}
+          onExpandedChange={(open) => setActiveShowcaseDrawer(open ? 'karamat' : 'none')}
+        />
+      </div>
       </>
       )}
 

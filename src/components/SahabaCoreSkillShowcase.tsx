@@ -35,13 +35,14 @@ interface SahabaCoreSkillShowcaseProps {
   selectedLanguage?: ZikrLanguage;
   soundEnabled?: boolean;
   onSelectSahaba: (sahabaId: string) => void;
+  isExpanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 type ShowcaseTab = 'pillars' | 'ecosystem' | 'action';
 type PillarGroupFilter = 'all' | CoreSkillPillar['categoryGroup'];
 
 const STORAGE_KEY_PLAN = 'islamic_companion_core_skill_plan_v1';
-const STORAGE_KEY_EXPANDED = 'islamic_companion_core_skill_expanded_v1';
 
 function toBnDigits(input: string | number): string {
   const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -65,20 +66,26 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
   selectedLanguage = 'bn',
   soundEnabled = true,
   onSelectSahaba,
+  isExpanded: isExpandedProp,
+  onExpandedChange,
 }) => {
   const isDay = themeMode === 'day';
   const isBn = selectedLanguage === 'bn' || selectedLanguage === 'ar';
 
   const formatNum = (val: string | number) => (isBn ? toBnDigits(val) : String(val));
 
-  const [isExpanded, setIsExpanded] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_EXPANDED);
-      return saved === null ? true : saved === 'true';
-    } catch {
-      return true;
+  const [internalExpanded, setInternalExpanded] = useState<boolean>(false);
+  const isControlled = typeof isExpandedProp === 'boolean';
+  const isExpanded = isControlled ? isExpandedProp : internalExpanded;
+
+  const setExpandedState = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === 'function' ? next(isExpanded) : next;
+    if (isControlled) {
+      onExpandedChange?.(resolved);
+    } else {
+      setInternalExpanded(resolved);
     }
-  });
+  };
 
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('pillars');
   const [groupFilter, setGroupFilter] = useState<PillarGroupFilter>('all');
@@ -111,14 +118,6 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
     }
   }, [planState]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_EXPANDED, String(isExpanded));
-    } catch {
-      // ignore quota errors
-    }
-  }, [isExpanded]);
-
   const filteredPillars = useMemo(() => {
     if (groupFilter === 'all') return CORE_SKILL_PILLARS;
     return CORE_SKILL_PILLARS.filter((p) => p.categoryGroup === groupFilter);
@@ -143,13 +142,13 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
 
   const handleToggleExpand = () => {
     if (soundEnabled) soundHaptics.playTap();
-    setIsExpanded((prev) => !prev);
+    setExpandedState((prev) => !prev);
   };
 
   const handleSelectTab = (tab: ShowcaseTab) => {
     if (soundEnabled) soundHaptics.playTap();
     setActiveTab(tab);
-    if (!isExpanded) setIsExpanded(true);
+    if (!isExpanded) setExpandedState(true);
   };
 
   const handleOpenPillarByNumber = (pillarNum: number) => {
@@ -159,7 +158,7 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
       setGroupFilter('all');
       setSelectedPillarId(target.id);
       setActiveTab('pillars');
-      setIsExpanded(true);
+      setExpandedState(true);
     }
   };
 
@@ -168,7 +167,7 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
     setGroupFilter('all');
     setSelectedPillarId(pillarId);
     setActiveTab('pillars');
-    setIsExpanded(true);
+    setExpandedState(true);
   };
 
   const handleStepToggle = (stepNo: number) => {
@@ -239,125 +238,104 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
   const mutedText = isDay ? 'text-[#5C5952]' : 'text-slate-400';
 
   return (
-    <section
-      aria-label={isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
-      className={`rounded-2xl border overflow-hidden transition-colors shadow-sm ${surfaceShell}`}
-    >
-      {/* ARCHITECTURAL EXHIBITION MASTHEAD */}
-      <div
-        className={`px-4 sm:px-6 py-4 sm:py-5 border-b ${
-          isDay ? 'bg-[#F7F4EE] border-[#E5E0D5]' : 'bg-[#06181c] border-teal-900/60'
+    <div className="contents">
+      {/* COMPACT SIDE-BY-SIDE EXHIBITION CARD (ROW 1 LEFT) */}
+      <article
+        aria-label={isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
+        className={`md:col-start-1 md:row-start-1 h-full rounded-2xl border overflow-hidden transition-colors shadow-sm flex flex-col justify-between ${
+          isExpanded
+            ? isDay
+              ? 'border-[#006747]/55 bg-[#FBF9F5] text-[#1A1A1A]'
+              : 'border-emerald-500/55 bg-[#082026] text-slate-100'
+            : surfaceShell
         }`}
       >
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-          <div className="space-y-1.5 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em]">
-              <span className={`inline-flex items-center gap-1.5 ${accentText}`}>
+        <div
+          className={`p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5 ${
+            isDay ? 'bg-[#F7F4EE]' : 'bg-[#06181c]'
+          }`}
+        >
+          <div className="space-y-2">
+            {/* Clean single-line editorial kicker */}
+            <div className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-[0.03em]">
+              <span className={`inline-flex items-center gap-1.5 min-w-0 ${accentText}`}>
                 <Compass className="w-3.5 h-3.5 shrink-0" />
-                <span>{isBn ? CORE_SKILL_INTRO.eyebrowBn : CORE_SKILL_INTRO.eyebrowEn}</span>
+                <span className="truncate">
+                  {isBn ? 'সীরাহভিত্তিক দক্ষতা ফ্রেমওয়ার্ক' : 'Seerah Skill Framework'}
+                </span>
               </span>
-              <span className={mutedText}>·</span>
-              <span className={`${warmAccentText} tabular-nums`}>
+              <span className={`${warmAccentText} tabular-nums shrink-0 whitespace-nowrap`}>
                 {isBn
-                  ? `${formatNum(12)} কোর স্কিল · ${formatNum(28)} সাহাবি · ${formatNum(6)} আধুনিক ক্ষেত্র`
-                  : '12 Core Skills · 28 Sahabah · 6 Modern Paths'}
+                  ? `${formatNum(12)} স্কিল · ${formatNum(28)} সাহাবি · ${formatNum(6)} ক্ষেত্র`
+                  : '12 Skills · 28 Sahabah · 6 Paths'}
               </span>
             </div>
 
             <h2
-              className={`text-lg sm:text-2xl font-black tracking-tight leading-snug ${
+              className={`text-base sm:text-lg font-black tracking-tight leading-snug ${
                 isDay ? 'text-[#141413]' : 'text-white'
               }`}
             >
               {isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
             </h2>
 
-            <p className={`text-xs sm:text-sm leading-relaxed max-w-4xl ${mutedText}`}>
+            <p className={`text-xs sm:text-[13px] leading-relaxed line-clamp-2 ${mutedText}`}>
               {isBn ? CORE_SKILL_INTRO.thesisBn : CORE_SKILL_INTRO.thesisEn}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 self-start">
-            <button
-              type="button"
-              onClick={handleToggleExpand}
-              className={`px-3.5 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
-                isDay
-                  ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747] hover:text-[#006747]'
-                  : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
-              }`}
-            >
-              <span>
-                {isExpanded
-                  ? isBn
-                    ? 'সংক্ষিপ্ত করুন'
-                    : 'Collapse'
-                  : isBn
-                  ? 'সম্পূর্ণ ফ্রেমওয়ার্ক দেখুন'
-                  : 'Explore Framework'}
-              </span>
-              {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
-
-        {/* ARCHITECTURAL TAB SWITCHER */}
-        <div
-          className={`mt-4 pt-3 border-t flex flex-wrap items-center justify-between gap-2 ${
-            isDay ? 'border-[#E5E0D5]' : 'border-teal-900/50'
-          }`}
-        >
-          <div className="flex flex-wrap items-center gap-1.5">
+          {/* Balanced single-row interactive quick tabs */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
             <button
               type="button"
               onClick={() => handleSelectTab('pillars')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 activeTab === 'pillars' && isExpanded
                   ? isDay
                     ? 'bg-[#006747] text-white border-[#006747]'
                     : 'bg-emerald-600 text-white border-emerald-500'
                   : isDay
-                  ? 'bg-white/80 text-[#3F3D37] border-[#E5E0D5] hover:border-[#006747]/50'
+                  ? 'bg-white/90 text-[#3F3D37] border-[#E5E0D5] hover:border-[#006747]/50'
                   : 'bg-[#082026] text-slate-300 border-teal-900/60 hover:border-emerald-500/50'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 shrink-0" />
-              <span>{isBn ? '১২ কোর স্কিল ও ২৮ সাহাবি' : '12 Skills & 28 Sahabah'}</span>
+              <Layers className="w-3 h-3 shrink-0" />
+              <span>{isBn ? '১২ কোর স্কিল' : '12 Skills'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleSelectTab('ecosystem')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 activeTab === 'ecosystem' && isExpanded
                   ? isDay
                     ? 'bg-[#006747] text-white border-[#006747]'
                     : 'bg-emerald-600 text-white border-emerald-500'
                   : isDay
-                  ? 'bg-white/80 text-[#3F3D37] border-[#E5E0D5] hover:border-[#006747]/50'
+                  ? 'bg-white/90 text-[#3F3D37] border-[#E5E0D5] hover:border-[#006747]/50'
                   : 'bg-[#082026] text-slate-300 border-teal-900/60 hover:border-emerald-500/50'
               }`}
             >
-              <Scale className="w-3.5 h-3.5 shrink-0" />
-              <span>{isBn ? 'দৃষ্টিভঙ্গি, ইকোসিস্টেম ও ভুল ধারণা' : 'Mindset, Ecosystem & Myths'}</span>
+              <Scale className="w-3 h-3 shrink-0" />
+              <span>{isBn ? 'দৃষ্টিভঙ্গি ও ভুল ধারণা' : 'Mindset & Myths'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleSelectTab('action')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
                 activeTab === 'action' && isExpanded
                   ? isDay
                     ? 'bg-[#006747] text-white border-[#006747]'
                     : 'bg-emerald-600 text-white border-emerald-500'
                   : isDay
-                  ? 'bg-white/80 text-[#3F3D37] border-[#E5E0D5] hover:border-[#006747]/50'
+                  ? 'bg-white/90 text-[#3F3D37] border-[#E5E0D5] hover:border-[#006747]/50'
                   : 'bg-[#082026] text-slate-300 border-teal-900/60 hover:border-emerald-500/50'
               }`}
             >
-              <Target className="w-3.5 h-3.5 shrink-0" />
+              <Target className="w-3 h-3 shrink-0" />
               <span>
-                {isBn ? 'আধুনিক পেশা ও ৩-ধাপ প্ল্যান' : 'Modern Paths & 3-Step Plan'}
+                {isBn ? 'পেশা ও প্ল্যান' : 'Action Plan'}
                 {planState.completedSteps.length > 0 && (
                   <span className="ml-1 tabular-nums opacity-85">
                     ({formatNum(planState.completedSteps.length)}/{formatNum(3)})
@@ -366,16 +344,77 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
               </span>
             </button>
           </div>
-
-          <span className={`text-[11px] font-semibold ${mutedText} hidden sm:inline`}>
-            {isBn ? 'সীরাহ পড়ি · গবেষণালব্ধ স্কিল আর্কাইভ' : 'Seerah Skill Archive · Click any Companion to read bio'}
-          </span>
         </div>
-      </div>
 
-      {/* EXPANDED EXHIBITION CONTENT */}
+        {/* Unified Bottom Action Bar */}
+        <div
+          className={`px-4 sm:px-5 py-2.5 border-t flex items-center justify-between gap-2 ${
+            isDay ? 'bg-[#FBF9F5] border-[#E5E0D5]' : 'bg-[#082026] border-teal-900/60'
+          }`}
+        >
+          <span className={`text-[11px] font-semibold truncate ${mutedText}`}>
+            {isBn ? 'সীরাহ পড়ি · গবেষণালব্ধ স্কিল আর্কাইভ' : 'Seerah Skill Archive'}
+          </span>
+
+          <button
+            type="button"
+            onClick={handleToggleExpand}
+            className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition ${
+              isExpanded
+                ? isDay
+                  ? 'bg-[#006747] text-white border-[#006747] hover:bg-[#00553a]'
+                  : 'bg-emerald-700 text-white border-emerald-500 hover:bg-emerald-600'
+                : isDay
+                ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747] hover:text-[#006747]'
+                : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
+            }`}
+          >
+            <span>
+              {isExpanded
+                ? isBn
+                  ? 'সংক্ষিপ্ত করুন'
+                  : 'Collapse'
+                : isBn
+                ? 'সম্পূর্ণ ফ্রেমওয়ার্ক দেখুন'
+                : 'Explore Framework'}
+            </span>
+            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+      </article>
+
+      {/* EXPANDED EXHIBITION CONTENT (FULL-WIDTH ROW BELOW BOTH CARDS) */}
       {isExpanded && (
-        <div className="p-4 sm:p-6 space-y-6">
+        <section
+          aria-label={isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
+          className={`md:col-span-2 rounded-2xl border overflow-hidden transition-colors shadow-sm ${surfaceShell}`}
+        >
+          <div
+            className={`px-4 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${
+              isDay ? 'bg-[#F7F4EE] border-[#E5E0D5]' : 'bg-[#06181c] border-teal-900/60'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <Compass className={`w-4 h-4 shrink-0 ${accentText}`} />
+              <span className="text-xs sm:text-sm font-black truncate">
+                {isBn ? CORE_SKILL_INTRO.headlineBn : CORE_SKILL_INTRO.headlineEn}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleToggleExpand}
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition ${
+                isDay
+                  ? 'bg-white border-[#D6CFC2] text-[#1A1A1A] hover:border-[#006747]'
+                  : 'bg-[#0b272f] border-teal-800 text-emerald-200 hover:border-emerald-400'
+              }`}
+            >
+              <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
+              <ChevronUp className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="p-4 sm:p-6 space-y-6">
           {/* =================================================================
               TAB 1: 12 CORE SKILL PILLARS & 28 CLICKABLE SAHABAH
              ================================================================= */}
@@ -1041,8 +1080,9 @@ export const SahabaCoreSkillShowcase: React.FC<SahabaCoreSkillShowcaseProps> = (
               </div>
             </div>
           )}
-        </div>
+          </div>
+        </section>
       )}
-    </section>
+    </div>
   );
 };
