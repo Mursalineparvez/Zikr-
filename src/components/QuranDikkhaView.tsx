@@ -31,6 +31,7 @@ import { ShareableContent } from '../utils/shareDownload';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { OrthoQuranView } from './OrthoQuranView';
 import { AlQuranArabiView } from './AlQuranArabiView';
+import { TajweedArabicText } from './TajweedArabicText';
 import {
   ALL_DIKKHA_LESSONS,
   BOOK_METADATA,
@@ -79,59 +80,59 @@ const RULE_CATEGORY_STYLE: Record<
   },
   madd: {
     labelBn: 'মাদ্দ (টান)',
-    borderDay: 'border-rose-300 bg-rose-50/70 hover:bg-rose-100/80',
-    borderNight: 'border-rose-500/40 bg-rose-950/30 hover:bg-rose-900/40',
-    dotColor: 'bg-rose-500',
-    textDay: 'text-rose-900',
-    textNight: 'text-rose-200',
+    borderDay: 'border-[#4F81BD]/40 bg-blue-50/75 hover:bg-blue-100/70',
+    borderNight: 'border-[#60A5FA]/40 bg-blue-950/35 hover:bg-blue-900/40',
+    dotColor: 'bg-[#4F81BD]',
+    textDay: 'text-[#1D4E89]',
+    textNight: 'text-[#60A5FA]',
   },
   ghunnah: {
     labelBn: 'গুন্নাহ (নাক)',
-    borderDay: 'border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/80',
-    borderNight: 'border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-900/40',
-    dotColor: 'bg-emerald-500',
-    textDay: 'text-emerald-900',
-    textNight: 'text-emerald-200',
+    borderDay: 'border-[#EA6A0A]/40 bg-orange-50/80 hover:bg-orange-100/80',
+    borderNight: 'border-[#FFA14A]/40 bg-orange-950/35 hover:bg-orange-900/40',
+    dotColor: 'bg-[#EA6A0A]',
+    textDay: 'text-[#C2410C]',
+    textNight: 'text-[#FFA14A]',
   },
   ikhfa: {
     labelBn: 'ইখফা (গোপন)',
-    borderDay: 'border-sky-300 bg-sky-50/70 hover:bg-sky-100/80',
-    borderNight: 'border-sky-500/40 bg-sky-950/30 hover:bg-sky-900/40',
-    dotColor: 'bg-sky-500',
-    textDay: 'text-sky-900',
-    textNight: 'text-sky-200',
+    borderDay: 'border-[#9C27B0]/35 bg-purple-50/75 hover:bg-purple-100/75',
+    borderNight: 'border-[#CE8CFF]/40 bg-purple-950/35 hover:bg-purple-900/40',
+    dotColor: 'bg-[#9C27B0]',
+    textDay: 'text-[#7E22CE]',
+    textNight: 'text-[#CE8CFF]',
   },
   idgham: {
     labelBn: 'ইদগাম (মিলন)',
-    borderDay: 'border-violet-300 bg-violet-50/70 hover:bg-violet-100/80',
-    borderNight: 'border-violet-500/40 bg-violet-950/30 hover:bg-violet-900/40',
-    dotColor: 'bg-violet-500',
-    textDay: 'text-violet-900',
-    textNight: 'text-violet-200',
+    borderDay: 'border-[#0D9A82]/40 bg-teal-50/75 hover:bg-teal-100/75',
+    borderNight: 'border-[#2EE6CF]/40 bg-teal-950/35 hover:bg-teal-900/40',
+    dotColor: 'bg-[#0D9A82]',
+    textDay: 'text-[#0F766E]',
+    textNight: 'text-[#2EE6CF]',
   },
   qalqalah: {
     labelBn: 'কলকলা (ধাক্কা)',
-    borderDay: 'border-teal-300 bg-teal-50/70 hover:bg-teal-100/80',
-    borderNight: 'border-teal-500/40 bg-teal-950/30 hover:bg-teal-900/40',
-    dotColor: 'bg-teal-500',
-    textDay: 'text-teal-900',
-    textNight: 'text-teal-200',
+    borderDay: 'border-[#DC2626]/35 bg-red-50/75 hover:bg-red-100/75',
+    borderNight: 'border-[#FF6B6B]/40 bg-red-950/35 hover:bg-red-900/40',
+    dotColor: 'bg-[#DC2626]',
+    textDay: 'text-[#B91C1C]',
+    textNight: 'text-[#FF6B6B]',
   },
   izhar: {
     labelBn: 'ইযহার (স্পষ্ট)',
-    borderDay: 'border-indigo-300 bg-indigo-50/70 hover:bg-indigo-100/80',
-    borderNight: 'border-indigo-500/40 bg-indigo-950/30 hover:bg-indigo-900/40',
-    dotColor: 'bg-indigo-500',
-    textDay: 'text-indigo-900',
-    textNight: 'text-indigo-200',
+    borderDay: 'border-stone-300 bg-stone-50/90 hover:bg-stone-100',
+    borderNight: 'border-stone-500/40 bg-stone-900/50 hover:bg-stone-800/50',
+    dotColor: 'bg-stone-500',
+    textDay: 'text-stone-800',
+    textNight: 'text-stone-200',
   },
   waqf: {
     labelBn: 'ওয়াকফ (৩SS)',
-    borderDay: 'border-orange-300 bg-orange-50/70 hover:bg-orange-100/80',
-    borderNight: 'border-orange-500/40 bg-orange-950/30 hover:bg-orange-900/40',
-    dotColor: 'bg-orange-500',
-    textDay: 'text-orange-900',
-    textNight: 'text-orange-200',
+    borderDay: 'border-amber-400/50 bg-amber-50/80 hover:bg-amber-100/80',
+    borderNight: 'border-amber-500/40 bg-amber-950/35 hover:bg-amber-900/40',
+    dotColor: 'bg-amber-500',
+    textDay: 'text-amber-900',
+    textNight: 'text-amber-300',
   },
   normal: {
     labelBn: 'স্বাভাবিক',
@@ -2323,8 +2324,12 @@ export const QuranDikkhaView: React.FC<QuranDikkhaViewProps> = ({
                                   )}
                                 </div>
                                 <div className="flex items-center gap-1.5 shrink-0">
-                                  <span className="font-arabic text-xl font-bold text-slate-900 dark:text-white dir-rtl">
-                                    {w.wordAr}
+                                  <span dir="rtl" className="font-arabic text-xl font-bold text-slate-900 dark:text-white">
+                                    <TajweedArabicText
+                                      text={w.wordAr}
+                                      isDay={isDay}
+                                      selectedLanguage={selectedLanguage}
+                                    />
                                   </span>
                                   <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                 </div>

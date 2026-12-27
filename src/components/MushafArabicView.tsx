@@ -47,7 +47,7 @@ import {
 import { useSavedHighlightsStore } from './HighlightableText';
 import { Highlighter, Trash2 } from 'lucide-react';
 import { TajweedArabicText } from './TajweedArabicText';
-import { getTajweedSegmentsByWord } from '../utils/tajweedColorHelper';
+import { TAJWEED_13_RULES, getTajweedSegmentsByWord } from '../utils/tajweedColorHelper';
 
 // Exact standard 604-page Madani Mushaf page start mapping for all 114 surahs
 export const MADANI_SURAH_PAGES: Record<number, number> = {
@@ -106,6 +106,7 @@ interface MushafArabicViewProps {
   bookmarks: BookmarkItem[];
   onToggleBookmark: (ayah: QuranAyah) => void;
   tajweedColorMode?: boolean;
+  onToggleTajweedMode?: () => void;
 }
 
 export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
@@ -128,6 +129,7 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
   bookmarks,
   onToggleBookmark,
   tajweedColorMode = false,
+  onToggleTajweedMode,
 }) => {
   const { byItemKey: highlightByItemKey } = useSavedHighlightsStore();
 
@@ -600,7 +602,7 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
             {/* 1. Theme Colorways */}
             <div className="space-y-1.5">
               <label className="font-bold text-slate-600 dark:text-slate-300">
@@ -712,6 +714,34 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
                 <span className="text-xs">✏️</span>
               </button>
             </div>
+
+            {/* 5. Color Tajweed Toggle */}
+            {onToggleTajweedMode && (
+              <div className="space-y-1.5">
+                <label className="font-bold text-slate-600 dark:text-slate-300">
+                  {selectedLanguage === 'bn' ? 'রঙিন তাজবীদ' : selectedLanguage === 'ar' ? 'التجويد الملون' : 'Color Tajweed'}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleTajweedMode();
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                  className={`w-full py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-between transition cursor-pointer ${
+                    tajweedColorMode
+                      ? 'bg-emerald-600/15 border-emerald-600 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-slate-100 dark:bg-[#0f2e26] border-slate-300 dark:border-emerald-800 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  <span>
+                    {tajweedColorMode
+                      ? selectedLanguage === 'bn' ? '✓ রঙিন চালু' : selectedLanguage === 'ar' ? '✓ مفعّل' : '✓ ON'
+                      : selectedLanguage === 'bn' ? '✕ রঙিন বন্ধ' : selectedLanguage === 'ar' ? '✕ متوقف' : '✕ OFF'}
+                  </span>
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -731,11 +761,52 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
               <div className="flex items-center justify-center gap-3">
                 <span className="text-amber-500/80 text-xs sm:text-sm select-none">✦</span>
                 <div className="font-quran text-2xl sm:text-3xl md:text-4xl font-bold tracking-wider select-none drop-shadow-xs">
-                  بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+                  {tajweedColorMode ? (
+                    <TajweedArabicText
+                      text="بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
+                      isDay={mushafTheme !== 'night'}
+                      selectedLanguage={selectedLanguage}
+                    />
+                  ) : (
+                    'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ'
+                  )}
                 </div>
                 <span className="text-amber-500/80 text-xs sm:text-sm select-none">✦</span>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Compact 13-Rule Tajweed Color Legend Bar inside Mushaf Mode */}
+        {tajweedColorMode && (
+          <div
+            className={`px-3 py-2 rounded-2xl border flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10.5px] ${
+              mushafTheme === 'night'
+                ? 'bg-[#071a16]/90 border-emerald-800/50 text-slate-200'
+                : 'bg-white/80 border-stone-200/90 text-slate-700'
+            }`}
+          >
+            {TAJWEED_13_RULES.map((item) => {
+              const swatchHex = mushafTheme !== 'night' ? item.hexColor : item.nightHexColor;
+              return (
+                <span
+                  key={item.rule}
+                  title={selectedLanguage === 'bn' ? `${item.labelBn} (${item.durationBn}) — ${item.descriptionBn}` : `${item.labelEn} (${item.durationEn})`}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border whitespace-nowrap shrink-0 font-bold ${
+                    mushafTheme === 'night'
+                      ? 'bg-[#04120f] border-emerald-900/60 text-slate-200'
+                      : 'bg-white border-stone-200 text-slate-800'
+                  }`}
+                >
+                  <span
+                    className="w-1.5 h-3.5 rounded-full shrink-0"
+                    style={{ backgroundColor: swatchHex }}
+                    aria-hidden="true"
+                  />
+                  <span>{selectedLanguage === 'bn' ? item.labelBn : item.labelEn}</span>
+                </span>
+              );
+            })}
           </div>
         )}
 

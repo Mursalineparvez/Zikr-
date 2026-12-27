@@ -102,14 +102,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Hold nasal sound for 2 counts on Noon or Meem with Shaddah.',
     sampleAr: 'نّ مّ',
     icon: '●',
-    dayText: 'text-[#C86414]',
+    dayText: 'text-[#D45500]',
     dayBg: 'bg-orange-50',
     dayBorder: 'border-orange-300',
     nightText: 'text-[#FB923C]',
     nightBg: 'bg-orange-950/45',
     nightBorder: 'border-orange-700/60',
-    hexColor: '#E67E22',
-    nightHexColor: '#FB923C',
+    hexColor: '#EA6A0A',
+    nightHexColor: '#FFA14A',
   },
   {
     rule: 'ikhfa',
@@ -122,14 +122,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Partially conceal Noon Sakin or Tanween before 15 letters with Ghunnah.',
     sampleAr: 'نْ',
     icon: '●',
-    dayText: 'text-[#8E24AA]',
+    dayText: 'text-[#8619B8]',
     dayBg: 'bg-purple-50',
     dayBorder: 'border-purple-300',
-    nightText: 'text-[#C084FC]',
+    nightText: 'text-[#C88CFF]',
     nightBg: 'bg-purple-950/45',
     nightBorder: 'border-purple-700/60',
     hexColor: '#9C27B0',
-    nightHexColor: '#C084FC',
+    nightHexColor: '#CE8CFF',
   },
   {
     rule: 'ikhfa_shafawi',
@@ -145,11 +145,11 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     dayText: 'text-[#C2185B]',
     dayBg: 'bg-pink-50',
     dayBorder: 'border-pink-300',
-    nightText: 'text-[#F472B6]',
+    nightText: 'text-[#FF6EB4]',
     nightBg: 'bg-pink-950/45',
     nightBorder: 'border-pink-700/60',
-    hexColor: '#D81B60',
-    nightHexColor: '#F472B6',
+    hexColor: '#E11D6B',
+    nightHexColor: '#FF6EB4',
   },
   {
     rule: 'iqlab',
@@ -162,14 +162,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Convert Noon Sakin or Tanween into Meem before Ba with Ghunnah.',
     sampleAr: 'نْۢ',
     icon: '●',
-    dayText: 'text-[#0E86B8]',
+    dayText: 'text-[#0284C7]',
     dayBg: 'bg-sky-50',
     dayBorder: 'border-sky-300',
     nightText: 'text-[#38BDF8]',
     nightBg: 'bg-sky-950/45',
     nightBorder: 'border-sky-700/60',
-    hexColor: '#1E9FD6',
-    nightHexColor: '#38BDF8',
+    hexColor: '#06A2E3',
+    nightHexColor: '#38CBFF',
   },
   {
     rule: 'idgham_ghunnah',
@@ -182,14 +182,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Merge Noon Sakin or Tanween into ي ن م و with nasalization.',
     sampleAr: 'ي ن م و',
     icon: '●',
-    dayText: 'text-[#0F7E69]',
+    dayText: 'text-[#0D7D6A]',
     dayBg: 'bg-teal-50',
     dayBorder: 'border-teal-300',
     nightText: 'text-[#2DD4BF]',
     nightBg: 'bg-teal-950/45',
     nightBorder: 'border-teal-700/60',
-    hexColor: '#149B82',
-    nightHexColor: '#2DD4BF',
+    hexColor: '#0D9A82',
+    nightHexColor: '#2EE6CF',
   },
   {
     rule: 'idgham_no_ghunnah',
@@ -202,13 +202,13 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Merge Noon Sakin or Tanween completely into ل or ر without Ghunnah.',
     sampleAr: 'ل ر',
     icon: '●',
-    dayText: 'text-[#2E7D32]',
+    dayText: 'text-[#1E8A3B]',
     dayBg: 'bg-green-50',
     dayBorder: 'border-green-300',
     nightText: 'text-[#4ADE80]',
     nightBg: 'bg-green-950/45',
     nightBorder: 'border-green-700/60',
-    hexColor: '#43A047',
+    hexColor: '#249E44',
     nightHexColor: '#4ADE80',
   },
   {
@@ -222,14 +222,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Merge Meem Sakin into following Meem with Ghunnah.',
     sampleAr: 'مْ م',
     icon: '●',
-    dayText: 'text-[#61820C]',
+    dayText: 'text-[#5C8A00]',
     dayBg: 'bg-lime-50',
     dayBorder: 'border-lime-300',
     nightText: 'text-[#A3E635]',
     nightBg: 'bg-lime-950/45',
     nightBorder: 'border-lime-700/60',
-    hexColor: '#82A81E',
-    nightHexColor: '#A3E635',
+    hexColor: '#76AB0A',
+    nightHexColor: '#B2F041',
   },
   {
     rule: 'qalqalah',
@@ -245,11 +245,11 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     dayText: 'text-[#C62828]',
     dayBg: 'bg-red-50',
     dayBorder: 'border-red-300',
-    nightText: 'text-[#F87171]',
+    nightText: 'text-[#FF6B6B]',
     nightBg: 'bg-red-950/45',
     nightBorder: 'border-red-700/60',
-    hexColor: '#D32F2F',
-    nightHexColor: '#F87171',
+    hexColor: '#DC2626',
+    nightHexColor: '#FF6B6B',
   },
   {
     rule: 'madd_tabii',
@@ -262,14 +262,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Natural elongation for 2 counts.',
     sampleAr: 'ا و ي ٰ',
     icon: '●',
-    dayText: 'text-[#3F6DA3]',
+    dayText: 'text-[#2E6EC2]',
     dayBg: 'bg-blue-50',
     dayBorder: 'border-blue-300',
     nightText: 'text-[#60A5FA]',
     nightBg: 'bg-blue-950/45',
     nightBorder: 'border-blue-700/60',
-    hexColor: '#4F81BD',
-    nightHexColor: '#60A5FA',
+    hexColor: '#3B82D6',
+    nightHexColor: '#60AFFF',
   },
   {
     rule: 'madd_jaiz',
@@ -282,14 +282,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Permissible elongation before Hamzah in next word or temporary stop.',
     sampleAr: 'مَآ أ',
     icon: '●',
-    dayText: 'text-[#43409E]',
+    dayText: 'text-[#4F46E5]',
     dayBg: 'bg-indigo-50',
     dayBorder: 'border-indigo-300',
-    nightText: 'text-[#818CF8]',
+    nightText: 'text-[#A5B4FC]',
     nightBg: 'bg-indigo-950/45',
     nightBorder: 'border-indigo-700/60',
-    hexColor: '#5250B8',
-    nightHexColor: '#818CF8',
+    hexColor: '#564BE0',
+    nightHexColor: '#98A4FF',
   },
   {
     rule: 'madd_wajib',
@@ -302,14 +302,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Obligatory elongation when Hamzah follows Madd in the same word.',
     sampleAr: 'آءَ',
     icon: '●',
-    dayText: 'text-[#1F4F99]',
+    dayText: 'text-[#1D4ED8]',
     dayBg: 'bg-blue-50',
     dayBorder: 'border-blue-400',
     nightText: 'text-[#5B9BFF]',
     nightBg: 'bg-blue-950/50',
     nightBorder: 'border-blue-600/70',
-    hexColor: '#265FB5',
-    nightHexColor: '#5B9BFF',
+    hexColor: '#1E56C8',
+    nightHexColor: '#5CA4FF',
   },
   {
     rule: 'madd_lazim',
@@ -322,14 +322,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Compulsory 6-count elongation before permanent Sukun or Shaddah.',
     sampleAr: 'آلّ',
     icon: '●',
-    dayText: 'text-[#14326E]',
+    dayText: 'text-[#102A63]',
     dayBg: 'bg-slate-100',
     dayBorder: 'border-blue-900/40',
-    nightText: 'text-[#7C9CF0]',
+    nightText: 'text-[#89A8FF]',
     nightBg: 'bg-indigo-950/60',
     nightBorder: 'border-indigo-500/60',
-    hexColor: '#14326E',
-    nightHexColor: '#7C9CF0',
+    hexColor: '#122E6E',
+    nightHexColor: '#8CA8FF',
   },
   {
     rule: 'silent',
@@ -342,14 +342,14 @@ export const TAJWEED_13_RULES: TajweedColorStyle[] = [
     descriptionEn: 'Hamzatul Wasl, Lam Shamsiyyah, and silent orthographic letters.',
     sampleAr: 'ٱل',
     icon: '●',
-    dayText: 'text-[#7A756D]',
+    dayText: 'text-[#8E877E]',
     dayBg: 'bg-stone-100',
     dayBorder: 'border-stone-300',
-    nightText: 'text-[#8B95A1]',
+    nightText: 'text-[#64748B]',
     nightBg: 'bg-slate-900/70',
     nightBorder: 'border-slate-700/70',
-    hexColor: '#9A958C',
-    nightHexColor: '#8B95A1',
+    hexColor: '#ABA399',
+    nightHexColor: '#6E7B8B',
   },
 ];
 
@@ -1003,6 +1003,48 @@ export function getTajweedSegmentsByWord(
   });
 }
 
+/**
+ * Extracts ordered unique active Tajweed accent hex colors present in a word's segments.
+ * Used to paint delicate multi-rule underline bars and subtle card borders/tints.
+ */
+export function getWordRuleHexColors(
+  segments: TajweedTextSegment[],
+  includeSilent: boolean = false
+): string[] {
+  const seen = new Set<string>();
+  const colors: string[] = [];
+  for (const seg of segments) {
+    if (seg.rule === 'default' || !seg.hexColor) continue;
+    if (!includeSilent && seg.rule === 'silent') continue;
+    if (!seen.has(seg.rule)) {
+      seen.add(seg.rule);
+      colors.push(seg.hexColor);
+    }
+  }
+  return colors;
+}
+
+/**
+ * Returns the primary (highest-priority active) rule color & metadata for a word's segments.
+ */
+export function getWordPrimaryRule(
+  segments: TajweedTextSegment[]
+): { rule: CoreTajweedRuleKey; hexColor: string; labelBn: string; labelEn: string } | null {
+  for (const candidate of WORD_RULE_PRIORITY) {
+    if (candidate === 'silent') continue;
+    const match = segments.find((s) => s.rule === candidate && s.hexColor);
+    if (match) {
+      return {
+        rule: candidate,
+        hexColor: match.hexColor,
+        labelBn: match.labelBn,
+        labelEn: match.labelEn,
+      };
+    }
+  }
+  return null;
+}
+
 // =========================================================================
 // WORD-LEVEL RULE LOOKUP & BENGALI TRANSLITERATION HELPERS
 // =========================================================================
@@ -1298,7 +1340,7 @@ export function detectWordBadges(arabic: string, tokenBn: string): TajweedBadge[
 export function getColoredPronunciationTokens(
   pronunciationText: string,
   arabicWords?: Array<{ arabic: string; position?: number }>,
-  _isDay: boolean = false
+  isDay: boolean = false
 ): ColoredPronunciationWord[] {
   if (!pronunciationText) return [];
 
@@ -1306,6 +1348,10 @@ export function getColoredPronunciationTokens(
   if (tokens.length === 0) return [];
 
   const wordCount = arabicWords?.length || tokens.length;
+  const wordSegmentsList =
+    arabicWords && arabicWords.length > 0
+      ? getTajweedSegmentsByWord(arabicWords, isDay)
+      : [];
 
   return tokens.map((token, idx) => {
     const mappedWordIdx = Math.min(idx, wordCount - 1);
@@ -1313,7 +1359,19 @@ export function getColoredPronunciationTokens(
     const arabicText = arabicWordObj?.arabic || '';
     const isAyahEnd = idx === tokens.length - 1;
 
-    const style = detectTajweedRule(arabicText, mappedWordIdx);
+    let style: TajweedColorStyle = DEFAULT_WORD_STYLE;
+    const segs = wordSegmentsList[mappedWordIdx];
+    if (segs && segs.length > 0) {
+      const primaryRule = getWordPrimaryRule(segs);
+      if (primaryRule) {
+        style = RULE_MAP.get(primaryRule.rule) || DEFAULT_WORD_STYLE;
+      } else if (segs.some((s) => s.rule === 'silent')) {
+        style = RULE_MAP.get('silent') || DEFAULT_WORD_STYLE;
+      }
+    } else if (arabicText) {
+      style = detectTajweedRule(arabicText, mappedWordIdx);
+    }
+
     const syllables = parseBengaliWordIntoPhoneticSyllables(token, arabicText, isAyahEnd);
     const badges = detectWordBadges(arabicText, token);
 

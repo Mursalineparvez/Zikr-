@@ -2638,6 +2638,9 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     toggleBookmark(surahDetail.number, ayah.number, ayah.arabic, ayah.translation)
                   }
                   tajweedColorMode={tajweedColorMode}
+                  onToggleTajweedMode={() => {
+                    setTajweedColorMode((prev) => !prev);
+                  }}
                 />
               ) : (
                 /* STANDARD CARD-BY-CARD VIEW */
