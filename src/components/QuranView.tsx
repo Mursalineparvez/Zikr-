@@ -37,12 +37,15 @@ import { getSurahInsight } from '../utils/surahInsights';
 import {
   detectTajweedRule,
   detectWordBadges,
+  TAJWEED_13_RULES,
   TAJWEED_LEGEND_ITEMS,
   TAJWEED_SIGN_LEGEND_ITEMS,
   getColoredPronunciationTokens,
+  getTajweedSegmentsByWord,
   parseBengaliWordIntoPhoneticSyllables,
   PhoneticSyllable,
 } from '../utils/tajweedColorHelper';
+import { TajweedArabicText } from './TajweedArabicText';
 
 const POPULAR_SURAHS = [1, 18, 36, 55, 56, 67, 78, 112, 113, 114];
 import {
@@ -2539,7 +2542,15 @@ export const QuranView: React.FC<QuranViewProps> = ({
               }`}
             >
               <div className="font-arabic text-2xl sm:text-3xl font-bold leading-relaxed tracking-wide drop-shadow-sm">
-                بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                {tajweedColorMode ? (
+                  <TajweedArabicText
+                    text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+                    isDay={isDay}
+                    selectedLanguage={selectedLanguage}
+                  />
+                ) : (
+                  'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
+                )}
               </div>
               <p
                 className={`text-[11px] mt-1.5 italic font-medium ${
@@ -2626,67 +2637,79 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   onToggleBookmark={(ayah) =>
                     toggleBookmark(surahDetail.number, ayah.number, ayah.arabic, ayah.translation)
                   }
+                  tajweedColorMode={tajweedColorMode}
                 />
               ) : (
                 /* STANDARD CARD-BY-CARD VIEW */
                 <>
 
-              {/* Tajweed Color & Sign Legend Bar (Matching Physical Quran Color & Sign Coding) */}
+              {/* Tajweed 13-Rule Color & Sign Legend Bar (Matching Reference Chart) */}
               {tajweedColorMode && (
                 <div
-                  className={`p-3.5 rounded-[22px] border shadow-md space-y-2.5 animate-in fade-in transition-all ${
+                  className={`p-3.5 sm:p-4 rounded-[22px] border shadow-sm space-y-2.5 animate-in fade-in transition-all ${
                     isDay
-                      ? 'bg-gradient-to-r from-emerald-50/90 via-teal-50/80 to-cyan-50/90 border-emerald-200/90 text-slate-800'
-                      : 'bg-gradient-to-r from-[#091f27] via-[#0b2732] to-[#0f303d] border-[#184452] text-slate-200 shadow-black/40'
+                      ? 'bg-[#fbfaf6] border-[#dcd6c8] text-slate-800'
+                      : 'bg-[#091f27] border-[#184452] text-slate-200 shadow-black/40'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                    <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       <span>
                         {selectedLanguage === 'bn'
-                          ? 'তাজবীদ কালার ও সংকেত গাইড'
-                          : 'Tajweed & Notation Sign Guide'}
+                          ? 'তাজবীদের ১৩টি নিয়মের রঙিন গাইড'
+                          : '13-Rule Color Tajweed Guide'}
                       </span>
                     </span>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
-                      {selectedLanguage === 'bn' ? 'শব্দ ও উচ্চরণ রঙিন সংকেত' : 'Color & Sign Coded'}
+                    <span className="text-[10.5px] text-slate-500 dark:text-slate-400 font-semibold">
+                      {selectedLanguage === 'bn'
+                        ? 'প্রতিটি অক্ষর তার নিয়মের রঙে চিহ্নিত'
+                        : 'Each letter colored by its exact rule'}
                     </span>
                   </div>
 
-                  {/* Rules Color Items */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px] font-bold">
-                    {TAJWEED_LEGEND_ITEMS.map((item) => (
-                      <div
-                        key={item.rule}
-                        className={`px-2.5 py-1 rounded-xl border flex items-center gap-1.5 shrink-0 shadow-xs ${
-                          isDay
-                            ? `${item.dayBg} ${item.dayText} ${item.dayBorder}`
-                            : `${item.nightBg} ${item.nightText} ${item.nightBorder}`
-                        }`}
-                      >
-                        <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: item.hexColor }} />
-                        <span>{selectedLanguage === 'bn' ? item.labelBn : item.labelEn}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Notation Signs Legend Bar (১, ৩, ৪ আলিফ টান, গুন্নাহ, মোটা পাঠ, ক্বাল ক্বলা) */}
-                  {selectedLanguage === 'bn' && (
-                    <div className={`pt-2 border-t flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[10px] font-bold ${isDay ? 'border-emerald-200/80' : 'border-[#184452]'}`}>
-                      <span className="shrink-0 text-amber-600 dark:text-amber-400 font-extrabold mr-1">সংকেত সংক্ষেপ:</span>
-                      {TAJWEED_SIGN_LEGEND_ITEMS.map((sign) => (
+                  {/* All 13 Chart Rules (Horizontal scroll on mobile, clean grid on desktop) */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5 text-[11px]">
+                    {TAJWEED_13_RULES.map((item) => {
+                      const swatchHex = isDay ? item.hexColor : item.nightHexColor;
+                      return (
                         <div
-                          key={sign.symbol}
-                          title={sign.descriptionBn}
-                          className={`px-2 py-0.5 rounded-lg border flex items-center gap-1 shrink-0 ${sign.bgClass} ${sign.colorClass} ${sign.borderClass}`}
+                          key={item.rule}
+                          title={selectedLanguage === 'bn' ? item.descriptionBn : item.descriptionEn}
+                          className={`px-2 py-1.5 rounded-lg border flex items-center justify-between gap-1.5 min-w-0 ${
+                            isDay
+                              ? 'bg-white border-stone-200/90'
+                              : 'bg-[#061820] border-[#163643]'
+                          }`}
                         >
-                          <span className="font-black px-1 rounded bg-white/40 dark:bg-black/30 border border-current/20">{sign.symbol}</span>
-                          <span>{sign.labelBn}</span>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className="w-2 h-5 rounded-full shrink-0"
+                              style={{ backgroundColor: swatchHex }}
+                              aria-hidden="true"
+                            />
+                            <div className="min-w-0 leading-tight">
+                              <div className="font-bold truncate text-slate-800 dark:text-slate-100">
+                                {selectedLanguage === 'bn' ? item.labelBn : item.labelEn}
+                              </div>
+                              <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                {selectedLanguage === 'bn' ? item.durationBn : item.durationEn}
+                              </div>
+                            </div>
+                          </div>
+                          {item.sampleAr && (
+                            <span
+                              dir="rtl"
+                              className="font-arabic text-sm font-bold shrink-0"
+                              style={{ color: swatchHex }}
+                            >
+                              {item.sampleAr}
+                            </span>
+                          )}
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -2964,47 +2987,53 @@ export const QuranView: React.FC<QuranViewProps> = ({
                       </div>
                     </div>
 
-                      {/* ARABIC WORD-BY-WORD (HIGH-CONTRAST, EXACT SYNC, GORGEOUS JADE-EMERALD CARD) */}
-                      {wordByWordMode && ayah.words && ayah.words.length > 0 ? (
-                        <div
-                          dir="rtl"
-                          className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 sm:gap-x-3.5 gap-y-2.5 sm:gap-y-3.5 py-2 select-none"
-                        >
-                          {ayah.words.map((word, wIdx) => {
-                            const isWordActive =
-                              isPlaying && currentPlayingAyahNum === ayah.number && wIdx === activeWordIndex;
-                            const isAyahActive = isPlaying && currentPlayingAyahNum === ayah.number;
+                      {/* ARABIC WORD-BY-WORD (HIGH-CONTRAST, EXACT SYNC, 13-RULE LETTER-LEVEL TAJWEED) */}
+                      {wordByWordMode && ayah.words && ayah.words.length > 0 ? (() => {
+                        const wordTajweedSegments = tajweedColorMode
+                          ? getTajweedSegmentsByWord(ayah.words, isDay)
+                          : null;
 
-                            // Determine dynamic visual styling according to wordAnimationType
-                            let activeCardStyle = '';
-                            let activeArabicTextStyle = '';
-                            let activeMeaningStyle = '';
-                            let activeBadge = null;
+                        return (
+                          <div
+                            dir="rtl"
+                            className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 sm:gap-x-3.5 gap-y-2.5 sm:gap-y-3.5 py-2 select-none"
+                          >
+                            {ayah.words.map((word, wIdx) => {
+                              const isWordActive =
+                                isPlaying && currentPlayingAyahNum === ayah.number && wIdx === activeWordIndex;
 
-                            if (isWordActive) {
-                              if (wordAnimationType === 'glow') {
+                              // Determine dynamic visual styling according to wordAnimationType
+                              let activeCardStyle = '';
+                              let activeArabicTextStyle = '';
+                              let activeMeaningStyle = '';
+                              const activeBadge = null;
+
+                              if (isWordActive) {
+                                if (wordAnimationType === 'glow') {
+                                  activeCardStyle = isDay
+                                    ? 'bg-[#d1fae5] border-[2.5px] border-[#008763] text-[#006747] anim-word-glow rounded-xl sm:rounded-2xl z-20 px-2.5 py-1.5 sm:px-3 sm:py-2 ring-2 ring-emerald-500/20 shadow-md'
+                                    : 'bg-emerald-950/90 border-[2.5px] border-emerald-400 text-emerald-200 anim-word-glow rounded-xl sm:rounded-2xl z-20 px-2.5 py-1.5 sm:px-3 sm:py-2 ring-2 ring-emerald-400/25 shadow-md';
+                                  activeArabicTextStyle = isDay ? 'text-[#005a3e] font-black' : 'text-emerald-300 font-black';
+                                  activeMeaningStyle = isDay ? 'text-[#006747] font-bold' : 'text-emerald-200 font-bold';
+                                } else {
+                                  // minimal
+                                  activeCardStyle = isDay
+                                    ? 'bg-[#ecfdf5] border-[2px] border-[#008763] text-[#006747] shadow-sm rounded-xl sm:rounded-2xl z-10 px-2.5 py-1.5 sm:px-3 sm:py-2 scale-100'
+                                    : 'bg-emerald-950/70 border-[2px] border-emerald-500 text-emerald-200 shadow-sm rounded-xl sm:rounded-2xl z-10 px-2.5 py-1.5 sm:px-3 sm:py-2 scale-100';
+                                  activeArabicTextStyle = isDay ? 'text-[#005a3e] font-black' : 'text-emerald-300 font-black';
+                                  activeMeaningStyle = isDay ? 'text-[#006747] font-bold' : 'text-emerald-200 font-bold';
+                                }
+                              } else if (tajweedColorMode) {
+                                // Clean archival surface so every exact letter-level Tajweed color stands out crisply
                                 activeCardStyle = isDay
-                                  ? 'bg-[#d1fae5] border-[2.5px] border-[#008763] text-[#006747] anim-word-glow rounded-xl sm:rounded-2xl z-20 px-2.5 py-1.5 sm:px-3 sm:py-2 ring-2 ring-emerald-500/20 shadow-md'
-                                  : 'bg-emerald-950/90 border-[2.5px] border-emerald-400 text-emerald-200 anim-word-glow rounded-xl sm:rounded-2xl z-20 px-2.5 py-1.5 sm:px-3 sm:py-2 ring-2 ring-emerald-400/25 shadow-md';
-                                activeArabicTextStyle = isDay ? 'text-[#005a3e] font-black' : 'text-emerald-300 font-black';
-                                activeMeaningStyle = isDay ? 'text-[#006747] font-bold' : 'text-emerald-200 font-bold';
-                              } else {
-                                // minimal
-                                activeCardStyle = isDay
-                                  ? 'bg-[#ecfdf5] border-[2px] border-[#008763] text-[#006747] shadow-sm rounded-xl sm:rounded-2xl z-10 px-2.5 py-1.5 sm:px-3 sm:py-2 scale-100'
-                                  : 'bg-emerald-950/70 border-[2px] border-emerald-500 text-emerald-200 shadow-sm rounded-xl sm:rounded-2xl z-10 px-2.5 py-1.5 sm:px-3 sm:py-2 scale-100';
-                                activeArabicTextStyle = isDay ? 'text-[#005a3e] font-black' : 'text-emerald-300 font-black';
-                                activeMeaningStyle = isDay ? 'text-[#006747] font-bold' : 'text-emerald-200 font-bold';
-                              }
-                            } else {
-                              // Inactive words (Tajweed color coded or default)
-                              if (tajweedColorMode) {
-                                const tajweedStyle = detectTajweedRule(word.arabic, wIdx);
-                                activeCardStyle = isDay
-                                  ? `${tajweedStyle.dayBg} ${tajweedStyle.dayBorder} border hover:shadow-md rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs`
-                                  : `${tajweedStyle.nightBg} ${tajweedStyle.nightBorder} border hover:shadow-md rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs`;
-                                activeArabicTextStyle = isDay ? `${tajweedStyle.dayText} font-black` : `${tajweedStyle.nightText} font-black`;
-                                activeMeaningStyle = isDay ? `${tajweedStyle.dayText} font-bold opacity-90` : `${tajweedStyle.nightText} font-bold opacity-90`;
+                                  ? 'bg-[#fdfcf9] border border-[#e3ddd0] hover:border-emerald-400 hover:shadow-md rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs'
+                                  : 'bg-[#091c25] border border-[#193a48] hover:border-emerald-500/60 hover:shadow-md rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs';
+                                activeArabicTextStyle = isDay
+                                  ? 'text-[#111827] font-bold'
+                                  : 'text-[#f1f5f9] font-bold';
+                                activeMeaningStyle = isDay
+                                  ? 'text-[#57534e] font-medium'
+                                  : 'text-slate-300 font-medium';
                               } else {
                                 activeCardStyle = isDay
                                   ? 'bg-[#f0fdf4] border border-[#bbf7d0] hover:bg-[#dcfce7] rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm text-slate-900'
@@ -3014,47 +3043,51 @@ export const QuranView: React.FC<QuranViewProps> = ({
                                   : 'text-emerald-300 font-black';
                                 activeMeaningStyle = isDay ? 'text-[#047857] font-bold' : 'text-[#34d399] font-bold';
                               }
-                            }
 
-                             // Get formatted pronunciation and Tajweed badges for this word
-                             const wordPronunciation = '';
-                             const wordBadges = detectWordBadges(word.arabic, wordPronunciation);
-
-                             return (
-                              <div
-                                key={wIdx}
-                                ref={(el) => {
-                                  if (isWordActive && el) {
-                                    activeWordRef.current = el;
-                                  }
-                                }}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleWordClick(ayah, wIdx);
-                                }}
-                                className={`relative group flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${activeCardStyle}`}
-                              >
-                                {activeBadge}
-
-                                {/* Arabic Word Script */}
-                                <span
-                                  className={`font-arabic text-xl sm:text-2xl md:text-3xl font-bold leading-relaxed transition-all tracking-normal ${activeArabicTextStyle}`}
+                              return (
+                                <div
+                                  key={wIdx}
+                                  ref={(el) => {
+                                    if (isWordActive && el) {
+                                      activeWordRef.current = el;
+                                    }
+                                  }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleWordClick(ayah, wIdx);
+                                  }}
+                                  className={`relative group flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${activeCardStyle}`}
                                 >
-                                  {word.arabic}
-                                </span>
+                                  {activeBadge}
 
-                                {/* Word Meaning Translation */}
-                                <span
-                                  dir="ltr"
-                                  className={`text-[10px] sm:text-[11px] font-sans px-1 text-center max-w-[90px] sm:max-w-[105px] leading-tight font-medium opacity-85 transition-colors ${activeMeaningStyle}`}
-                                >
-                                  {word.translation || ''}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ) : (
+                                  {/* Arabic Word Script (Letter-level 13-rule Tajweed when ON) */}
+                                  <span
+                                    className={`font-arabic text-xl sm:text-2xl md:text-3xl font-bold leading-relaxed transition-all tracking-normal ${activeArabicTextStyle}`}
+                                  >
+                                    {tajweedColorMode && wordTajweedSegments && !isWordActive ? (
+                                      <TajweedArabicText
+                                        segments={wordTajweedSegments[wIdx]}
+                                        isDay={isDay}
+                                        selectedLanguage={selectedLanguage}
+                                      />
+                                    ) : (
+                                      word.arabic
+                                    )}
+                                  </span>
+
+                                  {/* Word Meaning Translation */}
+                                  <span
+                                    dir="ltr"
+                                    className={`text-[10px] sm:text-[11px] font-sans px-1 text-center max-w-[90px] sm:max-w-[105px] leading-tight font-medium opacity-85 transition-colors ${activeMeaningStyle}`}
+                                  >
+                                    {word.translation || ''}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })() : (
                         /* CONTINUOUS FLOWING ARABIC CALLIGRAPHY (When 'Without word' is toggled) */
                         <div
                           dir="rtl"
@@ -3062,13 +3095,21 @@ export const QuranView: React.FC<QuranViewProps> = ({
                             isDay ? 'text-[#0f172a]' : 'text-[#f8fafc]'
                           } ${arabicFontClass} text-right my-2 leading-[2.4] drop-shadow-sm`}
                         >
-                          <HighlightableText
-                            text={ayah.arabic}
-                            section="quran"
-                            themeMode={themeMode}
-                            selectedLanguage={selectedLanguage}
-                            soundEnabled={soundEnabled}
-                          />
+                          {tajweedColorMode ? (
+                            <TajweedArabicText
+                              text={ayah.arabic}
+                              isDay={isDay}
+                              selectedLanguage={selectedLanguage}
+                            />
+                          ) : (
+                            <HighlightableText
+                              text={ayah.arabic}
+                              section="quran"
+                              themeMode={themeMode}
+                              selectedLanguage={selectedLanguage}
+                              soundEnabled={soundEnabled}
+                            />
+                          )}
                           <span
                             className={`inline-flex items-center justify-center w-7 h-7 mx-1.5 rounded-full border text-xs font-mono font-bold align-middle ${
                               isDay
@@ -3884,15 +3925,23 @@ export const QuranView: React.FC<QuranViewProps> = ({
                                         : ''
                                     }`}
                                   >
-                                    {/* Arabic Verse (Clean Uthmani right-aligned font) */}
+                                    {/* Arabic Verse (Clean Uthmani right-aligned font with 13-rule Tajweed when ON) */}
                                     <p className="font-arabic text-right text-lg sm:text-2xl leading-loose font-bold text-slate-900 dark:text-emerald-100 dir-rtl select-text">
-                                      <HighlightableText
-                                        text={ayah.arabic}
-                                        section="quran"
-                                        themeMode={themeMode}
-                                        selectedLanguage={selectedLanguage}
-                                        soundEnabled={soundEnabled}
-                                      />
+                                      {tajweedColorMode ? (
+                                        <TajweedArabicText
+                                          text={ayah.arabic}
+                                          isDay={isDay}
+                                          selectedLanguage={selectedLanguage}
+                                        />
+                                      ) : (
+                                        <HighlightableText
+                                          text={ayah.arabic}
+                                          section="quran"
+                                          themeMode={themeMode}
+                                          selectedLanguage={selectedLanguage}
+                                          soundEnabled={soundEnabled}
+                                        />
+                                      )}
                                     </p>
 
                                     {/* Translation (Directly beneath Arabic) */}

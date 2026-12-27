@@ -46,6 +46,8 @@ import {
 } from '../utils/savedItems';
 import { useSavedHighlightsStore } from './HighlightableText';
 import { Highlighter, Trash2 } from 'lucide-react';
+import { TajweedArabicText } from './TajweedArabicText';
+import { getTajweedSegmentsByWord } from '../utils/tajweedColorHelper';
 
 // Exact standard 604-page Madani Mushaf page start mapping for all 114 surahs
 export const MADANI_SURAH_PAGES: Record<number, number> = {
@@ -103,6 +105,7 @@ interface MushafArabicViewProps {
   onOpenTafsir: (ayah: QuranAyah) => void;
   bookmarks: BookmarkItem[];
   onToggleBookmark: (ayah: QuranAyah) => void;
+  tajweedColorMode?: boolean;
 }
 
 export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
@@ -124,6 +127,7 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
   onOpenTafsir,
   bookmarks,
   onToggleBookmark,
+  tajweedColorMode = false,
 }) => {
   const { byItemKey: highlightByItemKey } = useSavedHighlightsStore();
 
@@ -776,29 +780,50 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
               >
                 {/* Arabic Words or Full Text */}
                 <span className="inline tracking-normal font-semibold">
-                  {ayah.words && ayah.words.length > 0
-                    ? ayah.words.map((w, wIdx) => {
-                        const isWordActive =
-                          isThisAyahPlaying &&
-                          audioProgress > 0 &&
-                          Math.floor((audioProgress / 100) * ayah.words!.length) === wIdx;
+                  {ayah.words && ayah.words.length > 0 ? (() => {
+                    const mushafIsDay = mushafTheme !== 'night';
+                    const wordTajweed = tajweedColorMode
+                      ? getTajweedSegmentsByWord(ayah.words, mushafIsDay)
+                      : null;
 
-                        return (
-                          <span
-                            key={wIdx}
-                            onClick={(e) => handleWordClick(e, ayah, w, wIdx)}
-                            className={`inline-block mx-0.5 px-0.5 rounded-md transition hover:bg-emerald-500/25 active:scale-95 cursor-pointer ${
-                              isWordActive
-                                ? 'text-amber-500 dark:text-amber-300 font-black scale-105 drop-shadow-sm'
-                                : ''
-                            }`}
-                            title={`${w.arabic} ${w.translation ? `(${w.translation})` : ''}`}
-                          >
-                            {w.arabic}
-                          </span>
-                        );
-                      })
-                    : ayah.arabic}
+                    return ayah.words.map((w, wIdx) => {
+                      const isWordActive =
+                        isThisAyahPlaying &&
+                        audioProgress > 0 &&
+                        Math.floor((audioProgress / 100) * ayah.words!.length) === wIdx;
+
+                      return (
+                        <span
+                          key={wIdx}
+                          onClick={(e) => handleWordClick(e, ayah, w, wIdx)}
+                          className={`inline-block mx-0.5 px-0.5 rounded-md transition hover:bg-emerald-500/25 active:scale-95 cursor-pointer ${
+                            isWordActive
+                              ? 'text-amber-500 dark:text-amber-300 font-black scale-105 drop-shadow-sm'
+                              : ''
+                          }`}
+                          title={`${w.arabic} ${w.translation ? `(${w.translation})` : ''}`}
+                        >
+                          {tajweedColorMode && wordTajweed && !isWordActive ? (
+                            <TajweedArabicText
+                              segments={wordTajweed[wIdx]}
+                              isDay={mushafIsDay}
+                              selectedLanguage={selectedLanguage}
+                            />
+                          ) : (
+                            w.arabic
+                          )}
+                        </span>
+                      );
+                    });
+                  })() : tajweedColorMode ? (
+                    <TajweedArabicText
+                      text={ayah.arabic}
+                      isDay={mushafTheme !== 'night'}
+                      selectedLanguage={selectedLanguage}
+                    />
+                  ) : (
+                    ayah.arabic
+                  )}
                 </span>
 
                 {/* Ornate Circular End-of-Ayah Badge (Exact to uploaded screenshot ۝١ ۝٢ ۝٣ ...) */}
