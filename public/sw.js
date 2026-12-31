@@ -391,55 +391,48 @@ self.addEventListener('fetch', (event) => {
   }
 
   // C. Navigation Requests (User opening app, refreshing, or WebAPK launch):
-  // Instant cache when offline; fast 1000ms Network-First when online so slow networks don't hang splash screen
+  // Instant Stale-While-Revalidate: serve cached shell in ~5ms and silently refresh in background
   if (event.request.mode === 'navigate' || requestUrl.pathname === '/' || requestUrl.pathname === '/index.html') {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
 
-        if (isOffline) {
-          const instantCached =
-            (await cache.match('/index.html', { ignoreSearch: true })) ||
-            (await cache.match('/', { ignoreSearch: true })) ||
-            (await cache.match(event.request, { ignoreSearch: true })) ||
-            (await cache.match('/offline-emergency.html'));
-          if (instantCached) return instantCached;
-        }
+        const cachedShell =
+          (await cache.match('/index.html', { ignoreSearch: true })) ||
+          (await cache.match('/', { ignoreSearch: true })) ||
+          (await cache.match(event.request, { ignoreSearch: true }));
 
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 1200);
-          const networkResponse = await fetch(event.request, {
-            cache: 'no-cache',
-            signal: controller.signal,
-          });
-          clearTimeout(timeoutId);
-
-          if (networkResponse && networkResponse.status === 200) {
-            const copy = networkResponse.clone();
-            cache.put('/index.html', copy.clone());
-            cache.put('/', copy.clone());
-            try { cache.put(event.request, copy); } catch {}
-            return networkResponse;
-          }
-          throw new Error(`HTTP ${networkResponse?.status || 'invalid'}`);
-        } catch {
+        if (cachedShell) {
           if (!isOffline) {
-            fetch('/index.html', { cache: 'no-store' })
+            fetch('/index.html', { cache: 'no-cache' })
               .then((fresh) => {
                 if (fresh && fresh.status === 200) {
-                  cache.put('/index.html', fresh.clone());
-                  cache.put('/', fresh.clone());
+                  cache.put('/index.html', fresh.clone()).catch(() => {});
+                  cache.put('/', fresh.clone()).catch(() => {});
                 }
               })
               .catch(() => {});
           }
-          const fallbackCached =
-            (await cache.match('/index.html', { ignoreSearch: true })) ||
-            (await cache.match('/', { ignoreSearch: true })) ||
-            (await cache.match(event.request, { ignoreSearch: true })) ||
-            (await cache.match('/offline-emergency.html'));
+          return cachedShell;
+        }
 
+        if (isOffline) {
+          const emergency = await cache.match('/offline-emergency.html');
+          if (emergency) return emergency;
+        }
+
+        try {
+          const networkResponse = await fetch(event.request, { cache: 'no-cache' });
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            cache.put('/index.html', copy.clone()).catch(() => {});
+            cache.put('/', copy.clone()).catch(() => {});
+            try { cache.put(event.request, copy).catch(() => {}); } catch {}
+            return networkResponse;
+          }
+          throw new Error(`HTTP ${networkResponse?.status || 'invalid'}`);
+        } catch {
+          const fallbackCached = await cache.match('/offline-emergency.html');
           if (fallbackCached) return fallbackCached;
 
           return new Response(OFFLINE_EMBEDDED_SHELL, {
@@ -498,21 +491,38 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
+        const cached =
+          (await cache.match(event.request, { ignoreSearch: true })) ||
+          (await cache.match(requestUrl.pathname, { ignoreSearch: true })) ||
+          (await caches.match(event.request, { ignoreSearch: true }));
+        if (cached) {
+          if (!isOffline) {
+            fetch(event.request, { cache: 'no-cache' })
+              .then((fresh) => {
+                if (fresh && (fresh.status === 200 || fresh.type === 'opaque')) {
+                  const ct = fresh.headers.get('content-type') || '';
+                  if (!ct.includes('text/html')) {
+                    cache.put(event.request, fresh).catch(() => {});
+                  }
+                }
+              })
+              .catch(() => {});
+          }
+          return cached;
+        }
         if (isOffline) {
-          const instant =
-            (await cache.match(event.request, { ignoreSearch: true })) ||
-            (await cache.match(requestUrl.pathname, { ignoreSearch: true }));
-          if (instant) return instant;
+          if (event.request.destination === 'style' || requestUrl.pathname.endsWith('.css')) {
+            return new Response('/* offline css fallback */', {
+              headers: { 'Content-Type': 'text/css' },
+            });
+          }
+          return new Response('', {
+            status: 503,
+            statusText: 'Offline Script Unavailable',
+          });
         }
         try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 1200);
-          const networkResponse = await fetch(event.request, {
-            cache: 'no-cache',
-            signal: controller.signal,
-          });
-          clearTimeout(timeoutId);
-
+          const networkResponse = await fetch(event.request, { cache: 'no-cache' });
           if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
             const contentType = networkResponse.headers.get('content-type') || '';
             if (!contentType.includes('text/html')) {
@@ -522,11 +532,6 @@ self.addEventListener('fetch', (event) => {
           }
           throw new Error(`HTTP ${networkResponse?.status || 'invalid'}`);
         } catch {
-          const cached =
-            (await cache.match(event.request, { ignoreSearch: true })) ||
-            (await cache.match(requestUrl.pathname, { ignoreSearch: true })) ||
-            (await caches.match(event.request, { ignoreSearch: true }));
-          if (cached) return cached;
           if (event.request.destination === 'style' || requestUrl.pathname.endsWith('.css')) {
             return new Response('/* offline css fallback */', {
               headers: { 'Content-Type': 'text/css' },

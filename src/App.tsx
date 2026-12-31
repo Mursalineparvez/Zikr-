@@ -1312,76 +1312,12 @@ export default function App() {
     const detected = getDetectedDeviceInfo();
     const targetKey = userProfile.emailOrPhone.trim().toLowerCase();
 
-    // Safely register device telemetry without touching zikr counts, history, or totals!
-    updateDeviceTelemetry(targetKey, detected).catch(() => {});
-
-    let prevOwnerAtMount = '';
-    try {
-      prevOwnerAtMount = localStorage.getItem('zikrmate_active_data_owner') || '';
-      if (!prevOwnerAtMount) {
-        localStorage.setItem('zikrmate_active_data_owner', targetKey);
-      }
-    } catch {}
-
     let unsubCloudPromise: Promise<() => void> | null = null;
-    unsubCloudPromise = subscribeToUserDataInCloud(targetKey, (cloudData, isInitial) => {
-      const activeOwnerNow = (() => {
-        try {
-          return localStorage.getItem('zikrmate_active_data_owner') || '';
-        } catch {
-          return '';
-        }
-      })();
-      const ownerMismatch = Boolean(activeOwnerNow && activeOwnerNow !== targetKey);
-
-      if (!cloudData.foundInCloud) {
-        if (ownerMismatch) {
-          initializeFreshZeroUserState({ ...userProfile, emailOrPhone: targetKey, isSignedIn: true }).catch(() => {});
-          return;
-        }
-        // Push local device state to cloud for this user
-        saveUserDataToCloud(
-          targetKey,
-          userProfile,
-          zikrsRef.current,
-          historySessions,
-          Math.max(lifetimeTotalCountRef.current, masterGrandTotal),
-          settings,
-          getAllAamalLogs()
-        ).catch(() => {});
-        try {
-          localStorage.setItem('zikrmate_active_data_owner', targetKey);
-        } catch {}
-        isCloudSyncReadyRef.current = true;
-        return;
-      }
-
-      // Check if update came from a different device (e.g. mobile app vs web)
-      const isFromOtherDevice = !!(cloudData.senderDeviceId && cloudData.senderDeviceId !== currentDeviceId);
-
-      // Apply latest cloud data to local state (replace cleanly if active owner changed)
-      applyCloudDataToState(cloudData, isFromOtherDevice, isInitial, ownerMismatch);
-
-      if (isFromOtherDevice && !isInitial) {
-        showToast(
-          selectedLanguageRef.current === 'bn'
-            ? '🔄 অন্য ডিভাইস থেকে জিকির লাইভ সিঙ্ক হয়েছে!'
-            : '🔄 Zikr counts live-synced from another device!'
-        );
-      }
-    });
-
-    // Also pull and merge user's saved highlights from Firestore on sign-in
-    loadLibraryHighlightsFromCloud(targetKey)
-      .then((remoteHighlights) => {
-        if (remoteHighlights && remoteHighlights.length > 0) {
-          mergeSavedHighlights(remoteHighlights);
-        }
-      })
-      .catch(() => {});
+    let isCloudEffectCancelled = false;
+    let hlSyncTimer: number | null = null;
+    let idleInitTimer: number | null = null;
 
     // Listen to local highlight mutations & debounce-sync them to Firestore
-    let hlSyncTimer: number | null = null;
     const handleSavedHighlightsChanged = () => {
       if (hlSyncTimer) window.clearTimeout(hlSyncTimer);
       hlSyncTimer = window.setTimeout(() => {
@@ -1393,7 +1329,82 @@ export default function App() {
     };
     window.addEventListener('zikrplus-saved-updated', handleSavedHighlightsChanged);
 
+    const startCloudSync = () => {
+      if (isCloudEffectCancelled) return;
+
+      // Safely register device telemetry without touching zikr counts, history, or totals!
+      updateDeviceTelemetry(targetKey, detected).catch(() => {});
+
+      unsubCloudPromise = subscribeToUserDataInCloud(targetKey, (cloudData, isInitial) => {
+        if (isCloudEffectCancelled) return;
+        const activeOwnerNow = (() => {
+          try {
+            return localStorage.getItem('zikrmate_active_data_owner') || '';
+          } catch {
+            return '';
+          }
+        })();
+        const ownerMismatch = Boolean(activeOwnerNow && activeOwnerNow !== targetKey);
+
+        if (!cloudData.foundInCloud) {
+          if (ownerMismatch) {
+            initializeFreshZeroUserState({ ...userProfile, emailOrPhone: targetKey, isSignedIn: true }).catch(() => {});
+            return;
+          }
+          // Push local device state to cloud for this user
+          saveUserDataToCloud(
+            targetKey,
+            userProfile,
+            zikrsRef.current,
+            historySessions,
+            Math.max(lifetimeTotalCountRef.current, masterGrandTotal),
+            settings,
+            getAllAamalLogs()
+          ).catch(() => {});
+          try {
+            localStorage.setItem('zikrmate_active_data_owner', targetKey);
+          } catch {}
+          isCloudSyncReadyRef.current = true;
+          return;
+        }
+
+        // Check if update came from a different device (e.g. mobile app vs web)
+        const isFromOtherDevice = !!(cloudData.senderDeviceId && cloudData.senderDeviceId !== currentDeviceId);
+
+        // Apply latest cloud data to local state (replace cleanly if active owner changed)
+        applyCloudDataToState(cloudData, isFromOtherDevice, isInitial, ownerMismatch);
+
+        if (isFromOtherDevice && !isInitial) {
+          showToast(
+            selectedLanguageRef.current === 'bn'
+              ? '🔄 অন্য ডিভাইস থেকে জিকির লাইভ সিঙ্ক হয়েছে!'
+              : '🔄 Zikr counts live-synced from another device!'
+          );
+        }
+      });
+
+      // Also pull and merge user's saved highlights from Firestore on sign-in
+      loadLibraryHighlightsFromCloud(targetKey)
+        .then((remoteHighlights) => {
+          if (!isCloudEffectCancelled && remoteHighlights && remoteHighlights.length > 0) {
+            mergeSavedHighlights(remoteHighlights);
+          }
+        })
+        .catch(() => {});
+    };
+
+    // Defer 560KB Firebase bundle download until after initial render is interactive
+    idleInitTimer = window.setTimeout(() => {
+      if (typeof (window as any).requestIdleCallback === 'function') {
+        (window as any).requestIdleCallback(startCloudSync, { timeout: 1500 });
+      } else {
+        startCloudSync();
+      }
+    }, 1500);
+
     return () => {
+      isCloudEffectCancelled = true;
+      if (idleInitTimer) window.clearTimeout(idleInitTimer);
       if (hlSyncTimer) window.clearTimeout(hlSyncTimer);
       window.removeEventListener('zikrplus-saved-updated', handleSavedHighlightsChanged);
       if (unsubCloudPromise) {

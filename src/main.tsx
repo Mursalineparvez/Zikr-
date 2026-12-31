@@ -34,22 +34,9 @@ if (typeof window !== 'undefined') {
     }
   });
 
-  // Register Service Worker non-blockingly and auto-apply updates cleanly
+  // Register Service Worker non-blockingly and apply updates cleanly on next visit
   if ('serviceWorker' in navigator) {
     const registerSW = () => {
-      const hadController = Boolean(navigator.serviceWorker.controller);
-      let reloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || reloading) return;
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-        try {
-          if (sessionStorage.getItem('zikrmate_sw_reloaded_v57') === '1') return;
-          sessionStorage.setItem('zikrmate_sw_reloaded_v57', '1');
-        } catch {}
-        reloading = true;
-        window.location.reload();
-      });
-
       navigator.serviceWorker
         .register('/sw.js', { updateViaCache: 'none' })
         .then((reg) => {

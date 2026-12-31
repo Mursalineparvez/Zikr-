@@ -2646,16 +2646,21 @@ async function startServer() {
   if (isProd) {
     console.log('[Server] Serving production PWA bundle from dist/ with full offline capability');
 
-    // Transparently remap ANY vendor-firebase chunk request to the current patched bundle with no-cache
+    // Transparently remap stale vendor-firebase chunk hashes only when the requested file no longer exists
     app.get('/assets/vendor-firebase-*.js', (req, res, next) => {
       try {
+        const requestedFile = path.basename(req.path);
+        const exactPath = path.join(distDir, 'assets', requestedFile);
+        if (fs.existsSync(exactPath)) {
+          return next();
+        }
         const assetFiles = fs.readdirSync(path.join(distDir, 'assets'));
         const currentVendorFirebase = assetFiles.find(
           (f) => f.startsWith('vendor-firebase-') && f.endsWith('.js')
         );
         if (currentVendorFirebase) {
           res.setHeader('Content-Type', 'application/javascript');
-          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          res.setHeader('Cache-Control', 'public, max-age=300');
           return res.sendFile(path.join(distDir, 'assets', currentVendorFirebase));
         }
       } catch (err) {

@@ -26,9 +26,7 @@ import {
   SURAH_MEANINGS,
 } from '../utils/appTranslations';
 import { SUPPORTED_LANGUAGES } from '../utils/constants';
-import {
-  QURAN_TOPICS_DATABASE,
-  QURAN_TOPIC_CATEGORIES,
+import type {
   QuranTopicItem,
   TopicAyah,
   TopicSubSection,
@@ -85,8 +83,10 @@ import { HIGHLIGHT_COLOR_STYLES } from '../utils/savedItems';
 import { HighlightMarkerButton } from './HighlightMarkerButton';
 import { HighlightableText, useSavedHighlightsStore } from './HighlightableText';
 import { getFormattedTransliteration, normalizeArabicPronunciationBn } from '../utils/transliterationHelper';
-import { QuranAyahCardModal } from './QuranAyahCardModal';
-import { MushafArabicView, MADANI_SURAH_PAGES } from './MushafArabicView';
+import { lazyWithAutoRetry } from '../utils/viewPreloader';
+import { MADANI_SURAH_PAGES } from '../utils/madaniPages';
+const QuranAyahCardModal = lazyWithAutoRetry(() => import('./QuranAyahCardModal').then((m) => ({ default: m.QuranAyahCardModal })), 'QuranAyahCardModal');
+const MushafArabicView = lazyWithAutoRetry(() => import('./MushafArabicView').then((m) => ({ default: m.MushafArabicView })), 'MushafArabicView');
 import {
   getLocalizedSurahName,
   getBareSurahName,
@@ -106,8 +106,8 @@ import {
 } from '../utils/quranTopicTranslations';
 import { replaceAppRouteUrl, stepBackOr, useBackLayer } from '../utils/backNavigation';
 import { getCurrentAppRoute, buildQuranPath } from '../utils/appRouter';
-import { QuranAtlasPanel } from './QuranAtlasPanel';
-import { QuranDikkhaView } from './QuranDikkhaView';
+const QuranAtlasPanel = lazyWithAutoRetry(() => import('./QuranAtlasPanel').then((m) => ({ default: m.QuranAtlasPanel })), 'QuranAtlasPanel');
+const QuranDikkhaView = lazyWithAutoRetry(() => import('./QuranDikkhaView').then((m) => ({ default: m.QuranDikkhaView })), 'QuranDikkhaView');
 import { getAtlasUI } from '../utils/atlasTranslations';
 import { ContentShareModal, ShareDownloadButtons } from './ContentShareModal';
 import { ShareableContent } from '../utils/shareDownload';
@@ -240,6 +240,31 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [activeTab, setActiveTab] = useState<TabType>(() =>
     initialRoute.module === 'quran' && initialRoute.quranTab ? initialRoute.quranTab : 'all'
   );
+
+  // Lazy-load 2.57MB quranTopicsData only when user actually opens the Topics tab
+  const [topicsDb, setTopicsDb] = useState<QuranTopicItem[]>([]);
+  const [topicCategories, setTopicCategories] = useState<string[]>([]);
+  const [isLoadingTopicsDb, setIsLoadingTopicsDb] = useState(false);
+
+  useEffect(() => {
+    if (activeTab !== 'topics' || topicsDb.length > 0) return;
+    let cancelled = false;
+    setIsLoadingTopicsDb(true);
+    import('../data/quranTopicsData')
+      .then((m) => {
+        if (!cancelled) {
+          setTopicsDb(m.QURAN_TOPICS_DATABASE);
+          setTopicCategories(m.QURAN_TOPIC_CATEGORIES);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setIsLoadingTopicsDb(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, topicsDb.length]);
 
   // Auto-scroll to top when selecting a surah or returning to surah list / tab
   useEffect(() => {
@@ -1712,7 +1737,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
   const buildTopicsDirectoryShareContent = (): ShareableContent => {
     const isBn = selectedLanguage === 'bn';
-    const lines = QURAN_TOPICS_DATABASE.map((t, idx) => {
+    const lines = topicsDb.map((t, idx) => {
       const name = getLocalizedTopicName(t.nameBn, t.nameEn, selectedLanguage);
       const cat = getLocalizedTopicCategory(t.categoryBn || '', selectedLanguage);
       return `${idx + 1}. ${name} (${t.nameAr}) — [${cat}] (${t.ayahs.length} Ayahs, ${t.hadiths.length} Hadiths)`;
@@ -1721,8 +1746,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
       id: 'quran-topics-directory',
       badge: isBn ? 'বিষয়ভিত্তিক কুরআন ও হাদিস' : 'Topic-Wise Quran & Hadith',
       title: isBn
-        ? `বিষয়ভিত্তিক আয়াত-হাদীস সূচিপত্র (${QURAN_TOPICS_DATABASE.length}টি)`
-        : `Subject-Wise Quran & Hadith Index (${QURAN_TOPICS_DATABASE.length})`,
+        ? `বিষয়ভিত্তিক আয়াত-হাদীস সূচিপত্র (${topicsDb.length}টি)`
+        : `Subject-Wise Quran & Hadith Index (${topicsDb.length})`,
       arabic: 'هَذَا بَيَانٌ لِّلنَّاسِ وَهُدًى وَمَوْعِظَةٌ لِّلْمُتَّقِينَ',
       body: lines.slice(0, 6).join('\n'),
       fullDocumentText: lines.join('\n'),
@@ -2608,40 +2633,46 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 /* ========================================================================= */
                 /* AUTHENTIC PURE ARABIC MUSHAF PAGE VIEW (EXACT TO REFERENCE SCREENSHOT)    */
                 /* ========================================================================= */
-                <MushafArabicView
-                  surahDetail={surahDetail}
-                  soundEnabled={soundEnabled}
-                  themeMode={themeMode}
-                  selectedLanguage={selectedLanguage}
-                  onSelectSurah={(surahNum) => loadSurah(surahNum)}
-                  onExitMushaf={() => {
-                    setIsNuraniMode(false);
-                    if (soundEnabled) soundHaptics.playTap();
-                  }}
-                  isPlaying={isPlaying}
-                  playingMode={playingMode}
-                  currentPlayingAyahNum={currentPlayingAyahNum}
-                  audioProgress={audioProgress}
-                  onPlaySurah={(surahNum) => {
-                    if (selectedSurahNumber !== surahNum) {
-                      loadSurah(surahNum);
+                <React.Suspense fallback={
+                  <div className="py-20 text-center text-xs font-bold opacity-70 animate-pulse">
+                    {selectedLanguage === 'bn' ? 'মুসহাফ প্রস্তুত হচ্ছে...' : 'Loading Mushaf...'}
+                  </div>
+                }>
+                  <MushafArabicView
+                    surahDetail={surahDetail}
+                    soundEnabled={soundEnabled}
+                    themeMode={themeMode}
+                    selectedLanguage={selectedLanguage}
+                    onSelectSurah={(surahNum) => loadSurah(surahNum)}
+                    onExitMushaf={() => {
+                      setIsNuraniMode(false);
+                      if (soundEnabled) soundHaptics.playTap();
+                    }}
+                    isPlaying={isPlaying}
+                    playingMode={playingMode}
+                    currentPlayingAyahNum={currentPlayingAyahNum}
+                    audioProgress={audioProgress}
+                    onPlaySurah={(surahNum) => {
+                      if (selectedSurahNumber !== surahNum) {
+                        loadSurah(surahNum);
+                      }
+                      playSurahAudio();
+                    }}
+                    onPlayAyah={(ayah) => playAyahAudio(ayah)}
+                    onStopAudio={stopAudio}
+                    selectedReciterId={selectedReciterId}
+                    onChangeReciter={(id) => setSelectedReciterId(id)}
+                    onOpenTafsir={(ayah) => handleOpenTafsir(ayah)}
+                    bookmarks={bookmarks}
+                    onToggleBookmark={(ayah) =>
+                      toggleBookmark(surahDetail.number, ayah.number, ayah.arabic, ayah.translation)
                     }
-                    playSurahAudio();
-                  }}
-                  onPlayAyah={(ayah) => playAyahAudio(ayah)}
-                  onStopAudio={stopAudio}
-                  selectedReciterId={selectedReciterId}
-                  onChangeReciter={(id) => setSelectedReciterId(id)}
-                  onOpenTafsir={(ayah) => handleOpenTafsir(ayah)}
-                  bookmarks={bookmarks}
-                  onToggleBookmark={(ayah) =>
-                    toggleBookmark(surahDetail.number, ayah.number, ayah.arabic, ayah.translation)
-                  }
-                  tajweedColorMode={tajweedColorMode}
-                  onToggleTajweedMode={() => {
-                    setTajweedColorMode((prev) => !prev);
-                  }}
-                />
+                    tajweedColorMode={tajweedColorMode}
+                    onToggleTajweedMode={() => {
+                      setTajweedColorMode((prev) => !prev);
+                    }}
+                  />
+                </React.Suspense>
               ) : (
                 /* STANDARD CARD-BY-CARD VIEW */
                 <>
@@ -3592,22 +3623,35 @@ export const QuranView: React.FC<QuranViewProps> = ({
           {/* Quranic Atlas Explorer Tab View */}
           {activeTab === 'atlas' ? (
             <div className="space-y-4 animate-in fade-in duration-200">
-              <QuranAtlasPanel
-                themeMode={themeMode}
-                selectedLanguage={selectedLanguage}
-                soundEnabled={soundEnabled}
-                onJumpToSurah={(sNum, aNum) => {
-                  setSelectedTopicId(null);
-                  setActiveTab('all');
-                  loadSurah(sNum, aNum);
-                  if (soundEnabled) soundHaptics.playTap();
-                }}
-              />
+              <React.Suspense fallback={
+                <div className="py-20 text-center text-xs font-bold opacity-70 animate-pulse">
+                  {selectedLanguage === 'bn' ? 'কুরআনিক অ্যাটলাস লোড হচ্ছে...' : 'Loading Quranic Atlas...'}
+                </div>
+              }>
+                <QuranAtlasPanel
+                  themeMode={themeMode}
+                  selectedLanguage={selectedLanguage}
+                  soundEnabled={soundEnabled}
+                  onJumpToSurah={(sNum, aNum) => {
+                    setSelectedTopicId(null);
+                    setActiveTab('all');
+                    loadSurah(sNum, aNum);
+                    if (soundEnabled) soundHaptics.playTap();
+                  }}
+                />
+              </React.Suspense>
             </div>
           ) : activeTab === 'topics' ? (
             <div className="space-y-5 animate-in fade-in duration-200">
-              {/* If NO topic is selected: Show MessageBD Subject Grid */}
-              {!selectedTopicId ? (
+              {isLoadingTopicsDb || topicsDb.length === 0 ? (
+                <div className="py-20 flex flex-col items-center justify-center gap-3 text-center">
+                  <div className="w-8 h-8 border-3 rounded-full animate-spin border-emerald-500/30 border-t-emerald-500" />
+                  <p className="text-xs font-bold opacity-75">
+                    {selectedLanguage === 'bn' ? 'বিষয়ভিত্তিক সূচিপত্র লোড হচ্ছে...' : 'Loading Topics Index...'}
+                  </p>
+                </div>
+              ) : /* If NO topic is selected: Show MessageBD Subject Grid */
+              !selectedTopicId ? (
                 <div className="space-y-4">
                   {/* Flat Centered Topic Header & Compact Search Icon */}
                   <div className={`pb-3 border-b space-y-3 ${isDay ? 'border-[#dcebe8]' : 'border-[#163640]'}`}>
@@ -3619,8 +3663,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
                         </h2>
                         <p className="text-[11px] text-slate-500 dark:text-teal-400 truncate mt-0.5">
                           {selectedLanguage === 'bn'
-                            ? `মোট ${QURAN_TOPICS_DATABASE.length}টি বিষয়ের অধীনে পবিত্র কুরআনের আয়াত ও সহীহ হাদিস`
-                            : `${QURAN_TOPICS_DATABASE.length} comprehensive topics with Quranic ayahs and hadiths`}
+                            ? `মোট ${topicsDb.length}টি বিষয়ের অধীনে পবিত্র কুরআনের আয়াত ও সহীহ হাদিস`
+                            : `${topicsDb.length} comprehensive topics with Quranic ayahs and hadiths`}
                         </p>
                       </div>
                       <div className="flex items-center justify-end gap-1.5 shrink-0">
@@ -3697,7 +3741,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
                   {/* Category Pills Strip */}
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none justify-start sm:justify-center">
-                    {QURAN_TOPIC_CATEGORIES.map((cat) => {
+                    {topicCategories.map((cat) => {
                       const isActive = selectedTopicCategory === cat;
                       return (
                         <button
@@ -3723,7 +3767,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   {/* 4-Column Subject Grid (MessageBD Style) */}
                   {(() => {
                     const query = topicSearchQuery.trim().toLowerCase();
-                    const filtered = QURAN_TOPICS_DATABASE.filter(t => {
+                    const filtered = topicsDb.filter(t => {
                       const matchCat = selectedTopicCategory === 'সকল বিষয় (All)' || t.categoryBn === selectedTopicCategory;
                       if (!matchCat) return false;
                       if (!query) return true;
@@ -3775,10 +3819,10 @@ export const QuranView: React.FC<QuranViewProps> = ({
               ) : (
                 /* Detail View of Selected Topic (Exact layout from user screenshot image_2da601e9.png) */
                 (() => {
-                  const currentTopic = QURAN_TOPICS_DATABASE.find(t => t.id === selectedTopicId);
+                  const currentTopic = topicsDb.find(t => t.id === selectedTopicId);
                   if (!currentTopic) return null;
 
-                  const topicIndex = QURAN_TOPICS_DATABASE.findIndex(t => t.id === selectedTopicId);
+                  const topicIndex = topicsDb.findIndex(t => t.id === selectedTopicId);
                   const isTopicBn = selectedLanguage === 'bn';
                   const topicTitle = getLocalizedTopicName(currentTopic.nameBn, currentTopic.nameEn, selectedLanguage);
                   const topicDesc = getLocalizedTopicDesc(currentTopic.descriptionBn, currentTopic.descriptionEn, currentTopic.nameBn, currentTopic.nameEn, selectedLanguage);
@@ -3868,7 +3912,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           />
 
                           <span className="text-[11px] font-mono opacity-60 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-teal-950/40 whitespace-nowrap shrink-0">
-                            {topicIndex + 1} / {QURAN_TOPICS_DATABASE.length}
+                            {topicIndex + 1} / {topicsDb.length}
                           </span>
                         </div>
                       </div>
@@ -4190,7 +4234,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           </span>
                           <div className="flex flex-wrap gap-2">
                             {currentTopic.relatedTopics.map(relName => {
-                              const found = QURAN_TOPICS_DATABASE.find(t => t.nameBn === relName);
+                              const found = topicsDb.find(t => t.nameBn === relName);
                               const displayRel = found ? getLocalizedTopicName(found.nameBn, found.nameEn, selectedLanguage) : getLocalizedTopicName(relName, undefined, selectedLanguage);
                               return (
                                 <button
@@ -4224,7 +4268,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                               if (topicAudioRef.current) topicAudioRef.current.pause();
                               setIsTopicAudioPlaying(false);
                               setActiveTopicAudioId(null);
-                              setSelectedTopicId(QURAN_TOPICS_DATABASE[topicIndex - 1].id);
+                              setSelectedTopicId(topicsDb[topicIndex - 1].id);
                               window.scrollTo({ top: 0, behavior: 'smooth' });
                               if (soundEnabled) soundHaptics.playTap();
                             }}
@@ -4248,13 +4292,13 @@ export const QuranView: React.FC<QuranViewProps> = ({
                             {isTopicBn ? 'সকল বিষয়' : 'All Topics'}
                           </button>
 
-                          {topicIndex < QURAN_TOPICS_DATABASE.length - 1 && (
+                          {topicIndex < topicsDb.length - 1 && (
                             <button
                               onClick={() => {
                                 if (topicAudioRef.current) topicAudioRef.current.pause();
                                 setIsTopicAudioPlaying(false);
                                 setActiveTopicAudioId(null);
-                                setSelectedTopicId(QURAN_TOPICS_DATABASE[topicIndex + 1].id);
+                                setSelectedTopicId(topicsDb[topicIndex + 1].id);
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                                 if (soundEnabled) soundHaptics.playTap();
                               }}
@@ -4271,13 +4315,19 @@ export const QuranView: React.FC<QuranViewProps> = ({
               )}
             </div>
           ) : activeTab === 'dikkha' ? (
-            <QuranDikkhaView
-              themeMode={themeMode}
-              selectedLanguage={selectedLanguage}
-              soundEnabled={soundEnabled}
-              voiceGender={voiceGender}
-              onUpdateVoiceGender={onUpdateVoiceGender}
-            />
+            <React.Suspense fallback={
+              <div className="py-20 text-center text-xs font-bold opacity-70 animate-pulse">
+                {selectedLanguage === 'bn' ? 'কুরআন দীক্ষা লোড হচ্ছে...' : 'Loading Quran Dikkha...'}
+              </div>
+            }>
+              <QuranDikkhaView
+                themeMode={themeMode}
+                selectedLanguage={selectedLanguage}
+                soundEnabled={soundEnabled}
+                voiceGender={voiceGender}
+                onUpdateVoiceGender={onUpdateVoiceGender}
+              />
+            </React.Suspense>
           ) : activeTab === 'bookmarks' ? (
             <div className="space-y-3">
               {bookmarks.length === 0 ? (
@@ -5566,16 +5616,20 @@ export const QuranView: React.FC<QuranViewProps> = ({
       )}
 
       {/* Premium Ayah Card & High-Res PNG Download Modal */}
-      <QuranAyahCardModal
-        isOpen={cardModalAyah !== null}
-        onClose={() => setCardModalAyah(null)}
-        ayah={cardModalAyah}
-        surahNumber={surahDetail?.number || 1}
-        surahName={surahDetail?.name || ''}
-        surahEnglishName={surahDetail?.englishName || ''}
-        selectedLanguage={selectedLanguage}
-        soundEnabled={soundEnabled}
-      />
+      {cardModalAyah !== null && (
+        <React.Suspense fallback={null}>
+          <QuranAyahCardModal
+            isOpen={true}
+            onClose={() => setCardModalAyah(null)}
+            ayah={cardModalAyah}
+            surahNumber={surahDetail?.number || 1}
+            surahName={surahDetail?.name || ''}
+            surahEnglishName={surahDetail?.englishName || ''}
+            selectedLanguage={selectedLanguage}
+            soundEnabled={soundEnabled}
+          />
+        </React.Suspense>
+      )}
 
       <ContentShareModal
         isOpen={shareModalContent !== null}
