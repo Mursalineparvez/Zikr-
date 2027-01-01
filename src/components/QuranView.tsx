@@ -33,6 +33,7 @@ import type {
 } from '../data/quranTopicsData';
 import { getSurahInsight } from '../utils/surahInsights';
 import {
+  CoreTajweedRuleKey,
   detectTajweedRule,
   detectWordBadges,
   TAJWEED_13_RULES,
@@ -312,6 +313,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
     } catch {}
     return true;
   });
+
+  const [selectedTajweedRule, setSelectedTajweedRule] = useState<CoreTajweedRuleKey | null>(null);
 
   const [showTranslation, setShowTranslation] = useState<boolean>(() => {
     try {
@@ -2566,12 +2569,17 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   : 'bg-[#0e1c26] border-[#1a3342] text-[#10b981] shadow-black/50'
               }`}
             >
-              <div className="font-arabic text-2xl sm:text-3xl font-bold leading-relaxed tracking-wide drop-shadow-sm">
+              <div
+                className={`font-arabic text-2xl sm:text-3xl font-bold leading-relaxed tracking-wide drop-shadow-sm ${
+                  isDay ? 'text-black' : 'text-white'
+                }`}
+              >
                 {tajweedColorMode ? (
                   <TajweedArabicText
                     text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
                     isDay={isDay}
                     selectedLanguage={selectedLanguage}
+                    activeRule={selectedTajweedRule}
                   />
                 ) : (
                   'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
@@ -2668,8 +2676,14 @@ export const QuranView: React.FC<QuranViewProps> = ({
                       toggleBookmark(surahDetail.number, ayah.number, ayah.arabic, ayah.translation)
                     }
                     tajweedColorMode={tajweedColorMode}
+                    activeTajweedRule={selectedTajweedRule}
+                    onSelectTajweedRule={(rule) => setSelectedTajweedRule(rule)}
                     onToggleTajweedMode={() => {
-                      setTajweedColorMode((prev) => !prev);
+                      setTajweedColorMode((prev) => {
+                        const next = !prev;
+                        if (!next) setSelectedTajweedRule(null);
+                        return next;
+                      });
                     }}
                   />
                 </React.Suspense>
@@ -2677,7 +2691,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 /* STANDARD CARD-BY-CARD VIEW */
                 <>
 
-              {/* Tajweed 13-Rule Color & Sign Legend Bar (Matching Reference Chart) */}
+              {/* Tajweed 13-Rule Color & Sign Legend Bar (Clickable rule filter matching reference chart) */}
               {tajweedColorMode && (
                 <div
                   className={`p-3.5 sm:p-4 rounded-[22px] border shadow-sm space-y-2.5 animate-in fade-in transition-all ${
@@ -2695,26 +2709,62 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           : '13-Rule Color Tajweed Guide'}
                       </span>
                     </span>
-                    <span className="text-[10.5px] text-slate-500 dark:text-slate-400 font-semibold">
-                      {selectedLanguage === 'bn'
-                        ? 'প্রতিটি অক্ষর তার নিয়মের রঙে চিহ্নিত'
-                        : 'Each letter colored by its exact rule'}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {selectedTajweedRule ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedTajweedRule(null);
+                            if (soundEnabled) soundHaptics.playTap();
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition cursor-pointer ${
+                            isDay
+                              ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                              : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+                          }`}
+                        >
+                          {selectedLanguage === 'bn' ? '✓ সব নিয়ম দেখুন' : '✓ Show All Rules'}
+                        </button>
+                      ) : (
+                        <span className="text-[10.5px] text-slate-500 dark:text-slate-400 font-semibold">
+                          {selectedLanguage === 'bn'
+                            ? 'যেকোনো নিয়মে ট্যাপ করে শুধু সেটি দেখুন'
+                            : 'Tap any rule to highlight only it'}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  {/* All 13 Chart Rules (Horizontal scroll on mobile, clean grid on desktop) */}
+                  {/* All 13 Chart Rules */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5 text-[11px]">
                     {TAJWEED_13_RULES.map((item) => {
                       const swatchHex = isDay ? item.hexColor : item.nightHexColor;
+                      const isRuleSelected = selectedTajweedRule === item.rule;
+                      const isDimmed = selectedTajweedRule !== null && !isRuleSelected;
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={item.rule}
+                          onClick={() => {
+                            const ruleKey = item.rule as CoreTajweedRuleKey;
+                            setSelectedTajweedRule((prev) => (prev === ruleKey ? null : ruleKey));
+                            if (soundEnabled) soundHaptics.playTap();
+                          }}
                           title={selectedLanguage === 'bn' ? item.descriptionBn : item.descriptionEn}
-                          className={`px-2 py-1.5 rounded-lg border flex items-center justify-between gap-1.5 min-w-0 ${
-                            isDay
-                              ? 'bg-white border-stone-200/90'
-                              : 'bg-[#061820] border-[#163643]'
-                          }`}
+                          className={`px-2 py-1.5 rounded-lg border flex items-center justify-between gap-1.5 min-w-0 text-left transition cursor-pointer ${
+                            isRuleSelected
+                              ? isDay
+                                ? 'bg-white shadow-sm ring-2 ring-offset-1'
+                                : 'bg-[#0c2630] shadow-sm ring-2 ring-offset-1 ring-offset-[#091f27]'
+                              : isDay
+                              ? 'bg-white border-stone-200/90 hover:border-stone-400'
+                              : 'bg-[#061820] border-[#163643] hover:border-emerald-700/60'
+                          } ${isDimmed ? 'opacity-55 hover:opacity-90' : ''}`}
+                          style={
+                            isRuleSelected
+                              ? { borderColor: swatchHex, boxShadow: `0 0 0 1px ${swatchHex}` }
+                              : undefined
+                          }
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span
@@ -2740,7 +2790,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                               {item.sampleAr}
                             </span>
                           )}
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -3047,35 +3097,36 @@ export const QuranView: React.FC<QuranViewProps> = ({
                                   activeCardStyle = isDay
                                     ? 'bg-[#d1fae5] border-[2.5px] border-[#008763] text-[#006747] anim-word-glow rounded-xl sm:rounded-2xl z-20 px-2.5 py-1.5 sm:px-3 sm:py-2 ring-2 ring-emerald-500/20 shadow-md'
                                     : 'bg-emerald-950/90 border-[2.5px] border-emerald-400 text-emerald-200 anim-word-glow rounded-xl sm:rounded-2xl z-20 px-2.5 py-1.5 sm:px-3 sm:py-2 ring-2 ring-emerald-400/25 shadow-md';
-                                  activeArabicTextStyle = isDay ? 'text-[#005a3e] font-black' : 'text-emerald-300 font-black';
+                                  activeArabicTextStyle = isDay ? 'text-black font-black' : 'text-white font-black';
                                   activeMeaningStyle = isDay ? 'text-[#006747] font-bold' : 'text-emerald-200 font-bold';
                                 } else {
                                   // minimal
                                   activeCardStyle = isDay
                                     ? 'bg-[#ecfdf5] border-[2px] border-[#008763] text-[#006747] shadow-sm rounded-xl sm:rounded-2xl z-10 px-2.5 py-1.5 sm:px-3 sm:py-2 scale-100'
                                     : 'bg-emerald-950/70 border-[2px] border-emerald-500 text-emerald-200 shadow-sm rounded-xl sm:rounded-2xl z-10 px-2.5 py-1.5 sm:px-3 sm:py-2 scale-100';
-                                  activeArabicTextStyle = isDay ? 'text-[#005a3e] font-black' : 'text-emerald-300 font-black';
+                                  activeArabicTextStyle = isDay ? 'text-black font-black' : 'text-white font-black';
                                   activeMeaningStyle = isDay ? 'text-[#006747] font-bold' : 'text-emerald-200 font-bold';
                                 }
                               } else if (tajweedColorMode) {
-                                // Clean archival surface so every exact letter-level Tajweed color stands out crisply
+                                // Clean archival surface so every exact letter-level Tajweed color stands out against pure black
                                 activeCardStyle = isDay
                                   ? 'bg-[#fdfcf9] border border-[#e3ddd0] hover:border-emerald-400 hover:shadow-md rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs'
                                   : 'bg-[#091c25] border border-[#193a48] hover:border-emerald-500/60 hover:shadow-md rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs';
                                 activeArabicTextStyle = isDay
-                                  ? 'text-[#111827] font-bold'
-                                  : 'text-[#f1f5f9] font-bold';
+                                  ? 'text-black font-bold'
+                                  : 'text-white font-bold';
                                 activeMeaningStyle = isDay
                                   ? 'text-[#57534e] font-medium'
                                   : 'text-slate-300 font-medium';
                               } else {
+                                // Plain neutral card with pure black Arabic text when Color Tajweed is OFF
                                 activeCardStyle = isDay
-                                  ? 'bg-[#f0fdf4] border border-[#bbf7d0] hover:bg-[#dcfce7] rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm text-slate-900'
-                                  : 'bg-[#0f2935] border border-[#1e4e5f] hover:bg-[#153545] rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm text-slate-100';
+                                  ? 'bg-white border border-slate-200/90 hover:bg-slate-50 rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs text-black'
+                                  : 'bg-[#0f2935] border border-[#1e4e5f] hover:bg-[#153545] rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm text-white';
                                 activeArabicTextStyle = isDay
-                                  ? 'text-[#065f46] font-black'
-                                  : 'text-emerald-300 font-black';
-                                activeMeaningStyle = isDay ? 'text-[#047857] font-bold' : 'text-[#34d399] font-bold';
+                                  ? 'text-black font-bold'
+                                  : 'text-white font-bold';
+                                activeMeaningStyle = isDay ? 'text-slate-600 font-medium' : 'text-slate-300 font-medium';
                               }
 
                               return (
@@ -3098,11 +3149,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
                                   <span
                                     className={`font-arabic text-xl sm:text-2xl md:text-3xl font-bold leading-relaxed transition-all tracking-normal ${activeArabicTextStyle}`}
                                   >
-                                    {tajweedColorMode && wordTajweedSegments && !isWordActive ? (
+                                    {tajweedColorMode && wordTajweedSegments ? (
                                       <TajweedArabicText
                                         segments={wordTajweedSegments[wIdx]}
                                         isDay={isDay}
                                         selectedLanguage={selectedLanguage}
+                                        activeRule={selectedTajweedRule}
                                       />
                                     ) : (
                                       word.arabic
@@ -3126,7 +3178,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                         <div
                           dir="rtl"
                           className={`font-arabic font-bold select-text ${
-                            isDay ? 'text-[#0f172a]' : 'text-[#f8fafc]'
+                            isDay ? 'text-black' : 'text-white'
                           } ${arabicFontClass} text-right my-2 leading-[2.4] drop-shadow-sm`}
                         >
                           {tajweedColorMode ? (
@@ -3134,6 +3186,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                               text={ayah.arabic}
                               isDay={isDay}
                               selectedLanguage={selectedLanguage}
+                              activeRule={selectedTajweedRule}
                             />
                           ) : (
                             <HighlightableText
@@ -3973,12 +4026,13 @@ export const QuranView: React.FC<QuranViewProps> = ({
                                     }`}
                                   >
                                     {/* Arabic Verse (Clean Uthmani right-aligned font with 13-rule Tajweed when ON) */}
-                                    <p className="font-arabic text-right text-lg sm:text-2xl leading-loose font-bold text-slate-900 dark:text-emerald-100 dir-rtl select-text">
+                                    <p className="font-arabic text-right text-lg sm:text-2xl leading-loose font-bold text-black dark:text-white dir-rtl select-text">
                                       {tajweedColorMode ? (
                                         <TajweedArabicText
                                           text={ayah.arabic}
                                           isDay={isDay}
                                           selectedLanguage={selectedLanguage}
+                                          activeRule={selectedTajweedRule}
                                         />
                                       ) : (
                                         <HighlightableText
@@ -5289,7 +5343,11 @@ export const QuranView: React.FC<QuranViewProps> = ({
               {/* Option 2: Color Tajweed & Pronunciation */}
               <button
                 onClick={() => {
-                  setTajweedColorMode(!tajweedColorMode);
+                  setTajweedColorMode((prev) => {
+                    const next = !prev;
+                    if (!next) setSelectedTajweedRule(null);
+                    return next;
+                  });
                   if (soundEnabled) soundHaptics.playTap();
                 }}
                 className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-left transition cursor-pointer active:scale-98 ${

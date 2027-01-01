@@ -47,7 +47,7 @@ import {
 import { useSavedHighlightsStore } from './HighlightableText';
 import { Highlighter, Trash2 } from 'lucide-react';
 import { TajweedArabicText } from './TajweedArabicText';
-import { TAJWEED_13_RULES, getTajweedSegmentsByWord } from '../utils/tajweedColorHelper';
+import { CoreTajweedRuleKey, TAJWEED_13_RULES, getTajweedSegmentsByWord } from '../utils/tajweedColorHelper';
 
 import { MADANI_SURAH_PAGES } from '../utils/madaniPages';
 export { MADANI_SURAH_PAGES };
@@ -94,6 +94,8 @@ interface MushafArabicViewProps {
   onToggleBookmark: (ayah: QuranAyah) => void;
   tajweedColorMode?: boolean;
   onToggleTajweedMode?: () => void;
+  activeTajweedRule?: CoreTajweedRuleKey | null;
+  onSelectTajweedRule?: (rule: CoreTajweedRuleKey | null) => void;
 }
 
 export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
@@ -117,6 +119,8 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
   onToggleBookmark,
   tajweedColorMode = false,
   onToggleTajweedMode,
+  activeTajweedRule = null,
+  onSelectTajweedRule,
 }) => {
   const { byItemKey: highlightByItemKey } = useSavedHighlightsStore();
 
@@ -335,44 +339,44 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
         // Royal Madani Emerald & Gold (Signature App UI)
         return {
           pageBg: 'bg-[#fcfbf7]',
-          pageText: 'text-[#06241b]',
+          pageText: 'text-black',
           ruleLine: 'rgba(210, 175, 125, 0.28)',
           headerBg: 'bg-gradient-to-r from-[#004d35] via-[#006747] to-[#047857]',
           ribbonContainer: 'bg-black/25 text-white border-white/20 shadow-inner backdrop-blur-md hover:bg-black/35',
           pageNumberBadge: 'bg-amber-400 text-slate-950 font-black',
-          bismillahCard: 'bg-gradient-to-r from-amber-50/90 via-white to-amber-50/90 text-[#006747] border-2 border-amber-500/50 shadow-md ring-1 ring-amber-400/20',
+          bismillahCard: 'bg-gradient-to-r from-amber-50/90 via-white to-amber-50/90 text-black border-2 border-amber-500/50 shadow-md ring-1 ring-amber-400/20',
           ayahBadgeBorder: 'border-amber-600/80',
           ayahBadgeBg: 'bg-gradient-to-br from-[#fffdfa] via-amber-50 to-amber-100/90',
           ayahBadgeText: 'text-amber-950 font-black',
-          ayahHighlightBg: 'bg-amber-400/25 text-[#004d35] ring-2 ring-amber-500/60 shadow-sm',
+          ayahHighlightBg: 'bg-amber-400/25 text-black ring-2 ring-amber-500/60 shadow-sm',
           pageContainerBorder: 'border-amber-600/30 ring-1 ring-amber-500/20 shadow-2xl',
         };
       case 'hafezi':
         // Traditional Bangladesh & Indo-Pak Hafezi Mushaf
         return {
           pageBg: 'bg-[#faf6eb]',
-          pageText: 'text-[#141414]',
+          pageText: 'text-black',
           ruleLine: 'rgba(190, 150, 100, 0.26)',
           headerBg: 'bg-gradient-to-r from-[#173824] via-[#1e4830] to-[#173824]',
           ribbonContainer: 'bg-black/25 text-amber-100 border-amber-500/30 shadow-inner backdrop-blur-md',
           pageNumberBadge: 'bg-amber-400 text-slate-950 font-black',
-          bismillahCard: 'bg-[#fbf7eb] text-[#1e4830] border-2 border-amber-700/40 shadow-md ring-1 ring-amber-500/20',
+          bismillahCard: 'bg-[#fbf7eb] text-black border-2 border-amber-700/40 shadow-md ring-1 ring-amber-500/20',
           ayahBadgeBorder: 'border-amber-700',
           ayahBadgeBg: 'bg-gradient-to-br from-[#fbf7ed] to-[#f2e2be]',
           ayahBadgeText: 'text-amber-950 font-black',
-          ayahHighlightBg: 'bg-amber-400/30 text-[#173824] ring-2 ring-amber-600/60 shadow-sm',
+          ayahHighlightBg: 'bg-amber-400/30 text-black ring-2 ring-amber-600/60 shadow-sm',
           pageContainerBorder: 'border-amber-700/35 ring-1 ring-amber-600/20 shadow-2xl',
         };
       case 'white':
         // Modern Minimalist White & Emerald
         return {
           pageBg: 'bg-white',
-          pageText: 'text-slate-900',
+          pageText: 'text-black',
           ruleLine: 'rgba(16, 185, 129, 0.18)',
           headerBg: 'bg-gradient-to-r from-[#005a3e] via-[#00704d] to-[#005a3e]',
           ribbonContainer: 'bg-white/15 text-white border-white/25 shadow-inner backdrop-blur-md',
           pageNumberBadge: 'bg-emerald-600 text-white font-black',
-          bismillahCard: 'bg-gradient-to-r from-emerald-50/70 via-white to-emerald-50/70 text-[#005a3e] border-2 border-emerald-600/30 shadow-sm',
+          bismillahCard: 'bg-gradient-to-r from-emerald-50/70 via-white to-emerald-50/70 text-black border-2 border-emerald-600/30 shadow-sm',
           ayahBadgeBorder: 'border-emerald-700',
           ayahBadgeBg: 'bg-emerald-50',
           ayahBadgeText: 'text-emerald-950 font-black',
@@ -753,6 +757,7 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
                       text="بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
                       isDay={mushafTheme !== 'night'}
                       selectedLanguage={selectedLanguage}
+                      activeRule={activeTajweedRule}
                     />
                   ) : (
                     'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ'
@@ -773,17 +778,41 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
                 : 'bg-white/80 border-stone-200/90 text-slate-700'
             }`}
           >
+            {activeTajweedRule && onSelectTajweedRule && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectTajweedRule(null);
+                  if (soundEnabled) soundHaptics.playTap();
+                }}
+                className="inline-flex items-center px-2 py-1 rounded-lg border whitespace-nowrap shrink-0 font-bold bg-emerald-600 text-white border-emerald-600 cursor-pointer"
+              >
+                {selectedLanguage === 'bn' ? '✓ সব' : '✓ All'}
+              </button>
+            )}
             {TAJWEED_13_RULES.map((item) => {
               const swatchHex = mushafTheme !== 'night' ? item.hexColor : item.nightHexColor;
+              const isSelected = activeTajweedRule === item.rule;
+              const isDimmed = activeTajweedRule !== null && !isSelected;
               return (
-                <span
+                <button
+                  type="button"
                   key={item.rule}
+                  onClick={() => {
+                    if (onSelectTajweedRule) {
+                      onSelectTajweedRule(isSelected ? null : (item.rule as CoreTajweedRuleKey));
+                      if (soundEnabled) soundHaptics.playTap();
+                    }
+                  }}
                   title={selectedLanguage === 'bn' ? `${item.labelBn} (${item.durationBn}) — ${item.descriptionBn}` : `${item.labelEn} (${item.durationEn})`}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border whitespace-nowrap shrink-0 font-bold ${
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border whitespace-nowrap shrink-0 font-bold transition ${
+                    onSelectTajweedRule ? 'cursor-pointer' : ''
+                  } ${
                     mushafTheme === 'night'
                       ? 'bg-[#04120f] border-emerald-900/60 text-slate-200'
                       : 'bg-white border-stone-200 text-slate-800'
-                  }`}
+                  } ${isDimmed ? 'opacity-50' : ''}`}
+                  style={isSelected ? { borderColor: swatchHex, boxShadow: `0 0 0 1px ${swatchHex}` } : undefined}
                 >
                   <span
                     className="w-1.5 h-3.5 rounded-full shrink-0"
@@ -791,7 +820,7 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
                     aria-hidden="true"
                   />
                   <span>{selectedLanguage === 'bn' ? item.labelBn : item.labelEn}</span>
-                </span>
+                </button>
               );
             })}
           </div>
@@ -861,11 +890,12 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
                           }`}
                           title={`${w.arabic} ${w.translation ? `(${w.translation})` : ''}`}
                         >
-                          {tajweedColorMode && wordTajweed && !isWordActive ? (
+                          {tajweedColorMode && wordTajweed ? (
                             <TajweedArabicText
                               segments={wordTajweed[wIdx]}
                               isDay={mushafIsDay}
                               selectedLanguage={selectedLanguage}
+                              activeRule={activeTajweedRule}
                             />
                           ) : (
                             w.arabic
@@ -878,6 +908,7 @@ export const MushafArabicView: React.FC<MushafArabicViewProps> = ({
                       text={ayah.arabic}
                       isDay={mushafTheme !== 'night'}
                       selectedLanguage={selectedLanguage}
+                      activeRule={activeTajweedRule}
                     />
                   ) : (
                     ayah.arabic

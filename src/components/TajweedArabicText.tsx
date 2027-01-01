@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import {
+  CoreTajweedRuleKey,
   getTajweedSegmentsForAyah,
   TajweedTextSegment,
 } from '../utils/tajweedColorHelper';
@@ -11,10 +12,13 @@ interface TajweedArabicTextProps {
   isDay?: boolean;
   selectedLanguage?: ZikrLanguage;
   className?: string;
+  activeRule?: CoreTajweedRuleKey | null;
 }
 
 /**
  * Renders Arabic Quran text with exact letter-level colors for all 13 Tajweed rules.
+ * Any letter not matching an active rule renders in pure black (day) or crisp white (night).
+ * When `activeRule` is provided, only that specific rule is colored and all other letters stay black/white.
  * Uses plain inline <span> runs with NO padding, margin, border, or inline-block so
  * Arabic cursive ligatures and vowel diacritics remain perfectly joined.
  */
@@ -24,8 +28,10 @@ export const TajweedArabicText: React.FC<TajweedArabicTextProps> = ({
   isDay = false,
   selectedLanguage = 'bn',
   className = '',
+  activeRule = null,
 }) => {
   const isBn = selectedLanguage === 'bn';
+  const baseColor = isDay ? '#000000' : '#f8fafc';
 
   const segments = useMemo(() => {
     if (precomputedSegments) return precomputedSegments;
@@ -33,9 +39,14 @@ export const TajweedArabicText: React.FC<TajweedArabicTextProps> = ({
   }, [precomputedSegments, text, isDay]);
 
   return (
-    <span className={className}>
+    <span className={className} style={{ color: baseColor }}>
       {segments.map((seg, idx) => {
-        if (seg.rule === 'default' || !seg.hexColor) {
+        const shouldColor =
+          seg.rule !== 'default' &&
+          Boolean(seg.hexColor) &&
+          (activeRule === null || seg.rule === activeRule);
+
+        if (!shouldColor) {
           return <React.Fragment key={idx}>{seg.text}</React.Fragment>;
         }
         return (
